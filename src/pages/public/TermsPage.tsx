@@ -237,7 +237,7 @@ export default function TermsPage() {
                 <p className="cluv-body cluv-mb-3">Pengguna dilarang keras untuk:</p>
                 <ul className="cluv-body cluv-flex-col cluv-gap-2" style={{ paddingLeft: '20px' }}>
                   <li>Mengunggah foto bukan wajah manusia, gambar eksplisit/pornografi, ujaran kebencian, atau gambar milik orang lain tanpa izin tertulis.</li>
-                  <li>Melakukan rekayasa balik (*reverse engineering*), dekompilasi, penyusupan keamanan (*penetration testing* tanpa izin), scraping data otomatis tanpa izin tertulis, atau manipulasi kuota dan saldo koin secara tidak sah.</li>
+                  <li>Melakukan rekayasa balik (*reverse engineering*), dekompilasi, penyusupan keamanan (*penetration testing* tanpa izin), scraping data otomatis tanpa izin tertulis, atau manipulasi kuota dan saldo AI Credits secara tidak sah.</li>
                   <li>Menyalahgunakan output Skincluv untuk mengklaim kualifikasi medis palsu atau menjual rekomendasi Skincluv sebagai layanan diagnosis dokter klinis kepada pihak ketiga.</li>
                   <li>Mengelabui gerbang pembayaran Tripay melalui manipulasi callback request atau transaksi palsu.</li>
                 </ul>

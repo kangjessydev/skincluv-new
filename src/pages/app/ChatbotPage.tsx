@@ -514,6 +514,21 @@ export default function ChatbotPage() {
     }
   }, [fetchClinicalMemories])
 
+  // Tutup drawer Memory / History via keyboard Escape (WCAG & Vercel Web Interface Guidelines)
+  useEffect(() => {
+    if (!showMemoryModal && !showHistoryModal) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (showMemoryModal) {
+        setShowMemoryModal(false)
+      } else if (showHistoryModal) {
+        setShowHistoryModal(false)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [showMemoryModal, showHistoryModal])
+
   const handleDeleteSession = async (sid: string, e: React.MouseEvent) => {
     e.stopPropagation()
     try {
@@ -827,7 +842,13 @@ export default function ChatbotPage() {
       {/* MEMORY MODAL (SESUAI UU PERLINDUNGAN DATA PRIBADI) */}
       {showMemoryModal && (
         <div className="cluv-chat-drawer-overlay" onClick={() => setShowMemoryModal(false)}>
-          <div className="cluv-chat-drawer is-wide" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="cluv-chat-drawer is-wide"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Memori Percakapan & Hak Privasi"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="cluv-chat-drawer-header">
               <div className="flex items-center gap-2">
                 <ShieldCheck size={18} className="text-teal-600" />
@@ -972,7 +993,13 @@ export default function ChatbotPage() {
       {/* HISTORY SESSIONS POPOVER / DRAWER */}
       {showHistoryModal && (
         <div className="cluv-chat-drawer-overlay" onClick={() => setShowHistoryModal(false)}>
-          <div className="cluv-chat-drawer" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="cluv-chat-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Riwayat Percakapan"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="cluv-chat-drawer-header">
               <h3>Riwayat Percakapan</h3>
               <button

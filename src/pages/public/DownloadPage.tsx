@@ -18,7 +18,7 @@ const FAQ_LIST: FaqItem[] = [
     a: 'Peringatan tersebut adalah mekanisme keamanan standar bawaan sistem operasi Android untuk setiap file aplikasi (.apk) yang diunduh langsung dari browser di luar Google Play Store. File APK Skincluv ini 100% aman, bersih dari malware, dan bersumber langsung dari server resmi kami.'
   },
   {
-    q: 'Apakah semua data profil dan koin saya tetap tersinkronisasi?',
+    q: 'Apakah semua data profil dan AI Credits saya tetap tersinkronisasi?',
     a: 'Ya, seluruh data tersimpan aman di cloud. Begitu Anda menginstal aplikasi dan login menggunakan akun yang sama, riwayat scan, data skin profile, dan saldo Credits Anda otomatis tersinkronisasi persis seperti di web.'
   },
   {

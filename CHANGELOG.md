@@ -22,6 +22,9 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
   - **`supabase/functions/invoke-ai/index.ts`**: Menambahkan helper `scheduleBackground()` berbasis `EdgeRuntime.waitUntil` dan membungkus seluruh operasi background *fire-and-forget* (`rate_limit_log` insert + cleanup delete, RPC `record_mission_progress`, dan RPC `ingest_ingredient_scan_knowledge`), serta menyelaraskan 3 pemanggilan `waitUntil` eksisting (`enrichPromise`, `memPromise`, `summaryPromise`).
 - **Proteksi `EdgeRuntime.waitUntil` Cache Search (`Brief 021` / Fase A — menutup `Handoff 020`)**:
   - **`supabase/functions/_shared/searchProvider.ts`**: Membungkus pembaruan `hit_count` tabel `skincluv_knowledge_cache` pada `fetchFromCache` dengan `EdgeRuntime.waitUntil` serta logging `console.warn` untuk error PostgREST maupun promise rejection.
+- **Istilah Kanonikal Publik & Aksesibilitas Drawer Chatbot (`Brief 022` / Fase B)**:
+  - **`src/pages/public/DownloadPage.tsx`** & **`src/pages/public/TermsPage.tsx`**: Mengganti 2 sisa istilah `"koin"` / `"saldo koin"` di halaman publik menjadi `"AI Credits"` / `"saldo AI Credits"` sesuai Invarian 23.
+  - **`src/pages/app/ChatbotPage.tsx`**: Menambahkan listener keyboard `Escape` serta atribut aksesibilitas `role="dialog"`, `aria-modal="true"`, dan `aria-label` pada kedua drawer (`Memori Percakapan & Hak Privasi` dan `Riwayat Percakapan`).
 
 ## [Unreleased] - 2026-11-10
 
