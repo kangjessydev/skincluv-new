@@ -64,6 +64,18 @@ export default function AdminAuditLogsPage() {
     loadLogs()
   }, [loadLogs])
 
+  // Tutup modal detail log via keyboard Escape (WCAG & Vercel Web Interface Guidelines)
+  useEffect(() => {
+    if (!selectedLog) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedLog(null)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [selectedLog])
+
   // Filter client-side berdasarkan pencarian teks
   const filteredLogs = useMemo(() => {
     if (!searchQuery.trim()) return logs
@@ -485,7 +497,7 @@ export default function AdminAuditLogsPage() {
       {/* Modal Detail Log JSON */}
       {selectedLog && (
         <div className="cluv-modal-overlay" onClick={() => setSelectedLog(null)}>
-          <div className="cluv-modal-content" style={{ maxWidth: 760 }} onClick={(e) => e.stopPropagation()}>
+          <div className="cluv-modal-content" role="dialog" aria-modal="true" aria-label="Rincian Log Audit" style={{ maxWidth: 760 }} onClick={(e) => e.stopPropagation()}>
             <div className="cluv-modal-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <ShieldCheck size={20} style={{ color: 'var(--cluv-teal)' }} />

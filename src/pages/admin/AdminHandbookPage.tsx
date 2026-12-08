@@ -101,6 +101,21 @@ export default function AdminHandbookPage() {
     loadEntries()
   }, [loadEntries])
 
+  // Tutup modal aktif via keyboard Escape (WCAG & Vercel Web Interface Guidelines)
+  useEffect(() => {
+    if (!entryToDelete && !isEditing) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (entryToDelete) {
+        setEntryToDelete(null)
+      } else if (isEditing && !isSaving) {
+        setIsEditing(false)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [entryToDelete, isEditing, isSaving])
+
   const filteredEntries = useMemo(() => {
     return entries.filter((item) => {
       if (categoryFilter !== 'all' && item.category !== categoryFilter) return false
@@ -662,9 +677,12 @@ export default function AdminHandbookPage() {
 
       {/* Modal Edit / Tambah */}
       {isEditing && (
-        <div className="cluv-modal-overlay" onClick={() => setIsEditing(false)}>
+        <div className="cluv-modal-overlay" onClick={() => !isSaving && setIsEditing(false)}>
           <div
             className="cluv-modal-box is-lg"
+            role="dialog"
+            aria-modal="true"
+            aria-label={form.id ? 'Edit Entri Panduan' : 'Tambah Entri Panduan Baru'}
             style={{ maxWidth: 640 }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -848,6 +866,9 @@ export default function AdminHandbookPage() {
         <div className="cluv-modal-overlay" onClick={() => setEntryToDelete(null)}>
           <div
             className="cluv-modal-box is-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Konfirmasi Hapus Entri Panduan"
             style={{ maxWidth: 440 }}
             onClick={(e) => e.stopPropagation()}
           >

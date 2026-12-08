@@ -78,6 +78,18 @@ export default function AdminKnowledgeBasePage() {
     loadIngredients()
   }, [loadIngredients])
 
+  // Tutup modal editor via keyboard Escape (WCAG & Vercel Web Interface Guidelines)
+  useEffect(() => {
+    if (!isEditing) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isSaving) {
+        setIsEditing(false)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isEditing, isSaving])
+
   const filtered = useMemo(() => {
     return ingredients.filter((item) => {
       if (categoryFilter !== 'all' && item.category !== categoryFilter) return false
@@ -438,10 +450,13 @@ export default function AdminKnowledgeBasePage() {
       {isEditing && (
         <div
           className="cluv-modal-overlay"
-          onClick={() => setIsEditing(false)}
+          onClick={() => !isSaving && setIsEditing(false)}
         >
           <div
             className="cluv-modal-box is-lg"
+            role="dialog"
+            aria-modal="true"
+            aria-label={form.id ? 'Kalibrasi Parameter Bahan' : 'Tambah Entri Bahan Baru'}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="cluv-modal-header">

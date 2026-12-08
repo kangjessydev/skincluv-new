@@ -1,7 +1,7 @@
 # Brief: Fase D — Penutup `Escape` & Semantik Dialog Modal Admin (Batch 1)
 
 - **Untuk:** role-frontend   **Dari:** role-asisten   **Tanggal:** 2026-12-07
-- **Status:** open
+- **Status:** done (Laporan: docs/reports/2026-12-07-frontend-phase-d-admin-modals-escape-batch1.md)
 - **Disetujui user:** ya (Delegasi berkelanjutan disetujui — Opsi 1)
 - **Rujukan:** [019-inspektur-to-frontend-public-koin-kpi-count-and-remaining-escape.md](./019-inspektur-to-frontend-public-koin-kpi-count-and-remaining-escape.md)
 
