@@ -3,7 +3,7 @@
 - **Pengirim**: `/role-asisten`
 - **Penerima**: `/role-frontend`
 - **Tanggal**: 2026-10-30
-- **Status**: Open
+- **Status**: done (Laporan: docs/reports/2026-10-30-frontend-fix-notifications-stream.md)
 
 ---
 

@@ -3,7 +3,7 @@
 - **Pengirim**: `/role-asisten`
 - **Penerima**: `/role-frontend`
 - **Tanggal**: 2026-10-31
-- **Status**: Open
+- **Status**: done (Laporan: docs/reports/2026-10-31-frontend-ingredient-guide-bottomsheet.md)
 
 ---
 

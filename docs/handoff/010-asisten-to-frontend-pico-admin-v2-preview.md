@@ -2,6 +2,7 @@
 
 - **Untuk:** role-frontend   **Dari:** role-asisten   **Tanggal:** 2026-11-04
 - **Disetujui user:** ya
+- **Status:** superseded (Rute /v2/admin dihapus & diarahkan ke /admin per CHANGELOG 2026-11-09 dan src/App.tsx:147-149)
 
 ## Tujuan
 Membangun rute preview terisolasi `/v2/admin` untuk Admin Dashboard Overview menggunakan micro-framework Pico.css v2 yang minimalis, lega, otomatis responsif desktop & mobile, dan diselaraskan secara ketat dengan warna dan font Cluv tanpa menyentuh rute live `/admin`.

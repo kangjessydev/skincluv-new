@@ -29,6 +29,7 @@ Status: ✅ ada · 📝 direncanakan
 | `/role-inspektur` | ✅ | Multi-Pass Skeptical Audit (UI-API-DB, dummy, anti-slop, concurrency, webhook, Console tampering, reproduksi bug) | Tidak |
 | `/role-security` | 📝 | Cek keamanan sesuai profil risiko | Tidak |
 | `/role-devops` | ✅ | Build, tes, audit server read-only, release gate, backup, deploy terkendali & smoke check | Terbatas (config/CI/tests) |
+| `/role-mobile` | ✅ | Mobile hybrid (Capacitor, Android/iOS manifest, Gradle, cloud APK CI) | Terbatas (mobile/CI) |
 | `/role-simplifier` | 📝 | Hapus duplikasi, kode mati, over-engineering | Ya (tes harus hijau) |
 | `/role-retro` | 📝 | Tinjau log penyimpangan, usulkan perbaikan SKILL.md | Tidak |
 | `/role-copywriter` | ✅ | Teks produk, microcopy UI, landing page, anti-AI text slop, 6 opsi gaya | Terbatas (docs/teks; kode UI via handoff/izin) |

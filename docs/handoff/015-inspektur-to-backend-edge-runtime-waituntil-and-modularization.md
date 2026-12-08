@@ -31,4 +31,4 @@ Ditemukan inkonsistensi arsitektur pemanggilan Edge Function di mana halaman adm
 - Edge Function background task aman dari terminasi prematur Deno.
 
 ## Disetujui user
-menunggu
+ya (ditindaklanjuti via Brief 018)

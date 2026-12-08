@@ -3,7 +3,7 @@
 - **Dari Peran**: `/role-asisten`
 - **Ke Peran**: `/role-frontend`
 - **Tanggal**: 2026-10-30
-- **Status**: open
+- **Status**: done (Laporan: docs/reports/2026-10-30-frontend-mobile-missions-gamification-v2.md)
 - **Tujuan**: Merombak tampilan mobile halaman Misi Glow (`src/pages/app/MissionsPage.tsx`) dan Topbar (`src/components/layout/AppLayout.tsx`) sesuai referensi desain baru (Bento Wallet Card, Dropdown Filter, Simple Mission Row, dan Hardcoded Daily Check-in Streak Timeline).
 
 ---
