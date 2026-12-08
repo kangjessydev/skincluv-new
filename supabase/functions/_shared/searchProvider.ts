@@ -202,12 +202,25 @@ export async function fetchFromCache(
 
     if (!data) return null
 
-    // Increment hit count (fire-and-forget)
-    supabase
-      .from('skincluv_knowledge_cache')
-      .update({ hit_count: (data.hit_count ?? 1) + 1 })
-      .eq('query_hash', queryHash)
-      .then(() => {})
+    // Increment hit count safely via EdgeRuntime.waitUntil so Deno does not drop it on response end
+    const hitUpdatePromise = Promise.resolve(
+      supabase
+        .from('skincluv_knowledge_cache')
+        .update({ hit_count: (data.hit_count ?? 1) + 1 })
+        .eq('query_hash', queryHash)
+    ).then(
+      ({ error: hitErr }: { error?: unknown }) => {
+        if (hitErr) {
+          console.warn('[searchProvider] Cache hit_count update warning:', hitErr)
+        }
+      },
+      (hitErr: unknown) => {
+        console.warn('[searchProvider] Cache hit_count update failed:', hitErr)
+      }
+    )
+    if (typeof (globalThis as any).EdgeRuntime?.waitUntil === 'function') {
+      ;(globalThis as any).EdgeRuntime.waitUntil(hitUpdatePromise)
+    }
 
     return Array.isArray(data.sources) ? (data.sources as SearchSource[]) : null
   } catch {

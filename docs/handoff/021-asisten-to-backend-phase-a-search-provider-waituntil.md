@@ -1,7 +1,7 @@
 # Brief: Fase A — Proteksi `EdgeRuntime.waitUntil` di `searchProvider.ts`
 
 - **Untuk:** role-backend   **Dari:** role-asisten   **Tanggal:** 2026-12-07
-- **Status:** open
+- **Status:** done (Laporan: docs/reports/2026-12-07-backend-phase-a-search-provider-waituntil.md)
 - **Disetujui user:** ya (Delegasi berkelanjutan disetujui — Opsi 1)
 - **Rujukan:** [020-inspektur-to-backend-search-provider-waituntil.md](./020-inspektur-to-backend-search-provider-waituntil.md)
 

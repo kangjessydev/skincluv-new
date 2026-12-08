@@ -2,7 +2,7 @@
 
 - **Dari:** role-inspektur   **Untuk:** role-backend
 - **Tanggal:** 2026-12-07
-- **Status:** open  <!-- open → accepted → done | rejected -->
+- **Status:** done (Tuntas via Brief 021; deploy invoke-ai ke DEV & PROD menunggu eksekusi lokal/token Supabase)
 - **Prioritas:** sedang
 
 ## Masalah / kebutuhan

@@ -20,6 +20,8 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 - **Konsistensi SDK Edge Function & Proteksi `EdgeRuntime.waitUntil` (`Brief 018` / Fase 2 — menutup `Handoff 015`)**:
   - **`src/pages/admin/AdminModelsPage.tsx`**: Merefaktor 2 pemanggilan raw `fetch` ke `admin-set-api-key` (`test_connection` dan simpan Vault secret) menjadi SDK resmi `supabase.functions.invoke('admin-set-api-key', { body: ... })` dengan helper `extractFunctionErrorMessage` untuk membaca detail error JSON.
   - **`supabase/functions/invoke-ai/index.ts`**: Menambahkan helper `scheduleBackground()` berbasis `EdgeRuntime.waitUntil` dan membungkus seluruh operasi background *fire-and-forget* (`rate_limit_log` insert + cleanup delete, RPC `record_mission_progress`, dan RPC `ingest_ingredient_scan_knowledge`), serta menyelaraskan 3 pemanggilan `waitUntil` eksisting (`enrichPromise`, `memPromise`, `summaryPromise`).
+- **Proteksi `EdgeRuntime.waitUntil` Cache Search (`Brief 021` / Fase A — menutup `Handoff 020`)**:
+  - **`supabase/functions/_shared/searchProvider.ts`**: Membungkus pembaruan `hit_count` tabel `skincluv_knowledge_cache` pada `fetchFromCache` dengan `EdgeRuntime.waitUntil` serta logging `console.warn` untuk error PostgREST maupun promise rejection.
 
 ## [Unreleased] - 2026-11-10
 
