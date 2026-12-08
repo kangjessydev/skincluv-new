@@ -59,6 +59,13 @@ const CREDIT_COST_PER_FEATURE: Record<string, number> = {
   chatbot:         1,
 }
 
+function scheduleBackground(task: PromiseLike<unknown>): void {
+  const promise = Promise.resolve(task)
+  if (typeof (globalThis as any).EdgeRuntime?.waitUntil === 'function') {
+    ;(globalThis as any).EdgeRuntime.waitUntil(promise)
+  }
+}
+
 Deno.serve(async (req: Request) => {
   // Handle CORS preflight
   const corsResponse = handleCors(req)
@@ -176,20 +183,24 @@ Deno.serve(async (req: Request) => {
       return jsonError('Rate limit exceeded. Please wait before trying again.', 429)
     }
 
-    // Log this request (fire-and-forget)
-    supabaseService.from('rate_limit_log').insert({
-      user_id: user.id,
-      feature_slug,
-    }).then(() => {
-      // Cleanup old entries (older than 2 minutes) — async, non-blocking
-      supabaseService
-        .from('rate_limit_log')
-        .delete()
-        .eq('user_id', user.id)
-        .eq('feature_slug', feature_slug)
-        .lt('requested_at', new Date(Date.now() - 2 * RATE_LIMIT_WINDOW_MS).toISOString())
-        .then(() => {})
-    })
+    // Log this request & cleanup stale rate-limit rows via EdgeRuntime.waitUntil
+    const rateLimitLogPromise = (async () => {
+      try {
+        await supabaseService.from('rate_limit_log').insert({
+          user_id: user.id,
+          feature_slug,
+        })
+        await supabaseService
+          .from('rate_limit_log')
+          .delete()
+          .eq('user_id', user.id)
+          .eq('feature_slug', feature_slug)
+          .lt('requested_at', new Date(Date.now() - 2 * RATE_LIMIT_WINDOW_MS).toISOString())
+      } catch (rlErr) {
+        console.warn('[invoke-ai] Rate limit log/cleanup warning:', rlErr)
+      }
+    })()
+    scheduleBackground(rateLimitLogPromise)
 
     // Validasi idempotency key dari client (mencegah double-spending saat retry — RFC 021)
     let operationRef = crypto.randomUUID()
@@ -1137,17 +1148,22 @@ END PRODUCT_TEXT`
       }
 
       if (isEligible) {
-        supabaseService
-          .rpc('record_mission_progress', {
+        const missionPromise = Promise.resolve(
+          supabaseService.rpc('record_mission_progress', {
             p_user_id: user.id,
             p_action: missionAction,
             p_count: 1,
             p_reference_id: operationRef || null,
           })
-          .then(
-            () => {},
-            (mErr: unknown) => console.error('[invoke-ai] Error recording mission progress:', mErr)
-          )
+        ).then(
+          ({ error: mRpcErr }) => {
+            if (mRpcErr) {
+              console.error('[invoke-ai] Error recording mission progress:', mRpcErr)
+            }
+          },
+          (mErr: unknown) => console.error('[invoke-ai] Error recording mission progress:', mErr)
+        )
+        scheduleBackground(missionPromise)
       }
     }
 
@@ -1396,18 +1412,23 @@ END PRODUCT_TEXT`
           .slice(0, 30)
           .join('|') || (prodName.toLowerCase() + '_' + Date.now())
 
-        supabaseService
-          .rpc('ingest_ingredient_scan_knowledge', {
+        const knowledgePromise = Promise.resolve(
+          supabaseService.rpc('ingest_ingredient_scan_knowledge', {
             p_product_name: prodName,
             p_brand: brandName,
             p_formula_hash: formulaHash,
             p_ingredients: breakdown,
             p_safety_score: (parsedIng.safety_score as number) ?? 85,
           })
-          .then(
-            () => {},
-            (kErr: unknown) => console.warn('[invoke-ai] Knowledge ingestion warning:', kErr)
-          )
+        ).then(
+          ({ error: kRpcErr }) => {
+            if (kRpcErr) {
+              console.warn('[invoke-ai] Knowledge ingestion warning:', kRpcErr)
+            }
+          },
+          (kErr: unknown) => console.warn('[invoke-ai] Knowledge ingestion warning:', kErr)
+        )
+        scheduleBackground(knowledgePromise)
 
         // Fase 3d: Auto-enrichment bahan yang belum ada di skincare_ingredients via Gemini (non-blocking)
         const scanCandidateNames = breakdown
@@ -1421,9 +1442,7 @@ END PRODUCT_TEXT`
           promptVersionId: prompt.id,
           modelConfigId: model.id,
         }).catch((err) => console.warn('[invoke-ai] Ingredient scan auto-enrichment warning:', err))
-        if (typeof (globalThis as any).EdgeRuntime !== 'undefined' && (globalThis as any).EdgeRuntime?.waitUntil) {
-          (globalThis as any).EdgeRuntime.waitUntil(enrichPromise)
-        }
+        scheduleBackground(enrichPromise)
       }
     }
 
@@ -1436,9 +1455,7 @@ END PRODUCT_TEXT`
           promptVersionId: prompt.id,
           modelConfigId: model.id,
         }).catch((err) => console.warn('[invoke-ai] Memory extraction skipped:', err))
-        if (typeof (globalThis as any).EdgeRuntime !== 'undefined' && (globalThis as any).EdgeRuntime?.waitUntil) {
-          (globalThis as any).EdgeRuntime.waitUntil(memPromise)
-        }
+        scheduleBackground(memPromise)
       }
     }
 
@@ -1451,9 +1468,7 @@ END PRODUCT_TEXT`
         promptVersionId: prompt.id,
         modelConfigId: model.id,
       }).catch((err) => console.warn('[invoke-ai] Session summary skipped:', err))
-      if (typeof (globalThis as any).EdgeRuntime !== 'undefined' && (globalThis as any).EdgeRuntime?.waitUntil) {
-        (globalThis as any).EdgeRuntime.waitUntil(summaryPromise)
-      }
+      scheduleBackground(summaryPromise)
     }
 
     // Parse Action CTA & UI Attachment Intents (RFC 006 & RFC 012)

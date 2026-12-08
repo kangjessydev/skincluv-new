@@ -3,7 +3,7 @@
 - **Dari:** role-inspektur
 - **Untuk:** role-backend
 - **Tanggal:** 2026-11-28
-- **Status:** open
+- **Status:** done (Tuntas via Brief 018; deploy Edge Function invoke-ai ke DEV & PROD menunggu akses SUPABASE_ACCESS_TOKEN / eksekusi lokal)
 - **Prioritas:** sedang
 
 ## Masalah / kebutuhan

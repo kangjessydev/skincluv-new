@@ -52,6 +52,21 @@ const RECOMMENDED_MODELS: Record<'google' | 'anthropic' | 'openai' | 'groq', Arr
   ],
 }
 
+async function extractFunctionErrorMessage(error: unknown, fallback: string): Promise<string> {
+  const errObj = error as { message?: string; context?: Response } | null
+  if (errObj?.context && typeof errObj.context.json === 'function') {
+    try {
+      const ctxJson = await errObj.context.json()
+      if (ctxJson?.error && typeof ctxJson.error === 'string') {
+        return ctxJson.error
+      }
+    } catch {
+      // Abaikan jika body respons error bukan JSON
+    }
+  }
+  return errObj?.message || fallback
+}
+
 export default function AdminModelsPage() {
   const [features, setFeatures] = useState<AiFeature[]>([])
   const [configs, setConfigs] = useState<ModelConfig[]>([])
@@ -135,29 +150,22 @@ export default function AdminModelsPage() {
     setFeedback(null)
 
     try {
-      const { data: sessionData } = await supabase.auth.getSession()
-      const token = sessionData.session?.access_token
-      if (!token) throw new Error('Sesi autentikasi admin tidak ditemukan. Harap login ulang.')
-
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-      const res = await fetch(`${supabaseUrl}/functions/v1/admin-set-api-key`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
+      const { data: json, error } = await supabase.functions.invoke('admin-set-api-key', {
+        body: {
           action: 'test_connection',
           provider: params.provider,
           model_name: params.modelName.trim(),
           secret_name: params.secretName.trim(),
           secret_value: params.secretValue?.trim() || undefined,
-        }),
+        },
       })
 
-      const json = await res.json()
-      if (!res.ok || !json.success) {
-        throw new Error(json.error || `HTTP ${res.status}: Gagal menghubungi model`)
+      if (error) {
+        const msg = await extractFunctionErrorMessage(error, 'Gagal menghubungi model')
+        throw new Error(msg)
+      }
+      if (!json?.success) {
+        throw new Error(json?.error || 'Gagal menghubungi model')
       }
 
       setTestResult({
@@ -212,26 +220,19 @@ export default function AdminModelsPage() {
 
     try {
       if (secretValue.trim()) {
-        const { data: sessionData } = await supabase.auth.getSession()
-        const token = sessionData.session?.access_token
-        if (!token) throw new Error('Sesi auth tidak ditemukan. Harap login ulang.')
-
-        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-        const res = await fetch(`${supabaseUrl}/functions/v1/admin-set-api-key`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
+        const { data: json, error } = await supabase.functions.invoke('admin-set-api-key', {
+          body: {
             secret_name: secretName.trim(),
             secret_value: secretValue.trim(),
-          }),
+          },
         })
 
-        const json = await res.json()
-        if (!res.ok || !json.success) {
-          throw new Error(json.error || 'Gagal menyimpan secret ke Supabase Vault.')
+        if (error) {
+          const msg = await extractFunctionErrorMessage(error, 'Gagal menyimpan secret ke Supabase Vault.')
+          throw new Error(msg)
+        }
+        if (!json?.success) {
+          throw new Error(json?.error || 'Gagal menyimpan secret ke Supabase Vault.')
         }
       }
 

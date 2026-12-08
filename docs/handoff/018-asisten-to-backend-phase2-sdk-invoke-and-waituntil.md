@@ -1,7 +1,7 @@
 # Brief: Fase 2 — Konsistensi SDK `supabase.functions.invoke` & Proteksi `EdgeRuntime.waitUntil`
 
 - **Untuk:** role-backend   **Dari:** role-asisten   **Tanggal:** 2026-12-07
-- **Status:** open
+- **Status:** done (Laporan: docs/reports/2026-12-07-backend-phase2-sdk-invoke-and-waituntil.md)
 - **Disetujui user:** ya (Delegasi berkelanjutan disetujui)
 - **Rujukan:** [015-inspektur-to-backend-edge-runtime-waituntil-and-modularization.md](./015-inspektur-to-backend-edge-runtime-waituntil-and-modularization.md)
 

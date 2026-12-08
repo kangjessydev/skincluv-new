@@ -17,6 +17,9 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
   - **`src/pages/app/DashboardPage.tsx`**: Memperbarui label deskripsi menu riwayat kredit menjadi `"Mutasi saldo AI Credits masuk & terpakai"` sesuai Invarian 23.
   - **`src/pages/app/AppFaqPage.tsx`**: Membersihkan istilah `"Koin"` / `"saldo koin permanen"` pada pertanyaan dan jawaban FAQ item `cred-1` menjadi `"AI Credits"` sambil mempertahankan keyword pencarian `'koin'` pada metadata `tags`.
   - **`src/components/ui/CoinConfirmModal.tsx`**: Menambahkan listener keyboard `Escape` (`onCancel`) serta atribut aksesibilitas `role="dialog"` dan `aria-modal="true"`.
+- **Konsistensi SDK Edge Function & Proteksi `EdgeRuntime.waitUntil` (`Brief 018` / Fase 2 — menutup `Handoff 015`)**:
+  - **`src/pages/admin/AdminModelsPage.tsx`**: Merefaktor 2 pemanggilan raw `fetch` ke `admin-set-api-key` (`test_connection` dan simpan Vault secret) menjadi SDK resmi `supabase.functions.invoke('admin-set-api-key', { body: ... })` dengan helper `extractFunctionErrorMessage` untuk membaca detail error JSON.
+  - **`supabase/functions/invoke-ai/index.ts`**: Menambahkan helper `scheduleBackground()` berbasis `EdgeRuntime.waitUntil` dan membungkus seluruh operasi background *fire-and-forget* (`rate_limit_log` insert + cleanup delete, RPC `record_mission_progress`, dan RPC `ingest_ingredient_scan_knowledge`), serta menyelaraskan 3 pemanggilan `waitUntil` eksisting (`enrichPromise`, `memPromise`, `summaryPromise`).
 
 ## [Unreleased] - 2026-11-10
 
