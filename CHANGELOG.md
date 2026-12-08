@@ -31,6 +31,8 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
   - **`src/pages/admin/AdminAuditLogsPage.tsx`**, **`src/pages/admin/AdminHandbookPage.tsx`**, & **`src/pages/admin/AdminKnowledgeBasePage.tsx`**: Menambahkan listener keyboard `Escape` (dengan guard `isSaving` dan urutan prioritas modal hapus sebelum edit pada `AdminHandbookPage`) serta atribut `role="dialog"`, `aria-modal="true"`, dan `aria-label`.
 - **Aksesibilitas Modal Admin Batch 2 (`Brief 025` / Fase E)**:
   - **`src/pages/admin/AdminLogsPage.tsx`**, **`src/pages/admin/AdminPricingPage.tsx`**, & **`src/pages/admin/AdminProductFormulasPage.tsx`**: Menambahkan listener keyboard `Escape` (dengan guard `!isSavingBullets` pada `AdminPricingPage`), atribut `role="dialog"`, `aria-modal="true"`, dan `aria-label` pada seluruh kotak modal, serta `aria-label="Tutup modal"` pada tombol tutup modal `AdminPricingPage`.
+- **Aksesibilitas Modal Admin Batch 3 (`Brief 026` / Fase F — menutup `Handoff 019`)**:
+  - **`src/pages/admin/AdminTrainingDatasetsPage.tsx`**: Menambahkan listener keyboard `Escape` untuk menutup modal detail/kurasi dataset (`selectedDataset`) serta atribut `role="dialog"`, `aria-modal="true"`, dan `aria-label="Detail Sampel Data Training AI"` pada kotak modal.
 
 ## [Unreleased] - 2026-11-10
 

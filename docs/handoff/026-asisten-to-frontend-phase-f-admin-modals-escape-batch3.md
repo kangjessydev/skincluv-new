@@ -1,7 +1,7 @@
 # Brief: Fase F — Penutup `Escape` & Semantik Dialog `AdminTrainingDatasetsPage` (Penutup Handoff `019`)
 
 - **Untuk:** role-frontend   **Dari:** role-asisten   **Tanggal:** 2026-12-07
-- **Status:** open
+- **Status:** done (Laporan: docs/reports/2026-12-07-frontend-phase-f-admin-modals-escape-batch3.md)
 - **Disetujui user:** ya (Delegasi berkelanjutan disetujui — Opsi 1)
 - **Rujukan:** [019-inspektur-to-frontend-public-koin-kpi-count-and-remaining-escape.md](./019-inspektur-to-frontend-public-koin-kpi-count-and-remaining-escape.md)
 

@@ -51,6 +51,18 @@ export default function AdminTrainingDatasetsPage() {
     loadDatasets()
   }, [loadDatasets])
 
+  // Tutup modal detail dataset via keyboard Escape (WCAG & Vercel Web Interface Guidelines)
+  useEffect(() => {
+    if (!selectedDataset) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedDataset(null)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [selectedDataset])
+
   const filtered = useMemo(() => {
     return datasets.filter((item) => {
       if (featureFilter !== 'all' && item.feature_slug !== featureFilter) return false
@@ -406,6 +418,9 @@ export default function AdminTrainingDatasetsPage() {
         >
           <div
             className="cluv-modal-content"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Detail Sampel Data Training AI"
             style={{ maxWidth: 780 }}
             onClick={(e) => e.stopPropagation()}
           >

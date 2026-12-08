@@ -2,7 +2,7 @@
 
 - **Dari:** role-inspektur   **Untuk:** role-frontend
 - **Tanggal:** 2026-12-07
-- **Status:** open  <!-- open → accepted → done | rejected -->
+- **Status:** done (Tuntas via Brief 022–026; penutup: docs/reports/2026-12-07-frontend-phase-f-admin-modals-escape-batch3.md)  <!-- open → accepted → done | rejected -->
 - **Prioritas:** sedang
 
 ## Masalah / kebutuhan
