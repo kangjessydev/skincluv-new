@@ -1,0 +1,26 @@
+{
+  "version": "0.2.1",
+  "updatedAt": "2026-11-28T14:51:29.724Z",
+  "files": {
+    "references/asset-types.md": "717ff946259972348b9e49b7ecbfe2a81f522398f1138679c5f249e6cb363487",
+    "references/backend-architecture-best-practices.md": "97db9b30a8b99cfa012a2d6ca79e601a59e16a8ac21a10b058fe693b6f6492c0",
+    "references/copywriting-frameworks.md": "b4aea934e7c3cbd850486543ff23adc066cec7e7ce7a6ef75542890c1cf51ad6",
+    "references/design-styles.md": "446e03ba7f63074b43a2537107f76b86e278d92016d281a1c2ad87acf5b48599",
+    "references/motion-guidelines.md": "4035de911b6439e651b4b0218c3e151223c8cac5c4224d96c9d04cbbc220169c",
+    "references/orchestrator-and-hooks-guide.md": "22b6a4edf71e0a7ee43433bf3562fe1ef07d2655e3f0c89920d0732d14265b23",
+    "references/transaction-and-state-security.md": "3e0cc7cff0a9ff2970b8de60c145aebde88d67d0faf8f242ffe36b09033b1a00",
+    "references/typography-styles.md": "153c1b4552970ebc902e66c3507a30a221ae1369172ecedc238e655f9406d643",
+    "references/video-animation-v1-beta.md": "99523d43f458975dca43ab46188d8eed01160f4a9735c813568433a0535252ab",
+    "references/website-archetypes.md": "b72f71c8058895664dfe68480d40053cf7e7d3ce68eddfb08f440b3bd8318aab",
+    "roster.md": "666f2c3910842ee3b387dafbd6b9251c948f88855c94f8ac2d001d9886e67a5e",
+    "skills/role-blueprint/SKILL.md": "d8233c3eaa6f62e1d5436cbeb6a8f59f2133071b51e02a376a73b7df5c7b5c08",
+    "skills/role-devops/SKILL.md": "c0cbec4802836d5595db6d2aaf218a10fff3f418847932514aec92501437e567",
+    "templates/brief.md": "2d710d42e12f9e4f461549f0b7fffb02aafeac0766e19bd8fe8c2c0bd2715b7d",
+    "templates/conventions.md": "ff9df4ae5864c63bc71cc26b5eff365918709f8fdbb770c459fa14890f8da0a3",
+    "templates/glossary.md": "73c573f69e9f07845643d9f8734ff3d5fbe16b77b9224694c0979382f8a494c5",
+    "templates/hooks.json": "908b945ef7f1ab9a8f34c04324113e5b39cc6a9b9c61854addaac39262311ce9",
+    "templates/project-brief.md": "76dc662393e2d9d3142d4379b6b3ce3cd70b8911c391a03595cd3d3adc243c03",
+    "templates/project-map.md": "7c3f88d9330798dad30fca240b920d26e514e439fed49c15f707c229fd5787ee",
+    "templates/report.md": "adc5ca28c802c4546772c36b9ad9e9a426aa6005de1283db49dda96448d1978c"
+  }
+}
