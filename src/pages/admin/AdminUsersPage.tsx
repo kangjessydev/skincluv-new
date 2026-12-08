@@ -215,16 +215,17 @@ export default function AdminUsersPage() {
     loadUsers()
   }, [loadUsers])
 
-  // Hitung KPI
+  // Hitung KPI (totalUsers memakai exact count DB; metrik turunan berbasis sampel yang dimuat)
   const stats = useMemo(() => {
-    const totalUsers = users.length
+    const loadedUsers = users.length
+    const totalUsers = totalUsersCount ?? loadedUsers
     const paidUsers = users.filter((u) => u.tierSlug === 'premium' || u.tierSlug === 'glow' || u.tierSlug === 'pro').length
-    const freeUsers = totalUsers - paidUsers
+    const freeUsers = loadedUsers - paidUsers
     const totalCoinsCirculating = users.reduce((acc, u) => acc + (u.balance || 0), 0)
     const adminCount = users.filter((u) => u.role && u.role !== 'customer').length
 
     return { totalUsers, paidUsers, freeUsers, totalCoinsCirculating, adminCount }
-  }, [users])
+  }, [users, totalUsersCount])
 
   // Filter Search, Tier & Role
   const filteredUsers = useMemo(() => {
@@ -375,8 +376,10 @@ export default function AdminUsersPage() {
             <Users size={18} />
           </div>
           <div className="cluv-stat-label">Total Pengguna</div>
-          <div className="cluv-stat-value">{stats.totalUsers}</div>
-          <div className="cluv-stat-subtext">{stats.adminCount} staf pengelola</div>
+          <div className="cluv-stat-value cluv-tabular-nums">{stats.totalUsers.toLocaleString('id-ID')}</div>
+          <div className="cluv-stat-subtext">
+            {hasMoreUsers ? `${stats.adminCount} staf (dari ${users.length} dimuat)` : `${stats.adminCount} staf pengelola`}
+          </div>
         </div>
 
         <div className="cluv-stat-card">
@@ -384,8 +387,10 @@ export default function AdminUsersPage() {
             <Crown size={18} />
           </div>
           <div className="cluv-stat-label">Subscriber Berbayar</div>
-          <div className="cluv-stat-value">{stats.paidUsers}</div>
-          <div className="cluv-stat-subtext">Paket Glow & PRO aktif</div>
+          <div className="cluv-stat-value cluv-tabular-nums">{stats.paidUsers}</div>
+          <div className="cluv-stat-subtext">
+            {hasMoreUsers ? `Aktif (dari ${users.length} dimuat)` : 'Paket Glow & PRO aktif'}
+          </div>
         </div>
 
         <div className="cluv-stat-card">
@@ -393,8 +398,10 @@ export default function AdminUsersPage() {
             <Zap size={18} />
           </div>
           <div className="cluv-stat-label">Akun Non-Berbayar</div>
-          <div className="cluv-stat-value">{stats.freeUsers}</div>
-          <div className="cluv-stat-subtext">Akses kuota gratis & misi</div>
+          <div className="cluv-stat-value cluv-tabular-nums">{stats.freeUsers}</div>
+          <div className="cluv-stat-subtext">
+            {hasMoreUsers ? `Gratis & misi (dari ${users.length} dimuat)` : 'Akses kuota gratis & misi'}
+          </div>
         </div>
 
         <div className="cluv-stat-card">
@@ -402,8 +409,10 @@ export default function AdminUsersPage() {
             <Coins size={18} />
           </div>
           <div className="cluv-stat-label">Total Credits Beredar</div>
-          <div className="cluv-stat-value">{stats.totalCoinsCirculating.toLocaleString()}</div>
-          <div className="cluv-stat-subtext">Saldo koin di seluruh dompet</div>
+          <div className="cluv-stat-value cluv-tabular-nums">{stats.totalCoinsCirculating.toLocaleString('id-ID')}</div>
+          <div className="cluv-stat-subtext">
+            {hasMoreUsers ? `Dari ${users.length} akun dimuat` : 'Saldo AI Credits di seluruh dompet'}
+          </div>
         </div>
       </div>
 

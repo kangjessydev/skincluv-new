@@ -25,6 +25,8 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 - **Istilah Kanonikal Publik & Aksesibilitas Drawer Chatbot (`Brief 022` / Fase B)**:
   - **`src/pages/public/DownloadPage.tsx`** & **`src/pages/public/TermsPage.tsx`**: Mengganti 2 sisa istilah `"koin"` / `"saldo koin"` di halaman publik menjadi `"AI Credits"` / `"saldo AI Credits"` sesuai Invarian 23.
   - **`src/pages/app/ChatbotPage.tsx`**: Menambahkan listener keyboard `Escape` serta atribut aksesibilitas `role="dialog"`, `aria-modal="true"`, dan `aria-label` pada kedua drawer (`Memori Percakapan & Hak Privasi` dan `Riwayat Percakapan`).
+- **Akurasi KPI Exact Count Admin (`Brief 023` / Fase C)**:
+  - **`src/pages/admin/AdminUsersPage.tsx`** & **`src/pages/admin/AdminTransactionsPage.tsx`**: Menghubungkan KPI total (`Total Pengguna` & `Total Invoice`) ke exact count database (`totalUsersCount` & `totalInvoicesCount`), memisahkan pembagi kalkulasi sampel (`loadedUsers` & `loadedTotal`), menerapkan `.cluv-tabular-nums`, dan menampilkan keterangan sampel transparan saat data melebihi batas paginasi.
 
 ## [Unreleased] - 2026-11-10
 

@@ -275,15 +275,16 @@ export default function AdminTransactionsPage() {
     loadInvoices()
   }, [loadInvoices])
 
-  // Hitung Metrik & KPI
+  // Hitung Metrik & KPI (total memakai exact count DB; metrik turunan berbasis sampel yang dimuat)
   const stats = useMemo(() => {
-    const total = invoices.length
+    const loadedTotal = invoices.length
+    const total = totalInvoicesCount ?? loadedTotal
     const paidInvoices = invoices.filter((i) => i.status === 'PAID')
     const unpaidInvoices = invoices.filter((i) => i.status === 'UNPAID')
     const failedInvoices = invoices.filter((i) => i.status === 'FAILED' || i.status === 'REFUND')
 
     const totalRevenue = paidInvoices.reduce((acc, curr) => acc + (curr.total_amount_idr || curr.amount_idr || 0), 0)
-    const conversionRate = total > 0 ? ((paidInvoices.length / total) * 100).toFixed(1) : '0'
+    const conversionRate = loadedTotal > 0 ? ((paidInvoices.length / loadedTotal) * 100).toFixed(1) : '0'
 
     return {
       total,
@@ -293,7 +294,7 @@ export default function AdminTransactionsPage() {
       totalRevenue,
       conversionRate,
     }
-  }, [invoices])
+  }, [invoices, totalInvoicesCount])
 
   // Filter & Search
   const filteredInvoices = useMemo(() => {
@@ -399,8 +400,10 @@ export default function AdminTransactionsPage() {
               <DollarSign size={18} />
             </div>
           </div>
-          <div className="cluv-stat-val">{formatIDR(stats.totalRevenue)}</div>
-          <div className="cluv-stat-meta is-positive">Dari {stats.paidCount} transaksi berhasil</div>
+          <div className="cluv-stat-val cluv-tabular-nums">{formatIDR(stats.totalRevenue)}</div>
+          <div className="cluv-stat-meta is-positive">
+            {hasMoreInvoices ? `Dari ${stats.paidCount} lunas (${invoices.length} dimuat)` : `Dari ${stats.paidCount} transaksi berhasil`}
+          </div>
         </div>
 
         <div className="cluv-stat-card">
@@ -410,8 +413,10 @@ export default function AdminTransactionsPage() {
               <CheckCircle2 size={18} />
             </div>
           </div>
-          <div className="cluv-stat-val">{stats.paidCount}</div>
-          <div className="cluv-stat-meta is-positive">Tingkat konversi {stats.conversionRate}%</div>
+          <div className="cluv-stat-val cluv-tabular-nums">{stats.paidCount}</div>
+          <div className="cluv-stat-meta is-positive">
+            {hasMoreInvoices ? `Konversi ${stats.conversionRate}% (${invoices.length} dimuat)` : `Tingkat konversi ${stats.conversionRate}%`}
+          </div>
         </div>
 
         <div className="cluv-stat-card">
@@ -421,8 +426,10 @@ export default function AdminTransactionsPage() {
               <Clock size={18} />
             </div>
           </div>
-          <div className="cluv-stat-val">{stats.unpaidCount}</div>
-          <div className="cluv-stat-meta">Invoice aktif menunggu pelunasan</div>
+          <div className="cluv-stat-val cluv-tabular-nums">{stats.unpaidCount}</div>
+          <div className="cluv-stat-meta">
+            {hasMoreInvoices ? `Dari ${invoices.length} transaksi dimuat` : 'Invoice aktif menunggu pelunasan'}
+          </div>
         </div>
 
         <div className="cluv-stat-card">
@@ -432,8 +439,10 @@ export default function AdminTransactionsPage() {
               <TrendingUp size={18} />
             </div>
           </div>
-          <div className="cluv-stat-val">{stats.total}</div>
-          <div className="cluv-stat-meta">{stats.failedCount} gagal / expired</div>
+          <div className="cluv-stat-val cluv-tabular-nums">{stats.total.toLocaleString('id-ID')}</div>
+          <div className="cluv-stat-meta">
+            {hasMoreInvoices ? `${stats.failedCount} gagal (${invoices.length} dimuat)` : `${stats.failedCount} gagal / expired`}
+          </div>
         </div>
       </div>
 
