@@ -2,6 +2,7 @@
 // Modal Konfirmasi Penggunaan Credits & Modal Edukatif Saldo Tidak Cukup
 // Memandu user untuk kerjakan Misi (/missions) atau Upgrade Akun (/pricing)
 
+import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Coins, X, Sparkles, Crown, Trophy, AlertTriangle, ArrowRight } from 'lucide-react'
 import '@/styles/scan-modals.css'
@@ -24,6 +25,18 @@ export default function CoinConfirmModal({
   onCancel,
 }: CoinConfirmModalProps) {
   const navigate = useNavigate()
+
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onCancel()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, onCancel])
+
   if (!isOpen) return null
 
   const balanceAfter = currentBalance - coinCost
@@ -31,7 +44,12 @@ export default function CoinConfirmModal({
 
   return (
     <div className="coin-modal-overlay" onClick={onCancel}>
-      <div className="coin-modal-panel" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="coin-modal-panel"
+        role="dialog"
+        aria-modal="true"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
         <div className="coin-modal-header">
           <div className={`coin-modal-icon ${isInsufficient ? 'insufficient' : ''}`}>

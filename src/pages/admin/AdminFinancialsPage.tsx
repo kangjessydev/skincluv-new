@@ -119,6 +119,8 @@ interface AiFeatureMaster {
 }
 
 const USD_TO_IDR = 16000 // Kurs acuan standar untuk estimasi
+const MAX_FINANCIAL_LOGS = 2000
+const MAX_FINANCIAL_INVOICES = 1000
 
 export default function AdminFinancialsPage() {
   const [logs, setLogs] = useState<AiLogRecord[]>([])
@@ -129,6 +131,10 @@ export default function AdminFinancialsPage() {
   const [balances, setBalances] = useState<ProviderBalanceRecord[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [discountPercent, setDiscountPercent] = useState<number>(30)
+  const [truncationNotice, setTruncationNotice] = useState<{
+    logsTruncated: boolean
+    invoicesTruncated: boolean
+  }>({ logsTruncated: false, invoicesTruncated: false })
 
   // Filter & Toast Feedback State
   const [depositFilter, setDepositFilter] = useState<string>('all')
@@ -180,33 +186,105 @@ export default function AdminFinancialsPage() {
     return () => clearTimeout(timer)
   }, [feedback])
 
+  // Tutup modal aktif via keyboard Escape (WCAG & Vercel Web Interface Guidelines)
+  useEffect(() => {
+    if (!depositToDelete && !showVendorModal && !showTopupModal) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (depositToDelete) {
+        if (!isDeletingDeposit) setDepositToDelete(null)
+      } else if (showVendorModal) {
+        if (!isSavingVendor) setShowVendorModal(false)
+      } else if (showTopupModal) {
+        if (!isSavingTopup) setShowTopupModal(false)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [depositToDelete, isDeletingDeposit, showVendorModal, isSavingVendor, showTopupModal, isSavingTopup])
+
+  // Jendela batas tanggal adaptif untuk query log & invoice sesuai periode aktif + MoM + burn rate 30 hari
+  const queryWindow = useMemo(() => {
+    if (period === 'ALL_TIME') {
+      return {
+        logsStartIso: null as string | null,
+        invoicesStartIso: null as string | null,
+      }
+    }
+
+    const now = new Date()
+    let earliest: Date
+
+    if (period === 'MTD') {
+      earliest = new Date(now.getFullYear(), now.getMonth() - 1, 1, 0, 0, 0, 0)
+    } else if (period === 'LAST_MONTH') {
+      earliest = new Date(now.getFullYear(), now.getMonth() - 2, 1, 0, 0, 0, 0)
+    } else if (period === 'LAST_30_DAYS') {
+      earliest = new Date(now.getTime() - 60 * 86400000)
+    } else if (period === 'CUSTOM' && customStartDate && customEndDate) {
+      const cStart = new Date(`${customStartDate}T00:00:00`)
+      const cEnd = new Date(`${customEndDate}T23:59:59.999`)
+      if (Number.isNaN(cStart.getTime()) || Number.isNaN(cEnd.getTime())) {
+        return {
+          logsStartIso: null as string | null,
+          invoicesStartIso: null as string | null,
+        }
+      }
+      const durationMs = Math.max(86400000, cEnd.getTime() - cStart.getTime())
+      earliest = new Date(cStart.getTime() - durationMs - 1)
+    } else {
+      earliest = new Date(now.getTime() - 60 * 86400000)
+    }
+
+    const minStartMs = Math.min(earliest.getTime(), now.getTime() - 31 * 86400000)
+    return {
+      logsStartIso: new Date(minStartMs).toISOString(),
+      invoicesStartIso: new Date(minStartMs - 3 * 86400000).toISOString(),
+    }
+  }, [period, customStartDate, customEndDate])
+
   const loadFinancialData = useCallback(async () => {
     setIsLoading(true)
     try {
+      let logsQuery = supabase
+        .from('ai_request_logs')
+        .select(`
+          id,
+          feature_id,
+          provider_id,
+          tokens_used,
+          input_tokens,
+          output_tokens,
+          cost_usd,
+          status,
+          created_at,
+          ai_features (
+            name,
+            slug
+          )
+        `)
+        .eq('status', 'success')
+        .order('created_at', { ascending: false })
+        .limit(MAX_FINANCIAL_LOGS)
+
+      if (queryWindow.logsStartIso) {
+        logsQuery = logsQuery.gte('created_at', queryWindow.logsStartIso)
+      }
+
+      let invQuery = supabase
+        .from('tripay_invoices')
+        .select('amount_idr, total_amount_idr, plan, status, created_at, paid_at')
+        .eq('status', 'PAID')
+        .order('created_at', { ascending: false })
+        .limit(MAX_FINANCIAL_INVOICES)
+
+      if (queryWindow.invoicesStartIso) {
+        invQuery = invQuery.gte('created_at', queryWindow.invoicesStartIso)
+      }
+
       const [logsRes, invRes, featuresRes, providersRes, depositsRes, balancesRes] = await Promise.all([
-        supabase
-          .from('ai_request_logs')
-          .select(`
-            id,
-            feature_id,
-            provider_id,
-            tokens_used,
-            input_tokens,
-            output_tokens,
-            cost_usd,
-            status,
-            created_at,
-            ai_features (
-              name,
-              slug
-            )
-          `)
-          .eq('status', 'success')
-          .order('created_at', { ascending: false }),
-        supabase
-          .from('tripay_invoices')
-          .select('amount_idr, total_amount_idr, plan, status, created_at, paid_at')
-          .eq('status', 'PAID'),
+        logsQuery,
+        invQuery,
         supabase
           .from('ai_features')
           .select('id, slug, name, credit_cost, is_active')
@@ -251,6 +329,10 @@ export default function AdminFinancialsPage() {
 
       setLogs((logsRes.data as any) || [])
       setInvoices((invRes.data as any) || [])
+      setTruncationNotice({
+        logsTruncated: (logsRes.data?.length ?? 0) >= MAX_FINANCIAL_LOGS,
+        invoicesTruncated: (invRes.data?.length ?? 0) >= MAX_FINANCIAL_INVOICES,
+      })
       setFeatures((featuresRes.data as any) || [])
       setProviders((providersRes.data as any) || [])
       setDeposits((depositsRes.data as any) || [])
@@ -261,7 +343,7 @@ export default function AdminFinancialsPage() {
     } finally {
       setIsLoading(false)
     }
-  }, [])
+  }, [queryWindow])
 
   useEffect(() => {
     loadFinancialData()
@@ -1108,6 +1190,22 @@ export default function AdminFinancialsPage() {
             </span>
           )}
         </div>
+
+        {(truncationNotice.logsTruncated || truncationNotice.invoicesTruncated) && (
+          <div className="cluv-alert is-warning is-compact cluv-mt-3" role="status">
+            <AlertTriangle size={16} className="cluv-alert-icon" aria-hidden="true" />
+            <div className="cluv-alert-content">
+              <div className="cluv-alert-title">Batas Keamanan Data Tercapai</div>
+              <p className="cluv-alert-message">
+                Menampilkan maksimal{' '}
+                {truncationNotice.logsTruncated ? `${MAX_FINANCIAL_LOGS.toLocaleString('id-ID')} log AI` : ''}
+                {truncationNotice.logsTruncated && truncationNotice.invoicesTruncated ? ' dan ' : ''}
+                {truncationNotice.invoicesTruncated ? `${MAX_FINANCIAL_INVOICES.toLocaleString('id-ID')} invoice` : ''}{' '}
+                terbaru untuk menjaga performa browser. Persempit rentang periode untuk melihat seluruh detail.
+              </p>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* KPI Cards Grid dengan MoM Delta */}

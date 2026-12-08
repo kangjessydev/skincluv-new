@@ -48,8 +48,13 @@ interface InvoiceRecord {
   } | null
 }
 
+const INVOICES_PAGE_SIZE = 200
+
 export default function AdminTransactionsPage() {
   const [invoices, setInvoices] = useState<InvoiceRecord[]>([])
+  const [invoicesLimit, setInvoicesLimit] = useState(INVOICES_PAGE_SIZE)
+  const [totalInvoicesCount, setTotalInvoicesCount] = useState<number | null>(null)
+  const [hasMoreInvoices, setHasMoreInvoices] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'PAID' | 'UNPAID' | 'FAILED'>('ALL')
@@ -74,11 +79,28 @@ export default function AdminTransactionsPage() {
   const [availableUsers, setAvailableUsers] = useState<{ id: string; full_name: string | null; username: string | null }[]>([])
   const [userSearchText, setUserSearchText] = useState('')
 
+  // Tutup modal aktif via keyboard Escape (WCAG & Vercel Web Interface Guidelines)
+  useEffect(() => {
+    if (!showSettleConfirm && !selectedInvoice && !showCreatePassModal) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (showSettleConfirm) {
+        if (!isSubmittingSettle) setShowSettleConfirm(false)
+      } else if (selectedInvoice) {
+        if (!isSyncingTripay && !isSubmittingSettle) setSelectedInvoice(null)
+      } else if (showCreatePassModal) {
+        if (!isCreatingPass) setShowCreatePassModal(false)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [showSettleConfirm, isSubmittingSettle, selectedInvoice, isSyncingTripay, showCreatePassModal, isCreatingPass])
+
   const loadInvoices = useCallback(async () => {
     setIsLoading(true)
     setErrorMessage(null)
     try {
-      const { data, error } = await supabase
+      const { data, count, error } = await supabase
         .from('tripay_invoices')
         .select(`
           id,
@@ -103,18 +125,23 @@ export default function AdminTransactionsPage() {
             full_name,
             username
           )
-        `)
+        `, { count: 'exact' })
         .order('created_at', { ascending: false })
+        .limit(invoicesLimit)
 
       if (error) throw error
-      setInvoices((data as any) || [])
+      const rows = (data as any) || []
+      const totalCount = count ?? rows.length
+      setInvoices(rows)
+      setTotalInvoicesCount(totalCount)
+      setHasMoreInvoices(totalCount > rows.length)
     } catch (err: any) {
       console.error('[AdminTransactions] Gagal mengambil data invoice:', err)
       setErrorMessage(err.message || 'Gagal mengambil data transaksi.')
     } finally {
       setIsLoading(false)
     }
-  }, [])
+  }, [invoicesLimit])
 
   const handleSyncTripay = async (inv: InvoiceRecord) => {
     setIsSyncingTripay(true)
@@ -623,6 +650,24 @@ export default function AdminTransactionsPage() {
             </tbody>
           </table>
         </div>
+
+        {totalInvoicesCount !== null && totalInvoicesCount > 0 && (
+          <div className="cluv-flex-between cluv-items-center cluv-gap-3 cluv-p-4">
+            <span className="cluv-caption cluv-text-muted cluv-tabular-nums">
+              Menampilkan {filteredInvoices.length} dari {invoices.length} transaksi dimuat (total {totalInvoicesCount})
+            </span>
+            {hasMoreInvoices && (
+              <button
+                type="button"
+                className="cluv-btn is-outline is-sm"
+                disabled={isLoading}
+                onClick={() => setInvoicesLimit((prev) => prev + INVOICES_PAGE_SIZE)}
+              >
+                Muat {INVOICES_PAGE_SIZE} Transaksi Lagi
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Detail Modal */}

@@ -1160,7 +1160,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="cluv-sheet-menu-text">
                   <span className="cluv-sheet-menu-name">Riwayat AI Credits</span>
-                  <span className="cluv-sheet-menu-desc">Mutasi saldo koin masuk & terpakai</span>
+                  <span className="cluv-sheet-menu-desc">Mutasi saldo AI Credits masuk & terpakai</span>
                 </div>
                 <ChevronRight size={16} className="cluv-sheet-menu-chevron" />
               </button>

@@ -3,7 +3,7 @@
 - **Dari:** role-inspektur
 - **Untuk:** role-frontend
 - **Tanggal:** 2026-11-28
-- **Status:** open
+- **Status:** done (Tuntas via Brief 016 Fase 1A & Brief 017 Fase 1B)
 - **Prioritas:** tinggi
 
 ## Masalah / kebutuhan
@@ -32,4 +32,4 @@ Terdapat query database tanpa batas (`.limit()` atau filter tanggal) di 4 halama
 - Build bersih via `tsc -b && vite build`.
 
 ## Disetujui user
-menunggu
+ya (dipecah sesuai Phase-Gating ke Brief 016 & Brief 017)

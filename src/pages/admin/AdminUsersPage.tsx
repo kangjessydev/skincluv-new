@@ -32,6 +32,17 @@ interface UserItem {
   expiresAt: string | null
 }
 
+const USERS_PAGE_SIZE = 200
+const USER_IN_CHUNK_SIZE = 100
+
+function chunkArray<T>(items: T[], size: number): T[][] {
+  const chunks: T[][] = []
+  for (let i = 0; i < items.length; i += size) {
+    chunks.push(items.slice(i, i + size))
+  }
+  return chunks
+}
+
 export default function AdminUsersPage() {
   const { userRoles, isAdmin: isStaffAdmin } = useAuthStore()
 
@@ -45,6 +56,9 @@ export default function AdminUsersPage() {
   }, [userRoles, isStaffAdmin])
 
   const [users, setUsers] = useState<UserItem[]>([])
+  const [usersLimit, setUsersLimit] = useState(USERS_PAGE_SIZE)
+  const [totalUsersCount, setTotalUsersCount] = useState<number | null>(null)
+  const [hasMoreUsers, setHasMoreUsers] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const [tierFilter, setTierFilter] = useState<'ALL' | 'FREE' | 'GLOW' | 'PRO'>('ALL')
@@ -66,6 +80,23 @@ export default function AdminUsersPage() {
   const [csSummaryUser, setCsSummaryUser] = useState<UserItem | null>(null)
   const [csSummaryData, setCsSummaryData] = useState<any>(null)
   const [isLoadingCsSummary, setIsLoadingCsSummary] = useState(false)
+
+  // Tutup modal aktif via keyboard Escape (WCAG & Vercel Web Interface Guidelines)
+  useEffect(() => {
+    if (!adjustCoinUser && !roleModalUser && !csSummaryUser) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (adjustCoinUser) {
+        if (!isAdjustingCoins) setAdjustCoinUser(null)
+      } else if (roleModalUser) {
+        if (!isChangingRole) setRoleModalUser(null)
+      } else if (csSummaryUser) {
+        if (!isLoadingCsSummary) setCsSummaryUser(null)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [adjustCoinUser, isAdjustingCoins, roleModalUser, isChangingRole, csSummaryUser, isLoadingCsSummary])
 
   const handleOpenCsSummary = async (user: UserItem) => {
     setCsSummaryUser(user)
@@ -89,34 +120,69 @@ export default function AdminUsersPage() {
     setIsLoading(true)
     setFeedback(null)
     try {
-      const [profilesRes, subsRes, coinsRes, rolesRes] = await Promise.all([
-        supabase.from('profiles').select('id, full_name, username, avatar_url, created_at').order('created_at', { ascending: false }),
-        supabase.from('active_subscriptions').select('user_id, status, expires_at, tier_slug, tier_name'),
-        supabase.from('coin_balances').select('user_id, balance'),
-        supabase.from('user_roles').select('user_id, role'),
-      ])
+      const profilesRes = await supabase
+        .from('profiles')
+        .select('id, full_name, username, avatar_url, created_at', { count: 'exact' })
+        .order('created_at', { ascending: false })
+        .limit(usersLimit)
 
       if (profilesRes.error) throw profilesRes.error
-      if (subsRes.error) throw subsRes.error
-      if (coinsRes.error) throw coinsRes.error
-      if (rolesRes.error) throw rolesRes.error
+
+      const profileRows = profilesRes.data || []
+      const totalCount = profilesRes.count ?? profileRows.length
+      setTotalUsersCount(totalCount)
+      setHasMoreUsers(totalCount > profileRows.length)
+
+      if (profileRows.length === 0) {
+        setUsers([])
+        return
+      }
+
+      const idChunks = chunkArray(
+        profileRows.map((p) => p.id),
+        USER_IN_CHUNK_SIZE
+      )
+
+      const chunkResults = await Promise.all(
+        idChunks.map((ids) =>
+          Promise.all([
+            supabase
+              .from('active_subscriptions')
+              .select('user_id, status, expires_at, tier_slug, tier_name')
+              .in('user_id', ids),
+            supabase
+              .from('coin_balances')
+              .select('user_id, balance')
+              .in('user_id', ids),
+            supabase
+              .from('user_roles')
+              .select('user_id, role')
+              .in('user_id', ids),
+          ])
+        )
+      )
 
       const subsMap = new Map<string, any>()
-      subsRes.data?.forEach((s) => {
-        if (s.user_id) subsMap.set(s.user_id, s)
-      })
-
       const coinsMap = new Map<string, number>()
-      coinsRes.data?.forEach((c) => {
-        if (c.user_id) coinsMap.set(c.user_id, c.balance || 0)
-      })
-
       const rolesMap = new Map<string, string>()
-      rolesRes.data?.forEach((r) => {
-        if (r.user_id) rolesMap.set(r.user_id, r.role)
-      })
 
-      const formatted: UserItem[] = (profilesRes.data || []).map((p) => {
+      for (const [subsRes, coinsRes, rolesRes] of chunkResults) {
+        if (subsRes.error) throw subsRes.error
+        if (coinsRes.error) throw coinsRes.error
+        if (rolesRes.error) throw rolesRes.error
+
+        subsRes.data?.forEach((s) => {
+          if (s.user_id) subsMap.set(s.user_id, s)
+        })
+        coinsRes.data?.forEach((c) => {
+          if (c.user_id) coinsMap.set(c.user_id, c.balance || 0)
+        })
+        rolesRes.data?.forEach((r) => {
+          if (r.user_id) rolesMap.set(r.user_id, r.role)
+        })
+      }
+
+      const formatted: UserItem[] = profileRows.map((p) => {
         const sub = subsMap.get(p.id)
         const balance = coinsMap.get(p.id) || 0
         const role = rolesMap.get(p.id) || 'customer'
@@ -143,7 +209,7 @@ export default function AdminUsersPage() {
     } finally {
       setIsLoading(false)
     }
-  }, [])
+  }, [usersLimit])
 
   useEffect(() => {
     loadUsers()
@@ -590,6 +656,24 @@ export default function AdminUsersPage() {
             </tbody>
           </table>
         </div>
+
+        {totalUsersCount !== null && totalUsersCount > 0 && (
+          <div className="cluv-flex-between cluv-items-center cluv-gap-3 cluv-p-4">
+            <span className="cluv-caption cluv-text-muted cluv-tabular-nums">
+              Menampilkan {filteredUsers.length} dari {users.length} pengguna dimuat (total {totalUsersCount})
+            </span>
+            {hasMoreUsers && (
+              <button
+                type="button"
+                className="cluv-btn is-outline is-sm"
+                disabled={isLoading}
+                onClick={() => setUsersLimit((prev) => prev + USERS_PAGE_SIZE)}
+              >
+                Muat {USERS_PAGE_SIZE} Pengguna Lagi
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Modal: Adjust Coins */}

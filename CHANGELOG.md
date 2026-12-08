@@ -6,6 +6,18 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
 ---
 
+## [Unreleased] - 2026-12-07
+
+### Ditambahkan & Diperbaiki
+- **Query Guard Anti-OOM & Dukungan Keyboard `Escape` Modal Panel Admin (`Brief 016` / Fase 1A)**:
+  - **`src/pages/admin/AdminFinancialsPage.tsx`**: Menambahkan jendela tanggal adaptif `queryWindow` (mencakup periode aktif, periode pembanding MoM, serta buffer burn rate 30 hari & tanggal pembayaran invoice) plus *safety cap* `.limit(2000)` pada `ai_request_logs` dan `.limit(1000)` pada `tripay_invoices`, disertai banner peringatan `.cluv-alert.is-warning.is-compact` jika batas tercapai tanpa mengubah kalkulasi WAC (`provider_balances` & `provider_deposits`). Menambahkan listener `Escape` untuk modal Topup, Vendor, dan Hapus Deposit.
+  - **`src/pages/admin/AdminUsersPage.tsx`**: Menambahkan paginasi `.limit(200)` + muat bertahap pada `profiles`, membatasi pengambilan `active_subscriptions`, `coin_balances`, dan `user_roles` per chunk `user_id` (`.in('user_id', ids)` dengan ukuran chunk 100), footer kontrol Cluv, dan listener `Escape` untuk modal Adjust Credit, Role, serta CS Summary.
+  - **`src/pages/admin/AdminTransactionsPage.tsx`**: Menambahkan paginasi `.limit(200)` + muat bertahap pada `tripay_invoices` dengan footer kontrol Cluv dan listener `Escape` untuk modal Detail Invoice, konfirmasi Settle, serta Create Manual Pass.
+- **Istilah Kanonikal AI Credits & Aksesibilitas Modal (`Brief 017` / Fase 1B — menutup `Handoff 014`)**:
+  - **`src/pages/app/DashboardPage.tsx`**: Memperbarui label deskripsi menu riwayat kredit menjadi `"Mutasi saldo AI Credits masuk & terpakai"` sesuai Invarian 23.
+  - **`src/pages/app/AppFaqPage.tsx`**: Membersihkan istilah `"Koin"` / `"saldo koin permanen"` pada pertanyaan dan jawaban FAQ item `cred-1` menjadi `"AI Credits"` sambil mempertahankan keyword pencarian `'koin'` pada metadata `tags`.
+  - **`src/components/ui/CoinConfirmModal.tsx`**: Menambahkan listener keyboard `Escape` (`onCancel`) serta atribut aksesibilitas `role="dialog"` dan `aria-modal="true"`.
+
 ## [Unreleased] - 2026-11-10
 
 ### Ditambahkan

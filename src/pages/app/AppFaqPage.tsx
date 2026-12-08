@@ -265,7 +265,7 @@ const FAQ_LIST: FaqItem[] = [
     category: 'credits',
     categoryLabel: 'Credits & Misi',
     icon: <Coins size={18} />,
-    question: 'Apa perbedaan antara AI Credits (Koin) dengan Kuota Universal AI?',
+    question: 'Apa perbedaan antara AI Credits dengan Kuota Universal AI?',
     tags: ['credits', 'koin', 'kuota', 'misi', 'beda credits'],
     answer: (
       <div className="cluv-flex-col cluv-gap-2">
@@ -273,7 +273,7 @@ const FAQ_LIST: FaqItem[] = [
           <strong>Kuota Universal AI</strong> adalah fasilitas bulanan dari paket aktifmu (GLOW atau PRO) yang otomatis diperbarui setiap siklus 30 hari.
         </p>
         <p className="cluv-body cluv-m-0">
-          Sementara <strong>AI Credits</strong> adalah saldo koin permanen yang kamu dapatkan secara cuma-cuma dari menyelesaikan misi harian di <Link to="/missions" className="cluv-link">Misi Glow</Link>. AI Credits tidak memiliki tanggal kedaluwarsa dan otomatis menjadi saldo cadangan ketika kuota paket bulananmu habis.
+          Sementara <strong>AI Credits</strong> adalah saldo AI Credits permanen yang kamu dapatkan secara cuma-cuma dari menyelesaikan misi harian di <Link to="/missions" className="cluv-link">Misi Glow</Link>. AI Credits tidak memiliki tanggal kedaluwarsa dan otomatis menjadi saldo cadangan ketika kuota paket bulananmu habis.
         </p>
       </div>
     ),
