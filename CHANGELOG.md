@@ -29,6 +29,8 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
   - **`src/pages/admin/AdminUsersPage.tsx`** & **`src/pages/admin/AdminTransactionsPage.tsx`**: Menghubungkan KPI total (`Total Pengguna` & `Total Invoice`) ke exact count database (`totalUsersCount` & `totalInvoicesCount`), memisahkan pembagi kalkulasi sampel (`loadedUsers` & `loadedTotal`), menerapkan `.cluv-tabular-nums`, dan menampilkan keterangan sampel transparan saat data melebihi batas paginasi.
 - **Aksesibilitas Modal Admin Batch 1 (`Brief 024` / Fase D)**:
   - **`src/pages/admin/AdminAuditLogsPage.tsx`**, **`src/pages/admin/AdminHandbookPage.tsx`**, & **`src/pages/admin/AdminKnowledgeBasePage.tsx`**: Menambahkan listener keyboard `Escape` (dengan guard `isSaving` dan urutan prioritas modal hapus sebelum edit pada `AdminHandbookPage`) serta atribut `role="dialog"`, `aria-modal="true"`, dan `aria-label`.
+- **Aksesibilitas Modal Admin Batch 2 (`Brief 025` / Fase E)**:
+  - **`src/pages/admin/AdminLogsPage.tsx`**, **`src/pages/admin/AdminPricingPage.tsx`**, & **`src/pages/admin/AdminProductFormulasPage.tsx`**: Menambahkan listener keyboard `Escape` (dengan guard `!isSavingBullets` pada `AdminPricingPage`), atribut `role="dialog"`, `aria-modal="true"`, dan `aria-label` pada seluruh kotak modal, serta `aria-label="Tutup modal"` pada tombol tutup modal `AdminPricingPage`.
 
 ## [Unreleased] - 2026-11-10
 

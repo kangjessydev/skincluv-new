@@ -48,6 +48,18 @@ export default function AdminProductFormulasPage() {
     loadFormulas()
   }, [loadFormulas])
 
+  // Tutup modal detail formula via keyboard Escape (WCAG & Vercel Web Interface Guidelines)
+  useEffect(() => {
+    if (!selectedFormula) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedFormula(null)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [selectedFormula])
+
   const filtered = useMemo(() => {
     if (!searchQuery.trim()) return formulas
     const q = searchQuery.toLowerCase()
@@ -289,6 +301,9 @@ export default function AdminProductFormulasPage() {
         >
           <div
             className="cluv-modal-content"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Detail Formula Skincare & Cache"
             style={{ maxWidth: 760 }}
             onClick={(e) => e.stopPropagation()}
           >

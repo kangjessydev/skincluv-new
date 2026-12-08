@@ -94,6 +94,18 @@ export default function AdminPricingPage() {
     loadData()
   }, [loadData])
 
+  // Tutup modal poin keuntungan paket via keyboard Escape (WCAG & Vercel Web Interface Guidelines)
+  useEffect(() => {
+    if (!editingFeaturesTier) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isSavingBullets) {
+        setEditingFeaturesTier(null)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [editingFeaturesTier, isSavingBullets])
+
   async function handleTierUpdate(
     tier: Tier,
     updates: Partial<Tier>
@@ -590,6 +602,9 @@ export default function AdminPricingPage() {
         >
           <div
             className="cluv-modal-box is-md"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Poin Keuntungan: ${editingFeaturesTier.name}`}
             style={{ maxWidth: 580 }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -607,6 +622,7 @@ export default function AdminPricingPage() {
                 className="cluv-modal-close"
                 onClick={() => setEditingFeaturesTier(null)}
                 disabled={isSavingBullets}
+                aria-label="Tutup modal"
               >
                 <X size={18} />
               </button>

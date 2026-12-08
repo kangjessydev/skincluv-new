@@ -178,6 +178,18 @@ export default function AdminLogsPage() {
     loadLogs()
   }, [loadLogs])
 
+  // Tutup modal detail log via keyboard Escape (WCAG & Vercel Web Interface Guidelines)
+  useEffect(() => {
+    if (!selectedLog) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedLog(null)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [selectedLog])
+
   const filteredLogs = useMemo(() => {
     return logs.filter((log) => {
       // Hide background tasks from main table so 1 user action = strictly 1 row
@@ -550,6 +562,9 @@ export default function AdminLogsPage() {
         >
           <div
             className="cluv-modal-content alogs-modal-wide"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Detail Log Permintaan AI"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
