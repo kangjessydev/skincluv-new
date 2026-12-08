@@ -32,4 +32,4 @@ Ditemukan satu sisa panggilan database asinkron *fire-and-forget* tanpa proteksi
 - `npm run build && npm run lint` lulus 0 error.
 
 ## Disetujui user
-menunggu
+ya (ditindaklanjuti via Brief 021 — Opsi 1)

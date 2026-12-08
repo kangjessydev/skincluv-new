@@ -35,4 +35,4 @@ Audit verifikasi pasca-hardening (`2026-12-07`) menemukan tiga sisa celah fronte
 - Seluruh modal/drawer terkait dapat ditutup via `Escape`, dan `npm run build && npm run lint` lulus 0 error.
 
 ## Disetujui user
-menunggu
+ya (dipecah sesuai Phase-Gating ke Brief 022, 023, 024, 025, & 026 — Opsi 1)
