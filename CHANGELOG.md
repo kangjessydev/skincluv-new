@@ -13,6 +13,24 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
   - Memperbarui [`.agents/`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/.agents/.kruai-meta.json) via `npx kruai update --force --full --with-hooks` sehingga seluruh 13 peran spesialis aktif (menambah `role-security`, `role-tester`, `role-simplifier`, `role-research`) serta memasang standalone skill [`strict-qa-reviewer`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/.agents/skills/strict-qa-reviewer/SKILL.md).
   - Mempertahankan aset kustom Skincluv (`AGENTS.md`, `diskusikan`, `skincluv-frontend`, `role-mobile`, `.agents/rules/design.md`) dan mendaftarkan ulang `role-mobile` pada bagian *Custom Project Tools* di [`.agents/roster.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/.agents/roster.md).
   - Memasang [`.agents/hooks.json`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/.agents/hooks.json) dengan guard `kruai-destructive-command-guard` dan `kruai-readonly-trust-boundary` diaktifkan (`enabled: true`) untuk sesi audit.
+- **Audit & Hardening Database Fase 1 — Batch 1A & 1B (`Brief 028`)**:
+  - **`supabase/migrations/20240001000093_phase1_security_and_integrity_hardening.sql`**:
+    - Memperbaiki crash runtime `admin_adjust_user_coins` (`DB-01`: kolom aktual `coin_transactions` + cek eksistensi user) dan `track_profile_completion` (`DB-02`: membaca `skin_type` dari `skin_profiles`).
+    - Menambahkan policy RLS `DELETE` pemilik pada `user_clinical_memories` (`SEC-01`, UU PDP / Invarian 4) dan `ingredient_scans` (`DB-07`).
+    - Memperketat state transition (`UNPAID -> PAID`), NULL `user_id` guard (Invarian 20), dan kalkulasi prorata dinamis dari `subscription_tiers` pada `process_tripay_payment` (`SEC-02`), serta memperluas `CHECK` status `tripay_invoices` (`UNPAID|PAID|FAILED|REFUND|EXPIRED`).
+    - Memperbaiki kompatibilitas replay `chat_sessions` (`updated_at`, `last_activity`) dan membatasi RLS `chat_messages` terhadap kepemilikan `chat_sessions` (`DB-03`).
+    - Mencegah eskalasi `super_admin` di `admin_set_user_role` (`SEC-04`), mengamankan `deduct_quota` (`SET search_path`, owner/expiry check, blokir limit `0` pada `SEC-06`), menyelaraskan fail-closed consent di `get_face_scan_chat_context` (`SEC-07`), menambah `ON DELETE SET NULL` pada `tripay_invoices.settled_by` + audit log pada manual settlement (`DB-04`), menormalkan timezone misi ke WIB (`Asia/Jakarta`) & copy Invarian 19/23 pada `claim_mission`, `record_mission_progress`, `track_daily_login`, `get_user_dashboard_summary`, dan `skincluv_handbook` (`DB-06`, `DB-11`), serta menambah 11 indeks FK prioritas (`DB-10`).
+  - **Kontrak & Tipe TypeScript (`Batch 1B`)**:
+    - Membuat [`docs/contract/database-schema.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/contract/database-schema.md) sebagai sumber kebenaran tunggal skema database (43 tabel, 2 views, 34 non-trigger RPC).
+    - Menyelaraskan [`src/types/database.types.ts`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/src/types/database.types.ts) (menambah 6 tabel, 6 RPC, 8 kolom drift, `tripay_invoices.user_id` nullable, & `record_mission_progress` 4-argumen) serta [`src/types/database.ts`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/src/types/database.ts) (`AiProvider`, `FeatureSlug`, 7 interface terdampak, & 8 interface tabel/view baru).
+
+### Dihapus & Alasan
+- **`dashboard-asisten-perawatan-kulit.zip` (root repo):** Dihapus via `git rm` karena merupakan arsip mockup awal yang sudah usang dan melanggar aturan `.gitignore` (`*.zip`).
+- **`kerja hari ini/` (root repo):** Dipindahkan ke [`docs/archive/legacy-notes/`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/archive/legacy-notes) untuk merapikan root repositori tanpa menghilangkan catatan kerja historis.
+- **Trigger & Overload Redundan serta Policy RLS Berisiko (`Migration 093`):**
+  - Menghapus trigger duplikat pra-`090` (`prompt_versions_single_active`, `model_configs_single_active`, `enforce_single_active_prompt()`, `enforce_single_active_model()`) untuk mencegah eksekusi ganda `BEFORE INSERT/UPDATE`.
+  - Menghapus overload lama `record_mission_progress(uuid, text, integer)` (dari `023`) yang tidak lagi dipakai dan berpotensi membypass idempotency 4-argumen (`054`).
+  - Menghapus policy `ai_logs_update_feedback` (`ai_request_logs` — digantikan tabel `ai_feedback` & RPC `record_ai_feedback`), `market_corr_select` (`market_skin_product_correlations` — bypass guard `is_admin()`), `prompt_versions_select_all`, dan `model_configs_select_all` (diganti akses baca khusus `is_admin()` karena 0 halaman non-admin mengaksesnya).
 
 ## [Unreleased] - 2026-12-07
 

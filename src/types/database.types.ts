@@ -249,9 +249,11 @@ export type Database = {
           feature_id: string
           id: string
           input_summary: string | null
+          input_tokens: number | null
           latency_ms: number | null
           model_config_id: string
           output_summary: string | null
+          output_tokens: number | null
           prompt_version_id: string
           provider_id: string | null
           raw_output: Json
@@ -266,9 +268,11 @@ export type Database = {
           feature_id: string
           id?: string
           input_summary?: string | null
+          input_tokens?: number | null
           latency_ms?: number | null
           model_config_id: string
           output_summary?: string | null
+          output_tokens?: number | null
           prompt_version_id: string
           provider_id?: string | null
           raw_output?: Json
@@ -283,9 +287,11 @@ export type Database = {
           feature_id?: string
           id?: string
           input_summary?: string | null
+          input_tokens?: number | null
           latency_ms?: number | null
           model_config_id?: string
           output_summary?: string | null
+          output_tokens?: number | null
           prompt_version_id?: string
           provider_id?: string | null
           raw_output?: Json
@@ -956,8 +962,9 @@ export type Database = {
       provider_deposits: {
         Row: {
           amount_paid_idr: number
-          credited_amount_usd: number
-          credited_tokens: number
+          amount_paid_usd: number | null
+          credited_amount_usd: number | null
+          credited_tokens: number | null
           effective_rate_idr: number | null
           id: string
           invoice_number: string | null
@@ -970,8 +977,9 @@ export type Database = {
         }
         Insert: {
           amount_paid_idr: number
-          credited_amount_usd?: number
-          credited_tokens?: number
+          amount_paid_usd?: number | null
+          credited_amount_usd?: number | null
+          credited_tokens?: number | null
           effective_rate_idr?: number | null
           id?: string
           invoice_number?: string | null
@@ -984,8 +992,9 @@ export type Database = {
         }
         Update: {
           amount_paid_idr?: number
-          credited_amount_usd?: number
-          credited_tokens?: number
+          amount_paid_usd?: number | null
+          credited_amount_usd?: number | null
+          credited_tokens?: number | null
           effective_rate_idr?: number | null
           id?: string
           invoice_number?: string | null
@@ -1176,10 +1185,15 @@ export type Database = {
           id: string
           inci_name: string | null
           incompatible_with: string[] | null
+          is_banned_substance: boolean | null
+          is_drug_only: boolean | null
           is_verified: boolean | null
           occurrence_count: number | null
+          photosensitizing: boolean | null
+          pregnancy_safe: boolean | null
           safety_rating: string | null
           updated_at: string
+          usage_time: string | null
         }
         Insert: {
           aliases?: string[] | null
@@ -1192,10 +1206,15 @@ export type Database = {
           id?: string
           inci_name?: string | null
           incompatible_with?: string[] | null
+          is_banned_substance?: boolean | null
+          is_drug_only?: boolean | null
           is_verified?: boolean | null
           occurrence_count?: number | null
+          photosensitizing?: boolean | null
+          pregnancy_safe?: boolean | null
           safety_rating?: string | null
           updated_at?: string
+          usage_time?: string | null
         }
         Update: {
           aliases?: string[] | null
@@ -1208,10 +1227,15 @@ export type Database = {
           id?: string
           inci_name?: string | null
           incompatible_with?: string[] | null
+          is_banned_substance?: boolean | null
+          is_drug_only?: boolean | null
           is_verified?: boolean | null
           occurrence_count?: number | null
+          photosensitizing?: boolean | null
+          pregnancy_safe?: boolean | null
           safety_rating?: string | null
           updated_at?: string
+          usage_time?: string | null
         }
         Relationships: []
       }
@@ -1408,7 +1432,7 @@ export type Database = {
           status: string
           total_amount_idr: number | null
           updated_at: string
-          user_id: string
+          user_id: string | null
         }
         Insert: {
           admin_notes?: string | null
@@ -1428,7 +1452,7 @@ export type Database = {
           status?: string
           total_amount_idr?: number | null
           updated_at?: string
-          user_id: string
+          user_id?: string | null
         }
         Update: {
           admin_notes?: string | null
@@ -1448,7 +1472,7 @@ export type Database = {
           status?: string
           total_amount_idr?: number | null
           updated_at?: string
-          user_id?: string
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -1653,6 +1677,227 @@ export type Database = {
         }
         Relationships: []
       }
+      chat_session_summaries: {
+        Row: {
+          created_at: string
+          id: string
+          message_count_at_summary: number
+          session_id: string
+          summary_text: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message_count_at_summary?: number
+          session_id: string
+          summary_text: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message_count_at_summary?: number
+          session_id?: string
+          summary_text?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_session_summaries_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: true
+            referencedRelation: "chat_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clinical_condition_rules: {
+        Row: {
+          clinical_rationale: string
+          condition_flag: string
+          created_at: string
+          id: string
+          ingredient_category: string
+          is_active: boolean
+          risk_title: string
+          safe_alternative: string | null
+          severity: string
+          source_ref: string | null
+          updated_at: string
+        }
+        Insert: {
+          clinical_rationale: string
+          condition_flag: string
+          created_at?: string
+          id?: string
+          ingredient_category: string
+          is_active?: boolean
+          risk_title: string
+          safe_alternative?: string | null
+          severity: string
+          source_ref?: string | null
+          updated_at?: string
+        }
+        Update: {
+          clinical_rationale?: string
+          condition_flag?: string
+          created_at?: string
+          id?: string
+          ingredient_category?: string
+          is_active?: boolean
+          risk_title?: string
+          safe_alternative?: string | null
+          severity?: string
+          source_ref?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      ingredient_interactions: {
+        Row: {
+          bpom_warning: string | null
+          clinical_action: string
+          created_at: string
+          id: string
+          ingredient_a: string
+          ingredient_b: string
+          is_verified: boolean
+          risk_description: string
+          risk_title: string
+          severity: string
+          updated_at: string
+        }
+        Insert: {
+          bpom_warning?: string | null
+          clinical_action: string
+          created_at?: string
+          id?: string
+          ingredient_a: string
+          ingredient_b: string
+          is_verified?: boolean
+          risk_description: string
+          risk_title: string
+          severity: string
+          updated_at?: string
+        }
+        Update: {
+          bpom_warning?: string | null
+          clinical_action?: string
+          created_at?: string
+          id?: string
+          ingredient_a?: string
+          ingredient_b?: string
+          is_verified?: boolean
+          risk_description?: string
+          risk_title?: string
+          severity?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      market_skin_product_correlations: {
+        Row: {
+          associated_ingredients: string[] | null
+          brand: string | null
+          category: string | null
+          id: string
+          last_occurred_at: string
+          occurrence_count: number
+          product_name: string
+          skin_concern: string
+          skin_type: string | null
+          source_feature: string
+        }
+        Insert: {
+          associated_ingredients?: string[] | null
+          brand?: string | null
+          category?: string | null
+          id?: string
+          last_occurred_at?: string
+          occurrence_count?: number
+          product_name: string
+          skin_concern: string
+          skin_type?: string | null
+          source_feature: string
+        }
+        Update: {
+          associated_ingredients?: string[] | null
+          brand?: string | null
+          category?: string | null
+          id?: string
+          last_occurred_at?: string
+          occurrence_count?: number
+          product_name?: string
+          skin_concern?: string
+          skin_type?: string | null
+          source_feature?: string
+        }
+        Relationships: []
+      }
+      mission_progress_events: {
+        Row: {
+          action: string
+          created_at: string | null
+          id: string
+          reference_id: string | null
+          user_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string | null
+          id?: string
+          reference_id?: string | null
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string | null
+          id?: string
+          reference_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      search_providers: {
+        Row: {
+          api_key_secret: string
+          base_url: string
+          created_at: string
+          display_name: string
+          id: string
+          is_active: boolean
+          name: string
+          priority: number
+          updated_at: string
+        }
+        Insert: {
+          api_key_secret: string
+          base_url: string
+          created_at?: string
+          display_name: string
+          id?: string
+          is_active?: boolean
+          name: string
+          priority?: number
+          updated_at?: string
+        }
+        Update: {
+          api_key_secret?: string
+          base_url?: string
+          created_at?: string
+          display_name?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          priority?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       active_subscriptions: {
@@ -1825,8 +2070,13 @@ export type Database = {
         Returns: undefined
       }
       record_mission_progress: {
-        Args: { p_action: string; p_count?: number; p_user_id: string }
-        Returns: undefined
+        Args: {
+          p_action: string
+          p_count?: number
+          p_reference_id?: string | null
+          p_user_id: string
+        }
+        Returns: Json
       }
       rollback_deduction: {
         Args: {
@@ -1875,6 +2125,45 @@ export type Database = {
         Args: {
           p_log_id: string
           p_feedback: number
+        }
+        Returns: boolean
+      }
+      admin_manual_settle_invoice: {
+        Args: {
+          p_merchant_ref: string
+          p_notes: string
+        }
+        Returns: Json
+      }
+      admin_manual_create_and_settle_pass: {
+        Args: {
+          p_user_id: string
+          p_plan: string
+          p_notes: string
+        }
+        Returns: Json
+      }
+      cs_get_customer_summary: {
+        Args: {
+          p_target_user_id: string
+        }
+        Returns: Json
+      }
+      get_chatbot_scans_by_period: {
+        Args: {
+          p_start_date: string
+          p_end_date: string
+          p_tz_offset_minutes?: number
+        }
+        Returns: Json
+      }
+      get_my_roles: {
+        Args: never
+        Returns: string[]
+      }
+      has_role: {
+        Args: {
+          p_role: string
         }
         Returns: boolean
       }
