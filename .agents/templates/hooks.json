@@ -14,6 +14,51 @@
       }
     ]
   },
+  "kruai-readonly-trust-boundary": {
+    "enabled": false,
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const fs=require('fs');let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{const j=JSON.parse(d);const p=((j.toolCall&&j.toolCall.args&&j.toolCall.args.Path)||'').split(String.fromCharCode(92)).join('/');if(/(^|\\/)\\.agents\\/(\\.readonly-session|\\.diff-allowlist|hooks\\.json)$/.test(p)){console.log(JSON.stringify({decision:'deny',reason:'Anti-Self-Tampering: agen dilarang mengubah file gembok atau konfigurasi hook '+p}));return;}const active=process.env.KRUAI_READONLY_ROLE==='1'||fs.existsSync('.agents/.readonly-session');if(!active){console.log(JSON.stringify({decision:'allow'}));return;}const allowed=/(^|\\/)(docs\\/(reports|handoff)\\/|CHANGELOG\\.md$|docs\\/decisions\\.md$)/.test(p);console.log(JSON.stringify(allowed?{decision:'allow'}:{decision:'deny',reason:'Mode Read-Only aktif: peran auditor/asisten dilarang menulis kode ke '+p}));}catch{console.log(JSON.stringify({decision:'allow'}));}});\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "kruai-hard-batch-cap": {
+    "enabled": false,
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const cp=require('child_process');let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{const j=JSON.parse(d);const p=((j.toolCall&&j.toolCall.args&&j.toolCall.args.Path)||'').split(String.fromCharCode(92)).join('/');const isDoc=/(^|\\/)(docs\\/|\\.agents\\/|CHANGELOG\\.md$|README(\\.id)?\\.md$)/.test(p);if(isDoc){console.log(JSON.stringify({decision:'allow'}));return;}const changed=cp.execSync('git diff --name-only',{encoding:'utf8'}).split(/\\r?\\n/).map(s=>s.trim()).filter(f=>f&&!/(^|\\/)(docs\\/|\\.agents\\/|CHANGELOG\\.md$|README(\\.id)?\\.md$)/.test(f));const already=changed.some(f=>p===f||p.endsWith('/'+f));if(changed.length>=3&&!already){console.log(JSON.stringify({decision:'force_ask',reason:'Hard Batch Cap (>=3 file kode berubah): verifikasi build/tes dulu sebelum mengedit '+p}));return;}console.log(JSON.stringify({decision:'allow'}));}catch{console.log(JSON.stringify({decision:'allow'}));}});\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "kruai-diff-allowlist-check": {
+    "enabled": false,
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const fs=require('fs'),cp=require('child_process');let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{const j=JSON.parse(d);const cmd=(j.toolCall&&j.toolCall.args&&j.toolCall.args.CommandLine)||'';if(!/git\\s+(commit|push)\\b/i.test(cmd)||!fs.existsSync('.agents/.diff-allowlist')){console.log(JSON.stringify({decision:'allow'}));return;}const allow=new Set(fs.readFileSync('.agents/.diff-allowlist','utf8').split(/\\r?\\n/).map(s=>s.trim()).filter(s=>s&&!s.startsWith('#')));const changed=cp.execSync('git diff --name-only',{encoding:'utf8'}).split(/\\r?\\n/).map(s=>s.trim()).filter(Boolean);const extra=changed.filter(f=>!allow.has(f));console.log(JSON.stringify(extra.length?{decision:'force_ask',reason:'File di luar .agents/.diff-allowlist terdeteksi: '+extra.join(', ')}:{decision:'allow'}));}catch{console.log(JSON.stringify({decision:'allow'}));}});\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
   "kruai-post-edit-lint": {
     "enabled": false,
     "PostToolUse": [

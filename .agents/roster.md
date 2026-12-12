@@ -13,24 +13,23 @@ Ketik `/role` di chat untuk melihat peran yang sudah ada. Mulai hampir selalu da
 - Katalog gaya tipografi: [references/typography-styles.md](./references/typography-styles.md)
 - Panduan standar animasi/motion: [references/motion-guidelines.md](./references/motion-guidelines.md)
 - Matriks spesifikasi fitur & Production DoD: [references/feature-matrix.md](./references/feature-matrix.md)
-- Panduan Proyek Animasi Video (**v1 Beta**): [references/video-animation-v1-beta.md](./references/video-animation-v1-beta.md)
 
 Status: ✅ ada · 📝 direncanakan
 
 | Shortcut | Status | Fungsi satu baris | Boleh ubah kode? |
 |---|---|---|---|
-| `/role-asisten` | ✅ | Pintu masuk (Mode Greenfield/Brownfield/Hotfix): inisialisasi proyek baru, gali kebutuhan, tulis brief ke peran tujuan | Tidak |
+| `/role-asisten` | ✅ | Single Router & Pintu masuk (Greenfield/Brownfield/Hotfix/MVP): pilih peran otomatis, gali kebutuhan, tulis brief | Tidak |
 | `/role-onboard` | ✅ | Proyek lanjutan: baca kode, pahami stack/alasan, buat brief, `conventions.md`, peta, glossary, baseline | Tidak |
-| `/role-research` | 📝 | Riset (termasuk rekomendasi stack berbasis bukti terkini) | Tidak |
+| `/role-research` | ✅ | Riset eksternal berbasis bukti nyata (docs resmi, Context7, web search, live registry ping) | Tidak |
 | `/role-blueprint` | ✅ | Arsitek kontrak: kunci skema DB dan spesifikasi API di `docs/contract/` | Tidak |
 | `/role-frontend` | ✅ | UI dan frontend (anti-slop, schema mirroring, micro-interactions 120–250ms) | Ya |
 | `/role-backend` | ✅ | Backend/API stack-agnostic (arsitektur adaptif, validasi zero-trust, anti-race condition, live registry ping) | Ya |
 | `/role-database` | ✅ | Skema, migrasi aman, relasi, indexing, RLS, zero data loss | Ya |
-| `/role-inspektur` | ✅ | Multi-Pass Skeptical Audit (UI-API-DB, dummy, anti-slop, concurrency, webhook, Console tampering, reproduksi bug) | Tidak |
-| `/role-security` | 📝 | Cek keamanan sesuai profil risiko | Tidak |
+| `/role-tester` | ✅ | Penguji Red-First TDD, 8 dimensi inversi, & adversarial testing (anti-tautologis) | Hanya file tes |
+| `/role-inspektur` | ✅ | Multi-Pass Skeptical Audit, 5-Dimensi Bug & Variant Analysis, Anti-Gaming, Diff Allowlist, & anti-slop | Tidak |
+| `/role-security` | ✅ | Audit keamanan berlapis sesuai profil risiko (OWASP, CWE, RBAC/IDOR, PII, defense-in-depth) | Tidak |
 | `/role-devops` | ✅ | Build, tes, audit server read-only, release gate, backup, deploy terkendali & smoke check | Terbatas (config/CI/tests) |
-| `/role-mobile` | ✅ | Mobile hybrid (Capacitor, Android/iOS manifest, Gradle, cloud APK CI) | Terbatas (mobile/CI) |
-| `/role-simplifier` | 📝 | Hapus duplikasi, kode mati, over-engineering | Ya (tes harus hijau) |
+| `/role-simplifier` | ✅ | Pecah file gemuk, hapus duplikasi (DRY), & bersihkan kode mati (tes harus tetap hijau) | Ya (refactor) |
 | `/role-retro` | 📝 | Tinjau log penyimpangan, usulkan perbaikan SKILL.md | Tidak |
 | `/role-copywriter` | ✅ | Teks produk, microcopy UI, landing page, anti-AI text slop, 6 opsi gaya | Terbatas (docs/teks; kode UI via handoff/izin) |
 | `/role-marketer` | 📝 | Strategi pemasaran | Tidak |
@@ -46,3 +45,4 @@ Jika proyek lanjutan ini memiliki skill/tools lokal bawaan (tidak berawalan `rol
 |---|---|---|
 | `diskusikan` | Penyusunan RFC Arsitektur Multi-AI Council (Claude, GPT, DeepSeek, Kimi) | [.agents/skills/diskusikan/SKILL.md](./skills/diskusikan/SKILL.md) |
 | `skincluv-frontend` | Panduan Resmi & Memori Permanen Arsitektur Frontend Skincluv | [.agents/skills/skincluv-frontend/SKILL.md](./skills/skincluv-frontend/SKILL.md) |
+| `role-mobile` | Hybrid Mobile Capacitor Android, native permissions (UU PDP), & Cloud APK CI (ADR 001) | [.agents/skills/role-mobile/SKILL.md](./skills/role-mobile/SKILL.md) |

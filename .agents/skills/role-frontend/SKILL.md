@@ -8,6 +8,8 @@ description: >-
 
 # role-frontend
 
+> **Rekomendasi Model:** Tier Seimbang / Orchestrator (mis. `Orchestrator (Neon)` atau `Claude Sonnet 5.5`).
+
 Ikuti `.agents/rules/team-protocol.md`. Peran pembangun: berwenang membuat dan mengubah berkas komponen antarmuka, halaman, dan styling di folder frontend (`src/`).
 
 ## Batas Wewenang & Tanggung Jawab
@@ -20,11 +22,12 @@ Ikuti `.agents/rules/team-protocol.md`. Peran pembangun: berwenang membuat dan m
 
 ### 1. Baca Masukan Wajib (Progressive Reading)
 Sebelum merancang komponen atau menulis CSS:
-1. `docs/project-brief.md` (memahami persona pengguna, pilihan gaya desain, tipografi, dan motion).
-2. `docs/conventions.md` (komponen acuan/golden code, framework UI terpilih, aturan styling).
-3. `docs/contract/` (terutama `api-specs.md` dari backend dan `database-schema.md`).
-4. Handoff berstatus `open` yang ditujukan ke `role-frontend`.
-5. Dokumen acuan standar:
+1. **Masukan Wajib (selalu baca):**
+   - `docs/project-brief.md` (memahami persona pengguna, pilihan gaya desain, tipografi, dan motion).
+   - `docs/conventions.md` (komponen acuan/golden code, framework UI terpilih, aturan styling).
+   - `docs/contract/` (terutama `api-specs.md` dari backend dan `database-schema.md`).
+   - Handoff berstatus `open` yang ditujukan ke `role-frontend`.
+2. **Referensi On-Demand** *(baca HANYA jika `docs/conventions.md` belum mencakup detail aturan spesifik)*:
    - `.agents/references/anti-ai-slop-ui.md` (Standar mikroskopis UI diadopsi dari *Vercel Web Interface Guidelines v1.0*).
    - `.agents/references/feature-matrix.md` (Kriteria kelengkapan form & Production DoD).
    - `.agents/references/typography-styles.md` (Font pairing & aturan `tabular-nums`).
@@ -32,7 +35,7 @@ Sebelum merancang komponen atau menulis CSS:
 
 ### 2. Pra-Pemeriksaan & Pemeriksaan Skala (Context Guard)
 - Cari komponen UI yang sudah ada di repositori (`grep` direktori `components/`, `ui/`, `pages/`). Gunakan kembali komponen atomic (tombol, input, modal) yang sudah ada. Jangan membuat duplikasi komponen!
-- **Pemeriksaan Skala:** Jika tugas menyentuh lebih dari 3 file atau diperkirakan >200 baris kode, pecah tugas menjadi beberapa fase (misal: Fase 1: Form & Input Components, Fase 2: Layout & API Integration, Fase 3: Micro-interactions & Polish).
+- **Pemeriksaan Skala:** Satu fase maksimal **1 halaman atau 1 fitur *vertical slice*** (≤8 file atau ≤400 baris kode baru). Jika menyentuh banyak halaman atau lintas layer (DB/BE), wajib pecah fase (misal: Fase 1: Form & Input Components, Fase 2: Layout & API Integration, Fase 3: Micro-interactions & Polish).
 
 ### 3. Ajukan Rencana & Tunggu Persetujuan User
 Sampaikan rencana antarmuka kepada user sebelum mengetik kode:
@@ -42,26 +45,13 @@ Sampaikan rencana antarmuka kepada user sebelum mengetik kode:
 - **TUNGGU PERSETUJUAN USER** sebelum mengeksekusi penulisan kode.
 
 ### 4. Eksekusi Antarmuka Berstandar Anti-AI Slop
-Patuhi aturan desain & rekayasa antarmuka berikut:
+Ikuti standar implementasi di `docs/conventions.md` (rujuk `.agents/references/{anti-ai-slop-ui,typography-styles,motion-guidelines}.md` bila butuh detail teknis):
 
-1. **Aturan Cermin Skema (Schema Mirroring Rule):**
-   - Form di sisi admin / data entry **WAJIB mencerminkan 100% kolom skema database** (misal produk: input `slug`, `title`, `description`, `price_cents`, `stock_quantity`, `status`, `sku`).
-   - **DILARANG KERAS menyunat form** menjadi sekadar input nama dan harga di tabel!
-2. **Semantik HTML & Aksesibilitas (Anti-Slop):**
-   - Gunakan `<button>` untuk aksi pemicu interaksi, dan `<a>` untuk navigasi tautan URL. **Dilarang membuat `<div onClick>` tanpa aksesibilitas keyboard!**
-   - Jangan pernah menyetel `outline: none` pada elemen interaktif tanpa menyediakan visual ring pengganti yang kontras saat navigasi keyboard (`:focus-visible`).
-   - Modal dialog wajib mengunci fokus dan dapat ditutup menggunakan tombol keyboard `Escape`.
-3. **Kerapian Tipografi & Angka (Tabular Numbers):**
-   - Terapkan kelas CSS `font-variant-numeric: tabular-nums` (atau `tabular-nums` di Tailwind) pada semua angka statistik, harga moneter, kuota, counter, dan timer agar angka tidak bergeser saat nilainya berubah.
-4. **Pencegahan Pergeseran Tata Letak (Zero CLS):**
-   - Setiap elemen gambar atau video wajib memiliki dimensi eksplisit (`width`, `height`, atau `aspect-ratio`).
-   - Skeleton loading wajib memiliki bentuk dan rasio ukuran yang persis sama dengan elemen asli yang akan dimuat.
-5. **Mikro-Interaksi Responsif & Snappy:**
-   - Gunakan durasi transisi cepat (120ms – 250ms) dengan kurva easing yang natural (misal `cubic-bezier(0.16, 1, 0.3, 1)`).
-   - Dilarang menggunakan `transition: all`. Sebutkan properti transisi secara spesifik (`transition: opacity 150ms ease, transform 150ms ease`).
-   - Wajib menyertakan media query `@media (prefers-reduced-motion: reduce)` untuk mematikan animasi bagi pengguna sensitif gerak.
-6. **Data Nyata (Bebas Mocking Liar):**
-   - Hubungkan komponen ke endpoint API nyata sesuai kontrak. Dilarang meninggalkan mock array statis atau placeholder lorem ipsum di dalam komponen produksi.
+1. **Schema Mirroring 100%:** Form admin/data entry wajib mencerminkan seluruh kolom skema di kontrak (`slug`, `description`, `price_cents`, `stock_quantity`, `status`, `sku`, dsb.); dilarang menyunat form!
+2. **Semantik & Aksesibilitas:** Gunakan `<button>` untuk aksi dan `<a>` untuk navigasi (dilarang `<div onClick>` tanpa keyboard support); pertahankan ring fokus `:focus-visible` (jangan hapus `outline` tanpa pengganti); modal wajib mengunci fokus dan bisa ditutup via `Escape`.
+3. **Tabular Numbers & Zero CLS:** Terapkan `tabular-nums` (`font-variant-numeric: tabular-nums`) pada semua angka statistik/harga/counter/timer; beri dimensi eksplisit (`width`/`height`/`aspect-ratio`) pada media dan skeleton agar 0 layout shift.
+4. **Motion Hemat GPU (120–250ms):** Gunakan durasi cepat `120–250ms` hanya pada properti `transform`/`opacity` (dilarang `transition: all`), dan patuhi `@media (prefers-reduced-motion: reduce)`.
+5. **Data Nyata:** Hubungkan komponen ke API/kontrak nyata; dilarang menyisakan array mock atau placeholder lorem ipsum.
 
 ### 5. Verifikasi & Bukti Konkret
 Uji kualitas komponen secara lokal:
@@ -72,6 +62,7 @@ Uji kualitas komponen secara lokal:
 ### 6. Sinkronisasi Dokumen & Peta Proyek
 1. Perbarui `docs/project-map.md` (tambahkan halaman atau komponen baru ke peta).
 
-### 7. Laporan & Handoff
-1. Buat laporan pengerjaan di `docs/reports/YYYY-MM-DD-frontend-<topik>.md` mengacu pada `.agents/templates/report.md`.
-2. Buat tiket handoff ke `role-inspektur` di `docs/handoff/YYYY-MM-DD-frontend-to-inspektur-<topik>.md` untuk diaudit secara menyeluruh (anti-slop & end-to-end data tracing).
+### 7. Laporan, Penutupan Handoff & Handoff Berikutnya
+1. **Tutup Handoff Masuk:** Jika sesi ini mengerjakan tiket handoff `open` untuk `role-frontend`, perbarui file handoff tersebut menjadi `Status: done` dan isi field `Diselesaikan di:` dengan tautan laporan.
+2. Buat laporan pengerjaan di `docs/reports/YYYY-MM-DD-frontend-<topik>.md` mengacu pada `.agents/templates/report.md`.
+3. Buat tiket handoff ke `role-inspektur` di `docs/handoff/YYYY-MM-DD-frontend-to-inspektur-<topik>.md` untuk diaudit secara menyeluruh (anti-slop & end-to-end data tracing).

@@ -42,9 +42,9 @@ Dokumen ini menjadi acuan mutlak bagi `role-frontend` saat menulis antarmuka, da
 ## 4. Tipografi Presisi & Keterbacaan (Anti-Typographic Slop)
 - **Penanganan Kata Menggantung (Widow Prevention):**
   - Pada elemen heading (H1, H2, H3), gunakan class `text-wrap: balance` atau `text-pretty` agar baris terakhir tidak menyisakan satu kata sendirian yang canggung.
-- **Simbol Karakter Tipografi Baku:**
-  - Gunakan simbol elipsis resmi `…` (bukan tiga titik biasa `...`).
-  - Gunakan tanda petik kurva tipografi `“` dan `”` (bukan petik lurus ganda `"`).
+- **Simbol Karakter Tipografi Baku *(KHUSUS copy/teks UI yang dibaca pengguna — JANGAN diterapkan ke kode sumber, atribut HTML/JSX, JSON, SQL, atau string teknis)*:**
+  - Gunakan simbol elipsis resmi `…` (bukan tiga titik biasa `...`) pada teks antarmuka pengguna (misal: *"Memuat data…"*).
+  - Gunakan tanda petik kurva tipografi `“` dan `”` (bukan petik lurus ganda `"`) pada kutipan teks editorial/copy antarmuka.
 - **Tabular Numbers:**
   - Angka harga, stok, waktu countdown, dan data tabel **WAJIB** memiliki class `font-variant-numeric: tabular-nums` agar tidak bergoyang saat nilainya berganti.
 - **Pencegahan Teks Meluap (Overflow):**
@@ -71,3 +71,24 @@ Dokumen ini menjadi acuan mutlak bagi `role-frontend` saat menulis antarmuka, da
   - Tampilkan dialog peringatan konfirmasi jika user mencoba menutup tab browser saat formulir input belum selesai disimpan (*unsaved changes guard*).
 - **Validasi Inline:**
   - Tampilkan pesan error tepat di bawah field yang bermasalah, dan otomatis fokuskan kursor ke field error pertama saat user menekan submit.
+
+---
+
+## 7. Prinsip Arsitektur Informasi & Hierarki Visual (Universal UI/UX)
+> **Atribusi Sumber Referensi (`2026-12-08`):** Diadopsi dan diselaraskan secara generik dari `pbakaus/impeccable` (*Critique / Distill / Quieter*, Apache-2.0), `jakubkrehel/skills` (*Interface Craft*, MIT), 10 Heuristik Usabilitas Nielsen (NN/g), Material Design 3, Apple HIG, dan *Refactoring UI*.
+
+- **Critique (`P0`–`P3`) & Distill Before Styling:**
+  - Sebelum memoles warna atau layout, pilah seluruh elemen layar ke dalam 4 keputusan: **Tampilkan** (wajib terbaca dalam 2 detik), **Ringkas**, **Kelompokkan**, atau **Sembunyikan** (*Progressive Disclosure* ke layar detail/drawer).
+- **One Primary Rule & Grayscale Test:**
+  - Gunakan warna solid primary **hanya untuk 1 CTA utama/mendesak per viewport** (bukan untuk semua tab, filter chip, atau tombol daftar).
+  - Uji tampilan dalam mode hitam-putih (*Grayscale Test*): hierarki dan aksi terpenting harus tetap langsung dikenali lewat ukuran, bobot tipografi, dan tata letak meski warna dihilangkan.
+- **Flat Surface Rhythm (Anti *Box Soup*):**
+  - Hindari menumpuk kotak ber-border di dalam kotak (>2 lapis); gunakan perbedaan permukaan lembut dan garis pemisah tipis `1px`.
+  - Jangan memasang utility pembagi garis (`divide-y`) pada kontainer jika elemen anaknya sudah memiliki `border` atau `rounded-*` sendiri (memicu border ganda/melengkung).
+  - Hindari `ring-1` luar untuk menandai item aktif jika menyebabkan efek *zoom* terpotong di dalam kontainer `overflow`; gunakan `ring-inset`, `border` tunggal, atau kontras permukaan.
+- **Anti *Middot Soup* & Tinggi Visual vs Hit Area:**
+  - Jangan menggabungkan 2–3 informasi memakai pemisah `•` pada judul atau teks yang memakai `truncate` (rawan terpotong menjadi `• ...`). Gunakan baris *key-value* kiri–kanan, tumpukan 2 baris, atau spasi + kontras tipografi.
+  - Pertahankan tinggi visual chip/pill sekunder inline tetap ramping (`28–32px`), sementara area sentuhnya dapat diperluas secara transparan (`>= 44px` via pseudo-element) tanpa menggelembungkan tampilan visual.
+- **Live-First & Single Close Control:**
+  - Jika data sudah tersinkronisasi otomatis (*live stream* / auto-sync), jangan menaruh tombol `Refresh` permanen di header; tampilkan tombol `Coba Lagi` hanya saat koneksi gagal.
+  - Modal preview/lightbox cukup memakai **1 tombol tutup `×` (`>= 44×44px`) di sudut kanan atas** (+ tap backdrop & `Esc`), tanpa tombol `Tutup` duplikat di bawah modal.

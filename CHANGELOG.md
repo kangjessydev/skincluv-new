@@ -6,6 +6,14 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
 ---
 
+## [Unreleased] - 2026-12-12
+
+### Ditambahkan & Diperbaiki
+- **Pembaruan Sistem Tim Peran KruAI (`v0.2.1` → `v0.3.0`)**:
+  - Memperbarui [`.agents/`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/.agents/.kruai-meta.json) via `npx kruai update --force --full --with-hooks` sehingga seluruh 13 peran spesialis aktif (menambah `role-security`, `role-tester`, `role-simplifier`, `role-research`) serta memasang standalone skill [`strict-qa-reviewer`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/.agents/skills/strict-qa-reviewer/SKILL.md).
+  - Mempertahankan aset kustom Skincluv (`AGENTS.md`, `diskusikan`, `skincluv-frontend`, `role-mobile`, `.agents/rules/design.md`) dan mendaftarkan ulang `role-mobile` pada bagian *Custom Project Tools* di [`.agents/roster.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/.agents/roster.md).
+  - Memasang [`.agents/hooks.json`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/.agents/hooks.json) dengan guard `kruai-destructive-command-guard` dan `kruai-readonly-trust-boundary` diaktifkan (`enabled: true`) untuk sesi audit.
+
 ## [Unreleased] - 2026-12-07
 
 ### Ditambahkan & Diperbaiki

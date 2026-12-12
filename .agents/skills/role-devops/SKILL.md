@@ -8,6 +8,8 @@ description: >-
 
 # role-devops
 
+> **Rekomendasi Model:** Tier Seimbang / Orchestrator (mis. `Orchestrator (Neon)` atau `Claude Sonnet 5.5`).
+
 Ikuti `.agents/rules/team-protocol.md` (terutama Keamanan Agent, Bukti, CHANGELOG Discipline, dan Phase-Gating).
 Tujuan: memastikan kualitas build/tes lokal, kesiapan lingkungan server, backup, deploy, dan verifikasi pasca-rilis berjalan aman, terukur, bebas kebocoran rahasia, serta dapat di-rollback tanpa kehilangan data (*zero data loss*).
 
