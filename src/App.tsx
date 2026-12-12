@@ -36,8 +36,9 @@ const ProfileBillingPage = lazy(() => import('@/pages/profile/ProfileBillingPage
 const PrivacyCenterPage = lazy(() => import('@/pages/app/PrivacyCenterPage'))
 const NotificationsPage = lazy(() => import('@/pages/app/NotificationsPage'))
 
+import AdminRoute from '@/components/admin/AdminRoute'
+
 // Lazy load admin portal & routes
-const AdminRoute = lazy(() => import('@/components/admin/AdminRoute'))
 const AdminLayout = lazy(() => import('@/components/admin/AdminLayout'))
 const AdminDashboardPage = lazy(() => import('@/pages/admin/AdminDashboardPage'))
 const AdminPromptsPage = lazy(() => import('@/pages/admin/AdminPromptsPage'))
@@ -112,8 +113,17 @@ export default function App() {
         </Route>
 
         {/* Cluv Framework Living Design System Documentation Portal */}
-        <Route path="/design-system" element={<DesignSystemPage />} />
-        <Route path="/docs" element={<Navigate to="/design-system" replace />} />
+        {import.meta.env.DEV ? (
+          <>
+            <Route path="/design-system" element={<DesignSystemPage />} />
+            <Route path="/docs" element={<Navigate to="/design-system" replace />} />
+          </>
+        ) : (
+          <Route element={<AdminRoute roleGroup="config" unauthorizedRedirectTo="/dashboard" />}>
+            <Route path="/design-system" element={<DesignSystemPage />} />
+            <Route path="/docs" element={<Navigate to="/design-system" replace />} />
+          </Route>
+        )}
 
         {/* Protected app routes */}
         <Route element={user ? <AppLayout /> : <Navigate to="/login" replace />}>
@@ -150,34 +160,45 @@ export default function App() {
 
           <Route element={<AdminLayout />}>
             <Route path="/admin" element={<AdminDashboardPage />} />
+
             {/* Bisnis & Transaksi */}
-            <Route path="/admin/market-intelligence" element={<AdminMarketIntelligencePage />} />
-            <Route path="/admin/transactions" element={<AdminTransactionsPage />} />
-            <Route path="/admin/financials" element={<AdminFinancialsPage />} />
-            <Route path="/admin/pricing" element={<AdminPricingPage />} />
+            <Route element={<AdminRoute roleGroup="business" unauthorizedRedirectTo="/admin" />}>
+              <Route path="/admin/market-intelligence" element={<AdminMarketIntelligencePage />} />
+              <Route path="/admin/transactions" element={<AdminTransactionsPage />} />
+              <Route path="/admin/financials" element={<AdminFinancialsPage />} />
+              <Route path="/admin/pricing" element={<AdminPricingPage />} />
+            </Route>
 
             {/* Pengguna & CRM */}
-            <Route path="/admin/users" element={<AdminUsersPage />} />
+            <Route element={<AdminRoute roleGroup="users" unauthorizedRedirectTo="/admin" />}>
+              <Route path="/admin/users" element={<AdminUsersPage />} />
+            </Route>
 
             {/* Konfigurasi Sistem */}
-            <Route path="/admin/prompts" element={<AdminPromptsPage />} />
-            <Route path="/admin/models" element={<AdminModelsPage />} />
-            <Route path="/admin/missions" element={<AdminMissionsPage />} />
-            <Route path="/admin/products" element={<AdminProductsPage />} />
+            <Route element={<AdminRoute roleGroup="config" unauthorizedRedirectTo="/admin" />}>
+              <Route path="/admin/prompts" element={<AdminPromptsPage />} />
+              <Route path="/admin/models" element={<AdminModelsPage />} />
+              <Route path="/admin/missions" element={<AdminMissionsPage />} />
+              <Route path="/admin/products" element={<AdminProductsPage />} />
+              <Route path="/admin/training/datasets" element={<AdminTrainingDatasetsPage />} />
+            </Route>
 
             {/* AI Knowledge Hub */}
-            <Route path="/admin/knowledge/handbook" element={<AdminHandbookPage />} />
-            <Route path="/admin/knowledge/ingredients" element={<AdminKnowledgeBasePage />} />
-            <Route path="/admin/knowledge/formulas" element={<AdminProductFormulasPage />} />
-            <Route path="/admin/handbook" element={<Navigate to="/admin/knowledge/handbook" replace />} />
-            <Route path="/admin/knowledge-base" element={<Navigate to="/admin/knowledge/ingredients" replace />} />
-            <Route path="/admin/product-formulas" element={<Navigate to="/admin/knowledge/formulas" replace />} />
-            <Route path="/admin/training/datasets" element={<AdminTrainingDatasetsPage />} />
-            <Route path="/admin/logs" element={<AdminLogsPage />} />
+            <Route element={<AdminRoute roleGroup="ai_hub" unauthorizedRedirectTo="/admin" />}>
+              <Route path="/admin/knowledge/handbook" element={<AdminHandbookPage />} />
+              <Route path="/admin/knowledge/ingredients" element={<AdminKnowledgeBasePage />} />
+              <Route path="/admin/knowledge/formulas" element={<AdminProductFormulasPage />} />
+              <Route path="/admin/handbook" element={<Navigate to="/admin/knowledge/handbook" replace />} />
+              <Route path="/admin/knowledge-base" element={<Navigate to="/admin/knowledge/ingredients" replace />} />
+              <Route path="/admin/product-formulas" element={<Navigate to="/admin/knowledge/formulas" replace />} />
+              <Route path="/admin/logs" element={<AdminLogsPage />} />
+            </Route>
 
             {/* Tata Kelola & Audit */}
-            <Route path="/admin/audit-logs" element={<AdminAuditLogsPage />} />
-            <Route path="/admin/system-health" element={<AdminSystemHealthPage />} />
+            <Route element={<AdminRoute roleGroup="governance" unauthorizedRedirectTo="/admin" />}>
+              <Route path="/admin/audit-logs" element={<AdminAuditLogsPage />} />
+              <Route path="/admin/system-health" element={<AdminSystemHealthPage />} />
+            </Route>
           </Route>
         </Route>
 

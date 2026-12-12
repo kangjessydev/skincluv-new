@@ -55,8 +55,8 @@ export function SkinRegionCropper({
   const sanitized = useMemo(() => sanitizeBox(box), [box])
 
   useEffect(() => {
+    setCropSuccess(false)
     if (!sanitized || !imageSrc) {
-      setCropSuccess(false)
       return
     }
 
@@ -110,12 +110,28 @@ export function SkinRegionCropper({
     <div
       className={`skin-region-card ${isSelected ? 'is-selected' : ''}`}
       onClick={onClick}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={
+        onClick
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                onClick()
+              }
+            }
+          : undefined
+      }
     >
       {/* Thumbnail Container */}
       <div className="crop-thumbnail-box">
-        {sanitized && cropSuccess ? (
-          <canvas ref={canvasRef} className="crop-canvas" />
-        ) : (
+        {sanitized && (
+          <canvas
+            ref={canvasRef}
+            className={`crop-canvas ${cropSuccess ? '' : 'is-hidden'}`}
+          />
+        )}
+        {(!sanitized || !cropSuccess) && (
           <div className="crop-fallback-icon">
             <MapPin size={24} />
           </div>

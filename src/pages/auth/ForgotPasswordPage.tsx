@@ -2,7 +2,7 @@
 // Halaman Permintaan Reset Password Resmi Supabase Auth (100% Cluv Micro-Framework)
 // Kepatuhan: Invarian 21 & Anti-Enumeration Security Checklist
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Mail, ArrowLeft, Loader2, CheckCircle2, AlertCircle, ShieldCheck } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
@@ -14,7 +14,15 @@ export default function ForgotPasswordPage() {
   const [error, setError] = useState<string | null>(null)
   const [cooldown, setCooldown] = useState(0)
 
-  const handleResetRequest = async (e: React.FormEvent) => {
+  useEffect(() => {
+    if (cooldown <= 0) return
+    const timer = setTimeout(() => {
+      setCooldown((prev) => Math.max(0, prev - 1))
+    }, 1000)
+    return () => clearTimeout(timer)
+  }, [cooldown])
+
+  const handleResetRequest = async (e: React.FormEvent | React.MouseEvent) => {
     e.preventDefault()
     if (!email) {
       setError('Harap masukkan alamat email Anda.')
@@ -40,16 +48,6 @@ export default function ForgotPasswordPage() {
       // Selalu tampilkan status sukses generik untuk proteksi User Enumeration
       setSubmitted(true)
       setCooldown(60)
-
-      const timer = setInterval(() => {
-        setCooldown((prev) => {
-          if (prev <= 1) {
-            clearInterval(timer)
-            return 0
-          }
-          return prev - 1
-        })
-      }, 1000)
     } catch {
       setError('Terjadi kendala saat mengirim instruksi. Periksa koneksi Anda.')
     } finally {
@@ -121,10 +119,13 @@ export default function ForgotPasswordPage() {
       ) : (
         <form onSubmit={handleResetRequest} className="cluv-flex-col cluv-gap-4">
           <div className="cluv-field">
-            <label className="cluv-label">Alamat Email Terdaftar</label>
+            <label htmlFor="forgot-email" className="cluv-label">
+              Alamat Email Terdaftar
+            </label>
             <div className="cluv-input-wrap has-leading-icon">
               <Mail size={16} className="cluv-input-icon is-leading" />
               <input
+                id="forgot-email"
                 type="email"
                 required
                 placeholder="nama@email.com"

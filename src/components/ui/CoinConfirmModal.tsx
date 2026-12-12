@@ -1,6 +1,6 @@
 // src/components/ui/CoinConfirmModal.tsx
 // Modal Konfirmasi Penggunaan Credits & Modal Edukatif Saldo Tidak Cukup
-// Memandu user untuk kerjakan Misi (/missions) atau Upgrade Akun (/pricing)
+// Memandu user untuk kerjakan Misi (/missions) atau Upgrade Akun (/paket)
 
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -114,13 +114,13 @@ export default function CoinConfirmModal({
                   className="option-card upgrade-card"
                   onClick={() => {
                     onCancel()
-                    navigate('/pricing')
+                    navigate('/paket')
                   }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault()
                       onCancel()
-                      navigate('/pricing')
+                      navigate('/paket')
                     }
                   }}
                   role="button"
@@ -171,11 +171,11 @@ export default function CoinConfirmModal({
 
         {/* Actions */}
         <div className="coin-modal-actions">
-          <button type="button" className="btn btn-outline" onClick={onCancel}>
+          <button type="button" className="cluv-btn is-outline is-md" onClick={onCancel}>
             {isInsufficient ? 'Nanti Saja' : 'Batal'}
           </button>
           {!isInsufficient && (
-            <button type="button" className="btn btn-primary" onClick={onConfirm}>
+            <button type="button" className="cluv-btn is-primary is-md" onClick={onConfirm}>
               <Sparkles size={16} aria-hidden="true" />
               Gunakan {coinCost} Credits
             </button>

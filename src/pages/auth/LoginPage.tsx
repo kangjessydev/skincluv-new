@@ -146,14 +146,18 @@ export default function LoginPage() {
       {/* EMAIL & PASSWORD LOGIN FORM */}
       <form onSubmit={handlePasswordLogin} className="cluv-flex-col cluv-gap-4">
         <div className="cluv-field">
-          <label className="cluv-label">Email</label>
+          <label htmlFor="login-email" className="cluv-label">
+            Email
+          </label>
           <div className="cluv-input-wrap has-leading-icon">
             <Mail size={16} className="cluv-input-icon is-leading" />
             <input
+              id="login-email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="nama@email.com"
+              autoComplete="email"
               className="cluv-input"
               required
             />
@@ -162,7 +166,9 @@ export default function LoginPage() {
 
         <div className="cluv-field">
           <div className="cluv-flex-between cluv-items-center">
-            <label className="cluv-label">Password</label>
+            <label htmlFor="login-password" className="cluv-label">
+              Password
+            </label>
             <Link to="/forgot-password" className="cluv-link cluv-caption">
               Lupa kata sandi?
             </Link>
@@ -170,10 +176,12 @@ export default function LoginPage() {
           <div className="cluv-input-wrap has-leading-icon has-trailing-icon">
             <Lock size={16} className="cluv-input-icon is-leading" />
             <input
+              id="login-password"
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Masukkan password kamu"
+              autoComplete="current-password"
               className="cluv-input"
               required
             />

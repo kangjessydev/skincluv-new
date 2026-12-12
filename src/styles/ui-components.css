@@ -226,7 +226,7 @@
   margin-top: var(--space-xs);
 }
 
-.error-actions .btn {
+.error-actions .cluv-btn {
   flex: 1;
   justify-content: center;
 }
@@ -277,6 +277,10 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.crop-canvas.is-hidden {
+  display: none;
 }
 
 .crop-fallback-icon {

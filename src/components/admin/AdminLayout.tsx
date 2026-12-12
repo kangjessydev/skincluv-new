@@ -21,6 +21,7 @@ import {
   ShieldCheck,
   BookMarked,
   Server,
+  type LucideIcon,
 } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
 import './admin-responsive.css'
@@ -119,7 +120,7 @@ export default function AdminLayout() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [])
 
-  const renderNavGroup = (items: { to: string; icon: any; label: string }[]) => {
+  const renderNavGroup = (items: { to: string; icon: LucideIcon; label: string }[]) => {
     return items.map((item) => (
       <NavLink
         key={item.to}
@@ -159,7 +160,7 @@ export default function AdminLayout() {
         </div>
 
         <div className="admin-top-bar-right">
-          <Link to="/" className="admin-back-app-pill" title="Kembali ke App Pengguna">
+          <Link to="/dashboard" className="admin-back-app-pill" title="Kembali ke App Pengguna">
             <ArrowLeft size={14} />
             <span>Ke App</span>
           </Link>
@@ -200,22 +201,20 @@ export default function AdminLayout() {
         </div>
 
         <Link
-          to="/"
+          to="/dashboard"
           onClick={() => setIsMobileOpen(false)}
-          className="admin-back-app-pill"
-          style={{ marginBottom: '16px', width: 'fit-content' }}
+          className="admin-back-app-pill admin-sidebar-back-pill"
         >
           <ArrowLeft size={14} />
           <span>Kembali ke App</span>
         </Link>
 
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: '3px', paddingBottom: '28px' }}>
+        <nav className="admin-sidebar-nav">
           <NavLink
             to="/admin"
             end
             onClick={() => setIsMobileOpen(false)}
-            className={({ isActive }) => `admin-nav-item ${isActive ? 'is-active' : ''}`}
-            style={{ marginBottom: '6px' }}
+            className={({ isActive }) => `admin-nav-item admin-nav-overview-item ${isActive ? 'is-active' : ''}`}
           >
             <LayoutDashboard size={17} strokeWidth={2} />
             <span>Overview</span>

@@ -117,6 +117,11 @@
   border-color: var(--cluv-teal-line, #bceae7);
 }
 
+.admin-sidebar-back-pill {
+  margin-bottom: 16px;
+  width: fit-content;
+}
+
 /* Sidebar (Desktop Permanent Fixed, Mobile/Tablet Off-canvas Drawer) */
 .admin-sidebar {
   width: 260px;
@@ -203,6 +208,17 @@
 }
 
 /* Nav Item Styling */
+.admin-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-bottom: 28px;
+}
+
+.admin-nav-overview-item {
+  margin-bottom: 6px;
+}
+
 .admin-nav-item {
   display: flex;
   align-items: center;

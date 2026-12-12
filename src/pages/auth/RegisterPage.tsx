@@ -38,7 +38,19 @@ export default function RegisterPage() {
       })
 
       if (error) {
-        setError(error.message)
+        const lowerMsg = error.message?.toLowerCase() || ''
+        if (
+          lowerMsg.includes('already registered') ||
+          lowerMsg.includes('already exists') ||
+          lowerMsg.includes('already been registered')
+        ) {
+          // Anti-user-enumeration: perlakukan email duplikat seperti respons generik
+          setRegistered(true)
+        } else if (lowerMsg.includes('rate limit') || lowerMsg.includes('too many')) {
+          setError('Terlalu banyak percobaan pendaftaran. Silakan tunggu beberapa menit lalu coba lagi.')
+        } else {
+          setError('Gagal mendaftar akun. Periksa kembali data Anda dan coba lagi.')
+        }
       } else {
         setRegistered(true)
       }
@@ -76,9 +88,9 @@ export default function RegisterPage() {
         <div className="cluv-card-icon-wrap is-teal cluv-mb-3">
           <CheckCircle2 size={28} className="cluv-text-teal" />
         </div>
-        <h1 className="cluv-title-section cluv-mb-2">Akun Berhasil Dibuat</h1>
+        <h1 className="cluv-title-section cluv-mb-2">Permintaan Pendaftaran Diterima</h1>
         <p className="cluv-body cluv-mb-5">
-          Kami telah mengirimkan tautan konfirmasi ke <strong>{email}</strong>. Silakan periksa kotak masuk atau folder spam Anda untuk mengaktifkan akun.
+          Jika email <strong>{email}</strong> belum terdaftar di sistem kami, tautan konfirmasi telah dikirimkan. Silakan periksa kotak masuk atau folder spam Anda, atau langsung masuk jika Anda sudah memiliki akun.
         </p>
         <Link to="/login" className="cluv-btn is-primary is-block is-md">
           Masuk Sekarang
@@ -145,14 +157,18 @@ export default function RegisterPage() {
       {/* FORM FIELDS */}
       <form onSubmit={handleRegister} className="cluv-flex-col cluv-gap-4">
         <div className="cluv-field">
-          <label className="cluv-label">Nama Lengkap</label>
+          <label htmlFor="register-full-name" className="cluv-label">
+            Nama Lengkap
+          </label>
           <div className="cluv-input-wrap has-leading-icon">
             <User size={16} className="cluv-input-icon is-leading" />
             <input
+              id="register-full-name"
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Nama lengkap Anda"
+              autoComplete="name"
               className="cluv-input"
               required
             />
@@ -160,14 +176,18 @@ export default function RegisterPage() {
         </div>
 
         <div className="cluv-field">
-          <label className="cluv-label">Email</label>
+          <label htmlFor="register-email" className="cluv-label">
+            Email
+          </label>
           <div className="cluv-input-wrap has-leading-icon">
             <Mail size={16} className="cluv-input-icon is-leading" />
             <input
+              id="register-email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="nama@email.com"
+              autoComplete="email"
               className="cluv-input"
               required
             />
@@ -175,14 +195,18 @@ export default function RegisterPage() {
         </div>
 
         <div className="cluv-field">
-          <label className="cluv-label">Password</label>
+          <label htmlFor="register-password" className="cluv-label">
+            Password
+          </label>
           <div className="cluv-input-wrap has-leading-icon has-trailing-icon">
             <Lock size={16} className="cluv-input-icon is-leading" />
             <input
+              id="register-password"
               type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimal 8 karakter"
+              autoComplete="new-password"
               className="cluv-input"
               required
             />

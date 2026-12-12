@@ -2,7 +2,7 @@
 // Halaman Pendaftaran Kata Sandi Baru Resmi Supabase Auth (100% Cluv Micro-Framework)
 // Kepatuhan: Invarian 21 & Validasi Kompleksitas Sandi
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { Lock, Eye, EyeOff, CheckCircle2, AlertCircle, Loader2, ArrowRight } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
@@ -16,27 +16,52 @@ export default function ResetPasswordPage() {
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
   const [sessionChecking, setSessionChecking] = useState(true)
+  const [hasRecoverySession, setHasRecoverySession] = useState(false)
+  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
+    let isMounted = true
+
     async function checkRecoverySession() {
       try {
         const { data: { user } } = await supabase.auth.getUser()
-        if (!user) {
-          // Tidak ada sesi recovery aktif
+        if (!isMounted) return
+
+        if (user) {
+          setHasRecoverySession(true)
+        } else {
+          setHasRecoverySession(false)
           setError('Sesi pemulihan tidak ditemukan atau telah kedaluwarsa. Silakan ajukan permohonan reset sandi kembali.')
         }
       } catch {
-        setError('Gagal memverifikasi sesi pemulihan.')
+        if (isMounted) {
+          setHasRecoverySession(false)
+          setError('Gagal memverifikasi sesi pemulihan.')
+        }
       } finally {
-        setSessionChecking(false)
+        if (isMounted) {
+          setSessionChecking(false)
+        }
       }
     }
 
-    checkRecoverySession()
+    void checkRecoverySession()
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) {
+        clearTimeout(redirectTimerRef.current)
+      }
+    }
   }, [])
 
   const handleUpdatePassword = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!hasRecoverySession) return
 
     if (password.length < 8) {
       setError('Kata sandi baru harus terdiri dari minimal 8 karakter.')
@@ -61,7 +86,7 @@ export default function ResetPasswordPage() {
       }
 
       setSuccess(true)
-      setTimeout(() => {
+      redirectTimerRef.current = setTimeout(() => {
         navigate('/dashboard', { replace: true })
       }, 2000)
     } catch (err: any) {
@@ -111,18 +136,30 @@ export default function ResetPasswordPage() {
           <p className="cluv-body cluv-mb-4">
             Kata sandi akun Anda telah diperbarui dengan aman. Mengalihkan Anda ke ruang konsultasi...
           </p>
-          <Link to="/" className="cluv-btn is-primary is-block is-md">
+          <Link to="/dashboard" className="cluv-btn is-primary is-block is-md">
             <span>Masuk ke Dashboard</span>
             <ArrowRight size={16} />
+          </Link>
+        </div>
+      ) : !hasRecoverySession ? (
+        <div className="cluv-flex-col cluv-gap-3 cluv-py-2">
+          <Link to="/forgot-password" className="cluv-btn is-primary is-block is-md">
+            Minta Tautan Pemulihan Baru
+          </Link>
+          <Link to="/login" className="cluv-btn is-outline is-block is-md">
+            Kembali ke Halaman Masuk
           </Link>
         </div>
       ) : (
         <form onSubmit={handleUpdatePassword} className="cluv-flex-col cluv-gap-4">
           <div className="cluv-field">
-            <label className="cluv-label">Kata Sandi Baru (Min. 8 Karakter)</label>
+            <label htmlFor="reset-new-password" className="cluv-label">
+              Kata Sandi Baru (Min. 8 Karakter)
+            </label>
             <div className="cluv-input-wrap has-leading-icon has-trailing-icon">
               <Lock size={16} className="cluv-input-icon is-leading" />
               <input
+                id="reset-new-password"
                 type={showPassword ? 'text' : 'password'}
                 required
                 placeholder="Masukkan kata sandi baru"
@@ -135,7 +172,7 @@ export default function ResetPasswordPage() {
                 type="button"
                 className="cluv-input-icon is-trailing"
                 onClick={() => setShowPassword(!showPassword)}
-                aria-label="Tampilkan sandi"
+                aria-label={showPassword ? 'Sembunyikan sandi' : 'Tampilkan sandi'}
               >
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
@@ -143,10 +180,13 @@ export default function ResetPasswordPage() {
           </div>
 
           <div className="cluv-field">
-            <label className="cluv-label">Konfirmasi Kata Sandi Baru</label>
+            <label htmlFor="reset-confirm-password" className="cluv-label">
+              Konfirmasi Kata Sandi Baru
+            </label>
             <div className="cluv-input-wrap has-leading-icon has-trailing-icon">
               <Lock size={16} className="cluv-input-icon is-leading" />
               <input
+                id="reset-confirm-password"
                 type={showPassword ? 'text' : 'password'}
                 required
                 placeholder="Ulangi kata sandi baru"
@@ -159,7 +199,7 @@ export default function ResetPasswordPage() {
                 type="button"
                 className="cluv-input-icon is-trailing"
                 onClick={() => setShowPassword(!showPassword)}
-                aria-label="Tampilkan sandi"
+                aria-label={showPassword ? 'Sembunyikan sandi' : 'Tampilkan sandi'}
               >
                 {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>

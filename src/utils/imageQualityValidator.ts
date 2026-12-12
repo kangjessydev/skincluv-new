@@ -22,6 +22,13 @@ export async function validateImageQuality(
 ): Promise<ImageQualityResult> {
   return new Promise((resolve) => {
     const img = new Image()
+    let objectUrl: string | null = null
+    const revokeObjectUrl = () => {
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl)
+        objectUrl = null
+      }
+    }
 
     img.onload = () => {
       try {
@@ -176,10 +183,13 @@ export async function validateImageQuality(
           brightness: 128,
           sharpness: 100,
         })
+      } finally {
+        revokeObjectUrl()
       }
     }
 
     img.onerror = () => {
+      revokeObjectUrl()
       resolve({
         isValid: false,
         code: 'LOAD_ERROR',
@@ -195,8 +205,23 @@ export async function validateImageQuality(
         ? imageSource
         : `data:image/jpeg;base64,${imageSource}`
     } else {
-      img.src = URL.createObjectURL(imageSource)
+      objectUrl = URL.createObjectURL(imageSource)
+      img.src = objectUrl
     }
+  })
+}
+
+function readFileAsBase64(file: File): Promise<string> {
+  return new Promise((resolve) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      const resStr = String(reader.result || '')
+      resolve(resStr.includes(',') ? resStr.split(',')[1] : resStr)
+    }
+    reader.onerror = () => {
+      resolve('')
+    }
+    reader.readAsDataURL(file)
   })
 }
 
@@ -211,6 +236,14 @@ export function compressImageForAI(
 ): Promise<string> {
   return new Promise((resolve) => {
     const img = new Image()
+    let objectUrl: string | null = URL.createObjectURL(file)
+    const revokeObjectUrl = () => {
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl)
+        objectUrl = null
+      }
+    }
+
     img.onload = () => {
       try {
         const { width, height } = img
@@ -233,12 +266,7 @@ export function compressImageForAI(
         const ctx = canvas.getContext('2d')
 
         if (!ctx) {
-          const reader = new FileReader()
-          reader.onload = () => {
-            const resStr = String(reader.result || '')
-            resolve(resStr.includes(',') ? resStr.split(',')[1] : resStr)
-          }
-          reader.readAsDataURL(file)
+          void readFileAsBase64(file).then(resolve)
           return
         }
 
@@ -247,24 +275,17 @@ export function compressImageForAI(
         resolve(dataUrl.split(',')[1])
       } catch (err) {
         console.warn('[compressImageForAI] Compression fallback:', err)
-        const reader = new FileReader()
-        reader.onload = () => {
-          const resStr = String(reader.result || '')
-          resolve(resStr.includes(',') ? resStr.split(',')[1] : resStr)
-        }
-        reader.readAsDataURL(file)
+        void readFileAsBase64(file).then(resolve)
+      } finally {
+        revokeObjectUrl()
       }
     }
 
     img.onerror = () => {
-      const reader = new FileReader()
-      reader.onload = () => {
-        const resStr = String(reader.result || '')
-        resolve(resStr.includes(',') ? resStr.split(',')[1] : resStr)
-      }
-      reader.readAsDataURL(file)
+      revokeObjectUrl()
+      void readFileAsBase64(file).then(resolve)
     }
 
-    img.src = URL.createObjectURL(file)
+    img.src = objectUrl
   })
 }

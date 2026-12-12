@@ -45,20 +45,22 @@ export class ErrorBoundary extends Component<Props, State> {
             <p>
               Maaf, aplikasi mengalami kendala saat memuat halaman ini. Silakan muat ulang halaman.
             </p>
-            {this.state.error && (
+            {import.meta.env.DEV && this.state.error && (
               <pre className="error-details">
                 {this.state.error.toString()}
               </pre>
             )}
             <div className="error-actions">
               <button
-                className="btn btn-outline btn-sm"
+                type="button"
+                className="cluv-btn is-outline is-sm"
                 onClick={() => window.location.reload()}
               >
                 <RefreshCw size={14} /> Muat Ulang Halaman
               </button>
               <button
-                className="btn btn-primary btn-sm"
+                type="button"
+                className="cluv-btn is-primary is-sm"
                 onClick={this.handleReset}
               >
                 <Home size={14} /> Kembali ke Beranda

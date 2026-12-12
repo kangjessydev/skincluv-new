@@ -56,6 +56,7 @@ export async function getFaceLandmarker(): Promise<FaceLandmarker | null> {
         return landmarker
       } catch (fallbackErr) {
         console.error('[FaceLandmarker] WebAssembly initialization fallback error:', fallbackErr)
+        initPromise = null
         return null
       }
     }

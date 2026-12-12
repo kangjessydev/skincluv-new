@@ -2,7 +2,7 @@
 // Universal Mobile-First & Desktop Toast Notification Component
 // Cluv Framework standard: Responsive (bottom-right / mobile bottom), Accessible, Dismissible, Animated Progress Countdown
 
-import { type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { CheckCircle2, AlertTriangle, AlertCircle, Info, X } from 'lucide-react'
 
@@ -28,6 +28,17 @@ export default function Toast({
   duration = 4000,
   className = '',
 }: ToastProps) {
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
+
+  useEffect(() => {
+    if (!isOpen || duration <= 0) return
+    const timer = setTimeout(() => {
+      onCloseRef.current()
+    }, duration)
+    return () => clearTimeout(timer)
+  }, [isOpen, duration])
+
   if (!isOpen || typeof document === 'undefined') return null
 
   // Variant Icon & Squircle Wrap class mapping
@@ -86,7 +97,6 @@ export default function Toast({
             <div
               className="cluv-toast-progress-bar"
               style={{ animationDuration: `${duration}ms` }}
-              onAnimationEnd={onClose}
             />
           </div>
         )}
