@@ -1,0 +1,50 @@
+// _shared/aiTypes.ts
+// Shared TypeScript interfaces and typed provider errors for Skincluv AI adapters.
+
+export interface AiMessage {
+  role: 'user' | 'assistant'
+  content: string | Array<{ type: string; [key: string]: unknown }>
+}
+
+export interface AiRequestOptions {
+  provider: 'google' | 'anthropic' | 'openai' | 'groq'
+  modelName: string
+  apiKey: string
+  systemPrompt: string
+  messages: AiMessage[]
+  parameters?: {
+    temperature?: number
+    max_tokens?: number
+    [key: string]: unknown
+  }
+}
+
+export interface AiResponse {
+  content: string
+  tokensUsed: number
+  inputTokens: number
+  outputTokens: number
+  thoughtsTokens?: number
+  modelUsed?: string
+  rawResponse: unknown
+}
+
+export interface ProviderErrorDetails {
+  provider: 'google' | 'anthropic' | 'openai' | 'groq'
+  httpStatus: number
+  providerCode?: string
+  providerMessage?: string
+  rawBody?: unknown
+  isTransient: boolean
+  modelUsed?: string
+}
+
+export class AiProviderError extends Error {
+  readonly details: ProviderErrorDetails
+
+  constructor(message: string, details: ProviderErrorDetails) {
+    super(message)
+    this.name = 'AiProviderError'
+    this.details = details
+  }
+}

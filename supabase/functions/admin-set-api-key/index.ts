@@ -1,83 +1,120 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { corsHeaders, handleCors } from '../_shared/cors.ts'
-import { callAiProvider, estimateCostUsd } from '../_shared/aiProviders.ts'
+import { getCorsHeaders, handleCors } from '../_shared/cors.ts'
+import { AiProviderError, callAiProvider, estimateCostUsd } from '../_shared/aiProviders.ts'
+
+const ALLOWED_SECRET_NAMES = new Set([
+  'gemini_api_key',
+  'google_api_key',
+  'anthropic_api_key',
+  'claude_api_key',
+  'openai_api_key',
+  'groq_api_key',
+  'tavily_api_key',
+  'brave_api_key',
+])
+
+const ALLOWED_TEST_PROVIDERS = new Set(['google', 'anthropic', 'groq'])
+
+function jsonResponse(req: Request, body: unknown, status: number): Response {
+  return new Response(JSON.stringify(body), {
+    headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+    status,
+  })
+}
+
+function jsonError(req: Request, message: string, status: number): Response {
+  return jsonResponse(req, { success: false, error: message }, status)
+}
 
 Deno.serve(async (req: Request) => {
   const corsResponse = handleCors(req)
   if (corsResponse) return corsResponse
 
+  if (req.method !== 'POST') {
+    return jsonError(req, 'Method not allowed', 405)
+  }
+
   try {
     const authHeader = req.headers.get('Authorization')
     if (!authHeader) {
-      return jsonError('Unauthorized: missing auth header', 401)
+      return jsonError(req, 'Unauthorized: missing auth header', 401)
     }
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!
     const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
 
-    // Verify session using user's token
     const supabaseAuth = createClient(supabaseUrl, supabaseAnonKey, {
       global: { headers: { Authorization: authHeader } },
     })
 
     const { data: userData, error: userErr } = await supabaseAuth.auth.getUser()
     if (userErr || !userData?.user) {
-      return jsonError('Unauthorized: invalid session', 401)
+      return jsonError(req, 'Unauthorized: invalid session', 401)
     }
 
-    // Verify admin role via is_admin() RPC
-    const { data: isAdmin, error: adminCheckErr } = await supabaseAuth.rpc('is_admin')
-    if (adminCheckErr || !isAdmin) {
-      return jsonError('Forbidden: admin only', 403)
+    // [SEC-E05] Enforce strict technical RBAC (super_admin / admin / tech_lead) rather than broad is_admin()
+    const [{ data: canManageVault, error: roleErr }, { data: callerRoles }] = await Promise.all([
+      supabaseAuth.rpc('has_role', { p_role: 'tech_lead' }),
+      supabaseAuth.rpc('get_my_roles'),
+    ])
+    if (roleErr || !canManageVault) {
+      return jsonError(req, 'Forbidden: hanya super_admin atau tech_lead yang berhak mengelola Vault AI', 403)
     }
 
-    const body = await req.json()
+    let body: Record<string, unknown>
+    try {
+      body = await req.json()
+    } catch {
+      return jsonError(req, 'Payload JSON tidak valid', 400)
+    }
+
     const supabaseService = createClient(supabaseUrl, supabaseServiceKey)
 
-    // Action: TEST CONNECTION (End-to-End AI model check)
-    if (body.action === 'test_connection') {
-      const { provider, model_name, secret_name, secret_value } = body as {
-        provider?: 'google' | 'anthropic' | 'openai' | 'groq'
-        model_name?: string
-        secret_name?: string
-        secret_value?: string
+    // Action: TEST CONNECTION (End-to-End AI model ping)
+    if (body?.action === 'test_connection') {
+      const provider = typeof body.provider === 'string' ? body.provider.trim().toLowerCase() : ''
+      const modelName = typeof body.model_name === 'string' ? body.model_name.trim() : ''
+      const secretName = typeof body.secret_name === 'string' ? body.secret_name.trim() : ''
+      const secretValue = typeof body.secret_value === 'string' ? body.secret_value.trim() : ''
+
+      if (!provider || !modelName || !secretName) {
+        return jsonError(req, 'provider, model_name, dan secret_name wajib diisi untuk pengetesan.', 400)
+      }
+      if (!ALLOWED_TEST_PROVIDERS.has(provider)) {
+        return jsonError(req, `Provider "${provider}" belum didukung untuk pengetesan koneksi.`, 400)
+      }
+      if (!ALLOWED_SECRET_NAMES.has(secretName)) {
+        return jsonError(req, 'Nama secret tidak termasuk dalam daftar kredensial AI yang diizinkan.', 400)
+      }
+      if (modelName.length < 2 || modelName.length > 100) {
+        return jsonError(req, 'Nama model tidak valid.', 400)
       }
 
-      if (!provider || !model_name || !secret_name) {
-        return jsonError('provider, model_name, dan secret_name wajib diisi untuk pengetesan.', 400)
-      }
-
-      // Resolve API key
-      let resolvedApiKey = secret_value?.trim() || ''
+      let resolvedApiKey = secretValue
       if (!resolvedApiKey) {
         const { data: vaultKey, error: vaultErr } = await supabaseService.rpc('get_decrypted_secret', {
-          secret_name: secret_name.trim(),
+          secret_name: secretName,
         })
         if (vaultErr || !vaultKey) {
-          return jsonError(`API Key "${secret_name}" tidak ditemukan di Supabase Vault. Simpan API key terlebih dahulu.`, 404)
+          return jsonError(req, `API Key "${secretName}" tidak ditemukan di Vault. Simpan API key terlebih dahulu.`, 404)
         }
         resolvedApiKey = vaultKey as string
       }
 
-      // Execute ping
       const startTime = performance.now()
       try {
         const aiResponse = await callAiProvider({
-          provider,
-          modelName: model_name.trim(),
+          provider: provider as 'google' | 'anthropic' | 'groq',
+          modelName,
           apiKey: resolvedApiKey,
           systemPrompt: 'Kamu adalah model AI sistem. Jawab hanya dengan 1 kalimat singkat bahwa kamu aktif dan siap.',
           messages: [{ role: 'user', content: 'Tes koneksi sistem Skincluv. Konfirmasi status kamu.' }],
-          parameters: {
-            thinking_budget: 0,
-            max_tokens: 60,
-            temperature: 0.2,
-          },
+          parameters: { thinking_budget: 0, max_tokens: 60, temperature: 0.2 },
         })
         const latencyMs = Math.round(performance.now() - startTime)
 
-        // Log test connection token consumption to ai_request_logs so provider_balances stays in sync with AI Studio
+        // Log test connection token consumption for AI cost tracking
         try {
           const { data: cfg } = await supabaseService
             .from('model_configs')
@@ -97,14 +134,14 @@ Deno.serve(async (req: Request) => {
               .maybeSingle()
 
             if (pv?.id) {
-              const actualModel = aiResponse.modelUsed || model_name.trim()
+              const actualModel = aiResponse.modelUsed || modelName
               const costUsd = estimateCostUsd(
                 actualModel,
                 aiResponse.inputTokens,
                 aiResponse.outputTokens,
                 aiResponse.tokensUsed
               )
-              await supabaseService.from('ai_request_logs').insert({
+              const { error: logErr } = await supabaseService.from('ai_request_logs').insert({
                 user_id: userData.user.id,
                 feature_id: cfg.feature_id,
                 prompt_version_id: pv.id,
@@ -120,64 +157,78 @@ Deno.serve(async (req: Request) => {
                 cost_usd: costUsd,
                 status: 'success',
               })
+              if (logErr) {
+                console.warn('[admin-set-api-key] Failed writing telemetry log:', logErr)
+              }
             }
           }
         } catch (logErr) {
           console.warn('[admin-set-api-key] Warning logging test_connection:', logErr)
         }
 
-        return new Response(
-          JSON.stringify({
-            success: true,
-            latency_ms: latencyMs,
-            output: aiResponse.content.trim(),
-            tokens_used: aiResponse.tokensUsed,
-            provider,
-            model_name: model_name.trim(),
-          }),
-          {
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-            status: 200,
-          }
-        )
-      } catch (callErr: any) {
+        return jsonResponse(req, {
+          success: true,
+          latency_ms: latencyMs,
+          output: aiResponse.content.trim(),
+          tokens_used: aiResponse.tokensUsed,
+          provider,
+          model_name: modelName,
+        }, 200)
+      } catch (callErr) {
         const latencyMs = Math.round(performance.now() - startTime)
-        return jsonError(`Gagal menghubungi model "${model_name}" via ${provider} (${latencyMs}ms): ${callErr.message}`, 502)
+        console.error('[admin-set-api-key] Test connection failed:', callErr)
+        const statusHint = callErr instanceof AiProviderError
+          ? ` (HTTP ${callErr.details.httpStatus}${callErr.details.providerCode ? ` / ${callErr.details.providerCode}` : ''})`
+          : ''
+        return jsonError(req, `Gagal menghubungi model "${modelName}" via ${provider} dalam ${latencyMs}ms${statusHint}. Periksa API key dan nama model.`, 502)
       }
     }
 
-    // Default Action: SET VAULT SECRET
-    const { secret_name, secret_value } = body as { secret_name?: string; secret_value?: string }
+    // Default Action: SET VAULT SECRET (allowlisted secrets only + mandatory audit log)
+    const secretName = typeof body?.secret_name === 'string' ? body.secret_name.trim() : ''
+    const secretValue = typeof body?.secret_value === 'string' ? body.secret_value.trim() : ''
 
-    if (!secret_name || !secret_value || typeof secret_name !== 'string' || typeof secret_value !== 'string') {
-      return jsonError('secret_name dan secret_value wajib diisi', 400)
+    if (!secretName || !secretValue) {
+      return jsonError(req, 'secret_name dan secret_value wajib diisi', 400)
+    }
+    if (!ALLOWED_SECRET_NAMES.has(secretName)) {
+      return jsonError(req, 'Nama secret tidak termasuk dalam daftar kredensial AI yang diizinkan.', 400)
+    }
+    if (secretValue.length < 8 || secretValue.length > 512) {
+      return jsonError(req, 'Panjang nilai API key harus antara 8 hingga 512 karakter.', 400)
     }
 
-    // Write to Vault via public.set_vault_secret using service_role client
     const { data: secretId, error: vaultErr } = await supabaseService.rpc('set_vault_secret', {
-      secret_name: secret_name.trim(),
-      secret_value: secret_value.trim(),
+      secret_name: secretName,
+      secret_value: secretValue,
       secret_description: 'Managed by Admin Panel',
     })
 
     if (vaultErr) {
       console.error('[admin-set-api-key] Vault RPC error:', vaultErr)
-      return jsonError(`Gagal menyimpan ke Vault: ${vaultErr.message}`, 500)
+      return jsonError(req, 'Gagal menyimpan kredensial ke Vault.', 500)
     }
 
-    return new Response(JSON.stringify({ success: true, secret_id: secretId }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      status: 200,
+    const primaryRole = Array.isArray(callerRoles) && callerRoles.length > 0
+      ? String(callerRoles[0])
+      : 'tech_lead'
+
+    const { error: auditErr } = await supabaseService.from('admin_audit_logs').insert({
+      actor_id: userData.user.id,
+      actor_email: userData.user.email ?? null,
+      actor_role: primaryRole,
+      action: 'SET_VAULT_SECRET',
+      target_type: 'vault_secret',
+      target_id: secretName,
+      details: { secret_id: secretId, source: 'admin-set-api-key' },
     })
-  } catch (err: any) {
-    console.error('[admin-set-api-key] Error:', err)
-    return jsonError(err?.message || 'Terjadi kesalahan sistem internal', 500)
+    if (auditErr) {
+      console.warn('[admin-set-api-key] Failed writing admin_audit_logs:', auditErr)
+    }
+
+    return jsonResponse(req, { success: true, secret_id: secretId }, 200)
+  } catch (err) {
+    console.error('[admin-set-api-key] Unhandled error:', err)
+    return jsonError(req, 'Terjadi kesalahan sistem internal.', 500)
   }
 })
-
-function jsonError(message: string, status: number): Response {
-  return new Response(JSON.stringify({ success: false, error: message }), {
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    status,
-  })
-}

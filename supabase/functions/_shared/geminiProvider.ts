@@ -1,0 +1,232 @@
+// _shared/geminiProvider.ts
+// Google Gemini adapter with multi-tier failover, jittered backoff, and header auth.
+
+import { AiProviderError, type AiRequestOptions, type AiResponse } from './aiTypes.ts'
+
+const FLASH_FALLBACKS = ['gemini-3.5-flash', 'gemini-3.6-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-flash']
+const MIN_ATTEMPT_TIME_MS = 500
+const BASE_DELAY_MS = 300
+const MAX_DELAY_MS = 2000
+
+export async function callGemini(opts: AiRequestOptions): Promise<AiResponse> {
+  const { apiKey, systemPrompt, messages, parameters } = opts
+
+  const candidateModels = [opts.modelName]
+  for (const fallback of FLASH_FALLBACKS) {
+    if (!candidateModels.includes(fallback)) {
+      candidateModels.push(fallback)
+    }
+  }
+
+  const contents = messages.map((m) => {
+    let parts: unknown[] = []
+    if (Array.isArray(m.content)) {
+      parts = m.content.map((part) => (typeof part === 'string' ? { text: part } : part))
+    } else if (typeof m.content === 'object' && m.content !== null) {
+      parts = [m.content]
+    } else {
+      parts = [{ text: String(m.content ?? '') }]
+    }
+    return { role: m.role === 'assistant' ? 'model' : 'user', parts }
+  })
+
+  const hasImage = messages.some((m) =>
+    Array.isArray(m.content) && m.content.some((part: any) => part && typeof part === 'object' && 'inlineData' in part)
+  )
+  const isHeavyOutput = (parameters?.max_tokens ?? 2500) > 1000
+  const SLA_DEADLINE_MS = (hasImage || isHeavyOutput) ? 35_000 : 18_000
+  const startTime = performance.now()
+
+  let lastStatus = 0
+  let lastErr = ''
+  let lastProviderCode = ''
+  let lastModelTried = opts.modelName
+  let totalAttempts = 0
+
+  for (const currentModel of candidateModels) {
+    lastModelTried = currentModel
+
+    const generationConfig: Record<string, unknown> = {
+      temperature: parameters?.temperature ?? 0.2,
+      maxOutputTokens: parameters?.max_tokens ?? 2500,
+    }
+
+    const responseMimeType = parameters?.response_mime_type || parameters?.responseMimeType
+    if (responseMimeType) {
+      generationConfig.responseMimeType = String(responseMimeType)
+    }
+
+    const responseSchema = parameters?.response_schema || parameters?.responseSchema
+    if (responseSchema) {
+      generationConfig.responseSchema = responseSchema
+    }
+
+    const is25 = currentModel.startsWith('gemini-2.5')
+    if (parameters?.thinking_budget !== undefined && parameters?.thinking_budget !== null) {
+      const budgetNum = Number(parameters.thinking_budget)
+      generationConfig.thinkingConfig = is25
+        ? { thinkingBudget: budgetNum }
+        : { thinkingLevel: budgetNum === 0 ? 'minimal' : 'high' }
+    }
+
+    const body = {
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents,
+      generationConfig,
+    }
+
+    for (let modelAttempt = 0; modelAttempt < 2; modelAttempt++) {
+      const remainingTime = SLA_DEADLINE_MS - (performance.now() - startTime)
+      if (remainingTime < MIN_ATTEMPT_TIME_MS) {
+        console.warn(`[callGemini] Execution budget exhausted (${Math.round(performance.now() - startTime)}ms), stopping retries.`)
+        break
+      }
+
+      if (totalAttempts > 0) {
+        const rawDelay = Math.min(MAX_DELAY_MS, BASE_DELAY_MS * Math.pow(2, totalAttempts - 1))
+        const jitterDelay = Math.floor(Math.random() * rawDelay)
+        if (jitterDelay + MIN_ATTEMPT_TIME_MS > remainingTime) {
+          console.warn(`[callGemini] Insufficient SLA budget for backoff (${jitterDelay}ms), stopping.`)
+          break
+        }
+        await new Promise((r) => setTimeout(r, jitterDelay))
+      }
+
+      totalAttempts++
+
+      const attemptRemaining = SLA_DEADLINE_MS - (performance.now() - startTime)
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), Math.max(1000, attemptRemaining))
+
+      try {
+        // Send Gemini API key via request header instead of URL query string
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(currentModel)}:generateContent`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey,
+            },
+            body: JSON.stringify(body),
+            signal: controller.signal,
+          }
+        )
+        clearTimeout(timeoutId)
+
+        if (!res.ok) {
+          lastStatus = res.status
+          lastErr = await res.text()
+          try {
+            const parsedErr = JSON.parse(lastErr)
+            lastProviderCode = parsedErr?.error?.status || ''
+          } catch {
+            // keep raw text fallback
+          }
+
+          console.warn(`[callGemini] Model ${currentModel} attempt ${modelAttempt + 1} returned ${res.status}: ${lastErr.slice(0, 150)}`)
+
+          if (res.status === 429 && (lastErr.includes('RESOURCE_EXHAUSTED') || lastErr.includes('PerDay') || lastErr.includes('quota'))) {
+            console.warn(`[callGemini] Daily quota exceeded for ${currentModel}, switching model.`)
+            break
+          }
+
+          if (res.status === 503 || res.status === 429) {
+            continue
+          }
+
+          throw new AiProviderError(`Gemini error ${res.status}`, {
+            provider: 'google',
+            httpStatus: res.status,
+            providerCode: lastProviderCode || 'CLIENT_ERROR',
+            providerMessage: lastErr,
+            rawBody: lastErr,
+            isTransient: false,
+            modelUsed: currentModel,
+          })
+        }
+
+        const rawText = await res.text()
+        let data: any
+        try {
+          data = JSON.parse(rawText)
+        } catch {
+          throw new AiProviderError('Gemini returned invalid JSON response', {
+            provider: 'google',
+            httpStatus: 502,
+            providerCode: 'INVALID_JSON',
+            providerMessage: rawText.slice(0, 300),
+            rawBody: rawText.slice(0, 300),
+            isTransient: true,
+            modelUsed: currentModel,
+          })
+        }
+
+        const parts: any[] = data.candidates?.[0]?.content?.parts ?? []
+        const content = parts
+          .filter((p: any) => typeof p.text === 'string')
+          .map((p: any) => p.text)
+          .join('')
+
+        if (!content) {
+          throw new AiProviderError('Gemini returned empty content', {
+            provider: 'google',
+            httpStatus: 502,
+            providerCode: 'EMPTY_CONTENT',
+            rawBody: data,
+            isTransient: true,
+            modelUsed: currentModel,
+          })
+        }
+
+        const inputTokens = data.usageMetadata?.promptTokenCount ?? 0
+        const candidatesTokens = data.usageMetadata?.candidatesTokenCount ?? 0
+        const thoughtsTokens = data.usageMetadata?.thoughtsTokenCount ?? 0
+        const outputTokens = candidatesTokens + thoughtsTokens
+        const tokensUsed = data.usageMetadata?.totalTokenCount ?? (inputTokens + outputTokens)
+        console.log(`[callGemini] [TELEMETRY] model=${currentModel} (fallback=${currentModel !== opts.modelName}) inTokens=${inputTokens} outTokens=${outputTokens} (candidates=${candidatesTokens} thoughts=${thoughtsTokens}) total=${tokensUsed}`)
+
+        return { content, tokensUsed, inputTokens, outputTokens, thoughtsTokens, modelUsed: currentModel, rawResponse: data }
+      } catch (err: any) {
+        clearTimeout(timeoutId)
+        if (err instanceof AiProviderError && !err.details.isTransient) {
+          throw err
+        }
+        if (err?.name === 'AbortError' || err?.name === 'TimeoutError') {
+          lastStatus = 504
+          lastProviderCode = 'DEADLINE_EXCEEDED'
+          lastErr = `Model ${currentModel} timed out under SLA deadline.`
+          console.warn(`[callGemini] ${lastErr}`)
+        } else if (err instanceof AiProviderError) {
+          lastStatus = err.details.httpStatus
+          lastProviderCode = err.details.providerCode || 'TRANSIENT_ERROR'
+          lastErr = err.details.providerMessage || err.message
+        } else {
+          lastStatus = lastStatus || 502
+          lastProviderCode = lastProviderCode || 'NETWORK_ERROR'
+          lastErr = String(err?.message || err)
+          console.warn(`[callGemini] Network/runtime error on ${currentModel}: ${lastErr}`)
+        }
+      }
+    }
+  }
+
+  const isQuotaExhausted = lastStatus === 429 || lastErr.includes('RESOURCE_EXHAUSTED') || lastErr.includes('quota')
+  const finalStatus = lastStatus || 503
+  throw new AiProviderError(
+    isQuotaExhausted
+      ? 'Gemini API quota exhausted'
+      : finalStatus === 504
+      ? 'Gemini API request timed out'
+      : 'Gemini API temporarily unavailable',
+    {
+      provider: 'google',
+      httpStatus: finalStatus,
+      providerCode: lastProviderCode || (isQuotaExhausted ? 'RESOURCE_EXHAUSTED' : finalStatus === 504 ? 'DEADLINE_EXCEEDED' : 'UNAVAILABLE'),
+      providerMessage: lastErr || 'Model overloaded. All retry and fallback attempts failed.',
+      rawBody: lastErr,
+      isTransient: !isQuotaExhausted,
+      modelUsed: lastModelTried,
+    }
+  )
+}
