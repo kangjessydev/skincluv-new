@@ -12,6 +12,7 @@ import type { AssembledPromptContext } from './promptBuilder.ts'
 import type { FeatureRecord, FeatureSlug, IncomingMessage, ModelConfigRecord, PromptRecord } from './types.ts'
 import {
   extractMessageText,
+  isRejectedVisualScan,
   jsonAiError,
   jsonError,
   scheduleBackground,
@@ -59,11 +60,9 @@ export async function runAiWithTelemetryAndRollback(params: {
     creditCost,
     operationRef,
   } = params
-
   const estimatedInputChars =
     assembled.systemPrompt.length +
     assembled.finalMessages.reduce((acc, m) => acc + (typeof m.content === 'string' ? m.content.length : 1000), 0)
-
   if (estimatedInputChars > MAX_ALLOWED_INPUT_CHARS) {
     await rollbackDeduction(supabaseService, userId, deductedFeatureId, subscriptionId, deductMode, creditCost, operationRef).catch(() => {})
     return {
@@ -190,9 +189,9 @@ export async function finalizeOutputsAndBackgroundJobs(params: {
     mainLogId,
     assembled,
   } = params
-
+  const visualRejected = isRejectedVisualScan(featureSlug, aiContent)
   const missionAction = MISSION_ACTION_MAP[featureSlug]
-  if (missionAction) {
+  if (missionAction && !visualRejected) {
     const msgText = extractMessageText(trimmedMessages.filter((m) => m.role === 'user').at(-1)?.content).trim()
     const eligible = featureSlug !== 'chatbot' || (msgText.length >= 12 && msgText.split(/\s+/).length >= 2)
     if (eligible) {
@@ -284,13 +283,15 @@ export async function finalizeOutputsAndBackgroundJobs(params: {
     }
   }
 
-  return featureSlug === 'chatbot'
-    ? await resolveChatbotAttachments({
-        supabaseUser,
-        finalContent,
-        cachedChatbotScanContext: assembled.chatbotState?.cachedChatbotScanContext ?? null,
-        historicalScanContext: assembled.chatbotState?.historicalScanContext ?? null,
-        requestedDatePeriod: assembled.chatbotState?.requestedDatePeriod ?? null,
-      })
-    : { cleanFinalContent: finalContent, detectedActions: [], detectedAttachments: [] }
+  const attachmentResult =
+    featureSlug === 'chatbot'
+      ? await resolveChatbotAttachments({
+          supabaseUser,
+          finalContent,
+          cachedChatbotScanContext: assembled.chatbotState?.cachedChatbotScanContext ?? null,
+          historicalScanContext: assembled.chatbotState?.historicalScanContext ?? null,
+          requestedDatePeriod: assembled.chatbotState?.requestedDatePeriod ?? null,
+        })
+      : { cleanFinalContent: finalContent, detectedActions: [], detectedAttachments: [] }
+  return { ...attachmentResult, visualRejected }
 }

@@ -67,9 +67,19 @@ export async function resolveExactFaceCacheHit(params: {
     console.warn('[invoke-ai] Cache hit log warning:', logErr)
   }
 
-  const cachedContent = cachedScan.raw_ai_response
-    ? JSON.stringify(cachedScan.raw_ai_response)
+  const rawResp = cachedScan.raw_ai_response
+  const hasRichRawResponse = Boolean(
+    rawResp &&
+      typeof rawResp === 'object' &&
+      !Array.isArray(rawResp) &&
+      ('overall_score' in (rawResp as Record<string, unknown>) ||
+        'skin_type' in (rawResp as Record<string, unknown>))
+  )
+
+  const cachedContent = hasRichRawResponse
+    ? JSON.stringify({ ...(rawResp as Record<string, unknown>), is_valid_face: true })
     : JSON.stringify({
+        is_valid_face: true,
         overall_score: cachedScan.overall_score,
         skin_status_title: cachedScan.skin_status_title,
         skin_type: cachedScan.skin_type,

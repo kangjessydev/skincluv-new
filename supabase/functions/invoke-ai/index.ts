@@ -211,6 +211,24 @@ Deno.serve(async (req: Request) => {
       assembled,
     })
 
+    let creditRefunded = false
+    if (attachmentRes.visualRejected && deductMode) {
+      try {
+        await rollbackDeduction(
+          supabaseService,
+          user.id,
+          deductedFeatureId,
+          subscription?.id,
+          deductMode,
+          creditCost,
+          operationRef
+        )
+        creditRefunded = true
+      } catch (refundErr) {
+        console.error('[invoke-ai] Visual rejection rollback warning:', refundErr)
+      }
+    }
+
     return jsonResponse(
       req,
       {
@@ -220,7 +238,8 @@ Deno.serve(async (req: Request) => {
         actions: attachmentRes.detectedActions,
         metadata: { schema_version: 1, attachments: attachmentRes.detectedAttachments },
         sources: assembled.searchSources,
-        deduct_mode: deductMode,
+        deduct_mode: creditRefunded ? null : deductMode,
+        credit_refunded: creditRefunded,
         tokens_used: aiRun.aiResult.tokensUsed,
         image_content_hash: imageContentHash,
         analysis_version: ANALYSIS_VERSION,

@@ -59,6 +59,18 @@ export function tryParseAiJson<T = Record<string, unknown>>(content: string): T 
   }
 }
 
+export function isRejectedVisualScan(featureSlug: FeatureSlug, rawContent: string): boolean {
+  if (featureSlug !== 'face_analysis' && featureSlug !== 'ingredient_scan') {
+    return false
+  }
+  const parsed = tryParseAiJson<Record<string, unknown>>(rawContent)
+  if (!parsed) return false
+  if (featureSlug === 'face_analysis') {
+    return parsed.is_valid_face === false
+  }
+  return parsed.is_valid_skincare === false || parsed.is_readable === false
+}
+
 export function jsonResponse(req: Request, body: unknown, status: number): Response {
   return new Response(JSON.stringify(body), {
     headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },

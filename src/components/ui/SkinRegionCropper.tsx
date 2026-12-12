@@ -52,7 +52,16 @@ export function SkinRegionCropper({
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [cropSuccess, setCropSuccess] = useState(false)
 
-  const sanitized = useMemo(() => sanitizeBox(box), [box])
+  const boxLen = box?.length ?? 0
+  const b0 = box?.[0]
+  const b1 = box?.[1]
+  const b2 = box?.[2]
+  const b3 = box?.[3]
+
+  const sanitized = useMemo(
+    () => (boxLen === 4 ? sanitizeBox([b0 ?? 0, b1 ?? 0, b2 ?? 0, b3 ?? 0]) : null),
+    [boxLen, b0, b1, b2, b3]
+  )
 
   useEffect(() => {
     setCropSuccess(false)
@@ -79,12 +88,14 @@ export function SkinRegionCropper({
       const sw = Math.max(1, ((sanitized.xmax - sanitized.xmin) / 100) * nw)
       const sh = Math.max(1, ((sanitized.ymax - sanitized.ymin) / 100) * nh)
 
-      // Set destination canvas size
-      canvas.width = 120
-      canvas.height = 120
+      // Set destination canvas size preserving natural crop aspect ratio
+      const maxDim = 160
+      const ratio = maxDim / Math.max(sw, sh)
+      canvas.width = Math.max(1, Math.round(sw * ratio))
+      canvas.height = Math.max(1, Math.round(sh * ratio))
 
-      ctx.clearRect(0, 0, 120, 120)
-      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 120, 120)
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height)
       setCropSuccess(true)
     }
 
@@ -146,7 +157,10 @@ export function SkinRegionCropper({
             {severity === 'high' ? 'Perhatian' : severity === 'medium' ? 'Sedang' : 'Ringan'}
           </span>
         </div>
-        <span className="region-location"><MapPin size={12} className="inline mr-1" />{location}</span>
+        <span className="region-location cluv-flex-row cluv-gap-1">
+          <MapPin size={12} className="cluv-flex-shrink-0" />
+          <span>{location}</span>
+        </span>
         <p className="region-desc">{description}</p>
       </div>
 

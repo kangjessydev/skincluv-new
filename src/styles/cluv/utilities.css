@@ -78,6 +78,7 @@
 
 /* Margin Auto */
 .cluv-mx-auto { margin-left: auto; margin-right: auto; }
+.cluv-ml-auto { margin-left: auto !important; }
 .cluv-mt-auto { margin-top: auto !important; }
 .cluv-mb-auto { margin-bottom: auto !important; }
 .cluv-m-0 { margin: 0 !important; }
@@ -191,6 +192,14 @@
   flex: 1;
 }
 
+.cluv-flex-2 {
+  flex: 2;
+}
+
+.cluv-min-w-0 {
+  min-width: 0;
+}
+
 .cluv-flex-shrink-0 {
   flex-shrink: 0;
 }
@@ -284,6 +293,24 @@
 
 .cluv-block {
   display: block;
+}
+
+.cluv-hidden {
+  display: none !important;
+}
+
+.cluv-italic {
+  font-style: italic;
+}
+
+.cluv-list-bullet {
+  margin: 0;
+  padding-left: 18px;
+  list-style: disc;
+}
+
+.cluv-list-bullet li + li {
+  margin-top: 4px;
 }
 
 /* =============================================================================

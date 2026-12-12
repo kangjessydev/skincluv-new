@@ -109,10 +109,12 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: AUTH_STORAGE_KEY,
-      // Only persist non-sensitive data
+      // Only persist non-sensitive metadata (strip raw_ai_response for UU PDP data minimization)
       partialize: (state) => ({
         profile: state.profile,
-        activeSkinProfile: state.activeSkinProfile,
+        activeSkinProfile: state.activeSkinProfile
+          ? { ...state.activeSkinProfile, raw_ai_response: null }
+          : null,
         coinBalance: state.coinBalance,
         subscription: state.subscription,
       }),

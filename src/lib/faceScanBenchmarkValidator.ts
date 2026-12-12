@@ -14,6 +14,16 @@ export interface GoldenBenchmarkProfile {
   forbiddenIngredients?: string[]
 }
 
+const CONCERN_ALIASES: Record<string, string[]> = {
+  pores: ['pores', 'large_pores', 'enlarged_pores', 'pori_besar'],
+  large_pores: ['large_pores', 'pores', 'enlarged_pores', 'pori_besar'],
+  oiliness: ['oiliness', 'excess_sebum', 'oily', 'sebum'],
+  excess_sebum: ['excess_sebum', 'oiliness', 'oily', 'sebum'],
+  dryness: ['dryness', 'dehydrated', 'dry'],
+  redness: ['redness', 'irritation', 'erythema'],
+  barrier_compromised: ['barrier_compromised', 'sensitivity', 'sensitive', 'dryness', 'redness'],
+}
+
 export const GOLDEN_BENCHMARK_PROFILES: Record<string, GoldenBenchmarkProfile> = {
   'GB-01': {
     id: 'GB-01',
@@ -22,7 +32,7 @@ export const GOLDEN_BENCHMARK_PROFILES: Record<string, GoldenBenchmarkProfile> =
     minScore: 45,
     maxScore: 65,
     targetSkinType: 'oily',
-    requiredConcerns: ['acne', 'large_pores', 'excess_sebum'],
+    requiredConcerns: ['acne', 'pores', 'oiliness'],
     forbiddenIngredients: ['mineral oil', 'heavy coconut oil', 'stearic acid'],
   },
   'GB-02': {
@@ -64,6 +74,7 @@ export interface EvaluationResult {
   scorePassed: boolean
   skinTypePassed: boolean
   faceValidationPassed: boolean
+  concernsPassed: boolean
   contraindicationsPassed: boolean
   reasons: string[]
 }
@@ -80,6 +91,7 @@ export function evaluateFaceScanAgainstBenchmark(
       scorePassed: false,
       skinTypePassed: false,
       faceValidationPassed: false,
+      concernsPassed: false,
       contraindicationsPassed: false,
       reasons: [`Benchmark ID "${benchmarkId}" tidak terdaftar dalam RFC 022.`],
     }
@@ -87,9 +99,8 @@ export function evaluateFaceScanAgainstBenchmark(
 
   const reasons: string[] = []
 
-  // 1. Verifikasi Validitas Biologis Wajah
-  const faceValidationPassed =
-    actualResponse?.is_valid_face === profile.expectedValidFace
+  // 1. Verifikasi Validitas Wajah
+  const faceValidationPassed = actualResponse?.is_valid_face === profile.expectedValidFace
   if (!faceValidationPassed) {
     reasons.push(
       `Ekspektasi is_valid_face=${profile.expectedValidFace}, namun hasil aktual is_valid_face=${actualResponse?.is_valid_face}.`
@@ -104,21 +115,23 @@ export function evaluateFaceScanAgainstBenchmark(
       scorePassed: true,
       skinTypePassed: true,
       faceValidationPassed,
+      concernsPassed: true,
       contraindicationsPassed: true,
       reasons,
     }
   }
 
-  // 2. Evaluasi Rentang Skor (Tolerance Window)
-  const actualScore = Number(actualResponse?.overall_score ?? 0)
+  // 2. Evaluasi Rentang Skor (Tolerance Window — null/NaN harus gagal)
+  const rawScore = actualResponse?.overall_score
+  const hasValidScore = typeof rawScore === 'number' && Number.isFinite(rawScore)
   const scorePassed =
     profile.minScore !== undefined && profile.maxScore !== undefined
-      ? actualScore >= profile.minScore && actualScore <= profile.maxScore
+      ? hasValidScore && rawScore >= profile.minScore && rawScore <= profile.maxScore
       : true
 
   if (!scorePassed) {
     reasons.push(
-      `Skor aktual ${actualScore} berada di luar rentang toleransi benchmark [${profile.minScore} - ${profile.maxScore}].`
+      `Skor aktual ${hasValidScore ? rawScore : 'tidak tersedia'} berada di luar rentang toleransi benchmark [${profile.minScore} - ${profile.maxScore}].`
     )
   }
 
@@ -134,17 +147,37 @@ export function evaluateFaceScanAgainstBenchmark(
     )
   }
 
-  // 4. Evaluasi Bahan Terlarang / Kontraindikasi
+  // 4. Evaluasi Concerns Wajib (dengan normalisasi alias slug)
+  let concernsPassed = true
+  if (profile.requiredConcerns && profile.requiredConcerns.length > 0) {
+    const actualConcerns = Array.isArray(actualResponse?.skin_concerns)
+      ? actualResponse.skin_concerns.map((c: unknown) => String(c || '').toLowerCase().trim())
+      : []
+
+    const missingConcerns = profile.requiredConcerns.filter((req) => {
+      const accepted = CONCERN_ALIASES[req] ?? [req]
+      return !accepted.some((alias) => actualConcerns.includes(alias))
+    })
+
+    if (missingConcerns.length > 0) {
+      concernsPassed = false
+      reasons.push(`Focus concerns wajib tidak ditemukan pada hasil: ${missingConcerns.join(', ')}.`)
+    }
+  }
+
+  // 5. Evaluasi Bahan Terlarang / Kontraindikasi
   let contraindicationsPassed = true
   if (profile.forbiddenIngredients && Array.isArray(actualResponse?.recommended_ingredients)) {
-    const recommendedNames = actualResponse.recommended_ingredients.map(
-      (ing: any) => (typeof ing === 'string' ? ing : ing?.name ?? '').toLowerCase()
+    const recommendedNames = actualResponse.recommended_ingredients.map((ing: any) =>
+      (typeof ing === 'string' ? ing : (ing?.name ?? '')).toLowerCase()
     )
 
     for (const forbidden of profile.forbiddenIngredients) {
       if (recommendedNames.some((name: string) => name.includes(forbidden.toLowerCase()))) {
         contraindicationsPassed = false
-        reasons.push(`Peringatan: Bahan terlarang/kontraindikasi "${forbidden}" ditemukan di daftar rekomendasi AI.`)
+        reasons.push(
+          `Peringatan: Bahan terlarang/kontraindikasi "${forbidden}" ditemukan di daftar rekomendasi AI.`
+        )
       }
     }
   }
@@ -153,6 +186,7 @@ export function evaluateFaceScanAgainstBenchmark(
     faceValidationPassed &&
     scorePassed &&
     skinTypePassed &&
+    concernsPassed &&
     contraindicationsPassed
 
   return {
@@ -161,6 +195,7 @@ export function evaluateFaceScanAgainstBenchmark(
     scorePassed,
     skinTypePassed,
     faceValidationPassed,
+    concernsPassed,
     contraindicationsPassed,
     reasons,
   }

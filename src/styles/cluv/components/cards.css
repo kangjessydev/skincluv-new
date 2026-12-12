@@ -2122,6 +2122,11 @@
 /* =============================================================================
  * Universal Dropzone Primitive (.cluv-dropzone)
  * ============================================================================= */
+.cluv-dropzone-wrap {
+  position: relative;
+  width: 100%;
+}
+
 .cluv-dropzone {
   position: relative;
   border: 2px dashed var(--cluv-neutral-300, #cbd5e1);
@@ -2144,7 +2149,12 @@
 }
 
 @media (max-width: 640px) {
-  .cluv-dropzone {
+  .cluv-dropzone-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.cluv-dropzone {
     padding: 20px 14px;
     border-radius: 16px;
     width: 100% !important;
@@ -2771,6 +2781,20 @@
   box-shadow: var(--cluv-shadow-md);
   border: 1.5px solid var(--cluv-neutral-300, #cbd5e1);
   background: var(--cluv-neutral-900, #0f172a);
+}
+
+.cluv-biometric-frame.is-preview {
+  width: 220px;
+  height: 270px;
+}
+
+.cluv-biometric-frame.is-thumb {
+  width: 90px;
+  height: 115px;
+}
+
+.cluv-biometric-frame.is-thumb .cluv-biometric-badge {
+  font-size: 0.5625rem;
 }
 
 .cluv-biometric-img {
@@ -3827,5 +3851,45 @@
   color: var(--cluv-teal-dark, #127a75);
   font-weight: 700;
 }
+
+/* Editorial Face Scan Helpers (Batch 4B-2) */
+.cluv-card.is-flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+.cluv-guide-card-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--cluv-border);
+  background: var(--cluv-neutral-50);
+}
+
+.cluv-scan-result-heading {
+  font-size: 1.35rem;
+}
+
+.cluv-scan-result-note {
+  line-height: 1.65;
+  color: var(--cluv-neutral-700);
+}
+
+.cluv-scan-area-title {
+  font-size: 1.05rem;
+}
+
+.cluv-active-item-title {
+  font-size: 0.95rem;
+}
+
+.cluv-active-item-desc {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.cluv-active-item-disclaimer {
+  font-style: italic;
+  font-size: 0.75rem;
+}
+
 
 
