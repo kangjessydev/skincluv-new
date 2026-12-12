@@ -552,6 +552,10 @@
   background-image: radial-gradient(circle at top right, var(--cluv-gold-soft, #fef8ee) 0%, transparent 65%);
 }
 
+.cluv-bento-wallet.is-compact {
+  max-width: 480px;
+}
+
 .cluv-bento-wallet-top {
   display: flex;
   align-items: center;

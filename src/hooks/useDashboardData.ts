@@ -1,11 +1,10 @@
-import { useState, useEffect, useCallback } from 'react'
+// src/hooks/useDashboardData.ts
+// Hooks & interfaces — satu-satunya sumber kebenaran, cocok 1:1 dengan
+// output RPC get_user_dashboard_summary() (Migration 095)
+
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/store/authStore'
-
-// ============================================================
-// Interfaces — satu-satunya sumber kebenaran, cocok 1:1 dengan
-// output RPC get_user_dashboard_summary() (Migration 082)
-// ============================================================
 
 export interface DashboardProfile {
   skin_type?: string
@@ -40,6 +39,8 @@ export interface DashboardScanCounts {
 
 export interface DashboardMissionItem {
   id: string
+  slug?: string
+  action?: string | null
   name: string
   coin_reward: number
   current_count: number
@@ -79,20 +80,33 @@ export interface DashboardSummaryData {
   face_trend: DashboardFaceTrendPoint[]
 }
 
-// ============================================================
-// Hook
-// ============================================================
 export function useDashboardData() {
   const { session, user } = useAuthStore()
   const [data, setData] = useState<DashboardSummaryData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
+  const fetchSeqRef = useRef(0)
+  const isMountedRef = useRef(true)
+
+  useEffect(() => {
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
+    }
+  }, [])
+
   const userId = user?.id || session?.user?.id
 
   const fetchDashboard = useCallback(async () => {
+    const seq = ++fetchSeqRef.current
+
     if (!userId) {
-      setLoading(false)
+      if (isMountedRef.current) {
+        setData(null)
+        setError(null)
+        setLoading(false)
+      }
       return
     }
 
@@ -101,23 +115,28 @@ export function useDashboardData() {
 
     try {
       const { data: summary, error: rpcError } = await supabase.rpc('get_user_dashboard_summary')
+      if (!isMountedRef.current || seq !== fetchSeqRef.current) return
 
       if (rpcError) {
         console.error('[useDashboardData] RPC error:', rpcError)
-        setError(rpcError.message)
+        setError(rpcError.message || 'Gagal memuat ringkasan dashboard.')
       } else if (summary) {
         setData(summary as unknown as DashboardSummaryData)
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
+      if (!isMountedRef.current || seq !== fetchSeqRef.current) return
       console.error('[useDashboardData] unexpected error:', err)
-      setError(err.message || 'Gagal memuat ringkasan dashboard.')
+      const message = err instanceof Error ? err.message : 'Gagal memuat ringkasan dashboard.'
+      setError(message)
     } finally {
-      setLoading(false)
+      if (isMountedRef.current && seq === fetchSeqRef.current) {
+        setLoading(false)
+      }
     }
   }, [userId])
 
   useEffect(() => {
-    fetchDashboard()
+    void fetchDashboard()
   }, [fetchDashboard])
 
   return {

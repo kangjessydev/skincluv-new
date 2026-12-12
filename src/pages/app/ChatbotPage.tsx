@@ -158,6 +158,8 @@ export default function ChatbotPage() {
             { session_id: activeSid, role: 'assistant', content: stoppedText },
           ])
         }
+      } else if (result.kind === 'cancelled') {
+        // User cancelled CoinConfirmModal; stay silent without error bubble.
       } else {
         chat.setMessages((prev) => [...prev, buildErrorBotMessage(result.error, chatbotCost)])
       }

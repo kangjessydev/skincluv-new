@@ -96,7 +96,7 @@ _Rujukan Wajib: [AGENTS.md](file:///home/kangjessy/orca/workspaces/skincluv/suns
 - `set_vault_secret(secret_name text, secret_value text, secret_description text)` → `uuid` (`029`)
 
 ### B. Authenticated / User RPC (`auth.uid()` isolation)
-- `get_user_dashboard_summary()` → `jsonb` (`093`; kontrak 1:1 dengan [`useDashboardData.ts`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/src/hooks/useDashboardData.ts))
+- `get_user_dashboard_summary()` → `jsonb` (`095`; `v_active_missions` menyertakan `slug`/`action` + reset harian/mingguan WIB; kontrak 1:1 dengan [`useDashboardData.ts`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/src/hooks/useDashboardData.ts))
 - `get_chatbot_user_context()` → `jsonb` (`067`)
 - `get_chatbot_scans_by_period(p_start_date date, p_end_date date, p_tz_offset_minutes integer)` → `jsonb` (`069`)
 - `get_face_scan_chat_context(p_scan_id uuid)` → `jsonb` (`093` fail-closed master & face consent)

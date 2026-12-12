@@ -1,6 +1,8 @@
 // src/hooks/invokeAiHelpers.ts
 // Helper parsing DTO (RFC 021), humanisasi error AI & provenansi JSON (RFC 011)
 
+export const AI_ERROR_USER_CANCELLED = 'USER_CANCELLED'
+
 export const DEFAULT_CREDIT_COST: Record<string, number> = {
   face_analysis: 5,
   face_validation: 0,
@@ -109,15 +111,17 @@ export function isQuotaOrCreditRejection(
   const code = extractErrorCode(errBody)
   if (code === 'QUOTA_EXCEEDED' || code === 'INSUFFICIENT_CREDITS') return true
 
-  const bodyMsg = extractErrorMessage(errBody).toLowerCase()
   const fnMsg = typeof fnErrorMessage === 'string' ? fnErrorMessage.toLowerCase() : ''
+  return fnMsg.includes('402')
+}
 
-  return (
-    bodyMsg.includes('quota') ||
-    bodyMsg.includes('credits') ||
-    fnMsg.includes('402') ||
-    fnMsg.includes('quota')
-  )
+export function isStrictInsufficientCredits(
+  status: number | undefined,
+  payload: unknown
+): boolean {
+  if (status === 402) return true
+  const code = extractErrorCode(payload)
+  return code === 'INSUFFICIENT_CREDITS'
 }
 
 export function humanizeAiErrorMessage(rawMsg: string): string {

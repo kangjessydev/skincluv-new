@@ -5,13 +5,14 @@ import { useState, useCallback, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/store/authStore'
 import {
+  AI_ERROR_USER_CANCELLED,
   DEFAULT_CREDIT_COST,
   FEATURE_LABELS,
-  extractErrorCode,
   extractErrorMessage,
   extractQuotaFallbackMeta,
   humanizeAiErrorMessage,
   isQuotaOrCreditRejection,
+  isStrictInsufficientCredits,
   parseAiContentOrPassThrough,
   parseEdgeErrorBody,
 } from './invokeAiHelpers'
@@ -120,14 +121,14 @@ export function useInvokeAI() {
         const status = errCtx?.status ?? (res.error as { status?: number }).status
         const errBody = await parseEdgeErrorBody(errCtx)
 
-        if (isQuotaOrCreditRejection(status, errBody, res.error.message)) {
+        if (!formattedPayload.use_coins && isQuotaOrCreditRejection(status, errBody, res.error.message)) {
           const meta = extractQuotaFallbackMeta(errBody, feature_slug)
           const coinCost = meta.coinCost ?? DEFAULT_CREDIT_COST[meta.featureSlug] ?? 3
           const featureLabel = FEATURE_LABELS[meta.featureSlug] ?? 'fitur ini'
           const confirmed = await askCoinConfirmation(coinCost, featureLabel)
 
           if (!confirmed) {
-            updateError('INSUFFICIENT_CREDITS')
+            updateError(AI_ERROR_USER_CANCELLED)
             return null
           }
 
@@ -146,11 +147,7 @@ export function useInvokeAI() {
             ? fnError.message
             : 'Terjadi kesalahan pada layanan AI. Coba lagi.'
         const rawMsg = extractErrorMessage(errBody, fallbackMsg)
-        const errCode = extractErrorCode(errBody)
-        const isCreditErr =
-          errCode === 'INSUFFICIENT_CREDITS' ||
-          errCtx?.status === 402 ||
-          rawMsg.toLowerCase().includes('credit')
+        const isCreditErr = isStrictInsufficientCredits(errCtx?.status, errBody)
 
         updateError(isCreditErr ? 'INSUFFICIENT_CREDITS' : humanizeAiErrorMessage(rawMsg))
         return null
@@ -159,9 +156,7 @@ export function useInvokeAI() {
       if (!data?.success && !data?.ok) {
         console.error('[useInvokeAI] Edge Function Logical Error:', data)
         const rawMsg = extractErrorMessage(data, 'Terjadi kesalahan saat memproses data.')
-        const errCode = extractErrorCode(data)
-        const isCreditErr =
-          errCode === 'INSUFFICIENT_CREDITS' || rawMsg.toLowerCase().includes('credit')
+        const isCreditErr = isStrictInsufficientCredits(undefined, data)
 
         updateError(isCreditErr ? 'INSUFFICIENT_CREDITS' : humanizeAiErrorMessage(rawMsg))
         return null

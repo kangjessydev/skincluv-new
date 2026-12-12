@@ -145,7 +145,7 @@ export async function deductUsage(
 
   if (replayErr) {
     console.error('[invoke-ai] Idempotency pre-check error:', replayErr)
-    return { ok: false, response: jsonError(req, 'Gagal memverifikasi transaksi AI Credits.', 503) }
+    return { ok: false, response: jsonError(req, 'Gagal memverifikasi transaksi AI Credits.', 503, 'AI_SERVICE_ERROR') }
   }
   if (existingTx) {
     return {

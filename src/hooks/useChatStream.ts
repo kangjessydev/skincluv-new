@@ -8,11 +8,11 @@ import type { ChatStageItem } from '@/pages/app/chatbotTypes'
 import {
   DEFAULT_CREDIT_COST,
   FEATURE_LABELS,
-  extractErrorCode,
   extractErrorMessage,
   extractQuotaFallbackMeta,
   humanizeAiErrorMessage,
   isQuotaOrCreditRejection,
+  isStrictInsufficientCredits,
 } from './invokeAiHelpers'
 
 export interface ChatStreamRequest {
@@ -25,6 +25,7 @@ export interface ChatStreamRequest {
 export type ChatStreamResult =
   | { kind: 'done'; payload: Record<string, any> }
   | { kind: 'aborted'; partialText: string; stages: ChatStageItem[] }
+  | { kind: 'cancelled' }
   | { kind: 'error'; error: string }
 
 function upsertStage(list: ChatStageItem[], next: ChatStageItem): ChatStageItem[] {
@@ -48,10 +49,9 @@ function parseSseBlock(rawBlock: string): { event: string; data: string } | null
 
 function toStreamErrorMessage(status: number, payload: unknown, fallback: string): string {
   const rawMsg = extractErrorMessage(payload, fallback)
-  const errCode = extractErrorCode(payload)
-  const isCreditErr =
-    errCode === 'INSUFFICIENT_CREDITS' || status === 402 || rawMsg.toLowerCase().includes('credit')
-  return isCreditErr ? 'INSUFFICIENT_CREDITS' : humanizeAiErrorMessage(rawMsg)
+  return isStrictInsufficientCredits(status, payload)
+    ? 'INSUFFICIENT_CREDITS'
+    : humanizeAiErrorMessage(rawMsg)
 }
 
 export function useChatStream() {
@@ -177,7 +177,7 @@ export function useChatStream() {
               coinCost,
               FEATURE_LABELS[meta.featureSlug] ?? 'Konsultasi Skinsistant AI'
             )
-            if (!confirmed) return { kind: 'error', error: 'INSUFFICIENT_CREDITS' }
+            if (!confirmed) return { kind: 'cancelled' }
             usedCoins = true
             res = await executeFetch(true)
           } else {
