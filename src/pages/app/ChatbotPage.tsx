@@ -4,7 +4,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuthStore } from '@/store/authStore'
-import { useInvokeAI } from '@/hooks/useInvokeAI'
+import { useChatStream } from '@/hooks/useChatStream'
 import { useChatbotSession } from '@/hooks/useChatbotSession'
 import { resolveFaceScanChatPrefill } from '@/lib/chatbotPersistence'
 import {
@@ -36,13 +36,15 @@ export default function ChatbotPage() {
 
   const { user, profile, setProfile, coinBalance, subscription } = useAuthStore()
   const {
-    invoke,
+    sendChatStream,
+    abortStream,
+    liveStages,
+    streamingText,
     pendingCoinConfirm,
     confirmCoinUsage,
     cancelCoinUsage,
     askCoinConfirmation,
-    getLastError,
-  } = useInvokeAI()
+  } = useChatStream()
 
   const currentCoins = coinBalance?.balance ?? 0
   const chatbotCost = getFeatureCreditCost('chatbot')
@@ -83,7 +85,7 @@ export default function ChatbotPage() {
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [chat.messages, isSending])
+  }, [chat.messages, isSending, streamingText, liveStages])
 
   const userName = profile?.full_name?.split(' ')[0] || 'Pengguna'
   const userInitials = profile?.full_name
@@ -134,22 +136,30 @@ export default function ChatbotPage() {
         content: m.text,
       }))
 
-      const res = await invoke({
-        feature_slug: 'chatbot',
+      const result = await sendChatStream({
         messages: [...historyFormatted, { role: 'user', content: query }],
         session_id: activeSid,
         message_count: chat.messages.length + 1,
       })
 
-      if (res) {
-        const { replyText, metadata } = extractBotReplyPayload(res as Record<string, any>)
+      if (result.kind === 'done') {
+        const { replyText, metadata } = extractBotReplyPayload(result.payload)
         chat.setMessages((prev) => [...prev, buildLocalMessage('bot', replyText, { metadata })])
         await chat.persistMessages([
           { session_id: activeSid, role: 'assistant', content: replyText, metadata },
         ])
         chat.scheduleMemoryRefresh()
+      } else if (result.kind === 'aborted') {
+        const trimmedPartial = result.partialText.trim()
+        if (trimmedPartial) {
+          const stoppedText = `${trimmedPartial}\n\n*(Respons dihentikan oleh pengguna)*`
+          chat.setMessages((prev) => [...prev, buildLocalMessage('bot', stoppedText)])
+          await chat.persistMessages([
+            { session_id: activeSid, role: 'assistant', content: stoppedText },
+          ])
+        }
       } else {
-        chat.setMessages((prev) => [...prev, buildErrorBotMessage(getLastError(), chatbotCost)])
+        chat.setMessages((prev) => [...prev, buildErrorBotMessage(result.error, chatbotCost)])
       }
     } catch (err) {
       console.error('AI invoke error:', err)
@@ -232,6 +242,8 @@ export default function ChatbotPage() {
         messages={chat.messages}
         isLoadingMessages={chat.isLoadingMessages}
         isSending={isSending}
+        liveStages={liveStages}
+        streamingText={streamingText}
         userName={userName}
         userInitials={userInitials}
         chatbotCost={chatbotCost}
@@ -248,6 +260,7 @@ export default function ChatbotPage() {
         isFreeTierOutOfCredits={isFreeTierOutOfCredits}
         onInputChange={setInputText}
         onSubmit={() => void handleSendMessage()}
+        onStop={abortStream}
         onNavigate={(path) => navigate(path)}
       />
 

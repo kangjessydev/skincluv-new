@@ -15,11 +15,13 @@ import {
 } from 'lucide-react'
 import FormattedMarkdown from '@/components/ui/FormattedMarkdown'
 import ChatAttachmentSlot from '@/components/chat/ChatAttachmentSlot'
+import ChatThinkingTimeline from '@/components/chat/ChatThinkingTimeline'
 import type { FaceScan, IngredientScan } from '@/types/database'
 import {
   SUGGESTION_CHIPS,
   parseMessageAction,
   toSafeExternalHref,
+  type ChatStageItem,
   type Message,
 } from '@/pages/app/chatbotTypes'
 
@@ -27,6 +29,8 @@ interface ChatMessageListProps {
   messages: Message[]
   isLoadingMessages: boolean
   isSending: boolean
+  liveStages?: ChatStageItem[]
+  streamingText?: string
   userName: string
   userInitials: string
   chatbotCost: number
@@ -41,6 +45,8 @@ export default function ChatMessageList({
   messages,
   isLoadingMessages,
   isSending,
+  liveStages = [],
+  streamingText = '',
   userName,
   userInitials,
   chatbotCost,
@@ -242,14 +248,15 @@ export default function ChatMessageList({
             <Sparkles size={15} />
           </div>
           <div className="cluv-chat-bubble-wrap">
-            <div className="cluv-chat-bubble cluv-chat-thinking">
-              <div className="cluv-chat-dots">
-                <span />
-                <span />
-                <span />
+            <ChatThinkingTimeline stages={liveStages} isLive={true} />
+            {streamingText && (
+              <div className="cluv-chat-bubble is-streaming">
+                <FormattedMarkdown
+                  content={parseMessageAction(streamingText).cleanText}
+                  userName={userName}
+                />
               </div>
-              <span className="cluv-chat-shimmer-text">Sedang menganalisis...</span>
-            </div>
+            )}
           </div>
         </div>
       )}

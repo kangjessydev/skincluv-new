@@ -177,6 +177,7 @@ export async function parseAndValidateRequest(
       message_count: rawMsgCount,
       operationRef,
       force_reanalysis: body?.force_reanalysis === true,
+      stream: body?.stream === true,
     },
   }
 }

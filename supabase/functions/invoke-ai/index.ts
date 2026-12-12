@@ -10,6 +10,7 @@ import {
   resolveVaultApiKey,
   rollbackDeduction,
 } from './billing.ts'
+import { createChatbotSseResponse } from './chatStreamExecution.ts'
 import { finalizeOutputsAndBackgroundJobs, runAiWithTelemetryAndRollback } from './execution.ts'
 import { ANALYSIS_VERSION, resolveExactFaceCacheHit } from './faceCache.ts'
 import { assemblePromptAndMessages } from './promptBuilder.ts'
@@ -46,6 +47,7 @@ Deno.serve(async (req: Request) => {
       message_count,
       operationRef,
       force_reanalysis,
+      stream,
     } = parsedReq.data
 
     // 3. Load feature, subscription, active prompt, & active model
@@ -61,7 +63,9 @@ Deno.serve(async (req: Request) => {
 
     const feature = featureRes.data as FeatureRecord
     const subscription = subscriptionRes.data as SubscriptionRecord | null
-    const isPro = subscription?.tier_slug === 'premium' || (subscription as any)?.subscription_tiers?.slug === 'premium'
+    const tierSlug = String(subscription?.tier_slug || (subscription as any)?.subscription_tiers?.slug || '').toLowerCase()
+    const tierName = String(subscription?.tier_name || (subscription as any)?.subscription_tiers?.name || '').toLowerCase()
+    const isPro = tierSlug === 'premium' || tierSlug === 'pro' || tierName === 'premium' || tierName === 'pro'
     const historyLimit = isPro && feature_slug === 'chatbot' ? 20 : (feature_slug === 'chatbot' ? 14 : 6)
     const trimmedMessages = messages.slice(-historyLimit)
 
@@ -128,6 +132,31 @@ Deno.serve(async (req: Request) => {
     if (!apiKey) {
       await rollbackDeduction(supabaseService, user.id, deductedFeatureId, subscription?.id, deductMode, creditCost, operationRef).catch(() => {})
       return jsonError(req, 'AI provider API key not configured.', 503)
+    }
+
+    if (feature_slug === 'chatbot' && stream) {
+      return createChatbotSseResponse({
+        req,
+        supabaseService,
+        supabaseUser,
+        userId: user.id,
+        userMetadataName: user.user_metadata?.full_name,
+        feature,
+        featureSlug: feature_slug,
+        prompt,
+        model,
+        apiKey,
+        trimmedMessages,
+        inputContext: input_context,
+        sessionId: session_id,
+        messageCount: message_count,
+        isPro,
+        deductedFeatureId,
+        subscriptionId: subscription?.id,
+        deductMode,
+        creditCost,
+        operationRef,
+      })
     }
 
     // 6. Assemble Context, Call AI Provider, & Finalize Post-Processing

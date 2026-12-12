@@ -3,6 +3,48 @@
 
 import type { ChatAttachment, DatePeriod } from './types.ts'
 
+const CONTROL_TAG_REGEX = /\[(?:ACTION|INTENT):[A-Z_]+\]/gi
+const MAX_PENDING_TAG_CHARS = 48
+
+export class ControlTagStreamFilter {
+  private pending = ''
+
+  push(chunk: string): string {
+    if (!chunk) return ''
+    this.pending = (this.pending + chunk).replace(CONTROL_TAG_REGEX, '')
+    const lastOpen = this.pending.lastIndexOf('[')
+    if (lastOpen === -1 || this.pending.indexOf(']', lastOpen) !== -1) {
+      const out = this.pending
+      this.pending = ''
+      return out
+    }
+
+    const tail = this.pending.slice(lastOpen)
+    const upperTail = tail.toUpperCase()
+    const maybeControlPrefix =
+      '[ACTION:'.startsWith(upperTail) ||
+      '[INTENT:'.startsWith(upperTail) ||
+      ((upperTail.startsWith('[ACTION:') || upperTail.startsWith('[INTENT:')) &&
+        tail.length <= MAX_PENDING_TAG_CHARS)
+
+    if (maybeControlPrefix) {
+      const out = this.pending.slice(0, lastOpen)
+      this.pending = tail
+      return out
+    }
+
+    const out = this.pending
+    this.pending = ''
+    return out
+  }
+
+  flush(): string {
+    const out = this.pending.replace(CONTROL_TAG_REGEX, '')
+    this.pending = ''
+    return out
+  }
+}
+
 export async function resolveChatbotAttachments(params: {
   supabaseUser: any
   finalContent: string
@@ -95,10 +137,7 @@ export async function resolveChatbotAttachments(params: {
     }
   }
 
-  const cleanFinalContent = finalContent
-    .replace(/\[ACTION:[A-Z_]+\]/gi, '')
-    .replace(/\[INTENT:[A-Z_]+\]/gi, '')
-    .trim()
+  const cleanFinalContent = finalContent.replace(CONTROL_TAG_REGEX, '').trim()
 
   return { cleanFinalContent, detectedActions, detectedAttachments }
 }

@@ -17,6 +17,7 @@ import type {
   IncomingMessage,
   PromptRecord,
   SanitizedInputContext,
+  StageEmitter,
   VerifiedInteractionRow,
 } from './types.ts'
 import { extractMessageText } from './validation.ts'
@@ -43,6 +44,7 @@ export async function assemblePromptAndMessages(params: {
   inputContext: SanitizedInputContext
   sessionId?: string
   isPro: boolean
+  onStage?: StageEmitter
 }): Promise<AssembledPromptContext> {
   const {
     supabaseService,
@@ -55,7 +57,16 @@ export async function assemblePromptAndMessages(params: {
     inputContext,
     sessionId,
     isPro,
+    onStage,
   } = params
+
+  if (featureSlug === 'chatbot') {
+    onStage?.({
+      step: 'context',
+      status: 'running',
+      label: 'Membaca profil kulit & memori sesi...',
+    })
+  }
 
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
   const [skinProfileRes, userProfileRes, memoriesRes, sessionSummariesRes] = await Promise.all([
@@ -92,6 +103,16 @@ export async function assemblePromptAndMessages(params: {
   const userProfile = userProfileRes.data
   const hasMemoryConsent = userProfile?.chatbot_memory_consent === true
   const memories = (memoriesRes.data ?? []) as ClinicalMemoryRow[]
+  if (featureSlug === 'chatbot') {
+    onStage?.({
+      step: 'context',
+      status: 'done',
+      label:
+        hasMemoryConsent && memories.length > 0
+          ? `Profil kulit & ${memories.length} catatan memori dimuat`
+          : 'Profil kulit siap digunakan',
+    })
+  }
 
   // [SEC-E04] Never merge untrusted client input_context into prompt interpolation variables
   const promptContext: Record<string, string> = {
@@ -135,13 +156,28 @@ export async function assemblePromptAndMessages(params: {
       isPro,
       skinType: promptContext.skin_type,
       skinConcerns: promptContext.skin_concerns,
+      onStage,
     })
     systemPrompt += chatbotState.promptAddition
   }
 
+  if (featureSlug === 'chatbot') {
+    onStage?.({
+      step: 'clinical_rules',
+      status: 'running',
+      label: 'Memvalidasi matriks interaksi bahan & regulasi BPOM...',
+    })
+  }
   const { promptAddition: clinicalPrompt, verifiedInteractions, interactionsLoaded } =
     await buildClinicalRulesContext(supabaseService, featureSlug)
   systemPrompt += clinicalPrompt
+  if (featureSlug === 'chatbot') {
+    onStage?.({
+      step: 'clinical_rules',
+      status: 'done',
+      label: 'Aturan interaksi bahan & BPOM tervalidasi',
+    })
+  }
 
   const finalMessages = trimmedMessages.map((m, idx) => {
     if (idx === trimmedMessages.length - 1) {
@@ -176,14 +212,34 @@ export async function assemblePromptAndMessages(params: {
   if (featureSlug === 'chatbot' && isPro) {
     const msgText = extractMessageText(trimmedMessages.filter((m) => m.role === 'user').at(-1)?.content)
     if (msgText.trim() && needsWebSearch(msgText)) {
+      const searchQuery = buildSearchQuery(msgText, trimmedMessages)
+      onStage?.({
+        step: 'web_search',
+        status: 'running',
+        label: `Mencari referensi skincare: "${searchQuery}"`,
+        detail: searchQuery,
+      })
       try {
-        const searchQuery = buildSearchQuery(msgText, trimmedMessages)
         searchSources = await fetchSearchResults(supabaseService, searchQuery)
         if (searchSources.length > 0) {
           systemPrompt += `\n\n[OVERRIDE — REFERENSI WEB TERVERIFIKASI AKTIF]:\nGunakan referensi nyata berikut:\n\n${formatSourcesForPrompt(searchSources)}\n\nWAJIB kutip [1], [2], atau [3] saat menggunakan sumber.`
         }
+        onStage?.({
+          step: 'web_search',
+          status: 'done',
+          label:
+            searchSources.length > 0
+              ? `Menemukan ${searchSources.length} referensi terverifikasi`
+              : 'Tidak ada referensi eksternal relevan',
+          detail: searchQuery,
+        })
       } catch (searchErr) {
         console.warn('[invoke-ai] Web search skipped:', searchErr)
+        onStage?.({
+          step: 'web_search',
+          status: 'skipped',
+          label: 'Pencarian web dilewati karena kendala sementara',
+        })
       }
     }
   }

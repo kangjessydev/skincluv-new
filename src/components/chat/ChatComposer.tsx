@@ -2,7 +2,7 @@
 // Sticky chat composer with zero-credit banner, auto-resizing textarea & PerBPOM disclaimer.
 
 import { useEffect, useRef } from 'react'
-import { Coins, Crown, Loader2, Paperclip, Send, ShieldAlert, Trophy } from 'lucide-react'
+import { Coins, Crown, Loader2, Paperclip, Send, ShieldAlert, Square, Trophy } from 'lucide-react'
 
 interface ChatComposerProps {
   inputText: string
@@ -10,6 +10,7 @@ interface ChatComposerProps {
   isFreeTierOutOfCredits: boolean
   onInputChange: (val: string) => void
   onSubmit: () => void
+  onStop?: () => void
   onNavigate: (path: string) => void
 }
 
@@ -19,6 +20,7 @@ export default function ChatComposer({
   isFreeTierOutOfCredits,
   onInputChange,
   onSubmit,
+  onStop,
   onNavigate,
 }: ChatComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -101,14 +103,26 @@ export default function ChatComposer({
           aria-label="Ketik pesan untuk Skinsistant"
         />
 
-        <button
-          type="submit"
-          disabled={!inputText.trim() || isSending}
-          className="cluv-chat-send-btn"
-          aria-label="Kirim pesan"
-        >
-          {isSending ? <Loader2 size={16} className="cluv-animate-spin" /> : <Send size={16} />}
-        </button>
+        {isSending && onStop ? (
+          <button
+            type="button"
+            onClick={onStop}
+            className="cluv-chat-stop-btn"
+            aria-label="Hentikan respons AI"
+            title="Hentikan respons"
+          >
+            <Square size={14} fill="currentColor" />
+          </button>
+        ) : (
+          <button
+            type="submit"
+            disabled={!inputText.trim() || isSending}
+            className="cluv-chat-send-btn"
+            aria-label="Kirim pesan"
+          >
+            {isSending ? <Loader2 size={16} className="cluv-animate-spin" /> : <Send size={16} />}
+          </button>
+        )}
       </form>
 
       <p className="cluv-chat-disclaimer">

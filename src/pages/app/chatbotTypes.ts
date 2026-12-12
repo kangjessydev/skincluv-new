@@ -43,6 +43,21 @@ export interface Session {
 export type ChatAction = 'FACE_SCAN' | 'INGREDIENT_SCAN'
 export type ChatConfirmAction = 'clear_memories' | 'reset_session'
 
+export type ChatStageStep =
+  | 'context'
+  | 'ingredients'
+  | 'scan_history'
+  | 'clinical_rules'
+  | 'web_search'
+  | 'generating'
+
+export interface ChatStageItem {
+  step: ChatStageStep
+  status: 'running' | 'done' | 'skipped'
+  label: string
+  detail?: string
+}
+
 export interface ChatToastNotice {
   variant: 'success' | 'error'
   message: string

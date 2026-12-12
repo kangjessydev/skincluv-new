@@ -1217,3 +1217,110 @@
   color: var(--cluv-rose);
 }
 
+/* 17. Live SSE Thinking Timeline & Stream Stop Control */
+.cluv-chat-timeline {
+  background: var(--cluv-neutral-50);
+  border: 1px solid var(--cluv-border);
+  border-radius: var(--cluv-radius-md);
+  padding: 10px 12px;
+  margin-bottom: 6px;
+}
+
+.cluv-chat-timeline-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--cluv-teal-dark);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+}
+
+.cluv-chat-timeline-toggle-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cluv-chat-timeline-heading {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cluv-chat-timeline-steps {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--cluv-border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cluv-chat-timeline-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.75rem;
+  color: var(--cluv-neutral-600);
+  line-height: 1.4;
+}
+
+.cluv-chat-timeline-step.is-done {
+  color: var(--cluv-neutral-700);
+}
+
+.cluv-chat-timeline-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.cluv-chat-timeline-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.cluv-chat-timeline-detail {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: var(--cluv-radius-sm);
+  background: var(--cluv-teal-soft);
+  color: var(--cluv-teal-dark);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.cluv-chat-bubble.is-streaming {
+  border-color: var(--cluv-teal-line);
+}
+
+.cluv-chat-stop-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--cluv-neutral-800);
+  color: var(--cluv-surface);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.cluv-chat-stop-btn:hover {
+  background: var(--cluv-rose);
+  transform: translateY(-1px);
+}
+
+

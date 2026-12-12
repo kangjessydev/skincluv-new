@@ -19,6 +19,11 @@ export interface AiRequestOptions {
   }
 }
 
+export interface AiStreamRequestOptions extends AiRequestOptions {
+  onDelta: (chunk: string) => void
+  signal?: AbortSignal
+}
+
 export interface AiResponse {
   content: string
   tokensUsed: number

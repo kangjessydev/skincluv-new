@@ -54,7 +54,25 @@ export interface ValidatedInvokeRequest {
   message_count: number
   operationRef: string
   force_reanalysis: boolean
+  stream: boolean
 }
+
+export type ChatStageStep =
+  | 'context'
+  | 'ingredients'
+  | 'scan_history'
+  | 'clinical_rules'
+  | 'web_search'
+  | 'generating'
+
+export interface ChatStageEvent {
+  step: ChatStageStep
+  status: 'running' | 'done' | 'skipped'
+  label: string
+  detail?: string
+}
+
+export type StageEmitter = (event: ChatStageEvent) => void
 
 export interface FeatureRecord {
   id: string
