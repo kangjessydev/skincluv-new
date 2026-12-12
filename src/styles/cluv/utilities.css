@@ -204,6 +204,10 @@
   flex-shrink: 0;
 }
 
+.cluv-self-start {
+  align-self: flex-start;
+}
+
 /* Responsive Directional & Mobile Modifiers (Desktop Default Row -> Mobile Column Stretch) */
 .cluv-flex-responsive {
   display: flex;
@@ -322,6 +326,10 @@
 
 .cluv-text-rose {
   color: var(--cluv-rose-light, #fb7185);
+}
+
+.cluv-text-danger {
+  color: var(--cluv-rose);
 }
 
 .cluv-text-gold {

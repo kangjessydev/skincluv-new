@@ -3,9 +3,28 @@
 
 import { useState } from 'react'
 import { Layers, LayoutGrid, ListFilter } from 'lucide-react'
+import {
+  getDefaultBadgeLabel,
+  normalizeBadgeType,
+  type IngredientItem,
+} from '@/utils/ingredientScanHelpers'
 
 interface IngredientBreakdownPanelProps {
-  ingredients: any[]
+  ingredients: IngredientItem[]
+}
+
+function resolveBadgeMeta(item: IngredientItem) {
+  const badge = normalizeBadgeType(item.badge, item.is_drug_or_banned)
+  const isSafeItem = badge === 'aman'
+  const isAvoidItem = badge === 'hindari'
+  const rawLabel = item.badgeLabel?.trim()
+  const label =
+    item.is_drug_or_banned
+      ? rawLabel || 'Bahaya/Ilegal'
+      : rawLabel && rawLabel.toLowerCase() !== 'aman'
+      ? rawLabel
+      : getDefaultBadgeLabel(badge, item.is_drug_or_banned)
+  return { badge, isSafeItem, isAvoidItem, label }
 }
 
 export default function IngredientBreakdownPanel({ ingredients }: IngredientBreakdownPanelProps) {
@@ -16,8 +35,8 @@ export default function IngredientBreakdownPanel({ ingredients }: IngredientBrea
   return (
     <div className="cluv-flex-col cluv-gap-2.5">
       <div className="cluv-flex-row cluv-items-center cluv-justify-between cluv-flex-wrap cluv-gap-2">
-        <h4 className="cluv-title-card is-sm cluv-flex-row cluv-items-center cluv-gap-2 cluv-m-0">
-          <Layers size={14} className="cluv-text-teal" />
+        <h4 className="cluv-title-card is-sm cluv-flex-row cluv-items-center cluv-gap-2 cluv-m-0 cluv-tabular-nums">
+          <Layers size={14} className="cluv-text-teal cluv-flex-shrink-0" />
           <span>Komposisi Lengkap ({ingredients.length} Bahan)</span>
         </h4>
         <div className="cluv-btn-group">
@@ -44,12 +63,10 @@ export default function IngredientBreakdownPanel({ ingredients }: IngredientBrea
 
       {breakdownView === 'detail' ? (
         <div className="cluv-inset-list cluv-max-h-96 cluv-overflow-y-auto">
-          {ingredients.map((item: any, bIdx: number) => {
-            const badge = String(item.badge || 'safe').toLowerCase()
-            const isSafeItem = badge === 'safe' || badge === 'aman'
-            const isAvoidItem = badge === 'hindari' || badge === 'danger'
+          {ingredients.map((item, bIdx) => {
+            const { isSafeItem, isAvoidItem, label } = resolveBadgeMeta(item)
             return (
-              <div key={bIdx} className="cluv-inset-item">
+              <div key={`${item.name}-${bIdx}`} className="cluv-inset-item">
                 <div className="cluv-flex-row cluv-justify-between cluv-items-start cluv-gap-2">
                   <div className="cluv-flex-col cluv-gap-1 cluv-flex-1">
                     <div className="cluv-flex-row cluv-items-center cluv-gap-2 cluv-flex-wrap">
@@ -62,14 +79,14 @@ export default function IngredientBreakdownPanel({ ingredients }: IngredientBrea
                     </div>
                     {item.is_drug_or_banned && (
                       <span className="cluv-badge is-rose is-sm cluv-mt-0.5">
-                        Regulasi BPOM: Obat Keras / Zat Khusus
+                        Indikasi Zat Terbatas / Obat Keras (Estimasi AI)
                       </span>
                     )}
                   </div>
                   <div className="cluv-flex-row cluv-items-center cluv-gap-1.5 cluv-flex-shrink-0">
                     {typeof item.comedogenic_score === 'number' && item.comedogenic_score > 0 && (
                       <span
-                        className={`cluv-comedo-badge ${
+                        className={`cluv-comedo-badge cluv-tabular-nums ${
                           item.comedogenic_score <= 1
                             ? 'is-low'
                             : item.comedogenic_score <= 3
@@ -85,8 +102,7 @@ export default function IngredientBreakdownPanel({ ingredients }: IngredientBrea
                         isSafeItem ? 'is-teal' : isAvoidItem ? 'is-rose' : 'is-gold'
                       }`}
                     >
-                      {item.badgeLabel ||
-                        (isSafeItem ? 'Aman' : isAvoidItem ? 'Hindari' : 'Perlu Perhatian')}
+                      {label}
                     </span>
                   </div>
                 </div>
@@ -131,25 +147,20 @@ export default function IngredientBreakdownPanel({ ingredients }: IngredientBrea
       ) : (
         <div className="cluv-summary-box cluv-max-h-72 cluv-overflow-y-auto">
           <div className="cluv-flex-row cluv-flex-wrap cluv-gap-2">
-            {ingredients.map((item: any, bIdx: number) => {
-              const badge = String(item.badge || 'safe').toLowerCase()
-              const isSafeItem = badge === 'safe' || badge === 'aman'
-              const isAvoidItem = badge === 'hindari' || badge === 'danger'
-              const statusLabel =
-                item.badgeLabel ||
-                (isSafeItem ? 'Aman' : isAvoidItem ? 'Hindari' : 'Perlu Perhatian')
+            {ingredients.map((item, bIdx) => {
+              const { isSafeItem, isAvoidItem, label } = resolveBadgeMeta(item)
               return (
                 <span
-                  key={bIdx}
+                  key={`${item.name}-${bIdx}`}
                   className={`cluv-chip is-active ${
                     isSafeItem ? '' : isAvoidItem ? 'is-danger' : 'is-gold'
                   }`}
-                  title={`${item.name} — ${statusLabel}${item.function ? `: ${item.function}` : ''}`}
+                  title={`${item.name} — ${label}${item.function ? `: ${item.function}` : ''}`}
                 >
                   <span className="cluv-dot" />
                   <span>{item.name}</span>
                   {typeof item.comedogenic_score === 'number' && item.comedogenic_score > 0 && (
-                    <span className="cluv-badge is-gold is-sm cluv-report-comedo-chip">
+                    <span className="cluv-badge is-gold is-sm cluv-report-comedo-chip cluv-tabular-nums">
                       {item.comedogenic_score}
                     </span>
                   )}

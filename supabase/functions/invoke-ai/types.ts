@@ -175,6 +175,10 @@ export interface IngredientScanParsed {
   product_name?: string
   brand?: string | null
   safety_score?: number
+  total_ingredients?: number
+  safe_count?: number
+  caution_count?: number
+  avoid_count?: number
   ingredients_breakdown?: IngredientBreakdownItem[]
   layering_guide?: {
     danger_combos?: DangerComboItem[]

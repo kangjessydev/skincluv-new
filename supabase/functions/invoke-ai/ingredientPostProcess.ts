@@ -130,15 +130,19 @@ export async function postProcessIngredientScan(params: {
     })
   }
 
-  // Weighted Penalty Score (WPS) Calculation (RFC 007)
+  // Weighted Penalty Score (WPS) Calculation (RFC 007) + deterministic post-process counts
   let sumWeights = 0
   let nFatal = 0
   let nHero = 0
+  let safeCount = 0
+  let cautionCount = 0
+  let avoidCount = 0
 
   for (const item of breakdown) {
     const itemName = String(item.name || '').toLowerCase()
+    const rawBadge = String(item.badge || '').toLowerCase().trim()
     const isFatal =
-      item.badge === 'fatal' ||
+      rawBadge === 'fatal' ||
       item.is_drug_or_banned === true ||
       FATAL_KEYWORDS.some((k) => itemName.includes(k))
 
@@ -148,10 +152,18 @@ export async function postProcessIngredientScan(params: {
       item.badge = 'hindari'
       item.badgeLabel = 'Bahaya/Ilegal'
       item.is_drug_or_banned = true
-    } else if (item.badge === 'hindari') {
+      avoidCount++
+    } else if (rawBadge === 'hindari' || rawBadge === 'avoid' || rawBadge === 'danger') {
+      item.badge = 'hindari'
       sumWeights += 0.4
-    } else if (item.badge === 'hati') {
+      avoidCount++
+    } else if (rawBadge === 'aman' || rawBadge === 'safe') {
+      item.badge = 'aman'
+      safeCount++
+    } else {
+      item.badge = 'hati'
       sumWeights += 0.15
+      cautionCount++
     }
 
     if (item.is_hero_active || item.category === 'active' || item.category === 'Active') {
@@ -162,6 +174,10 @@ export async function postProcessIngredientScan(params: {
   const baseScore = 100 * Math.exp(-sumWeights)
   const bonus = nFatal > 0 ? 0 : Math.min(8, nHero * 1.5)
   parsed.safety_score = Math.round(Math.max(0, Math.min(100, baseScore + bonus)))
+  parsed.total_ingredients = breakdown.length
+  parsed.safe_count = safeCount
+  parsed.caution_count = cautionCount
+  parsed.avoid_count = avoidCount
 
   return { finalContent: JSON.stringify(parsed), parsedScan: parsed }
 }

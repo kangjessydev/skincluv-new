@@ -3891,5 +3891,15 @@
   font-size: 0.75rem;
 }
 
+/* Editorial Ingredient Scan Helpers (Batch 4B-3) */
+.cluv-dropzone-preview.is-label {
+  max-width: 320px;
+}
+
+.cluv-dropzone-preview-img.is-label {
+  max-height: 260px;
+  object-fit: contain;
+}
+
 
 
