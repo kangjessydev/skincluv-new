@@ -1,6 +1,6 @@
 // src/components/ui/Card.tsx
 // Reusable Card atom — RFC 019 T4
-// Uses global CSS tokens from index.css
+// Uses global CSS tokens from index.css & ui-components.css
 
 import { type ReactNode, type HTMLAttributes } from 'react'
 import '@/styles/ui-components.css'
@@ -15,12 +15,6 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode
 }
 
-const SIZE_MAP = {
-  sm: '16px',
-  md: '24px',
-  lg: '32px',
-}
-
 export function Card({
   variant = 'default',
   size = 'md',
@@ -30,17 +24,10 @@ export function Card({
   className = '',
   ...rest
 }: CardProps) {
-  const padding = SIZE_MAP[size]
-
   return (
     <div
-      className={`skincluv-card ${hoverable ? 'skincluv-card--hoverable' : ''} ${className}`}
-      style={{
-        borderRadius: 'var(--radius-lg)',
-        padding,
-        transition: 'box-shadow 0.15s ease, transform 0.15s ease',
-        ...style,
-      }}
+      className={`skincluv-card is-${size} ${hoverable ? 'skincluv-card--hoverable' : ''} ${className}`.trim()}
+      style={style}
       data-variant={variant}
       {...rest}
     >

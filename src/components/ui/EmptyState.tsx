@@ -1,9 +1,10 @@
 // src/components/ui/EmptyState.tsx
-// Reusable empty state placeholder — RFC 019 T4
+// Reusable empty state placeholder — RFC 019 T4 (100% Cluv styling)
 // Digunakan saat data kosong, bukan sebagai error state
 
 import { type ElementType } from 'react'
 import { ScanFace, PackageSearch, MessageSquare, History } from 'lucide-react'
+import '@/styles/ui-components.css'
 
 interface EmptyStateProps {
   /** Icon dari lucide-react atau custom SVG */
@@ -26,11 +27,11 @@ interface EmptyStateProps {
   size?: 'sm' | 'md' | 'lg'
 }
 
-const SIZE_CONFIG = {
-  sm: { iconSize: 36, iconBox: 56, titleSize: '14px', descSize: '12px', gap: 12, padding: '24px 16px' },
-  md: { iconSize: 44, iconBox: 68, titleSize: '16px', descSize: '13.5px', gap: 16, padding: '40px 24px' },
-  lg: { iconSize: 52, iconBox: 80, titleSize: '18px', descSize: '14px', gap: 20, padding: '56px 32px' },
-}
+const ICON_SIZE_BY_VARIANT = {
+  sm: 36,
+  md: 44,
+  lg: 52,
+} as const
 
 export function EmptyState({
   icon: Icon = PackageSearch,
@@ -40,104 +41,26 @@ export function EmptyState({
   secondaryAction,
   size = 'md',
 }: EmptyStateProps) {
-  const cfg = SIZE_CONFIG[size]
-
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        textAlign: 'center',
-        padding: cfg.padding,
-        gap: cfg.gap,
-      }}
-    >
-      {/* Icon container */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          width: cfg.iconBox,
-          height: cfg.iconBox,
-          borderRadius: 'var(--radius-xl)',
-          background: 'var(--color-surface-muted)',
-          border: 'var(--hairline)',
-          color: 'var(--color-ink-muted)',
-          flexShrink: 0,
-        }}
-      >
-        <Icon size={cfg.iconSize} strokeWidth={1.5} />
+    <div className={`cluv-empty-state is-${size}`}>
+      <div className="cluv-empty-state-icon">
+        <Icon size={ICON_SIZE_BY_VARIANT[size]} strokeWidth={1.5} />
       </div>
 
-      {/* Text */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <p
-          style={{
-            margin: 0,
-            fontSize: cfg.titleSize,
-            fontWeight: 700,
-            color: 'var(--color-ink)',
-            lineHeight: 1.3,
-          }}
-        >
-          {title}
-        </p>
-        {description && (
-          <p
-            style={{
-              margin: 0,
-              fontSize: cfg.descSize,
-              color: 'var(--color-ink-soft)',
-              lineHeight: 1.6,
-              maxWidth: 280,
-            }}
-          >
-            {description}
-          </p>
-        )}
+      <div className="cluv-empty-state-text">
+        <p className="cluv-empty-state-title">{title}</p>
+        {description && <p className="cluv-empty-state-desc">{description}</p>}
       </div>
 
-      {/* Actions */}
       {(action || secondaryAction) && (
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, marginTop: 4 }}>
+        <div className="cluv-empty-state-actions">
           {action && (
-            <button
-              onClick={action.onClick}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                background: 'var(--color-teal)',
-                color: '#ffffff',
-                border: 'none',
-                borderRadius: 'var(--radius)',
-                padding: '10px 20px',
-                fontSize: '13.5px',
-                fontWeight: 700,
-                cursor: 'pointer',
-                transition: 'background 0.15s ease',
-              }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--color-teal-hover)' }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = 'var(--color-teal)' }}
-            >
+            <button type="button" onClick={action.onClick} className="cluv-btn is-primary is-md">
               {action.label}
             </button>
           )}
           {secondaryAction && (
-            <button
-              onClick={secondaryAction.onClick}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: 'var(--color-teal)',
-                fontSize: '13px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                padding: '4px 8px',
-              }}
-            >
+            <button type="button" onClick={secondaryAction.onClick} className="cluv-btn is-ghost is-sm">
               {secondaryAction.label}
             </button>
           )}

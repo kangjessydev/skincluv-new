@@ -29,7 +29,6 @@ export function Skeleton({
     <span
       className={`skincluv-skeleton ${className}`}
       style={{
-        display: 'block',
         width: typeof width === 'number' ? `${width}px` : width,
         height: typeof height === 'number' ? `${height}px` : height,
         borderRadius: radius,
@@ -45,7 +44,7 @@ export function Skeleton({
 /** Skeleton untuk satu baris teks pendek */
 export function SkeletonText({ lines = 1, className = '' }: { lines?: number; className?: string }) {
   return (
-    <div className={className} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div className={`cluv-flex-col cluv-gap-2 ${className}`.trim()}>
       {Array.from({ length: lines }).map((_, i) => (
         <Skeleton
           key={i}
@@ -60,7 +59,7 @@ export function SkeletonText({ lines = 1, className = '' }: { lines?: number; cl
 /** Skeleton untuk kartu score ring (face scan result) */
 export function SkeletonCard({ height = 200 }: { height?: number }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div className="cluv-flex-col cluv-gap-3">
       <Skeleton height={height} radius="var(--radius-lg)" />
       <SkeletonText lines={2} />
     </div>

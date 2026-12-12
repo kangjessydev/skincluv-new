@@ -11,7 +11,7 @@ export default function LoadingScreen() {
       {/* Topbar Skeleton */}
       <div className="app-skeleton-topbar">
         <Skeleton width={120} height={28} radius="var(--cluv-radius-md)" />
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div className="cluv-flex-row cluv-items-center cluv-gap-3">
           <Skeleton width={80} height={32} radius="var(--cluv-radius-pill)" />
           <Skeleton width={36} height={36} radius="var(--cluv-radius-pill)" />
         </div>
@@ -20,7 +20,7 @@ export default function LoadingScreen() {
       {/* Main Body Content Skeleton */}
       <div className="app-skeleton-body">
         {/* Page Title & Subtitle */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <div className="cluv-flex-col cluv-gap-2">
           <Skeleton width={220} height={28} radius="var(--cluv-radius-md)" />
           <Skeleton width={320} height={16} radius="var(--cluv-radius-sm)" />
         </div>

@@ -118,7 +118,7 @@ export function evaluateFaceScanAgainstBenchmark(
 
   if (!scorePassed) {
     reasons.push(
-      `Skor aktual ${actualScore} berada di luar rentang toleransi klinis [${profile.minScore} - ${profile.maxScore}].`
+      `Skor aktual ${actualScore} berada di luar rentang toleransi benchmark [${profile.minScore} - ${profile.maxScore}].`
     )
   }
 

@@ -29,10 +29,17 @@ export default function PublicLayout() {
       document.body.style.overflow = 'hidden'
       // Allow modal DOM layout to settle after bubble bloom starts
       const timer = setTimeout(checkScroll, 60)
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          setMobileMenuOpen(false)
+        }
+      }
       window.addEventListener('resize', checkScroll)
+      window.addEventListener('keydown', handleKeyDown)
       return () => {
         clearTimeout(timer)
         window.removeEventListener('resize', checkScroll)
+        window.removeEventListener('keydown', handleKeyDown)
         document.body.style.overflow = ''
       }
     } else {

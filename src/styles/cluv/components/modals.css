@@ -211,6 +211,9 @@
   justify-content: flex-start;
   border-bottom: 1px solid var(--cluv-border, #e2e8f0);
   flex-shrink: 0;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
 }
 
 .cluv-sheet-title {

@@ -155,7 +155,6 @@ export default function BottomSheet({
         {(title || subtitle) && (
           <div
             className="cluv-sheet-header"
-            style={{ cursor: 'grab', userSelect: 'none', touchAction: 'none' }}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
