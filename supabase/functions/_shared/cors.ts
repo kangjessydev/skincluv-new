@@ -35,15 +35,6 @@ function buildAllowedOrigins(): Set<string> {
 }
 
 /**
- * @deprecated Use getCorsHeaders(req) — retained temporarily for invoke-ai until Batch 2B modularization.
- */
-export const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-}
-
-/**
  * Resolve CORS headers dynamically against the configured origin allowlist.
  */
 export function getCorsHeaders(req: Request): Record<string, string> {

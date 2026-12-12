@@ -2004,6 +2004,15 @@ export type Database = {
         Returns: boolean
       }
       claim_mission: { Args: { p_mission_slug: string }; Returns: Json }
+      consume_rate_limit: {
+        Args: {
+          p_feature_slug: string
+          p_max_requests?: number
+          p_user_id: string
+          p_window_seconds?: number
+        }
+        Returns: boolean
+      }
       credit_coins: {
         Args: {
           p_amount: number

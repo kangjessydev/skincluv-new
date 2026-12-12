@@ -47,7 +47,7 @@ _Rujukan Wajib: [AGENTS.md](file:///home/kangjessy/orca/workspaces/skincluv/suns
 | `ai_training_datasets` | `source_log_id` → `ai_request_logs(id) SET NULL` | Admin `ALL` | Exemplar benchmark & kurasi training (`032`, `085`). |
 | `ai_providers` | `id` `PK` (`google`, `groq`, `deepseek`, `openrouter`, `anthropic`, `openai`, `tavily`) | Admin `ALL` (`072`) | Master vendor AI & Search (`category`, `billing_type`). |
 | `provider_deposits` | `provider_id` → `ai_providers(id) RESTRICT` | Admin `ALL` (`070`) | Catatan deposit prabayar (`effective_rate_idr` generated column). |
-| `rate_limit_log` | `user_id` → `profiles(id) CASCADE` | RLS aktif (`service_role` only) | Rate limiting gateway AI (`005`). |
+| `rate_limit_log` | `user_id` → `profiles(id) CASCADE` | RLS aktif (`service_role` only) | Rate limiting gateway AI atomik via `consume_rate_limit` (`005`, `094`). |
 
 ### D. Langganan, Kuota, Credits, Misi & Pembayaran
 | Tabel | Kunci Utama & Relasi Inti | Kebijakan RLS Aktif | Catatan Penting |
@@ -79,13 +79,14 @@ _Rujukan Wajib: [AGENTS.md](file:///home/kangjessy/orca/workspaces/skincluv/suns
 
 ---
 
-## 3. Stored Procedures / RPC (34 Non-Trigger RPC)
+## 3. Stored Procedures / RPC (35 Non-Trigger RPC)
 
 ### A. Server-Only (`service_role` ONLY — dicabut dari `PUBLIC`, `anon`, `authenticated`)
 - `process_tripay_payment(p_merchant_ref text, p_tripay_reference text, p_amount_received integer)` → `jsonb` (`093`)
 - `deduct_quota(p_user_id uuid, p_feature_id uuid, p_subscription_id uuid)` → `boolean` (`093`)
-- `deduct_coins(p_user_id uuid, p_amount integer, p_reference_id uuid)` → `boolean` (`049`)
-- `rollback_deduction(p_user_id uuid, p_feature_id uuid, p_subscription_id uuid, p_mode text, p_coin_amount integer, p_coin_ref uuid)` → `void` (`049`)
+- `deduct_coins(p_user_id uuid, p_amount integer, p_reference_id uuid)` → `boolean` (`094`; row-lock balance first, rejects duplicate `ai_usage` ref with `23505 DUPLICATE_OPERATION_REF`, enforced by partial unique index `uq_coin_transactions_user_ref_ai_usage`)
+- `rollback_deduction(p_user_id uuid, p_feature_id uuid, p_subscription_id uuid, p_mode text, p_coin_amount integer, p_coin_ref uuid)` → `void` (`094`; requires authentic `ai_usage` deduction before refunding `coin`)
+- `consume_rate_limit(p_user_id uuid, p_feature_slug text, p_window_seconds integer, p_max_requests integer)` → `boolean` (`094`; atomic `pg_advisory_xact_lock` + synchronous insert/cleanup)
 - `credit_coins(p_user_id uuid, p_amount integer, p_mission_id uuid, p_notes text)` → `void` (`049`)
 - `record_mission_progress(p_user_id uuid, p_action text, p_count integer, p_reference_id text)` → `jsonb` (`093`; overload 3-argumen dihapus)
 - `ingest_ingredient_scan_knowledge(...)` → `uuid` (`032`)
