@@ -2,12 +2,14 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { User, Session } from '@supabase/supabase-js'
 import type { Profile, SkinProfile, CoinBalance, Subscription } from '@/types/database'
+import { clearAllChatAttachmentCaches } from '@/lib/chatAttachmentCache'
 
 const AUTH_STORAGE_KEY = 'skincluv-auth'
 const NOTIF_STORAGE_PREFIX = 'skincluv_read_notifs_'
 const LEGACY_SUPABASE_CACHE_NAME = 'supabase-cache'
 
 export async function clearClientSessionArtifacts(): Promise<void> {
+  clearAllChatAttachmentCaches()
   try {
     useAuthStore.persist.clearStorage()
   } catch {

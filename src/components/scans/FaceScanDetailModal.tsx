@@ -89,7 +89,7 @@ export default function FaceScanDetailModal({
             </span>
           </div>
           {/* Hero Score Card */}
-          <div className="cluv-card cluv-p-4 cluv-flex-row cluv-items-center cluv-gap-4 cluv-flex-wrap">
+          <div className="cluv-card is-compact cluv-flex-row cluv-items-center cluv-gap-4 cluv-flex-wrap">
             {/* Circular Gauge */}
             <div className="cluv-score-ring is-lg">
               <svg className="cluv-score-svg" viewBox="0 0 100 100">
@@ -126,7 +126,7 @@ export default function FaceScanDetailModal({
               </div>
               {scan.analysis_notes && (
                 <div className="cluv-p-3 cluv-bg-surface-soft cluv-rounded-sm cluv-border">
-                  <p className="cluv-caption cluv-text-muted cluv-m-0" style={{ lineHeight: 1.55 }}>
+                  <p className="cluv-caption cluv-text-muted cluv-m-0 cluv-report-notes-text">
                     {scan.analysis_notes}
                   </p>
                 </div>
@@ -158,7 +158,7 @@ export default function FaceScanDetailModal({
                       <div className="cluv-area-card-header">
                         <div className="cluv-flex-row cluv-items-center cluv-gap-2">
                           <Target size={16} className={isAreaOpt ? 'cluv-text-teal' : 'cluv-text-gold'} />
-                          <h5 className="cluv-font-bold cluv-text-dark cluv-m-0" style={{ fontSize: '0.9375rem', lineHeight: 1.3 }}>
+                          <h5 className="cluv-font-bold cluv-text-dark cluv-m-0 cluv-report-subhead">
                             {area.area_name || area.name || `Area ${aIdx + 1}`}
                           </h5>
                         </div>
@@ -173,7 +173,7 @@ export default function FaceScanDetailModal({
                       {area.finding && (
                         <div className="cluv-flex-col cluv-gap-1.5">
                           <span className="cluv-caption cluv-font-bold cluv-text-dark">Hasil Observasi</span>
-                          <p className="cluv-text-muted cluv-m-0" style={{ fontSize: '0.8125rem', lineHeight: 1.6 }}>
+                          <p className="cluv-text-muted cluv-m-0 cluv-report-body-text">
                             {area.finding}
                           </p>
                         </div>
@@ -185,7 +185,7 @@ export default function FaceScanDetailModal({
                             <CheckCircle2 size={14} />
                             <span>Rencana Perawatan</span>
                           </span>
-                          <p className="cluv-text-dark cluv-m-0" style={{ fontSize: '0.8125rem', lineHeight: 1.6 }}>
+                          <p className="cluv-text-dark cluv-m-0 cluv-report-body-text">
                             {area.action_plan}
                           </p>
                         </div>
@@ -200,7 +200,7 @@ export default function FaceScanDetailModal({
           {/* Personalized Tips Section */}
           {(tipsAvoid.length > 0 || tipsReduce.length > 0 || tipsDo.length > 0) && (
             <div className="cluv-flex-col cluv-gap-2.5">
-              <h4 className="cluv-font-bold cluv-text-dark cluv-flex-row cluv-items-center cluv-gap-2 cluv-m-0" style={{ fontSize: '0.9375rem' }}>
+              <h4 className="cluv-font-bold cluv-text-dark cluv-flex-row cluv-items-center cluv-gap-2 cluv-m-0 cluv-report-subhead">
                 <CheckCircle2 size={16} className="cluv-text-gold" />
                 <span>Saran Rutinitas &amp; Tips Mandiri</span>
               </h4>
@@ -211,7 +211,7 @@ export default function FaceScanDetailModal({
                     <span className="cluv-caption cluv-font-bold cluv-text-teal cluv-block cluv-mb-1.5">
                       Rekomendasi Rutin:
                     </span>
-                    <ul className="cluv-m-0 cluv-p-0 cluv-pl-4 cluv-text-muted" style={{ fontSize: '0.8125rem', lineHeight: 1.6 }}>
+                    <ul className="cluv-m-0 cluv-p-0 cluv-pl-4 cluv-text-muted cluv-report-body-text">
                       {tipsDo.map((t: string, i: number) => (
                         <li key={i}>{t}</li>
                       ))}
@@ -224,7 +224,7 @@ export default function FaceScanDetailModal({
                     <span className="cluv-caption cluv-font-bold cluv-text-gold cluv-block cluv-mb-1.5">
                       Kurangi Frekuensi:
                     </span>
-                    <ul className="cluv-m-0 cluv-p-0 cluv-pl-4 cluv-text-muted" style={{ fontSize: '0.8125rem', lineHeight: 1.6 }}>
+                    <ul className="cluv-m-0 cluv-p-0 cluv-pl-4 cluv-text-muted cluv-report-body-text">
                       {tipsReduce.map((t: string, i: number) => (
                         <li key={i}>{t}</li>
                       ))}
@@ -237,7 +237,7 @@ export default function FaceScanDetailModal({
                     <span className="cluv-caption cluv-font-bold cluv-text-danger cluv-block cluv-mb-1.5">
                       Hindari:
                     </span>
-                    <ul className="cluv-m-0 cluv-p-0 cluv-pl-4 cluv-text-muted" style={{ fontSize: '0.8125rem', lineHeight: 1.6 }}>
+                    <ul className="cluv-m-0 cluv-p-0 cluv-pl-4 cluv-text-muted cluv-report-body-text">
                       {tipsAvoid.map((t: string, i: number) => (
                         <li key={i}>{t}</li>
                       ))}
@@ -252,7 +252,7 @@ export default function FaceScanDetailModal({
           <div className="cluv-alert is-neutral is-sm cluv-mt-1">
             <ShieldCheck size={16} className="cluv-alert-icon cluv-flex-shrink-0" />
             <div className="cluv-alert-content">
-              <p className="cluv-micro cluv-text-muted cluv-m-0" style={{ lineHeight: 1.45 }}>
+              <p className="cluv-micro cluv-text-muted cluv-m-0 cluv-report-disclaimer-text">
                 Analisis ini adalah pemetaan observasi visual mandiri berbasis AI dan bukan merupakan diagnosis medis, resep, atau terapi dermatologi pengganti dokter spesialis kulit.
               </p>
             </div>

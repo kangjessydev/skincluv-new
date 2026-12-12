@@ -1064,3 +1064,156 @@
     display: none !important;
   }
 }
+
+/* 16. Modal, Status, Empty State & Confirmation Helpers */
+.cluv-chat-drawer-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cluv-chat-drawer-title-icon {
+  color: var(--cluv-teal-dark);
+}
+
+.cluv-chat-inline-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cluv-chat-status-text {
+  font-size: 0.75rem;
+  color: var(--cluv-neutral-600);
+}
+
+.cluv-chat-status-val {
+  font-weight: 700;
+}
+
+.cluv-chat-status-val.is-active {
+  color: var(--cluv-teal-dark);
+}
+
+.cluv-chat-status-val.is-inactive {
+  color: var(--cluv-neutral-500);
+}
+
+.cluv-chat-checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--cluv-teal);
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.cluv-chat-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.cluv-chat-section-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--cluv-neutral-800);
+  margin: 0;
+}
+
+.cluv-chat-loader-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px 0;
+  color: var(--cluv-neutral-400);
+  font-size: 0.875rem;
+}
+
+.cluv-chat-empty-box {
+  padding: 24px;
+  text-align: center;
+  border: 1px dashed var(--cluv-border);
+  border-radius: var(--cluv-radius-md);
+  background: var(--cluv-neutral-50);
+}
+
+.cluv-chat-empty-icon {
+  color: var(--cluv-neutral-300);
+  margin: 0 auto 8px;
+  display: block;
+}
+
+.cluv-chat-empty-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--cluv-neutral-700);
+  margin: 0;
+}
+
+.cluv-chat-empty-desc {
+  font-size: 0.75rem;
+  color: var(--cluv-neutral-400);
+  margin: 4px 0 0;
+}
+
+.cluv-chat-memory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cluv-chat-delete-btn.is-visible {
+  opacity: 1;
+}
+
+.cluv-chat-session-item:focus-within .cluv-chat-delete-btn {
+  opacity: 1;
+}
+
+.cluv-chat-session-item:focus-visible {
+  outline: 2px solid var(--cluv-teal);
+  outline-offset: 2px;
+}
+
+.cluv-chat-session-icon {
+  flex-shrink: 0;
+  color: var(--cluv-neutral-400);
+}
+
+.cluv-chat-history-empty {
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--cluv-neutral-400);
+  margin: 24px 0;
+}
+
+.cluv-chat-avatar-spacer {
+  visibility: hidden;
+}
+
+.cluv-chat-attach-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cluv-chat-confirm-desc {
+  font-size: 0.875rem;
+  color: var(--cluv-neutral-600);
+  line-height: 1.55;
+  margin: 0;
+}
+
+.cluv-chat-confirm-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.cluv-chat-danger-text-btn {
+  color: var(--cluv-rose);
+}
+

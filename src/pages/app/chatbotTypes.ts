@@ -1,0 +1,172 @@
+// src/pages/app/chatbotTypes.ts
+// Shared types, deterministic greeting shortcuts, action tag parser, and safe external URL validator.
+
+import type { ChatAttachmentDescriptor } from '@/components/chat/ChatAttachmentSlot'
+import type { Json } from '@/types/database.types'
+
+export interface ClinicalMemory {
+  id: string
+  memory_type: 'allergy' | 'sensitivity' | 'treatment_reaction' | 'preference' | 'skin_trend'
+  entity: string
+  clinical_fact: string
+  confidence_score: number
+  created_at: string
+}
+
+export interface ChatSource {
+  title: string
+  url: string
+  snippet: string
+}
+
+export interface ChatMessageMetadata {
+  schema_version?: number
+  attachments?: ChatAttachmentDescriptor[]
+  sources?: ChatSource[]
+}
+
+export interface Message {
+  id: string
+  sender: 'user' | 'bot'
+  text: string
+  created_at: string
+  metadata?: ChatMessageMetadata
+}
+
+export interface Session {
+  id: string
+  title: string | null
+  created_at: string
+  last_activity?: string
+}
+
+export type ChatAction = 'FACE_SCAN' | 'INGREDIENT_SCAN'
+export type ChatConfirmAction = 'clear_memories' | 'reset_session'
+
+export interface ChatToastNotice {
+  variant: 'success' | 'error'
+  message: string
+}
+
+export const BANNER_BUBBLE_THRESHOLD = 8
+
+export const SUGGESTION_CHIPS = [
+  'Rekomendasi ingredient',
+  'Tips atasi kemerahan',
+  'Susun skincare routine',
+  'Bahan aman untuk kulit sensitif',
+]
+
+const TRIVIAL_GREETING_RESPONSES: Record<string, string> = {
+  halo: 'Halo! Ada yang ingin Anda tanyakan seputar kulit atau perawatan hari ini?',
+  hai: 'Hai! Ada yang bisa saya bantu seputar perawatan kulit Anda?',
+  hi: 'Hai! Ada yang bisa saya bantu seputar perawatan kulit Anda?',
+  hallo: 'Halo! Ada yang ingin Anda tanyakan seputar kulit atau perawatan hari ini?',
+  permisi: 'Halo, silakan! Ada yang ingin ditanyakan seputar kulit?',
+  makasih: 'Sama-sama! Semoga informasinya bermanfaat.',
+  'terima kasih': 'Sama-sama! Semoga informasinya bermanfaat.',
+  thanks: 'Sama-sama! Semoga informasinya bermanfaat.',
+  ok: 'Baik, ada hal lain yang ingin Anda konsultasikan?',
+  oke: 'Baik, ada hal lain yang ingin Anda konsultasikan?',
+  siap: 'Siap! Ada hal lain yang bisa saya bantu?',
+}
+
+export function getTrivialGreetingReply(text: string): string | null {
+  const normalized = text.trim().toLowerCase().replace(/[!.?,]+$/g, '')
+  return TRIVIAL_GREETING_RESPONSES[normalized] ?? null
+}
+
+export function parseMessageAction(text: string): { cleanText: string; actions: ChatAction[] } {
+  if (!text) return { cleanText: '', actions: [] }
+  const actions: ChatAction[] = []
+  if (text.includes('[ACTION:FACE_SCAN]')) actions.push('FACE_SCAN')
+  if (text.includes('[ACTION:INGREDIENT_SCAN]')) actions.push('INGREDIENT_SCAN')
+  const cleanText = text.replace(/\[ACTION:[A-Z_]+\]/gi, '').trim()
+  return { cleanText, actions }
+}
+
+/** Validate external search URLs against HTTP(S) only to prevent javascript:/data: injection. */
+export function toSafeExternalHref(rawUrl: unknown): string | null {
+  if (typeof rawUrl !== 'string' || !rawUrl.trim()) return null
+  try {
+    const parsed = new URL(rawUrl.trim())
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.href
+    }
+    return null
+  } catch {
+    return null
+  }
+}
+
+export function sanitizeChatSources(raw: unknown): ChatSource[] {
+  if (!Array.isArray(raw)) return []
+  const valid: ChatSource[] = []
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue
+    const rec = item as Record<string, unknown>
+    const safeUrl = toSafeExternalHref(rec.url)
+    if (!safeUrl) continue
+    valid.push({
+      title: typeof rec.title === 'string' && rec.title.trim() ? rec.title.trim() : safeUrl,
+      url: safeUrl,
+      snippet: typeof rec.snippet === 'string' ? rec.snippet.trim() : '',
+    })
+  }
+  return valid
+}
+
+export function toDbMetadataJson(meta: ChatMessageMetadata): Json {
+  return meta as unknown as Json
+}
+
+const formatChatTime = (): string =>
+  new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+
+export function buildLocalMessage(
+  sender: 'user' | 'bot',
+  text: string,
+  options?: { idPrefix?: string; metadata?: ChatMessageMetadata }
+): Message {
+  return {
+    id: `${options?.idPrefix ?? sender}-${Date.now()}`,
+    sender,
+    text,
+    created_at: formatChatTime(),
+    ...(options?.metadata ? { metadata: options.metadata } : {}),
+  }
+}
+
+export function extractBotReplyPayload(res: Record<string, any>): {
+  replyText: string
+  metadata: ChatMessageMetadata
+} {
+  const replyText =
+    res.content ||
+    res.reply ||
+    res.data?.reply ||
+    res.data?.answer ||
+    res.data?.text ||
+    'Maaf, saya tidak dapat memproses tanggapan saat ini.'
+  const rawMeta = res.metadata || res.data?.metadata || {}
+  const validatedSources = sanitizeChatSources(res.sources)
+  const metadata: ChatMessageMetadata = {
+    schema_version: typeof rawMeta.schema_version === 'number' ? rawMeta.schema_version : 1,
+    attachments: Array.isArray(rawMeta.attachments) ? rawMeta.attachments : [],
+    ...(validatedSources.length > 0 ? { sources: validatedSources } : {}),
+  }
+  return { replyText, metadata }
+}
+
+export function buildErrorBotMessage(lastErr: string | null, chatbotCost: number): Message {
+  const isInsufficient = lastErr === 'INSUFFICIENT_CREDITS'
+  return buildLocalMessage(
+    'bot',
+    isInsufficient
+      ? `Credits kamu tidak mencukupi untuk konsultasi ini (butuh ${chatbotCost} Credit). Kamu bisa mengumpulkan Credits gratis dengan menyelesaikan [Misi Harian](/missions) atau [Tingkatkan Akun](/paket) ke Paket Glow / PRO untuk kuota bulanan.`
+      : lastErr ||
+          'Maaf, server AI sedang mengalami kendala sesaat saat memproses jawaban. Credit kamu tidak berkurang. Silakan coba kirim pesan lagi.',
+    { idPrefix: isInsufficient ? 'insufficient' : 'error' }
+  )
+}
+

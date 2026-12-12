@@ -6,7 +6,8 @@ import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { ShieldCheck, Download, Trash2, AlertTriangle, CheckCircle2, Lock, Eye } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
-import { useAuthStore } from '@/store/authStore'
+import { clearAllChatAttachmentCaches, invalidateFaceScanCache } from '@/lib/chatAttachmentCache'
+import { clearClientSessionArtifacts, useAuthStore } from '@/store/authStore'
 import { Button, Badge, BottomSheet, Toast } from '@/components/ui'
 
 export default function PrivacyCenterPage() {
@@ -77,6 +78,7 @@ export default function PrivacyCenterPage() {
 
       if (error) throw error
 
+      invalidateFaceScanCache()
       setShowDeleteScansModal(false)
       setToast({
         type: 'success',
@@ -115,6 +117,8 @@ export default function PrivacyCenterPage() {
 
       if (error) throw error
 
+      clearAllChatAttachmentCaches()
+      await clearClientSessionArtifacts()
       // Keluar dari sesi dan bersihkan state
       await supabase.auth.signOut()
       reset()
