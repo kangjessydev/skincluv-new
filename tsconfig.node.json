@@ -4,7 +4,6 @@
     "target": "ES2023",
     "lib": ["ES2023"],
     "skipLibCheck": true,
-    "composite": true,
 
     /* Bundler mode */
     "module": "ESNext",
@@ -12,7 +11,7 @@
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
-    "emitDeclarationOnly": true,
+    "noEmit": true,
 
     /* Linting */
     "noUnusedLocals": false,

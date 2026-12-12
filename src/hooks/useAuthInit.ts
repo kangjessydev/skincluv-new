@@ -1,8 +1,11 @@
-import { useEffect, useCallback } from 'react'
+import { useEffect, useCallback, useRef } from 'react'
+import type { User } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
-import { useAuthStore } from '@/store/authStore'
+import { clearClientSessionArtifacts, useAuthStore } from '@/store/authStore'
 import { setDynamicCreditCosts } from '@/utils/subscriptionHelpers'
 import type { SkinProfile, Subscription } from '@/types/database'
+
+const ADMIN_ROLE_SET = new Set(['admin', 'super_admin', 'tech_lead', 'business_lead'])
 
 /**
  * Initializes Supabase Auth listener and hydrates the global auth store.
@@ -26,39 +29,50 @@ export function useAuthInit() {
     reset,
   } = useAuthStore()
 
-  const hydrateUserData = useCallback(
-    async (userObj: any) => {
-      setLoading(true)
-      const userId = userObj.id
-      try {
-        // Fetch all user data in parallel
-        const [profileRes, skinProfileRes, coinRes, subRes, roleRes, featuresRes] = await Promise.all([
-          supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
-          supabase
-            .from('skin_profiles')
-            .select('*')
-            .eq('user_id', userId)
-            .eq('is_active', true)
-            .maybeSingle(),
-          supabase.from('coin_balances').select('*').eq('user_id', userId).maybeSingle(),
-          supabase
-            .from('subscriptions')
-            .select('*, subscription_tiers(slug, name)')
-            .eq('user_id', userId)
-            .eq('status', 'active')
-            .maybeSingle(),
-          supabase
-            .from('user_roles')
-            .select('role')
-            .eq('user_id', userId),
-          supabase
-            .from('ai_features')
-            .select('slug, credit_cost'),
-        ])
+  const hydratedUserIdRef = useRef<string | null>(null)
+  const hydrationSeqRef = useRef(0)
+  const dailyLoginTrackedUserRef = useRef<string | null>(null)
 
-        if (featuresRes?.data) {
+  const hydrateUserData = useCallback(
+    async (userObj: User, options?: { silent?: boolean; trackLogin?: boolean }) => {
+      const reqSeq = ++hydrationSeqRef.current
+      if (!options?.silent) {
+        setLoading(true)
+      }
+
+      const userId = userObj.id
+      const nowIso = new Date().toISOString()
+
+      try {
+        // Fetch all user data in parallel dengan ketahanan parsial (Promise.allSettled)
+        const [profileRes, skinProfileRes, coinRes, subRes, roleRes, featuresRes] =
+          await Promise.allSettled([
+            supabase.from('profiles').select('*').eq('id', userId).maybeSingle(),
+            supabase
+              .from('skin_profiles')
+              .select('*')
+              .eq('user_id', userId)
+              .eq('is_active', true)
+              .maybeSingle(),
+            supabase.from('coin_balances').select('*').eq('user_id', userId).maybeSingle(),
+            supabase
+              .from('subscriptions')
+              .select('*, subscription_tiers(slug, name)')
+              .eq('user_id', userId)
+              .eq('status', 'active')
+              .or(`expires_at.is.null,expires_at.gt.${nowIso}`)
+              .order('created_at', { ascending: false })
+              .limit(1)
+              .maybeSingle(),
+            supabase.from('user_roles').select('role').eq('user_id', userId),
+            supabase.from('ai_features').select('slug, credit_cost'),
+          ])
+
+        if (hydrationSeqRef.current !== reqSeq) return
+
+        if (featuresRes.status === 'fulfilled' && featuresRes.value.data) {
           const costMap: Record<string, number> = {}
-          for (const f of featuresRes.data) {
+          for (const f of featuresRes.value.data) {
             if (typeof f.credit_cost === 'number') {
               costMap[f.slug] = f.credit_cost
             }
@@ -66,86 +80,125 @@ export function useAuthInit() {
           setDynamicCreditCosts(costMap)
         }
 
-        let profileData = profileRes.data
+        if (profileRes.status === 'fulfilled' && !profileRes.value.error) {
+          let profileData = profileRes.value.data
+          const metaName =
+            userObj.user_metadata?.full_name ||
+            userObj.email?.split('@')[0] ||
+            'Pengguna Skincluv'
 
-        // Auto-heal/Ensure profile exists in public.profiles with full_name
-        const metaName = userObj.user_metadata?.full_name || userObj.email?.split('@')[0] || 'Pengguna Skincluv'
+          if (!profileData) {
+            const { data: newProf } = await supabase
+              .from('profiles')
+              .upsert({ id: userId, full_name: metaName })
+              .select()
+              .maybeSingle()
+            profileData = newProf
+          } else if (!profileData.full_name && metaName) {
+            const { data: updatedProf } = await supabase
+              .from('profiles')
+              .update({ full_name: metaName })
+              .eq('id', userId)
+              .select()
+              .maybeSingle()
+            profileData = updatedProf
+          }
 
-        if (!profileData) {
-          const { data: newProf } = await supabase
-            .from('profiles')
-            .upsert({ id: userId, full_name: metaName })
-            .select()
-            .maybeSingle()
-          profileData = newProf
-        } else if (!profileData.full_name && metaName) {
-          const { data: updatedProf } = await supabase
-            .from('profiles')
-            .update({ full_name: metaName })
-            .eq('id', userId)
-            .select()
-            .maybeSingle()
-          profileData = updatedProf
+          if (hydrationSeqRef.current !== reqSeq) return
+          setProfile(profileData ?? null)
         }
 
-        const coinData = coinRes.data
-
-        if (roleRes.error) {
-          console.error('[useAuthInit] Gagal mengambil role pengguna:', roleRes.error)
+        if (skinProfileRes.status === 'fulfilled' && !skinProfileRes.value.error) {
+          setActiveSkinProfile((skinProfileRes.value.data as unknown as SkinProfile) ?? null)
         }
 
-        const assignedRoles: string[] = (roleRes.data || []).map((r: any) => r.role)
-        const hasAdminRole = assignedRoles.some((r) =>
-          ['admin', 'super_admin', 'tech_lead', 'business_lead'].includes(r)
-        )
+        if (coinRes.status === 'fulfilled' && !coinRes.value.error) {
+          setCoinBalance(
+            coinRes.value.data ?? {
+              id: userId,
+              user_id: userId,
+              balance: 0,
+              updated_at: new Date().toISOString(),
+            }
+          )
+        }
 
-        setProfile(profileData ?? null)
-        setActiveSkinProfile((skinProfileRes.data as unknown as SkinProfile) ?? null)
-        setCoinBalance(coinData ?? { id: userId, user_id: userId, balance: 0, updated_at: new Date().toISOString() })
-        setSubscription((subRes.data as unknown as Subscription) ?? null)
-        setUserRoles(assignedRoles)
-        setIsAdmin(hasAdminRole)
+        if (subRes.status === 'fulfilled' && !subRes.value.error) {
+          setSubscription((subRes.value.data as unknown as Subscription) ?? null)
+        }
 
-        // Track daily login & streak safely on the server
-        void supabase.rpc('track_daily_login').then(null, (err: unknown) => {
-          console.warn('[useAuthInit] Failed to track daily login:', err)
-        })
+        if (roleRes.status === 'fulfilled') {
+          if (roleRes.value.error) {
+            console.error('[useAuthInit] Gagal mengambil role pengguna:', roleRes.value.error)
+          } else {
+            const assignedRoles: string[] = (roleRes.value.data || []).map((r) => r.role)
+            const hasAdminRole = assignedRoles.some((r) => ADMIN_ROLE_SET.has(r))
+            setUserRoles(assignedRoles)
+            setIsAdmin(hasAdminRole)
+          }
+        }
+
+        hydratedUserIdRef.current = userId
+
+        // Track daily login & streak hanya sekali per sesi aktif (bukan setiap TOKEN_REFRESHED)
+        if (options?.trackLogin && dailyLoginTrackedUserRef.current !== userId) {
+          dailyLoginTrackedUserRef.current = userId
+          void supabase.rpc('track_daily_login').then(null, (err: unknown) => {
+            console.warn('[useAuthInit] Failed to track daily login:', err)
+          })
+        }
       } catch (err) {
         console.error('[useAuthInit] hydrateUserData error:', err)
       } finally {
-        setLoading(false)
-        setInitialized(true)
+        if (hydrationSeqRef.current === reqSeq) {
+          setLoading(false)
+          setInitialized(true)
+        }
       }
     },
-    [setLoading, setProfile, setActiveSkinProfile, setCoinBalance, setSubscription, setIsAdmin, setUserRoles, setInitialized]
+    [
+      setLoading,
+      setProfile,
+      setActiveSkinProfile,
+      setCoinBalance,
+      setSubscription,
+      setIsAdmin,
+      setUserRoles,
+      setInitialized,
+    ]
   )
 
   useEffect(() => {
-    // Get initial session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session)
-      setUser(session?.user ?? null)
-      if (session?.user) {
-        hydrateUserData(session.user)
-      } else {
-        setLoading(false)
-        setInitialized(true)
-      }
-    })
-
-    // Listen for auth state changes
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       setSession(session)
       setUser(session?.user ?? null)
-      if (session?.user) {
-        hydrateUserData(session.user)
-      } else {
-        reset()
-        setLoading(false)
-        setInitialized(true)
+
+      if (!session?.user) {
+        hydrationSeqRef.current += 1
+        hydratedUserIdRef.current = null
+        dailyLoginTrackedUserRef.current = null
+
+        if (event === 'SIGNED_OUT') {
+          reset()
+          void clearClientSessionArtifacts()
+        } else {
+          setLoading(false)
+          setInitialized(true)
+        }
+        return
       }
+
+      const alreadyHydratedSameUser = hydratedUserIdRef.current === session.user.id
+      const isSilentRefresh = event === 'TOKEN_REFRESHED' || alreadyHydratedSameUser
+      const shouldTrackLogin =
+        event !== 'TOKEN_REFRESHED' && dailyLoginTrackedUserRef.current !== session.user.id
+
+      void hydrateUserData(session.user, {
+        silent: isSilentRefresh,
+        trackLogin: shouldTrackLogin,
+      })
     })
 
     return () => {

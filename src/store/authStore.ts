@@ -3,6 +3,43 @@ import { persist } from 'zustand/middleware'
 import type { User, Session } from '@supabase/supabase-js'
 import type { Profile, SkinProfile, CoinBalance, Subscription } from '@/types/database'
 
+const AUTH_STORAGE_KEY = 'skincluv-auth'
+const NOTIF_STORAGE_PREFIX = 'skincluv_read_notifs_'
+const LEGACY_SUPABASE_CACHE_NAME = 'supabase-cache'
+
+export async function clearClientSessionArtifacts(): Promise<void> {
+  try {
+    useAuthStore.persist.clearStorage()
+  } catch {
+    // Abaikan jika persist storage tidak tersedia
+  }
+
+  if (typeof window !== 'undefined' && window.localStorage) {
+    try {
+      const keysToRemove: string[] = []
+      for (let i = 0; i < window.localStorage.length; i++) {
+        const key = window.localStorage.key(i)
+        if (key && (key === AUTH_STORAGE_KEY || key.startsWith(NOTIF_STORAGE_PREFIX))) {
+          keysToRemove.push(key)
+        }
+      }
+      for (const key of keysToRemove) {
+        window.localStorage.removeItem(key)
+      }
+    } catch {
+      // Abaikan error akses localStorage pada mode private/terbatas
+    }
+  }
+
+  if (typeof window !== 'undefined' && 'caches' in window) {
+    try {
+      await window.caches.delete(LEGACY_SUPABASE_CACHE_NAME)
+    } catch {
+      // Abaikan jika Cache Storage API tidak diizinkan
+    }
+  }
+}
+
 interface AuthState {
   user: User | null
   session: Session | null
@@ -57,10 +94,19 @@ export const useAuthStore = create<AuthState>()(
       setUserRoles: (userRoles) => set({ userRoles }),
       setLoading: (isLoading) => set({ isLoading }),
       setInitialized: (isInitialized) => set({ isInitialized }),
-      reset: () => set({ ...initialState, userRoles: [], isLoading: false, isInitialized: true }),
+      reset: () => {
+        set({ ...initialState, userRoles: [], isLoading: false, isInitialized: true })
+        queueMicrotask(() => {
+          try {
+            useAuthStore.persist.clearStorage()
+          } catch {
+            // Abaikan error saat persist storage dihapus
+          }
+        })
+      },
     }),
     {
-      name: 'skincluv-auth',
+      name: AUTH_STORAGE_KEY,
       // Only persist non-sensitive data
       partialize: (state) => ({
         profile: state.profile,

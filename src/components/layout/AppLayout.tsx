@@ -26,7 +26,7 @@ import {
   MoreVertical,
   CheckCheck,
 } from 'lucide-react'
-import { useAuthStore } from '@/store/authStore'
+import { clearClientSessionArtifacts, useAuthStore } from '@/store/authStore'
 import { supabase } from '@/lib/supabase'
 import { isActivePremium } from '@/utils/subscriptionHelpers'
 import { useNotifications } from '@/hooks/useNotifications'
@@ -140,10 +140,12 @@ export default function AppLayout() {
   const handleSignOut = async () => {
     try {
       await supabase.auth.signOut()
-      reset()
-      navigate('/login')
     } catch (err) {
       console.error('Signout error:', err)
+    } finally {
+      reset()
+      await clearClientSessionArtifacts()
+      navigate('/login', { replace: true })
     }
   }
 

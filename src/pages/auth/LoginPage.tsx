@@ -32,7 +32,16 @@ export default function LoginPage() {
 
     try {
       const origin = window.location.origin
-      const redirectTarget = from === '/' || from === '/dashboard' ? `${origin}/dashboard` : `${origin}${from}`
+      const isSafeNext =
+        typeof from === 'string' &&
+        from.startsWith('/') &&
+        !from.startsWith('//') &&
+        !from.includes('\\') &&
+        !from.includes('://') &&
+        !['/', '/dashboard', '/auth/callback', '/login', '/register', '/forgot-password'].includes(from.split(/[?#]/)[0])
+      const redirectTarget = isSafeNext
+        ? `${origin}/auth/callback?next=${encodeURIComponent(from)}`
+        : `${origin}/auth/callback`
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
