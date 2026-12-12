@@ -3901,5 +3901,29 @@
   object-fit: contain;
 }
 
+/* Editorial Scan History Helpers (Batch 4B-4) */
+.cluv-btn.cluv-filter-icon-btn {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.cluv-filter-active-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--cluv-radius-pill);
+  background: var(--cluv-gold);
+  box-shadow: 0 0 0 2px var(--cluv-surface);
+}
+
 
 

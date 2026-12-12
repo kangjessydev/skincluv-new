@@ -208,6 +208,17 @@
   align-self: flex-start;
 }
 
+.cluv-chip-dismiss-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+}
+
 /* Responsive Directional & Mobile Modifiers (Desktop Default Row -> Mobile Column Stretch) */
 .cluv-flex-responsive {
   display: flex;
