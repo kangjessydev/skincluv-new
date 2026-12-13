@@ -322,6 +322,39 @@
   padding-bottom: 0;
 }
 
+.cluv-doc-container {
+  max-width: 1120px;
+}
+
+.cluv-doc-header {
+  max-width: 860px;
+}
+
+.cluv-doc-toc-heading {
+  border-bottom: 1px solid var(--cluv-neutral-200);
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cluv-neutral-800);
+}
+
+.cluv-doc-list {
+  margin: 0;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.cluv-doc-olist {
+  margin: 0;
+  padding-left: 20px;
+  list-style: decimal;
+}
+
+.cluv-doc-list li + li,
+.cluv-doc-olist li + li {
+  margin-top: 8px;
+}
+
 /* Document TOC Link Items (Desktop Sidebar) */
 .cluv-doc-toc-link {
   display: flex;
