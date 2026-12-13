@@ -762,6 +762,11 @@
   gap: 3px;
 }
 
+.cluv-filter-dropdown-menu.is-align-right {
+  right: 0;
+  left: auto;
+}
+
 .cluv-filter-dropdown-item {
   display: flex;
   align-items: center;
@@ -908,6 +913,10 @@
 
 .cluv-dot-indicator.is-expired {
   background: var(--cluv-rose, #e11d48);
+}
+
+.cluv-dot-indicator.is-refund {
+  background: var(--cluv-neutral-500);
 }
 
 .cluv-feed-group {
@@ -1272,6 +1281,29 @@
 .cluv-receipt-stacked:last-child {
   border-bottom: none;
   padding-bottom: 0;
+}
+
+.cluv-receipt-hero-amount {
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.cluv-btn.cluv-receipt-copy-btn {
+  height: 24px;
+  min-height: 24px;
+  padding: 0 8px;
+  font-size: 0.75rem;
+  gap: 4px;
+}
+
+.cluv-receipt-code {
+  font-family: var(--cluv-font-mono);
+  font-size: 0.8125rem;
+  text-align: left;
+  word-break: break-all;
+  color: var(--cluv-teal-dark);
 }
 
 /* =============================================================================
@@ -1945,6 +1977,11 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
+}
+
+.cluv-filter-dropdown-menu.is-align-right {
+  right: 0;
+  left: auto;
 }
 
 .cluv-simple-mission-title {
