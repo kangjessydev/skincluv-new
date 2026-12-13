@@ -2,11 +2,12 @@
 // Halaman Profil & Cerita Sahabat Skincluv (100% Cluv Micro-Framework Standard)
 
 import { Link } from 'react-router-dom'
-import { Sparkles, ShieldCheck, Heart, ArrowRight, BookOpen, Smile } from 'lucide-react'
+import { Sparkles, ShieldCheck, Heart, ArrowRight, BookOpen, Smile, Leaf, LayoutDashboard } from 'lucide-react'
 import { useScrollReveal } from '@/hooks/useScrollReveal'
+import { useAuthStore } from '@/store/authStore'
 
 export default function AboutPage() {
-  // Initialize buttery-smooth scroll reveal observer
+  const { user } = useAuthStore()
   useScrollReveal()
 
   return (
@@ -19,7 +20,7 @@ export default function AboutPage() {
         <div className="cluv-ambient-layer" aria-hidden="true">
           <div className="cluv-ambient-decor is-cloud-left cluv-animate-float">
             <svg width="60" height="38" viewBox="0 0 64 42" fill="none">
-              <path d="M18 36h28a12 12 0 0 0 0-24 16 16 0 0 0-30-2A10 10 0 0 0 18 36z" fill="#bceae7" fillOpacity="0.55"/>
+              <path d="M18 36h28a12 12 0 0 0 0-24 16 16 0 0 0-30-2A10 10 0 0 0 18 36z" fill="var(--cluv-teal-line)" fillOpacity="0.55"/>
             </svg>
           </div>
           <div className="cluv-ambient-decor is-star-mid cluv-animate-pulse">
@@ -27,7 +28,7 @@ export default function AboutPage() {
           </div>
           <div className="cluv-ambient-decor is-cloud-right cluv-animate-float cluv-delay-2">
             <svg width="74" height="48" viewBox="0 0 64 42" fill="none">
-              <path d="M18 36h28a12 12 0 0 0 0-24 16 16 0 0 0-30-2A10 10 0 0 0 18 36z" fill="#fed7aa" fillOpacity="0.5"/>
+              <path d="M18 36h28a12 12 0 0 0 0-24 16 16 0 0 0-30-2A10 10 0 0 0 18 36z" fill="var(--cluv-gold-line)" fillOpacity="0.5"/>
             </svg>
           </div>
           <div className="cluv-ambient-decor is-heart-bottom cluv-animate-float cluv-delay-1">
@@ -36,7 +37,7 @@ export default function AboutPage() {
         </div>
 
         <div className="cluv-container cluv-relative cluv-z-1">
-          <div className="cluv-section-header is-wide cluv-reveal">
+          <div className="cluv-section-header is-wide">
             <div className="cluv-badge is-teal cluv-mb-3">
               <Sparkles size={14} />
               <span>Cerita di Balik Skincluv</span>
@@ -118,11 +119,17 @@ export default function AboutPage() {
                     src="/images/skincare-routine-warmth.jpg"
                     alt="Rutinitas skincare hangat dan tenang di meja rias"
                     className="cluv-photo-img"
+                    width={640}
+                    height={480}
+                    loading="lazy"
+                    decoding="async"
                   />
                 </div>
                 <div className="cluv-photo-badge cluv-animate-float">
                   <Sparkles size={14} />
-                  <span>28 Hari Regenerasi Alami 🌿</span>
+                  <span className="cluv-inline-flex cluv-items-center cluv-gap-1">
+                    28 Hari Regenerasi Alami <Leaf size={13} className="cluv-text-teal" />
+                  </span>
                 </div>
               </div>
             </div>
@@ -210,10 +217,17 @@ export default function AboutPage() {
                     <span>Penyangkalan Medis</span>
                     <ArrowRight size={14} />
                   </Link>
-                  <Link to="/register" className="cluv-btn is-primary is-md">
-                    <Heart size={14} />
-                    <span>Mulai Cerita Bareng Skincluv</span>
-                  </Link>
+                  {user ? (
+                    <Link to="/dashboard" className="cluv-btn is-primary is-md">
+                      <LayoutDashboard size={14} />
+                      <span>Buka Dashboard</span>
+                    </Link>
+                  ) : (
+                    <Link to="/register" className="cluv-btn is-primary is-md">
+                      <Heart size={14} />
+                      <span>Mulai Cerita Bareng Skincluv</span>
+                    </Link>
+                  )}
                 </div>
               </div>
 
@@ -224,6 +238,10 @@ export default function AboutPage() {
                     src="/images/mirror-skin-note.jpg"
                     alt="Pesan pengingat di cermin: Kulitmu berharga, rawat pelan-pelan ya"
                     className="cluv-photo-img"
+                    width={640}
+                    height={480}
+                    loading="lazy"
+                    decoding="async"
                   />
                   <p className="cluv-photo-caption">
                     &ldquo;Kulitmu berharga, rawat pelan-pelan ya.&rdquo;

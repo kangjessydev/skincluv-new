@@ -9,8 +9,9 @@ export default function NotFoundPage() {
     <div className="cluv-page is-centered cluv-surface-public">
       <section className="cluv-section">
         <div className="cluv-container is-narrow">
-          <div className="cluv-card cluv-text-center cluv-items-center cluv-py-7">
-            {/* 404 VISUAL CUE */}
+          <div className="cluv-card cluv-text-center cluv-items-center">
+            <div className="cluv-flex-col cluv-items-center cluv-py-4 cluv-w-full">
+              {/* 404 VISUAL CUE */}
             <div className="cluv-status-cue">
               <div className="cluv-status-cue-number">404</div>
               <div className="cluv-status-cue-badge">
@@ -34,7 +35,9 @@ export default function NotFoundPage() {
               </Link>
             </div>
 
-            <div className="cluv-pt-5 cluv-w-full cluv-border-t">
+            </div>
+
+            <div className="cluv-pt-4 cluv-w-full cluv-border-t">
               <span className="cluv-caption cluv-text-muted cluv-font-bold cluv-block cluv-mb-3">
                 Tautan Cepat yang Mungkin Kamu Cari:
               </span>

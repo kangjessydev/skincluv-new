@@ -12,6 +12,10 @@ export default function PublicLayout() {
   const [canScrollDown, setCanScrollDown] = useState(false)
 
   // Close mobile drawer on route change
+  useEffect(() => {
+    setMobileMenuOpen(false)
+  }, [location.pathname])
+
   const closeMenu = () => setMobileMenuOpen(false)
 
   // Check whether menu content overflows and has room to scroll down
@@ -49,7 +53,7 @@ export default function PublicLayout() {
     return () => {
       document.body.style.overflow = ''
     }
-  }, [mobileMenuOpen, location.pathname])
+  }, [mobileMenuOpen])
 
   return (
     <div className="public-shell cluv-surface-public">
@@ -70,7 +74,7 @@ export default function PublicLayout() {
           <nav className="public-nav-menu" aria-label="Navigasi Utama">
             <Link to="/" className={location.pathname === '/' ? 'active' : ''}>Beranda</Link>
             <Link to="/about" className={location.pathname === '/about' ? 'active' : ''}>Tentang Kami</Link>
-            <Link to="/paket" className={location.pathname === '/paket' ? 'active' : ''}>Paket</Link>
+            <Link to="/paket" className={location.pathname === '/paket' ? 'active' : ''}>Paket Akses</Link>
             <Link to="/faq" className={location.pathname === '/faq' ? 'active' : ''}>Pusat Bantuan</Link>
             <Link to="/download" className={location.pathname === '/download' ? 'active' : ''}>Unduh Aplikasi</Link>
             <Link to="/contact" className={location.pathname === '/contact' ? 'active' : ''}>Kontak</Link>
@@ -100,6 +104,8 @@ export default function PublicLayout() {
               type="button"
               className={`public-mobile-toggle ${mobileMenuOpen ? 'active' : ''}`}
               aria-label={mobileMenuOpen ? 'Tutup menu' : 'Buka menu'}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="public-mobile-drawer"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             >
               {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
@@ -114,7 +120,14 @@ export default function PublicLayout() {
         onClick={closeMenu}
         aria-hidden={!mobileMenuOpen}
       >
-        <div className="public-mobile-drawer" onClick={(e) => e.stopPropagation()}>
+        <div
+          id="public-mobile-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu Navigasi"
+          className="public-mobile-drawer"
+          onClick={(e) => e.stopPropagation()}
+        >
           {/* Drawer Header */}
           <div className="mobile-drawer-header">
             <div className="mobile-drawer-badge">
@@ -135,6 +148,7 @@ export default function PublicLayout() {
           <div className="mobile-menu-container">
             <nav
               ref={menuNavRef}
+              aria-label="Navigasi Mobile"
               className={`public-mobile-menu ${canScrollDown ? 'has-scroll-down' : ''}`}
               onScroll={checkScroll}
             >
@@ -229,7 +243,7 @@ export default function PublicLayout() {
               <ul>
                 <li><Link to="/">Beranda Sahabat</Link></li>
                 <li><Link to="/about">Tentang Kami &amp; Cerita Meja Rias</Link></li>
-                <li><Link to="/paket">Pilihan Paket 30 Hari</Link></li>
+                <li><Link to="/paket">Paket Akses 30 Hari</Link></li>
                 <li><Link to="/download">Unduh Aplikasi Android (.APK)</Link></li>
                 <li><Link to="/faq">Tanya Jawab (FAQ)</Link></li>
               </ul>

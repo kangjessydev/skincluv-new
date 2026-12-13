@@ -1,84 +1,8 @@
 /**
  * ============================================================================
- * SKINCLUV MASTER LANDING PAGE STYLES (Multi-Variant Design System)
+ * SKINCLUV MASTER LANDING PAGE STYLES (Variant E — Warm Companion)
  * ============================================================================
- * Variant C: Sweet Pastel Candy (Ayashee Vibe — Cream, Warm Cocoa, Peach, Pink)
- * Variant D: Sweet Fresh Sky (Skincluv Blue/Teal Vibe — Soft Cloud, Teal, Sky)
- * Variant E: "A Day in Her Shoes" (Pure Storytelling Chapter Arc)
- * Variant B: Editorial Dermatological Prestige (Fraunces serif)
- * Variant A: Modern Tech Authority (Plus Jakarta Sans, crisp tech)
- * 100% CSS Variable Tokens & Clean Hierarchy
  */
-
-/* ---- FLOATING VARIANT SWITCHER DOCK (BOTTOM-FIXED) ----
- * Temporarily hidden per user request, preserved for future reference
- */
-.landing-variant-switcher-bar {
-  display: none !important; /* HIDE: preserved without deleting */
-  position: fixed;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1000;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 4px;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-radius: var(--radius-full);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: 0 12px 30px -6px rgba(19, 36, 60, 0.16);
-  max-width: 94vw;
-}
-
-.variant-switcher-pill {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 4px;
-  padding: 4px;
-  background: transparent;
-  border: none;
-}
-
-.variant-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  border-radius: var(--radius-full);
-  border: none;
-  font-family: inherit;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--color-ink-soft);
-  background: transparent;
-  cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.variant-btn:hover {
-  color: var(--color-ink);
-}
-
-.variant-btn.active {
-  background: var(--color-surface);
-  color: var(--color-teal);
-  box-shadow: 0 2px 8px rgba(19, 36, 60, 0.08);
-  font-weight: 800;
-}
-
-.variant-badge-tag {
-  font-size: 0.6875rem;
-  padding: 2px 6px;
-  border-radius: var(--radius-full);
-  background: #ffe4e6;
-  color: #e11d48;
-  font-weight: 800;
-}
 
 /* ---- COMMON ROOT & CONTAINER ---- */
 .landing-root {
@@ -137,175 +61,77 @@
 }
 
 /* ============================================================================
- * VARIANT C, D, E: SHARED SWEET & BESTIE STYLES
+ * VARIANT E: SWEET & BESTIE THEME (SOFT CLOUD + TEAL + SKY BLUE)
  * ============================================================================ */
-.landing-variant-c,
-.landing-variant-d,
 .landing-variant-e {
   font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   letter-spacing: -0.01em;
-}
-
-/* ---- THEME C: SWEET PASTEL CANDY (CREAM + COCOA + PEACH) ---- */
-.landing-variant-c {
-  background: #fff9f4;
-  color: #4a343a;
-}
-
-.landing-variant-c .alt-surface {
-  background: #fff3ec;
-  border-top: 1px solid #fae4d7;
-  border-bottom: 1px solid #fae4d7;
-}
-
-.landing-variant-c .sweet-eyebrow {
-  background: #fff0e5;
-  color: #8c4a32;
-  border: 1px solid #fed8c3;
-}
-
-.landing-variant-c .hero-primary-cta {
-  background: #e27d60;
-  color: #ffffff;
-  box-shadow: 0 8px 20px -6px rgba(226, 125, 96, 0.35);
-}
-
-.landing-variant-c .hero-primary-cta:hover {
-  background: #d66f52;
-  transform: translateY(-2px);
-  box-shadow: 0 12px 24px -6px rgba(226, 125, 96, 0.45);
-}
-
-.landing-variant-c .hero-secondary-cta {
-  background: #ffffff;
-  color: #4a343a;
-  border: 1.5px solid #eedcd3;
-}
-
-.landing-variant-c .hero-secondary-cta:hover {
-  background: #fff5ee;
-  border-color: #e2cdc4;
-}
-
-.landing-variant-c .sweet-card {
-  background: #ffffff;
-  border: 1px solid #f3e5dd;
-  box-shadow: 0 8px 24px -10px rgba(74, 52, 58, 0.06);
-}
-
-.landing-variant-c .sweet-card.tint-peach { background: #ffffff; border-color: #fae4d7; }
-.landing-variant-c .sweet-card.tint-pink  { background: #ffffff; border-color: #f7e0e7; }
-.landing-variant-c .sweet-card.tint-lilac { background: #ffffff; border-color: #eee4f7; }
-.landing-variant-c .sweet-card.tint-mint  { background: #ffffff; border-color: #dcefe4; }
-.landing-variant-c .sweet-card.tint-butter{ background: #ffffff; border-color: #fbf0d0; }
-
-.landing-variant-c .sweet-icon-circle {
-  background: #fff5ee;
-  border: 1px solid #fae4d7;
-}
-
-.landing-variant-c .sweet-privacy-mini-card {
-  background: #fff9f4;
-  border: 1px solid #fae4d7;
-}
-
-.landing-variant-c .sweet-faq-item {
-  background: #ffffff;
-  border: 1px solid #fae4d7;
-}
-
-.landing-variant-c .final-cta-container {
-  background: #ffffff;
-  border: 1.5px solid #fae4d7;
-  color: #4a343a;
-  box-shadow: 0 18px 40px -14px rgba(226, 125, 96, 0.16);
-}
-
-/* ---- THEME D & E: SWEET FRESH SKY (SOFT CLOUD + TEAL + SKY BLUE) ---- */
-.landing-variant-d,
-.landing-variant-e {
   background: #f7faff;
   color: #1a2d42;
 }
 
-.landing-variant-d .alt-surface,
 .landing-variant-e .alt-surface {
   background: #edf5fc;
   border-top: 1px solid #d9e9f6;
   border-bottom: 1px solid #d9e9f6;
 }
 
-.landing-variant-d .sweet-eyebrow,
 .landing-variant-e .sweet-eyebrow {
   background: #e6f6f5;
   color: #127a75;
   border: 1px solid #bceae7;
 }
 
-.landing-variant-d .hero-primary-cta,
 .landing-variant-e .hero-primary-cta {
   background: #1f9d97;
   color: #ffffff;
   box-shadow: 0 8px 20px -6px rgba(31, 157, 151, 0.35);
 }
 
-.landing-variant-d .hero-primary-cta:hover,
 .landing-variant-e .hero-primary-cta:hover {
   background: #178782;
   transform: translateY(-2px);
   box-shadow: 0 12px 24px -6px rgba(31, 157, 151, 0.45);
 }
 
-.landing-variant-d .hero-secondary-cta,
 .landing-variant-e .hero-secondary-cta {
   background: #ffffff;
   color: #1a2d42;
   border: 1.5px solid #d6e4f0;
 }
 
-.landing-variant-d .hero-secondary-cta:hover,
 .landing-variant-e .hero-secondary-cta:hover {
   background: #f0f7ff;
   border-color: #c4d7e7;
 }
 
-.landing-variant-d .sweet-card,
 .landing-variant-e .sweet-card {
   background: #ffffff;
   border: 1px solid #dce8f3;
   box-shadow: 0 8px 24px -10px rgba(26, 45, 66, 0.06);
 }
 
-.landing-variant-d .sweet-card.tint-peach,
 .landing-variant-e .sweet-card.tint-peach { background: #ffffff; border-color: #dce8f3; }
-.landing-variant-d .sweet-card.tint-pink,
 .landing-variant-e .sweet-card.tint-pink  { background: #ffffff; border-color: #bceae7; }
-.landing-variant-d .sweet-card.tint-lilac,
 .landing-variant-e .sweet-card.tint-lilac { background: #ffffff; border-color: #d6e4f0; }
-.landing-variant-d .sweet-card.tint-mint,
 .landing-variant-e .sweet-card.tint-mint  { background: #ffffff; border-color: #c9eedc; }
-.landing-variant-d .sweet-card.tint-butter,
 .landing-variant-e .sweet-card.tint-butter{ background: #ffffff; border-color: #faedd0; }
 
-.landing-variant-d .sweet-icon-circle,
 .landing-variant-e .sweet-icon-circle {
   background: #eef7fc;
   border: 1px solid #d9e9f6;
 }
 
-.landing-variant-d .sweet-privacy-mini-card,
 .landing-variant-e .sweet-privacy-mini-card {
   background: #f7faff;
   border: 1px solid #dce8f3;
 }
 
-.landing-variant-d .sweet-faq-item,
 .landing-variant-e .sweet-faq-item {
   background: #ffffff;
   border: 1px solid #dce8f3;
 }
 
-.landing-variant-d .final-cta-container,
 .landing-variant-e .final-cta-container {
   background: #ffffff;
   border: 1.5px solid #d0e3f2;
@@ -415,12 +241,6 @@
   border: 1px solid rgba(0, 0, 0, 0.06);
 }
 
-.landing-variant-c .sweet-hero-photo-wrap {
-  background: #ffffff;
-  border-color: #fae4d7;
-}
-
-.landing-variant-d .sweet-hero-photo-wrap,
 .landing-variant-e .sweet-hero-photo-wrap {
   background: #ffffff;
   border-color: #dce8f3;
@@ -492,11 +312,6 @@
   border: 1px solid rgba(0, 0, 0, 0.06);
 }
 
-.landing-variant-c .sweet-story-img-frame {
-  border-color: #fae4d7;
-}
-
-.landing-variant-d .sweet-story-img-frame,
 .landing-variant-e .sweet-story-img-frame {
   border-color: #dce8f3;
 }
@@ -558,7 +373,7 @@
   font-size: 0.9375rem;
   line-height: 1.65;
   margin: 0;
-  opacity: 0.82;
+  color: var(--cluv-current-text-muted, var(--cluv-neutral-600));
 }
 
 /* Deep Dives in C & D */
@@ -850,7 +665,7 @@
   font-size: 0.9375rem;
   line-height: 1.65;
   margin: 0;
-  opacity: 0.82;
+  color: var(--cluv-current-text-muted, var(--cluv-neutral-600));
 }
 
 /* Story Dialogue Card */
@@ -917,27 +732,6 @@
   background: rgba(31, 157, 151, 0.2);
   color: #99f6e4;
   border-color: rgba(94, 234, 212, 0.35);
-}
-
-/* ============================================================================
- * LEGACY VARIANT A & B COMPATIBILITY STYLES
- * ============================================================================ */
-.landing-variant-a {
-  font-family: var(--font-body);
-  background: var(--color-canvas);
-  color: var(--color-ink);
-}
-
-.landing-variant-b {
-  font-family: var(--font-body);
-  background: var(--color-canvas);
-  color: var(--color-ink);
-}
-
-.landing-variant-b .editorial-serif,
-.landing-variant-b .hero-main-title,
-.landing-variant-b .section-title {
-  font-family: 'Fraunces', Georgia, serif;
 }
 
 /* ============================================================================
@@ -1193,12 +987,14 @@
   top: 200px;
   right: 1.5%;
   opacity: 0.7;
+  animation-delay: 2s;
 }
 
 .decor-heart-1 {
   top: 420px;
   left: 4%;
   opacity: 0.6;
+  animation-delay: 1.2s;
 }
 
 /* Morning Sun & Dew Accents (Babak 1) */
@@ -1230,7 +1026,8 @@
 .decor-star-night-2 {
   bottom: 80px;
   right: 8%;
-  opacity: 0.55;
+  opacity: 0.5;
+  animation-delay: 1.5s;
 }
 
 /* Final CTA Accents */
@@ -1244,6 +1041,46 @@
   bottom: 60px;
   right: 3%;
   opacity: 0.6;
+  animation-delay: 1.8s;
+}
+
+/* Batch 6A-1 Landing Layout Helpers (Zero inline styles) */
+.landing-hero-lead {
+  max-width: 520px;
+}
+
+.landing-bubble-meta {
+  font-size: 0.75rem;
+}
+
+.landing-bubble-text {
+  font-size: 0.875rem;
+}
+
+.feature-mock-screen.is-chat {
+  gap: 8px;
+  align-items: stretch;
+}
+
+.landing-night-sub {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.landing-night-body {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.landing-night-dot {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.landing-faq-accordion {
+  max-width: 800px;
+}
+
+.landing-cta-btn {
+  width: 100%;
+  max-width: 320px;
 }
 
 @media (max-width: 768px) {
