@@ -1,15 +1,11 @@
 // src/pages/app/NotificationsPage.tsx
-// Halaman Notifikasi Pengguna Skincluv — Mobile-First Actionable Feed
-// Terhubung secara kontekstual ke status transaksi, misi, riwayat scan, dan wawasan AI.
+// Halaman Notifikasi Pengguna — Focused Canvas, UI Cluv Resmi, & Safe Internal Redirect.
 
 import { useNavigate } from 'react-router-dom'
-import {
-  Bell,
-  CheckCheck,
-  Loader2,
-} from 'lucide-react'
-import { Badge, Button } from '@/components/ui'
+import { Bell, CheckCheck } from 'lucide-react'
+import { Alert, Badge, Button, EmptyState } from '@/components/ui'
 import { useNotifications, type NotificationItem } from '@/hooks/useNotifications'
+import { isSafeInternalPath } from '@/hooks/notificationBuilders'
 
 export default function NotificationsPage() {
   const navigate = useNavigate()
@@ -18,20 +14,22 @@ export default function NotificationsPage() {
     readIds,
     unreadCount,
     loading,
+    error,
     markAsRead,
     markAllAsRead,
+    refreshNotifications,
   } = useNotifications()
 
   const handleItemClick = (item: NotificationItem) => {
     markAsRead(item.id)
-    navigate(item.actionUrl)
+    navigate(isSafeInternalPath(item.actionUrl) ? item.actionUrl : '/dashboard')
   }
 
   return (
-    <div className="cluv-canvas-grid cluv-animate-fade">
+    <div className="cluv-canvas-focused cluv-animate-fade">
       {/* Desktop Header */}
       <div className="cluv-hide-mobile cluv-mb-5">
-        <div className="cluv-flex-between cluv-items-center">
+        <div className="cluv-flex-between cluv-items-center cluv-gap-3">
           <div>
             <h1 className="cluv-title-page cluv-m-0">Notifikasi</h1>
             <p className="cluv-caption cluv-text-muted cluv-mt-1 cluv-mb-0">
@@ -54,38 +52,61 @@ export default function NotificationsPage() {
       {/* Mobile Top Sub-Header Bar */}
       <div className="cluv-hide-desktop cluv-flex-between cluv-items-center cluv-mb-3 cluv-mt-1">
         <div className="cluv-flex-row cluv-items-center cluv-gap-2">
-          <span className="cluv-font-bold cluv-text-dark cluv-text-sm">Pusat Pesan</span>
+          <span className="cluv-font-bold cluv-text-dark cluv-caption">Pusat Pesan</span>
           {unreadCount > 0 && (
-            <Badge variant="teal" size="sm">
+            <Badge variant="teal" size="sm" className="cluv-tabular-nums">
               {unreadCount} Baru
             </Badge>
           )}
         </div>
         {unreadCount > 0 && (
-          <button
-            type="button"
-            className="cluv-notif-mark-btn"
-            onClick={markAllAsRead}
-          >
+          <button type="button" className="cluv-notif-mark-btn" onClick={markAllAsRead}>
             <CheckCheck size={13} />
             <span>Tandai Dibaca</span>
           </button>
         )}
       </div>
 
-      {/* Notification Feed List Container */}
+      {error && notifications.length > 0 && (
+        <Alert
+          variant="warning"
+          compact
+          className="cluv-mb-3"
+          action={
+            <Button variant="outline" size="sm" onClick={() => void refreshNotifications()}>
+              Muat Ulang
+            </Button>
+          }
+        >
+          {error}
+        </Alert>
+      )}
+
       {loading ? (
-        <div className="cluv-card cluv-empty cluv-text-center cluv-py-12">
-          <Loader2 size={24} className="animate-spin cluv-text-teal cluv-mx-auto cluv-mb-2" />
+        <div className="cluv-card cluv-text-center cluv-py-8 cluv-flex-col cluv-items-center cluv-gap-2">
+          <div className="cluv-spinner" />
           <span className="cluv-caption cluv-text-muted">Memuat notifikasi terbaru...</span>
         </div>
+      ) : error && notifications.length === 0 ? (
+        <Alert
+          variant="danger"
+          title="Gagal memuat notifikasi"
+          action={
+            <Button variant="outline" size="sm" onClick={() => void refreshNotifications()}>
+              Coba Lagi
+            </Button>
+          }
+        >
+          {error}
+        </Alert>
       ) : notifications.length === 0 ? (
-        <div className="cluv-card cluv-empty cluv-text-center cluv-py-12">
-          <Bell size={36} className="cluv-text-muted cluv-mx-auto cluv-mb-2" />
-          <h4 className="cluv-title-card cluv-text-dark cluv-mb-1">Belum Ada Notifikasi</h4>
-          <p className="cluv-caption cluv-text-muted cluv-m-0">
-            Semua pembaruan aktivitas dan transaksi kamu akan muncul di sini.
-          </p>
+        <div className="cluv-card">
+          <EmptyState
+            icon={Bell}
+            title="Belum Ada Notifikasi"
+            description="Semua pembaruan aktivitas dan transaksi kamu akan muncul di sini."
+            size="sm"
+          />
         </div>
       ) : (
         <div className="cluv-feed-card">
@@ -123,7 +144,7 @@ export default function NotificationsPage() {
                     </div>
 
                     <div className="cluv-notif-meta-wrap">
-                      <span className="cluv-notif-time">{item.timeAgo}</span>
+                      <span className="cluv-notif-time cluv-tabular-nums">{item.timeAgo}</span>
                       {isUnread && <span className="cluv-notif-dot" title="Belum dibaca" />}
                     </div>
                   </div>

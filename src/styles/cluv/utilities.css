@@ -41,6 +41,7 @@
 
 /* Margin Top */
 .cluv-mt-0 { margin-top: 0 !important; }
+.cluv-mt-0\.5 { margin-top: 2px !important; }
 .cluv-mt-1 { margin-top: 4px !important; }
 .cluv-mt-2 { margin-top: 8px !important; }
 .cluv-mt-2\.5 { margin-top: 10px !important; }
@@ -78,6 +79,7 @@
 
 /* Margin Auto */
 .cluv-mx-auto { margin-left: auto; margin-right: auto; }
+.cluv-ml-1 { margin-left: 4px !important; }
 .cluv-ml-auto { margin-left: auto !important; }
 .cluv-mt-auto { margin-top: auto !important; }
 .cluv-mb-auto { margin-bottom: auto !important; }
@@ -127,6 +129,10 @@
  * ============================================================================= */
 .cluv-flex {
   display: flex;
+}
+
+.cluv-inline-flex {
+  display: inline-flex;
 }
 
 .cluv-flex-row {
@@ -558,6 +564,12 @@
 /* =============================================================================
  * 12. TEXT TRUNCATION & LINE CLAMP
  * ============================================================================= */
+.cluv-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .cluv-line-clamp-1 {
   display: -webkit-box;
   -webkit-line-clamp: 1;

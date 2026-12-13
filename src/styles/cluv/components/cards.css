@@ -3042,11 +3042,22 @@
 
 /* Clickable Profile Quota Box */
 .cluv-profile-quota-box {
+  display: block;
+  width: 100%;
+  background: transparent;
+  border: none;
+  text-align: left;
+  font-family: inherit;
   cursor: pointer;
   padding: 0;
   border-radius: var(--cluv-radius-md, 8px);
   transition: opacity 0.15s ease, transform 0.15s ease;
   user-select: none;
+}
+
+.cluv-profile-quota-box:focus-visible {
+  outline: 2px solid var(--cluv-teal);
+  outline-offset: 2px;
 }
 
 .cluv-profile-quota-box:hover {
@@ -3093,6 +3104,7 @@
 .cluv-credit-capsule {
   display: inline-flex;
   align-items: center;
+  font-family: inherit;
   background: var(--cluv-neutral-50, #f8fafc);
   border: 1.5px solid var(--cluv-neutral-200, #e2e8f0);
   border-radius: var(--cluv-radius-pill, 9999px);
@@ -3101,6 +3113,11 @@
   text-decoration: none;
   transition: all 0.15s ease;
   user-select: none;
+}
+
+.cluv-credit-capsule:focus-visible {
+  outline: 2px solid var(--cluv-teal);
+  outline-offset: 2px;
 }
 
 .cluv-credit-capsule:hover {
