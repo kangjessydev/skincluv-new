@@ -52,6 +52,7 @@ const SUBPAGE_PREFIXES = [
   '/transactions',
   '/coin-history',
   '/checkout',
+  '/payment-success',
 ]
 
 export function isSubpagePath(pathname: string): boolean {
@@ -66,6 +67,8 @@ export function getPageContextTitle(pathname: string): string {
   if (pathname.startsWith('/chatbot')) return 'Skinsistant AI'
   if (pathname.startsWith('/missions')) return 'Misi Glow'
   if (pathname.startsWith('/paket') || pathname.startsWith('/pricing')) return 'Paket Akses'
+  if (pathname.startsWith('/checkout')) return 'Checkout Pembayaran'
+  if (pathname.startsWith('/payment-success')) return 'Status Pembayaran'
   if (pathname.startsWith('/transactions')) return 'Riwayat Tagihan'
   if (pathname.startsWith('/coin-history')) return 'Riwayat AI Credits'
   if (pathname.startsWith('/profile/skin')) return 'Profil Kondisi Kulit'

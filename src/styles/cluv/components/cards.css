@@ -3925,5 +3925,26 @@
   box-shadow: 0 0 0 2px var(--cluv-surface);
 }
 
+/* Editorial Billing & Checkout Helpers (Batch 5A) */
+.cluv-card-icon-wrap.is-slate {
+  background: var(--cluv-neutral-100);
+  color: var(--cluv-neutral-600);
+  border-color: var(--cluv-neutral-200);
+}
+
+.cluv-qr-img {
+  width: 200px;
+  height: 200px;
+  display: block;
+  object-fit: contain;
+}
+
+.cluv-channel-fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
 
 

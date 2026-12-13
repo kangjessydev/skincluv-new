@@ -6,7 +6,11 @@ import { useEffect } from 'react'
  * Lightweight, zero-dependency IntersectionObserver hook for buttery-smooth
  * scroll reveal animations (.cluv-reveal, .cluv-reveal-group).
  */
-export function useScrollReveal(options?: { threshold?: number; rootMargin?: string }) {
+export function useScrollReveal(options?: {
+  threshold?: number
+  rootMargin?: string
+  depKey?: unknown
+}) {
   useEffect(() => {
     // If user prefers reduced motion, immediately reveal everything
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -39,5 +43,5 @@ export function useScrollReveal(options?: { threshold?: number; rootMargin?: str
     return () => {
       observer.disconnect()
     }
-  }, [options?.threshold, options?.rootMargin])
+  }, [options?.threshold, options?.rootMargin, options?.depKey])
 }

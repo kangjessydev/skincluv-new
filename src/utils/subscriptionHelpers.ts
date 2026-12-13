@@ -1,52 +1,74 @@
 // src/utils/subscriptionHelpers.ts
-// Centralized helper for subscription tier status checks
+// Centralized helper for subscription tier status checks & feature credit costs.
 
-export function isSubscriptionExpired(subscription: any): boolean {
+export interface SubscriptionTierMeta {
+  slug?: string | null
+  name?: string | null
+}
+
+export interface SubscriptionLike {
+  status?: string | null
+  expires_at?: string | null
+  tier_slug?: string | null
+  tier_name?: string | null
+  subscription_tiers?: SubscriptionTierMeta | SubscriptionTierMeta[] | null
+}
+
+function extractTierMeta(subscription?: SubscriptionLike | null): { slug: string; name: string } {
+  const rel = Array.isArray(subscription?.subscription_tiers)
+    ? subscription?.subscription_tiers[0]
+    : subscription?.subscription_tiers
+
+  const slug = String(subscription?.tier_slug || rel?.slug || '').toLowerCase().trim()
+  const name = String(subscription?.tier_name || rel?.name || '').toLowerCase().trim()
+  return { slug, name }
+}
+
+export function isSubscriptionExpired(subscription?: SubscriptionLike | null): boolean {
   if (!subscription) return true
   if (subscription.status !== 'active') return true
   if (subscription.expires_at) {
-    return new Date(subscription.expires_at).getTime() <= Date.now()
+    const expMs = new Date(subscription.expires_at).getTime()
+    if (!Number.isFinite(expMs)) return true
+    return expMs <= Date.now()
   }
   return false
 }
 
-export function getDaysRemaining(subscription: any): number {
-  if (!subscription?.expires_at) return 0
-  const diffMs = new Date(subscription.expires_at).getTime() - Date.now()
+export function getDaysRemaining(subscription?: SubscriptionLike | null): number {
+  if (isSubscriptionExpired(subscription) || !subscription?.expires_at) return 0
+  const expMs = new Date(subscription.expires_at).getTime()
+  if (!Number.isFinite(expMs)) return 0
+  const diffMs = expMs - Date.now()
   if (diffMs <= 0) return 0
   return Math.ceil(diffMs / (1000 * 60 * 60 * 24))
 }
 
-export function isActivePremium(subscription: any): boolean {
+export function isActivePremium(subscription?: SubscriptionLike | null): boolean {
   if (isSubscriptionExpired(subscription)) return false
-
-  const slug = subscription?.tier_slug || subscription?.subscription_tiers?.slug
-  const name = (subscription?.tier_name || subscription?.subscription_tiers?.name)?.toLowerCase()
-
+  const { slug, name } = extractTierMeta(subscription)
   return (
     slug === 'premium' ||
     slug === 'pro' ||
     name === 'premium' ||
-    name === 'pro'
+    name === 'pro' ||
+    name === 'skincluv pro'
   )
 }
 
-export function isActiveGlow(subscription: any): boolean {
+export function isActiveGlow(subscription?: SubscriptionLike | null): boolean {
   if (isSubscriptionExpired(subscription)) return false
-
-  const slug = subscription?.tier_slug || subscription?.subscription_tiers?.slug
-  const name = (subscription?.tier_name || subscription?.subscription_tiers?.name)?.toLowerCase()
-
-  return slug === 'glow' || name === 'glow'
+  const { slug, name } = extractTierMeta(subscription)
+  return slug === 'glow' || name === 'glow' || name === 'skincluv glow'
 }
 
-export function getSubscriptionTier(subscription: any): 'pro' | 'glow' | 'free' {
+export function getSubscriptionTier(subscription?: SubscriptionLike | null): 'pro' | 'glow' | 'free' {
   if (isActivePremium(subscription)) return 'pro'
   if (isActiveGlow(subscription)) return 'glow'
   return 'free'
 }
 
-export function hasPaidAiQuota(subscription: any): boolean {
+export function hasPaidAiQuota(subscription?: SubscriptionLike | null): boolean {
   return isActivePremium(subscription) || isActiveGlow(subscription)
 }
 
@@ -54,35 +76,15 @@ export const DEFAULT_FEATURE_CREDIT_COSTS: Record<string, number> = {
   chatbot: 1,
   ingredient_scan: 3,
   face_analysis: 5,
+  face_validation: 0,
 }
 
-// Global in-memory cache for dynamic feature credit costs
 let dynamicFeatureCreditCosts: Record<string, number> = { ...DEFAULT_FEATURE_CREDIT_COSTS }
 
-export function setDynamicCreditCosts(costs: Record<string, number>) {
+export function setDynamicCreditCosts(costs: Record<string, number>): void {
   dynamicFeatureCreditCosts = { ...dynamicFeatureCreditCosts, ...costs }
 }
 
 export function getFeatureCreditCost(featureSlug: string): number {
   return dynamicFeatureCreditCosts[featureSlug] ?? DEFAULT_FEATURE_CREDIT_COSTS[featureSlug] ?? 1
 }
-
-// Proxy wrapper agar kode lama yang membaca FEATURE_CREDIT_COSTS otomatis mendapat nilai dinamis terbaru
-export const FEATURE_CREDIT_COSTS: Record<string, number> = new Proxy(DEFAULT_FEATURE_CREDIT_COSTS, {
-  get(target, prop: string) {
-    return dynamicFeatureCreditCosts[prop] ?? target[prop] ?? 1
-  },
-})
-
-export function canAccessAiFeature(
-  feature: 'chatbot' | 'ingredient_scan' | 'face_analysis',
-  subscription: any,
-  credits: number,
-  customCost?: number
-): { canAccess: boolean; cost: number; isFreeTier: boolean } {
-  const isFreeTier = !hasPaidAiQuota(subscription)
-  const cost = customCost ?? getFeatureCreditCost(feature)
-  const canAccess = !isFreeTier || credits >= cost
-  return { canAccess, cost, isFreeTier }
-}
-
