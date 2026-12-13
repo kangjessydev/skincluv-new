@@ -1,6 +1,6 @@
 # Kontrak Spesifikasi API Edge Functions (Single Source of Truth)
 
-- **Diperbarui:** 2026-12-12 (Fase 2 Batch 2A/2B & Fase 4A Batch 4A-2; Handoff `030`, `031`, & `038`)
+- **Diperbarui:** 2026-12-13 (Fase 2 Batch 2A/2B, Fase 4A Batch 4A-2, & Fase 6 Batch 6B; Handoff `030`, `031`, `038`, & `052`)
 - **Konfigurasi Gateway:** [`supabase/config.toml`](../../supabase/config.toml)
 - **Adapter Shared:** `supabase/functions/_shared/` (`cors.ts`, `aiTypes.ts`, `aiPricing.ts`, `geminiProvider.ts`, `geminiStream.ts`, `aiProviders.ts`, `aiStreamProviders.ts`, `searchQuery.ts`, `searchProvider.ts`)
 
@@ -11,7 +11,7 @@
 | Aspek | Kontrak Resmi | Lokasi Implementasi |
 | :--- | :--- | :--- |
 | **CORS Allowlist** | Origin dibatasi ke `https://skincluv.com`, `https://www.skincluv.com`, `https://app.skincluv.com`, localhost dev (`5173`/`4173`), Capacitor (`capacitor://localhost`, `https://localhost`, `http://localhost`), `APP_BASE_URL`, & `ALLOWED_ORIGINS` env (+ `Vary: Origin`). | [`_shared/cors.ts`](../../supabase/functions/_shared/cors.ts) |
-| **HTTP Methods** | Hanya `POST` dan preflight `OPTIONS` (selain itu `405 Method Not Allowed`). | Semua 5 Edge Functions |
+| **HTTP Methods** | Hanya `POST` dan preflight `OPTIONS` (selain itu `405 Method Not Allowed`). | Semua 6 Edge Functions |
 | **Safe Web Redirect Origin** | `resolveSafeWebOrigin(req, allowLocalhost)` menolak scheme `capacitor://` dan origin asing; fallback ke `APP_BASE_URL` / `https://skincluv.com`. | [`_shared/cors.ts`](../../supabase/functions/_shared/cors.ts), `tripay-invoice` |
 | **Timeouts Eksternal** | Tripay API: `15s` · Search (Tavily/Brave): `8s` · Gemini SLA: `18s` text / `35s` vision · Claude: `30s` · Groq: `25s`. | `tripay-*`, `_shared/geminiProvider.ts`, `_shared/aiProviders.ts`, `_shared/searchProvider.ts` |
 
@@ -45,7 +45,7 @@ Menerima callback asinkron server-to-server dari Tripay.
 
 ### 2.3 `POST /functions/v1/tripay-check-status` (`verify_jwt = true`)
 Memeriksa status transaksi ke Tripay API dan menjalankan fallback settlement atomik bila callback tertunda.
-- **Auth:** Bearer JWT; non-admin hanya boleh memeriksa `tripay_invoices` milik `user_id = auth.uid()`.
+- **Auth:** Bearer JWT; pengguna non-bisnis hanya boleh memeriksa `tripay_invoices` milik `user_id = auth.uid()`, sedangkan inspeksi faktur lintas pengguna dibatasi via `supabaseUser.rpc('has_role', { p_role: 'business_lead' })` (`super_admin`, `admin`, `business_lead`).
 - **Caller Frontend:** `CheckoutPage.tsx`, `PaymentSuccessPage.tsx`, `AdminTransactionsPage.tsx`
 - **Request JSON:** `{ reference?: string, merchant_ref?: string }` (wajib minimal satu, cocok `^[A-Za-z0-9_-]{3,80}$`).
 - **Aturan Kritis (`[BE-E02]`):**
@@ -87,3 +87,17 @@ Router AI utama (`face_validation`, `face_analysis`, `ingredient_scan`, `chatbot
   - `event: done` → `{ success: true, content, action, actions, metadata: { schema_version: 1, attachments }, sources, deduct_mode, tokens_used, model_used }`
   - `event: error` → `AIErrorDTO` (setelah `rollbackDeduction` & log `ai_request_logs`)
 - **Error Responses:** `400`, `401`, `402` (`QUOTA_EXCEEDED` / `INSUFFICIENT_CREDITS`), `404`, `405`, `409` (`AI_OPERATION_DUPLICATE`), `429`, `502`/`503`/`504` (`AIErrorDTO` tanpa bocoran detail vendor/exception internal).
+
+### 2.6 `POST /functions/v1/admin-system-health` (`verify_jwt = true`)
+Menjalankan diagnostik kesehatan infrastruktur nyata sisi server dan agregasi telemetri 24 jam tanpa mengunduh isi bucket biometrik atau mengekspos secret ke browser (dimodularisasi di `supabase/functions/admin-system-health/` dalam `index.ts`, `types.ts`, `infraProbes.ts`, `externalProbes.ts`).
+- **Auth & RBAC:** Bearer JWT + wajib lolos `supabaseAuth.rpc('has_role', { p_role: 'tech_lead' })` (`tech_lead`, `super_admin`, `admin`).
+- **Caller Frontend:** `src/pages/admin/AdminSystemHealthPage.tsx` (dijadwalkan terhubung penuh pada Batch 6E).
+- **Request JSON (Opsional):** `{ service_id?: 'all' | 'supabase_db' | 'supabase_storage' | 'google_gemini' | 'tavily_search' | 'tripay_gateway' }` (default `'all'`; nilai di luar allowlist ditolak `400`).
+- **Probe Layanan Nyata (Timeout 8s / Probe):**
+  - `supabase_db`: `HEAD` query ke `public.ai_features` via `service_role`.
+  - `supabase_storage`: `storage.getBucket('face-images')` dan `storage.getBucket('app-releases')` (memeriksa flag `public = false` tanpa `.list()` objek biometrik).
+  - `google_gemini`: resolusi `api_key_secret` (`model_configs` / Vault) dan `GET https://generativelanguage.googleapis.com/v1beta/models?pageSize=1` dengan header `x-goog-api-key` + penandaan `degraded` jika tingkat error AI 24 jam > 50%.
+  - `tavily_search`: cek provider aktif pada `search_providers` lalu `GET https://api.tavily.com/usage` dengan header `Authorization: Bearer ...` (menghapus OpenRouter seluruhnya).
+  - `tripay_gateway`: `GET {api|api-sandbox}/merchant/payment-channel` memakai `TRIPAY_API_KEY`.
+- **Response `200`:** `{ success: true, checked_at, services: ServiceProbeResult[], telemetry_24h: Telemetry24h }` (dari RPC `admin_get_health_telemetry_24h` dengan fallback teragregasi).
+- **Error Responses:** `400`, `401`, `403`, `405`, `500`.

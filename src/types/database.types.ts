@@ -2176,6 +2176,64 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_super_admin: {
+        Args: never
+        Returns: boolean
+      }
+      has_business_role: {
+        Args: never
+        Returns: boolean
+      }
+      has_users_crm_role: {
+        Args: never
+        Returns: boolean
+      }
+      has_tech_config_role: {
+        Args: never
+        Returns: boolean
+      }
+      has_ai_hub_role: {
+        Args: never
+        Returns: boolean
+      }
+      has_any_staff_role: {
+        Args: never
+        Returns: boolean
+      }
+      cs_list_customers: {
+        Args: {
+          p_search?: string | null
+          p_tier?: string
+          p_role?: string
+          p_limit?: number
+          p_offset?: number
+        }
+        Returns: Json
+      }
+      admin_get_ai_request_logs: {
+        Args: {
+          p_limit?: number
+          p_offset?: number
+          p_status?: string
+          p_feature_slug?: string
+          p_search?: string | null
+          p_include_background?: boolean
+        }
+        Returns: Json
+      }
+      get_admin_financial_summary: {
+        Args: {
+          p_start?: string | null
+          p_end?: string | null
+          p_prev_start?: string | null
+          p_prev_end?: string | null
+        }
+        Returns: Json
+      }
+      admin_get_health_telemetry_24h: {
+        Args: never
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never

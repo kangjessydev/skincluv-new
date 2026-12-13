@@ -94,10 +94,12 @@ Deno.serve(async (req: Request) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     )
 
-    const { data: isAdmin } = await supabaseUser.rpc('is_admin')
+    const { data: canInspectAllInvoices, error: roleErr } = await supabaseUser.rpc('has_role', {
+      p_role: 'business_lead',
+    })
 
     let query = supabaseService.from('tripay_invoices').select('*')
-    if (!isAdmin) {
+    if (roleErr || canInspectAllInvoices !== true) {
       query = query.eq('user_id', user.id)
     }
     if (reference && merchantRef) {

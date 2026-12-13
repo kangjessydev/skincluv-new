@@ -433,6 +433,11 @@ enabled = true
 verify_jwt = true
 entrypoint = "./functions/admin-set-api-key/index.ts"
 
+[functions.admin-system-health]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/admin-system-health/index.ts"
+
 # Tripay server-to-server webhook authenticates via HMAC-SHA256 X-Callback-Signature, not Supabase JWT
 [functions.tripay-webhook]
 enabled = true
