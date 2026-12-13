@@ -4000,5 +4000,52 @@
   min-width: 0;
 }
 
+/* FAQ Interactive Toggle & Mobile Chip Rail (Batch 5D) */
+.cluv-faq-chip-rail {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+
+.cluv-faq-chip-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.cluv-faq-chip-item {
+  font-size: 0.78125rem;
+  padding: 6px 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cluv-faq-toggle-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: transparent;
+  border: none;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  color: inherit;
+}
+
+.cluv-faq-toggle-btn:focus-visible {
+  outline: 2px solid var(--cluv-teal);
+  outline-offset: 4px;
+  border-radius: var(--cluv-radius-sm);
+}
+
+.cluv-faq-chevron {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cluv-faq-chevron.is-open {
+  transform: rotate(180deg);
+}
+
 
 
