@@ -23,7 +23,8 @@
   color: var(--cluv-teal);
 }
 
-.ash-status-banner.is-degraded {
+.ash-status-banner.is-degraded,
+.ash-status-banner.is-unconfigured {
   background: var(--cluv-gold-soft);
   border-color: var(--cluv-gold);
   color: var(--cluv-gold);
@@ -45,6 +46,10 @@
   display: flex;
   align-items: center;
   gap: 14px;
+}
+
+.ash-banner-icon {
+  flex-shrink: 0;
 }
 
 .ash-banner-heading {
@@ -70,6 +75,26 @@
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+/* Error Margin Banner */
+.ash-error-alert {
+  margin-bottom: 16px;
+}
+
+/* Telemetry Card Overrides */
+.ash-stat-val-teal {
+  color: var(--cluv-teal);
+}
+
+.ash-stat-val-gold {
+  color: var(--cluv-gold);
+}
+
+.ash-stat-sub {
+  font-size: 0.6875rem;
+  color: var(--cluv-neutral-500);
+  margin-top: 2px;
 }
 
 /* Service Matrix Grid */
@@ -131,6 +156,33 @@
   line-height: 1.45;
 }
 
+.ash-service-message {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--cluv-neutral-800);
+  background: var(--cluv-neutral-50);
+  border: 1px solid var(--cluv-border);
+  border-radius: var(--cluv-radius-sm);
+  padding: 7px 10px;
+  line-height: 1.4;
+}
+
+.ash-detail-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ash-detail-pill {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--cluv-neutral-600);
+  background: var(--cluv-neutral-100);
+  border: 1px solid var(--cluv-border);
+  border-radius: var(--cluv-radius-pill);
+  padding: 2px 8px;
+}
+
 .ash-endpoint-box {
   background: var(--cluv-neutral-50);
   border: 1px solid var(--cluv-border);
@@ -150,7 +202,7 @@
 }
 
 .ash-endpoint-val {
-  font-family: monospace;
+  font-family: var(--cluv-font-mono, monospace);
   color: var(--cluv-neutral-800);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -163,6 +215,7 @@
   justify-content: space-between;
   padding-top: 10px;
   border-top: 1px solid var(--cluv-border);
+  margin-top: auto;
 }
 
 .ash-latency-indicator {
@@ -172,13 +225,40 @@
   font-size: 0.75rem;
 }
 
+.ash-latency-icon {
+  color: var(--cluv-neutral-400);
+  flex-shrink: 0;
+}
+
 .ash-latency-label {
   color: var(--cluv-neutral-500);
 }
 
 .ash-latency-val {
   font-weight: 700;
-  font-family: monospace;
+  font-family: var(--cluv-font-mono, monospace);
+  color: var(--cluv-neutral-400);
+}
+
+.ash-latency-val.is-fast {
+  color: var(--cluv-teal);
+}
+
+.ash-latency-val.is-medium {
+  color: var(--cluv-gold);
+}
+
+.ash-latency-val.is-slow {
+  color: var(--cluv-rose);
+}
+
+.ash-latency-val.is-none {
+  color: var(--cluv-neutral-400);
+}
+
+.ash-ping-btn {
+  padding: 4px 10px;
+  font-size: 0.75rem;
 }
 
 /* Diagnostic Stream Card */
@@ -196,10 +276,40 @@
   background: var(--cluv-neutral-50);
 }
 
+.ash-diag-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ash-diag-icon {
+  color: var(--cluv-teal);
+  flex-shrink: 0;
+}
+
+.ash-diag-title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--cluv-neutral-900);
+}
+
+.ash-diag-count {
+  font-size: 0.75rem;
+  color: var(--cluv-neutral-500);
+}
+
 .ash-diag-body {
   padding: 14px 20px;
   max-height: 260px;
   overflow-y: auto;
+}
+
+.ash-diag-empty {
+  padding: 24px 0;
+  text-align: center;
+  color: var(--cluv-neutral-400);
+  font-size: 0.8125rem;
 }
 
 .ash-diag-stream {
@@ -222,7 +332,7 @@
 }
 
 .ash-diag-time {
-  font-family: monospace;
+  font-family: var(--cluv-font-mono, monospace);
   color: var(--cluv-neutral-400);
   flex-shrink: 0;
 }

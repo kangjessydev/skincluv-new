@@ -540,3 +540,99 @@
   line-height: 1.5;
   font-weight: 500;
 }
+
+/* Additional Batch 6E-2 Controls, Pagination & Tag Styles */
+.alogs-filter-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.alogs-bg-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--cluv-neutral-700);
+  background: var(--cluv-neutral-50);
+  border: 1px solid var(--cluv-border);
+  border-radius: var(--cluv-radius-md);
+  padding: 7px 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.alogs-bg-toggle input {
+  accent-color: var(--cluv-teal);
+  cursor: pointer;
+}
+
+.alogs-job-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--cluv-gold);
+  background: var(--cluv-gold-soft);
+  border: 1px solid var(--cluv-border);
+  border-radius: var(--cluv-radius-pill);
+  padding: 1px 8px;
+  margin-top: 4px;
+}
+
+.alogs-modal-status-wrap {
+  margin-top: 4px;
+}
+
+.alogs-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: var(--cluv-neutral-50);
+  border-top: 1px solid var(--cluv-border);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.alogs-pagination-info {
+  font-size: 0.75rem;
+  color: var(--cluv-neutral-600);
+}
+
+.alogs-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.alogs-pagination-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--cluv-neutral-800);
+}
+
+.alogs-page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: var(--cluv-radius-md);
+  border: 1px solid var(--cluv-border);
+  background: var(--cluv-surface);
+  color: var(--cluv-neutral-700);
+  cursor: pointer;
+  transition: all var(--cluv-dur-fast) var(--cluv-ease);
+}
+
+.alogs-page-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.alogs-page-btn:not(:disabled):hover {
+  background: var(--cluv-neutral-100);
+  border-color: var(--cluv-neutral-300);
+}
