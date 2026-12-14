@@ -160,6 +160,18 @@
   border: 1px solid var(--cluv-rose-line);
 }
 
+.admin-status-badge.is-expired {
+  background: var(--cluv-neutral-100);
+  color: var(--cluv-neutral-600);
+  border: 1px solid var(--cluv-neutral-200);
+}
+
+.admin-status-badge.is-refund {
+  background: var(--cluv-purple-soft);
+  color: var(--cluv-purple);
+  border: 1px solid var(--cluv-purple-line);
+}
+
 .admin-settle-badge {
   font-size: 10px;
   font-weight: 700;
@@ -192,7 +204,6 @@
   border: 1px solid var(--cluv-border);
   border-radius: var(--cluv-radius-lg, 12px);
   padding: 16px 20px;
-  margin-bottom: 20px;
 }
 
 .admin-modal-hero-top {
@@ -200,6 +211,7 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 12px;
+  gap: 8px;
 }
 
 .admin-amount-hero {
@@ -212,7 +224,6 @@
 .admin-settlement-box {
   border-radius: var(--cluv-radius-md, 10px);
   padding: 14px 16px;
-  margin-bottom: 20px;
 }
 
 .admin-settlement-box.is-paid {
@@ -225,11 +236,56 @@
   border: 1px solid var(--cluv-gold-line);
 }
 
+.admin-settlement-box.is-terminal {
+  background: var(--cluv-neutral-100);
+  border: 1px solid var(--cluv-border);
+}
+
+.admin-settlement-title {
+  font-weight: 800;
+  font-size: 0.875rem;
+}
+
+.admin-settlement-box.is-paid .admin-settlement-title {
+  color: var(--cluv-teal-dark);
+}
+
+.admin-settlement-box.is-pending .admin-settlement-title {
+  color: var(--cluv-gold);
+}
+
+.admin-settlement-box.is-terminal .admin-settlement-title {
+  color: var(--cluv-neutral-800);
+}
+
+.admin-settlement-sub {
+  font-size: 0.78125rem;
+  color: var(--cluv-neutral-700);
+  line-height: 1.5;
+}
+
+.admin-note-quote {
+  background: var(--cluv-surface);
+  padding: 8px 10px;
+  border-radius: var(--cluv-radius-sm);
+  border: 1px solid var(--cluv-teal-line);
+  margin-top: 8px;
+  font-size: 0.75rem;
+  color: var(--cluv-teal-dark);
+}
+
+.admin-settle-confirm-box {
+  background: var(--cluv-surface);
+  border: 1px solid var(--cluv-gold-line);
+  border-radius: var(--cluv-radius-md);
+  padding: 14px;
+  margin-top: 12px;
+}
+
 .admin-detail-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px;
-  margin-bottom: 20px;
 }
 
 @media (max-width: 600px) {
@@ -248,7 +304,7 @@
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--cluv-neutral-400);
+  color: var(--cluv-neutral-500);
   font-weight: 700;
 }
 
@@ -267,4 +323,33 @@
 .admin-plan-option-card.is-selected {
   border-color: var(--cluv-teal);
   background: var(--cluv-teal-soft);
+}
+
+.admin-plan-option-title {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--cluv-neutral-900);
+}
+
+.admin-tx-amount-val {
+  font-weight: 800;
+  color: var(--cluv-neutral-900);
+}
+
+.admin-tx-status-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.admin-tx-copy-btn {
+  padding: 2px 6px;
+  min-height: 24px;
+}
+
+.admin-tx-plan-highlight {
+  font-weight: 800;
+  color: var(--cluv-teal-dark);
 }

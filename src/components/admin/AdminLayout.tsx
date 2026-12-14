@@ -9,7 +9,6 @@ import {
   CreditCard,
   Package,
   BookOpen,
-  // FileCode,
   Activity,
   TrendingUp,
   Users,
@@ -24,13 +23,14 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
+import { getAdminPermissions } from '@/utils/adminPermissions'
 import './admin-responsive.css'
 
 const businessNavItems = [
   { to: '/admin/market-intelligence', icon: BarChart3, label: 'Tren & Riset Pasar' },
-  { to: '/admin/transactions', icon: CreditCard, label: 'Riwayat Transaksi' },
+  { to: '/admin/transactions', icon: CreditCard, label: 'Riwayat Tagihan' },
   { to: '/admin/financials', icon: TrendingUp, label: 'Unit Economics AI' },
-  { to: '/admin/pricing', icon: Layers, label: 'Paket & Biaya Kredit' },
+  { to: '/admin/pricing', icon: Layers, label: 'Paket Akses & AI Credits' },
 ]
 
 const userNavItems = [
@@ -48,8 +48,7 @@ const aiHubNavItems = [
   { to: '/admin/knowledge/handbook', icon: BookMarked, label: 'Buku Panduan Fitur' },
   { to: '/admin/knowledge/ingredients', icon: BookOpen, label: 'Kamus Bahan AI' },
   { to: '/admin/knowledge/formulas', icon: Sparkles, label: 'Formula & Cache' },
-  // Deactivated for production readiness until human review & de-identification pipeline is established
-  // { to: '/admin/training/datasets', icon: FileCode, label: 'Dataset & Fine-Tuning' },
+  // Training datasets UI stays hidden from sidebar until de-identification pipeline is approved
   { to: '/admin/logs', icon: Activity, label: 'Log & Metrik AI' },
 ]
 
@@ -63,42 +62,19 @@ export default function AdminLayout() {
   const location = useLocation()
   const { userRoles, isAdmin } = useAuthStore()
 
-  const isSuper = useMemo(() => {
-    return userRoles.includes('super_admin') || userRoles.includes('admin') || (!userRoles.length && isAdmin)
-  }, [userRoles, isAdmin])
+  const {
+    isSuper,
+    canSeeBusiness,
+    canSeeUsers,
+    canSeeConfig,
+    canSeeAiBrain,
+    roleBadgeInfo,
+  } = useMemo(() => getAdminPermissions(userRoles, isAdmin), [userRoles, isAdmin])
 
-  const canSeeBusiness = useMemo(() => {
-    return isSuper || userRoles.includes('business_lead')
-  }, [isSuper, userRoles])
-
-  const canSeeUsers = useMemo(() => {
-    return isSuper || userRoles.includes('business_lead') || userRoles.includes('support_agent')
-  }, [isSuper, userRoles])
-
-  const canSeeConfig = useMemo(() => {
-    return isSuper || userRoles.includes('tech_lead')
-  }, [isSuper, userRoles])
-
-  const canSeeAiBrain = useMemo(() => {
-    return isSuper || userRoles.includes('tech_lead') || userRoles.includes('clinical_reviewer')
-  }, [isSuper, userRoles])
-
-  const roleBadgeInfo = useMemo(() => {
-    if (userRoles.includes('super_admin')) return { label: 'Super Admin', className: 'is-purple' }
-    if (userRoles.includes('tech_lead')) return { label: 'Tech Lead', className: 'is-teal' }
-    if (userRoles.includes('business_lead')) return { label: 'Business Lead', className: 'is-gold' }
-    if (userRoles.includes('support_agent')) return { label: 'Customer Support', className: 'is-blue' }
-    if (userRoles.includes('clinical_reviewer')) return { label: 'Clinical Reviewer', className: 'is-teal' }
-    if (userRoles.includes('admin') || isAdmin) return { label: 'Administrator', className: 'is-purple' }
-    return { label: 'Staff', className: 'is-neutral' }
-  }, [userRoles, isAdmin])
-
-  // Close drawer on route change
   useEffect(() => {
     setIsMobileOpen(false)
   }, [location.pathname])
 
-  // Close drawer on resize to desktop (>= 1024px)
   useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 1024) {
@@ -109,8 +85,8 @@ export default function AdminLayout() {
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
-  // Close on Escape key
   useEffect(() => {
+    if (!isMobileOpen) return
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setIsMobileOpen(false)
@@ -118,10 +94,10 @@ export default function AdminLayout() {
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [])
+  }, [isMobileOpen])
 
-  const renderNavGroup = (items: { to: string; icon: LucideIcon; label: string }[]) => {
-    return items.map((item) => (
+  const renderNavGroup = (items: { to: string; icon: LucideIcon; label: string }[]) =>
+    items.map((item) => (
       <NavLink
         key={item.to}
         to={item.to}
@@ -132,17 +108,17 @@ export default function AdminLayout() {
         <span>{item.label}</span>
       </NavLink>
     ))
-  }
 
   return (
-    <div className="admin-layout-root">
-      {/* Top Bar for Mobile & Tablet (< 1024px) */}
+    <div className="admin-layout-root cluv-surface-admin">
       <header className="admin-top-bar">
         <div className="admin-top-bar-left">
           <button
             type="button"
             className="admin-hamburger-btn"
             onClick={() => setIsMobileOpen((prev) => !prev)}
+            aria-expanded={isMobileOpen}
+            aria-controls="admin-sidebar-drawer"
             aria-label={isMobileOpen ? 'Tutup navigasi' : 'Buka navigasi'}
           >
             {isMobileOpen ? <X size={20} /> : <Menu size={20} />}
@@ -167,15 +143,13 @@ export default function AdminLayout() {
         </div>
       </header>
 
-      {/* Backdrop for Mobile Drawer */}
       <div
         className={`admin-sidebar-backdrop ${isMobileOpen ? 'open' : ''}`}
         onClick={() => setIsMobileOpen(false)}
         aria-hidden="true"
       />
 
-      {/* Sidebar (Permanent on Desktop, Drawer on Tablet/Mobile) */}
-      <aside className={`admin-sidebar ${isMobileOpen ? 'open' : ''}`}>
+      <aside id="admin-sidebar-drawer" className={`admin-sidebar ${isMobileOpen ? 'open' : ''}`}>
         <div className="admin-sidebar-header">
           <div>
             <div className="admin-sidebar-brand-eyebrow">
@@ -209,7 +183,7 @@ export default function AdminLayout() {
           <span>Kembali ke App</span>
         </Link>
 
-        <nav className="admin-sidebar-nav">
+        <nav className="admin-sidebar-nav" aria-label="Navigasi Admin">
           <NavLink
             to="/admin"
             end
@@ -220,23 +194,20 @@ export default function AdminLayout() {
             <span>Overview</span>
           </NavLink>
 
-          {/* Bisnis & Keuangan (Person B) */}
           {canSeeBusiness && (
             <>
-              <div className="admin-nav-section-title">Bisnis & Keuangan</div>
+              <div className="admin-nav-section-title">Bisnis &amp; Keuangan</div>
               {renderNavGroup(businessNavItems)}
             </>
           )}
 
-          {/* Pengguna & CRM */}
           {canSeeUsers && (
             <>
-              <div className="admin-nav-section-title">Pengguna & CRM</div>
+              <div className="admin-nav-section-title">Pengguna &amp; CRM</div>
               {renderNavGroup(userNavItems)}
             </>
           )}
 
-          {/* Konfigurasi Sistem (Person A) */}
           {canSeeConfig && (
             <>
               <div className="admin-nav-section-title">Konfigurasi Sistem</div>
@@ -244,29 +215,25 @@ export default function AdminLayout() {
             </>
           )}
 
-          {/* AI Knowledge & Training Hub (Person A & Clinical) */}
           {canSeeAiBrain && (
             <>
-              <div className="admin-nav-section-title">AI Brain & Training Hub</div>
+              <div className="admin-nav-section-title">AI Brain &amp; Knowledge Hub</div>
               {renderNavGroup(aiHubNavItems)}
             </>
           )}
 
-          {/* Tata Kelola & Audit (Super Admin & Tech Lead) */}
           {isSuper && (
             <>
-              <div className="admin-nav-section-title">Tata Kelola & Audit</div>
+              <div className="admin-nav-section-title">Tata Kelola &amp; Audit</div>
               {renderNavGroup(governanceNavItems)}
             </>
           )}
         </nav>
       </aside>
 
-      {/* Main Content Area */}
       <main className="admin-main-content">
         <Outlet />
       </main>
     </div>
   )
 }
-

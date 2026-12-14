@@ -128,7 +128,7 @@
 
 .admin-amount-quick-btn.is-pos:hover {
   background: var(--cluv-teal);
-  color: #ffffff;
+  color: var(--cluv-surface);
 }
 
 .admin-amount-quick-btn.is-neg {
@@ -139,7 +139,7 @@
 
 .admin-amount-quick-btn.is-neg:hover {
   background: var(--cluv-rose);
-  color: #ffffff;
+  color: var(--cluv-surface);
 }
 
 .admin-calc-preview {
@@ -208,5 +208,211 @@
   border: 1px solid var(--cluv-border);
   border-radius: var(--cluv-radius-md, 10px);
   padding: 12px 14px;
-  margin-bottom: 16px;
+}
+
+/* Filter Bar, Cells & CS Summary (Batch 6C Pure-Token Layout) */
+.admin-users-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.admin-users-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.admin-users-role-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-users-tier-expiry {
+  display: block;
+  font-size: 0.6875rem;
+  color: var(--cluv-neutral-500);
+  margin-top: 2px;
+}
+
+.admin-users-credit-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin-users-credit-val {
+  font-weight: 800;
+  color: var(--cluv-neutral-900);
+}
+
+.admin-users-credit-unit {
+  font-size: 0.6875rem;
+  color: var(--cluv-neutral-500);
+}
+
+.admin-credits-input {
+  flex: 1;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.admin-cs-loading,
+.admin-cs-error-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 28px 12px;
+  text-align: center;
+}
+
+.admin-cs-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admin-cs-user-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-cs-sub-col {
+  text-align: right;
+}
+
+.admin-cs-sub-label {
+  display: block;
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--cluv-neutral-500);
+}
+
+.admin-cs-sub-tier {
+  font-size: 0.8125rem;
+  font-weight: 800;
+  color: var(--cluv-teal-dark);
+}
+
+.admin-cs-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 600px) {
+  .admin-cs-summary-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.admin-cs-box {
+  border-radius: var(--cluv-radius-md);
+  padding: 12px 14px;
+  border: 1px solid var(--cluv-border);
+}
+
+.admin-cs-box.is-gold {
+  background: var(--cluv-gold-soft);
+  border-color: var(--cluv-gold-line);
+}
+
+.admin-cs-box.is-teal {
+  background: var(--cluv-teal-soft);
+  border-color: var(--cluv-teal-line);
+}
+
+.admin-cs-box-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.admin-cs-box.is-gold .admin-cs-box-label {
+  color: var(--cluv-gold);
+}
+
+.admin-cs-box.is-teal .admin-cs-box-label {
+  color: var(--cluv-teal-dark);
+}
+
+.admin-cs-box-val {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--cluv-neutral-900);
+  margin-top: 4px;
+}
+
+.admin-cs-box-unit {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--cluv-neutral-500);
+}
+
+.admin-cs-box-sub {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--cluv-teal-dark);
+  margin-top: 6px;
+}
+
+.admin-cs-quota-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-cs-quota-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--cluv-radius-sm);
+  border: 1px solid var(--cluv-border);
+  background: var(--cluv-neutral-50);
+  font-size: 0.75rem;
+  color: var(--cluv-neutral-700);
+}
+
+.admin-cs-section-title {
+  margin: 0 0 8px 0;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  color: var(--cluv-neutral-900);
+}
+
+.admin-cs-table-wrap {
+  border: 1px solid var(--cluv-border);
+  border-radius: var(--cluv-radius-md);
+}
+
+.admin-cs-empty {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--cluv-neutral-500);
+  font-style: italic;
+}
+
+.admin-cs-amount-pos {
+  font-weight: 800;
+  color: var(--cluv-teal-dark);
+}
+
+.admin-cs-amount-neg {
+  font-weight: 800;
+  color: var(--cluv-rose);
+}
+
+.admin-cs-amount-neutral {
+  font-weight: 700;
+  color: var(--cluv-neutral-600);
 }
