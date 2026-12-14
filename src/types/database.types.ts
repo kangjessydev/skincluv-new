@@ -928,7 +928,7 @@ export type Database = {
       }
       ai_providers: {
         Row: {
-          billing_type: 'postpaid_credit' | 'prepaid_usd' | 'prepaid_tokens'
+          billing_type: 'prepaid_usd' | 'prepaid_tokens' | 'postpaid_usd' | 'free_tier'
           category: 'llm' | 'search' | 'email' | 'infra' | 'marketing' | 'other'
           created_at: string
           currency: string
@@ -938,7 +938,7 @@ export type Database = {
           website_url: string | null
         }
         Insert: {
-          billing_type: 'postpaid_credit' | 'prepaid_usd' | 'prepaid_tokens'
+          billing_type?: 'prepaid_usd' | 'prepaid_tokens' | 'postpaid_usd' | 'free_tier'
           category?: 'llm' | 'search' | 'email' | 'infra' | 'marketing' | 'other'
           created_at?: string
           currency?: string
@@ -948,7 +948,7 @@ export type Database = {
           website_url?: string | null
         }
         Update: {
-          billing_type?: 'postpaid_credit' | 'prepaid_usd' | 'prepaid_tokens'
+          billing_type?: 'prepaid_usd' | 'prepaid_tokens' | 'postpaid_usd' | 'free_tier'
           category?: 'llm' | 'search' | 'email' | 'infra' | 'marketing' | 'other'
           created_at?: string
           currency?: string
@@ -1936,7 +1936,7 @@ export type Database = {
       provider_balances: {
         Row: {
           average_effective_rate_idr: number | null
-          billing_type: 'postpaid_credit' | 'prepaid_usd' | 'prepaid_tokens'
+          billing_type: 'prepaid_usd' | 'prepaid_tokens' | 'postpaid_usd' | 'free_tier'
           currency: string
           provider_id: string
           provider_name: string
