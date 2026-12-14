@@ -211,6 +211,13 @@ export async function touchSessionDb(
   return !error
 }
 
+interface FaceScanChatContextRpc {
+  allowed?: boolean
+  skin_type?: string
+  overall_score?: number
+  concerns?: unknown
+}
+
 export async function resolveFaceScanChatPrefill(
   scanId: string,
   queryPrompt: string | null
@@ -219,15 +226,17 @@ export async function resolveFaceScanChatPrefill(
     const { data: scanCtx, error: rpcErr } = await supabase.rpc('get_face_scan_chat_context', {
       p_scan_id: scanId,
     })
-    if (!rpcErr && scanCtx && typeof scanCtx === 'object' && (scanCtx as any).allowed) {
-      const ctx = scanCtx as any
-      const concernsList =
-        Array.isArray(ctx.concerns) && ctx.concerns.length > 0
-          ? ctx.concerns.join(', ')
-          : 'tidak ada keluhan khusus'
-      return queryPrompt
-        ? `Halo Skinsistant! Terkait hasil analisis wajahku barusan (tipe kulit ${ctx.skin_type}, skor ${ctx.overall_score}/100): ${queryPrompt}`
-        : `Halo Skinsistant, saya baru saja selesai melakukan analisis wajah. Hasil pemetaan menunjukkan tipe kulitku ${ctx.skin_type} (skor ${ctx.overall_score}/100) dengan perhatian pada: ${concernsList}. Bisa bantu buatkan rekomendasi rutinitas skincare pagi dan malam yang cocok untuk kondisiku?`
+    if (!rpcErr && scanCtx && typeof scanCtx === 'object' && !Array.isArray(scanCtx)) {
+      const ctx = scanCtx as FaceScanChatContextRpc
+      if (ctx.allowed) {
+        const concernsList =
+          Array.isArray(ctx.concerns) && ctx.concerns.length > 0
+            ? ctx.concerns.map((c) => String(c)).join(', ')
+            : 'tidak ada keluhan khusus'
+        return queryPrompt
+          ? `Halo Skinsistant! Terkait hasil analisis wajahku barusan (tipe kulit ${ctx.skin_type ?? 'normal'}, skor ${ctx.overall_score ?? '-'}/100): ${queryPrompt}`
+          : `Halo Skinsistant, saya baru saja selesai melakukan analisis wajah. Hasil pemetaan menunjukkan tipe kulitku ${ctx.skin_type ?? 'normal'} (skor ${ctx.overall_score ?? '-'}/100) dengan perhatian pada: ${concernsList}. Bisa bantu buatkan rekomendasi rutinitas skincare pagi dan malam yang cocok untuk kondisiku?`
+      }
     }
   } catch {
     // Fallback to raw queryPrompt below

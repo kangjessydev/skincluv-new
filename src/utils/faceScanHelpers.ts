@@ -187,20 +187,37 @@ export function normalizeFaceAnalysisResult(
 
   // Respect explicit empty array from backend allergy/barrier guardrail — never invent Salicylic Acid 2%
   if (Array.isArray(res.recommended_ingredients)) {
-    normalized.recommended_ingredients = res.recommended_ingredients.map((item: any) => ({
-      name: typeof item === 'string' ? item : item?.name || item?.ingredient || 'Bahan Aktif',
-      purpose:
-        typeof item === 'object' && item !== null
-          ? item.purpose ||
-            item.why_recommended ||
-            item.reason ||
-            'Membantu merawat dan menjaga stabilitas skin barrier.'
-          : 'Membantu merawat dan menjaga stabilitas skin barrier.',
-      priority:
-        typeof item === 'object' && item !== null && item.priority
-          ? item.priority
-          : 'recommended',
-    }))
+    normalized.recommended_ingredients = (res.recommended_ingredients as unknown[]).map((item: unknown) => {
+      if (typeof item === 'string') {
+        return {
+          name: item,
+          purpose: 'Membantu merawat dan menjaga stabilitas skin barrier.',
+          priority: 'recommended' as const,
+        }
+      }
+      const obj =
+        typeof item === 'object' && item !== null && !Array.isArray(item)
+          ? (item as Record<string, unknown>)
+          : null
+      const name =
+        typeof obj?.name === 'string' && obj.name.trim()
+          ? obj.name
+          : typeof obj?.ingredient === 'string' && obj.ingredient.trim()
+            ? obj.ingredient
+            : 'Bahan Aktif'
+      const rawPurpose = obj?.purpose ?? obj?.why_recommended ?? obj?.reason
+      const rawPrio = obj?.priority
+      const priority: RecommendedIngredient['priority'] =
+        rawPrio === 'essential' || rawPrio === 'optional' ? rawPrio : 'recommended'
+      return {
+        name,
+        purpose:
+          typeof rawPurpose === 'string' && rawPurpose.trim()
+            ? rawPurpose
+            : 'Membantu merawat dan menjaga stabilitas skin barrier.',
+        priority,
+      }
+    })
   } else if (Array.isArray(res.product_recommendations) && res.product_recommendations.length > 0) {
     normalized.recommended_ingredients = res.product_recommendations.map((p) => ({
       name: p.product_name.replace(/^Kandungan yang cocok:\s*/i, ''),

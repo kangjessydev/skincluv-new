@@ -54,8 +54,8 @@ export default function RegisterPage() {
       } else {
         setRegistered(true)
       }
-    } catch (err: any) {
-      setError(err?.message || 'Gagal mendaftar akun.')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Gagal mendaftar akun.')
     } finally {
       setIsLoading(false)
     }
@@ -76,8 +76,8 @@ export default function RegisterPage() {
         setError(`Gagal daftar via Google: ${error.message}`)
         setGoogleLoading(false)
       }
-    } catch (err: any) {
-      setError(err?.message || 'Gagal terhubung ke Google Auth.')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Gagal terhubung ke Google Auth.')
       setGoogleLoading(false)
     }
   }

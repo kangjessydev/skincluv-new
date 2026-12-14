@@ -1,6 +1,6 @@
 # Kontrak Skema Database Skincluv (Single Source of Truth)
 
-_Terakhir disinkronkan: 2026-12-13 | Cakupan Migrasi: `20240001000001` s.d. `20240001000097`_  
+_Terakhir disinkronkan: 2026-12-14 | Cakupan Migrasi: `20240001000001` s.d. `20240001000098`_  
 _Rujukan Wajib: [AGENTS.md](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/AGENTS.md) (23 Invarian & Anti-Schema Drift) · [docs/conventions.md](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/conventions.md)_
 
 > **Aturan Mutlak:** Seluruh perubahan tabel, kolom, view, RLS, atau payload JSONB RPC **WAJIB** memperbarui dokumen ini, [src/types/database.types.ts](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/src/types/database.types.ts), dan [src/types/database.ts](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/src/types/database.ts) dalam fase yang sama.
@@ -42,9 +42,9 @@ _Rujukan Wajib: [AGENTS.md](file:///home/kangjessy/orca/workspaces/skincluv/suns
 | `prompt_versions` | `(feature_id, version)` `UNIQUE` | AI Hub `SELECT` (`has_ai_hub_role()`); Tech `INSERT`/`UPDATE` (`has_tech_config_role()`, `097`) | Trigger `trg_enforce_single_active_prompt_version` (`090`) & audit admin (`097`). |
 | `model_configs` | `feature_id` → `ai_features(id) CASCADE` | AI Hub `SELECT` (`has_ai_hub_role()`); Tech `INSERT`/`UPDATE` (`has_tech_config_role()`, `097`) | `chk_model_configs_active_supported_provider` (`google`/`anthropic`/`groq` saat aktif, `097`), trigger `trg_enforce_single_active_model_config` (`090`) & audit (`097`). |
 | `search_providers` | `name` `UNIQUE` | RLS aktif tanpa policy publik (`service_role` only) | Konfigurasi Tavily/Brave (`048`). |
-| `ai_request_logs` | `user_id` → `profiles(id) CASCADE`, `feature_id`, `prompt_version_id`, `model_config_id`, `provider_id` | `SELECT` own; AI Hub + Business `SELECT` transisional (`097`). **Zero client `UPDATE` (`093`)** | Sumber biaya akrual (`cost_usd`, `input_tokens`, `output_tokens`, `tokens_used`). Gunakan `admin_get_ai_request_logs()` agar prompt/output UU PDP tidak bocor. |
-| `ai_feedback` | `(log_id, user_id)` `UNIQUE` | `ALL` own; AI Hub + Business `SELECT` (`097`) | Ledger feedback terpisah dari `ai_request_logs` (`081`). |
-| `ai_training_datasets` | `source_log_id` → `ai_request_logs(id) SET NULL` | Tech `ALL` (`has_tech_config_role()`, `097`) | Exemplar benchmark & kurasi training (`032`, `085`). |
+| `ai_request_logs` | `user_id` → `profiles(id) CASCADE`, `feature_id`, `prompt_version_id`, `model_config_id`, `provider_id` | `SELECT` own; Super Admin `SELECT` (`is_super_admin()`, `098`). **Zero client `UPDATE` (`093`)** | Sumber biaya akrual (`cost_usd`, `input_tokens`, `output_tokens`, `tokens_used`). Staf membaca ringkasan ter-sanitasi via `admin_get_ai_request_logs()` agar prompt/output UU PDP tidak bocor. |
+| `ai_feedback` | `(log_id, user_id)` `UNIQUE` | `ALL` own; Super Admin `SELECT` (`is_super_admin()`, `098`) | Ledger feedback terpisah dari `ai_request_logs` (`081`). |
+| `ai_training_datasets` | `source_log_id` → `ai_request_logs(id) SET NULL` | Super Admin `ALL` (`is_super_admin()`, `098`) | Exemplar benchmark & kurasi training terbatas `governance` (`032`, `085`, `098`). |
 | `ai_providers` | `id` `PK` (`google`, `groq`, `deepseek`, `openrouter`, `anthropic`, `openai`, `tavily`) | Tech/Business `SELECT`; Business `ALL` (`097`) | Master vendor AI & Search (`category`, `billing_type`) + trigger audit (`097`). |
 | `provider_deposits` | `provider_id` → `ai_providers(id) RESTRICT` | Business `ALL` (`has_business_role()`, `097`) | Catatan deposit prabayar (`effective_rate_idr` generated column) + trigger audit (`097`). |
 | `rate_limit_log` | `user_id` → `profiles(id) CASCADE` | RLS aktif (`service_role` only) | Rate limiting gateway AI atomik via `consume_rate_limit` (`005`, `094`). |
@@ -122,7 +122,7 @@ _Rujukan Wajib: [AGENTS.md](file:///home/kangjessy/orca/workspaces/skincluv/suns
 - `cs_list_customers(p_search text, p_tier text, p_role text, p_limit integer, p_offset integer)` → `jsonb` (`097`; `has_users_crm_role()`, direktori CRM aman untuk `support_agent` & KPI global)
 - `admin_get_ai_request_logs(p_limit integer, p_offset integer, p_status text, p_feature_slug text, p_search text, p_include_background boolean)` → `jsonb` (`097`; `has_ai_hub_role()`, tanpa `input_summary`/`output_summary`, join `ai_feedback`)
 - `get_admin_financial_summary(p_start timestamptz, p_end timestamptz, p_prev_start timestamptz, p_prev_end timestamptz)` → `jsonb` (`097`; `has_business_role()`, agregasi kas/akrual/WAC/runway/per-fitur/harian tanpa pemotongan baris klien)
-- `admin_get_health_telemetry_24h()` → `jsonb` (`097`; `service_role` / `has_tech_config_role()` / `is_super_admin()`, agregat telemetri AI & faktur 24 jam)
+- `admin_get_health_telemetry_24h()` → `jsonb` (`098`; `service_role` / `is_super_admin()`, agregat telemetri AI & faktur 24 jam)
 - `get_market_intelligence_stats()` → `jsonb` (`097`; `has_business_role()`, filter `skin_profiles.is_active = true`, feedback dari `ai_feedback`, eksklusi log `[BG:%`/`[ADMIN:%`)
 - `get_market_correlations(p_concern text)` → `TABLE` (`097`; `has_business_role()`)
 - `record_admin_audit_log(p_action text, p_target_type text, p_target_id text, p_details jsonb)` → `uuid` (`080`; dipanggil juga oleh trigger otomatis `trg_audit_admin_table_mutation` pada `097`)

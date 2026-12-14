@@ -30,7 +30,6 @@ export type AiProvider =
   | 'openai'
   | 'groq'
   | 'deepseek'
-  | 'openrouter'
   | 'tavily'
   | (string & {})
 export type FeatureSlug =

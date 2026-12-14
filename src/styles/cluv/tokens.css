@@ -38,6 +38,8 @@
   --cluv-status-warning: #f59e0b;
   --cluv-status-danger: #ef4444;
   --cluv-status-info: #3b82f6;
+  --cluv-info-soft: #eff6ff;
+  --cluv-info-line: #bfdbfe;
 
   /* Neutral Shades */
   --cluv-neutral-50: #f8fafc;

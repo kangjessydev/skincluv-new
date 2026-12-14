@@ -152,22 +152,29 @@ export function buildLocalMessage(
   }
 }
 
-export function extractBotReplyPayload(res: Record<string, any>): {
+function asPlainRecord(value: unknown): Record<string, unknown> | null {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null
+}
+
+export function extractBotReplyPayload(res: Record<string, unknown>): {
   replyText: string
   metadata: ChatMessageMetadata
 } {
+  const dataObj = asPlainRecord(res.data)
+  const rawReply = res.content ?? res.reply ?? dataObj?.reply ?? dataObj?.answer ?? dataObj?.text
   const replyText =
-    res.content ||
-    res.reply ||
-    res.data?.reply ||
-    res.data?.answer ||
-    res.data?.text ||
-    'Maaf, saya tidak dapat memproses tanggapan saat ini.'
-  const rawMeta = res.metadata || res.data?.metadata || {}
+    typeof rawReply === 'string' && rawReply.trim()
+      ? rawReply
+      : 'Maaf, saya tidak dapat memproses tanggapan saat ini.'
+  const rawMeta = asPlainRecord(res.metadata) ?? asPlainRecord(dataObj?.metadata) ?? {}
   const validatedSources = sanitizeChatSources(res.sources)
   const metadata: ChatMessageMetadata = {
     schema_version: typeof rawMeta.schema_version === 'number' ? rawMeta.schema_version : 1,
-    attachments: Array.isArray(rawMeta.attachments) ? rawMeta.attachments : [],
+    attachments: Array.isArray(rawMeta.attachments)
+      ? (rawMeta.attachments as ChatMessageMetadata['attachments'])
+      : [],
     ...(validatedSources.length > 0 ? { sources: validatedSources } : {}),
   }
   return { replyText, metadata }

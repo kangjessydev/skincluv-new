@@ -1,7 +1,7 @@
 # Project Map: Skincluv
 
-_Terakhir diverifikasi: 2026-10-27, commit `ad07e0d`_  
-Detail buku induk paritas antarmuka dan backend dapat dilihat selengkapnya di [docs/architecture/FE_BE_PARITY_MATRIX.md](file:///home/kangjessy/Documents/projects/skinscan/skincluv/docs/architecture/FE_BE_PARITY_MATRIX.md).
+_Terakhir diverifikasi: 2026-12-14 (Fase 1–7 Batch 7A)_  
+Rujukan arsitektur terkait: [`docs/contract/database-schema.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/contract/database-schema.md) · [`docs/contract/api-specs.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/contract/api-specs.md) · [`docs/architecture/FE_BE_PARITY_MATRIX.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/architecture/FE_BE_PARITY_MATRIX.md)
 
 ---
 
@@ -9,59 +9,48 @@ Detail buku induk paritas antarmuka dan backend dapat dilihat selengkapnya di [d
 
 | Path | Fungsi Utama |
 |---|---|
-| `src/` | Kode sumber utama frontend aplikasi berbasis React 19 + TypeScript. |
-| `src/components/` | Komponen UI modular (Buttons, Modals, Camera Viewfinder, Region Cropper, Cards). |
-| `src/pages/public/` | Halaman web publik non-login (Landing page, Terms, Privacy, FAQ, Pricing, About, Refund). |
-| `src/pages/app/` | Halaman terproteksi untuk pengguna login (Dashboard, Scan Wajah, Scan Komposisi, Chatbot, Missions, History, Billing, Profile). |
-| `src/pages/admin/` | Halaman konsol administrator (Users, Financials WAC, System Health, Audit Logs, AI Handbook, Models). |
-| `src/pages/auth/` | Halaman autentikasi & pemulihan sesi (Login, Register, Forgot Password, Reset Password, Auth Callback PKCE). |
-| `src/hooks/` | Custom hooks React untuk data fetching, Supabase client RPC, mutasi, dan state logic (`useInvokeAI`, `useDashboardData`, dll). |
-| `src/store/` | Client-side state management menggunakan Zustand (`authStore.ts`). |
-| `src/styles/cluv/` | **Cluv Micro-Framework**: Desain sistem CSS Vanilla modular (tokens, layout kanvas, surfaces, components, utilities). |
-| `src/types/` | Kontrak tipe TypeScript kanonikal yang mencerminkan 1:1 struktur data JSONB database. |
-| `src/utils/` | Fungsi pembantu murni (deteksi landmark MediaPipe, format mata uang, format tanggal Indonesia). |
-| `supabase/migrations/` | Skrip migrasi PostgreSQL (Tabel, RLS policies, Stored Procedures atomik, Triggers, Indexes). |
-| `supabase/functions/` | Edge Functions serverless berbasis Deno (`invoke-ai`, `tripay-invoice`, `tripay-webhook`, `tripay-check-status`). |
-| `docs/` | Dokumentasi arsitektur, ADR keputusan teknis, glosarium bisnis, matriks paritas, dan laporan tim peran. |
-| `.agents/` | Konfigurasi sistem tim peran, instruksi peran (`role-*`), katalog referensi, template, dan aturan kerja. |
+| `src/` | Kode sumber aplikasi frontend React 19 + TypeScript (modular `<= 300` baris per berkas produksi di luar tipe & dev page). |
+| `src/components/` | `17` submodul fitur UI (`billing`, `chat`, `checkout`, `dashboard`, `face-scan`, `faq`, `ingredient-scan`, `landing`, `layout`, `ledger`, `legal`, `missions`, `privacy`, `profile`, `scans`, `ui`, dan `admin/*` yang terpecah ke `17` submodul operasional). |
+| `src/pages/public/` & `LandingPage.tsx` | Halaman publik non-login: Landing (`LandingPage.tsx`), `AboutPage`, `ContactPage`, `DownloadPage`, `FaqPage`, serta `4` halaman legal TSX statis (`TermsPage`, `PrivacyPolicyPage`, `RefundPolicyPage`, `MedicalDisclaimerPage`) + `NotFoundPage`. |
+| `src/pages/app/` & `src/pages/profile/` | `18` halaman terproteksi pengguna (`16` di `app/` + `2` di `profile/`): `DashboardPage`, `FaceScanPage`, `IngredientScanPage`, `ChatbotPage`, `MissionsPage`, `ScanHistoryPage`, `CoinHistoryPage`, `TransactionHistoryPage`, `NotificationsPage`, `PrivacyCenterPage`, `AppFaqPage`, `AppPricingPage`, `PricingPage`, `CheckoutPage`, `PaymentSuccessPage`, `ProfilePage`, `ProfileSkinPage`, `ProfileBillingPage`. |
+| `src/pages/admin/` | `17` halaman Konsol Admin granular RBAC (`business`, `users`, `config`, `ai_hub`, `governance`) beserta stylesheet terisolasi `src/styles/admin-*.css`. |
+| `src/pages/auth/` | Autentikasi & recovery sesi (`LoginPage`, `RegisterPage`, `ForgotPasswordPage`, `ResetPasswordPage`, `AuthCallbackPage` PKCE zero-leakage). |
+| `src/hooks/` & `src/lib/` | Custom hooks data & aksi (`useInvokeAI`, `useChatStream` SSE, `useDashboardData`, `useAdmin*`) serta adapter persistensi & validasi (`chatbotPersistence`, `paymentVerification`, `privacyActions`, `faceScanBenchmarkValidator`). |
+| `src/store/` | Manajemen state klien Zustand (`authStore.ts`) dengan pembersihan artefak UU PDP saat logout. |
+| `src/styles/cluv/` | **Cluv Micro-Framework**: tokens CSS (`tokens.css`), layout kanvas (`layout.css`), surface & komponen (`components/*.css`), utilities, dan animasi. |
+| `src/types/` | Kontrak tipe TypeScript database (`database.types.ts`, `database.ts`). |
+| `src/utils/` | Utilitas murni: `wibTime.ts`, `ledgerFormatters.ts`, `adminPermissions.ts`, `subscriptionHelpers.ts`, `tripayHelpers.ts`, `faceLandmarkDetector.ts`, `imageQualityValidator.ts`, `skinProfileOptions.ts`, `downloadJson.ts`, `dashboardHelpers.ts`, `missionHelpers.ts`, `faceScanHelpers.ts`, `ingredientScanHelpers.ts`, `scanHistoryHelpers.ts`. |
+| `supabase/migrations/` | `98` skrip migrasi PostgreSQL (`001` s.d. `098`), termasuk hardening RBAC, RLS, idempotency, constraint, audit trigger, & UU PDP. |
+| `supabase/functions/` | `6` Deno Edge Functions aktif pada `supabase/config.toml` (`invoke-ai` 16 modul, `tripay-invoice`, `tripay-webhook`, `tripay-check-status`, `admin-set-api-key`, `admin-system-health`) + `_shared/` (CORS allowlist, adapter streaming & pricing AI, Tavily cache). |
+| `docs/` | Laporan audit, handoff terstruktur, ADR keputusan arsitektural, kontrak DB/API, & runbook deploy. |
+| `.agents/` | Instruksi peran (`role-*`), `strict-qa-reviewer`, `skincluv-frontend`, dan aturan protokol tim. |
 
 ---
 
 ## 2. Titik Masuk & Alur Utama
 
-### A. Titik Masuk Aplikasi
-1. **Entry Point Web**: `src/main.tsx` menginisialisasi root React, memuat `src/index.css` & Cluv Framework, dan membungkus aplikasi dengan `QueryClientProvider` serta `BrowserRouter`.
-2. **Routing & Shell Hub**: `src/App.tsx` mendistribusikan rute ke 3 layout kanonikal:
-   - `PublicLayout`: Halaman informasi terbuka dengan topbar transparan.
-   - `AppLayout`: Shell pengguna login dengan Sidebar kiri 250px, Topbar 68px, dan Content Host.
-   - `AdminLayout`: Shell konsol operasional dengan navigasi metrik sistem dan kontrol RLS admin.
-3. **Inisialisasi Autentikasi**: `src/hooks/useAuthInit.ts` memulihkan token sesi Supabase saat cold start dan menyinkronkan profil ke `useAuthStore`.
-4. **Sanitasi Callback Auth**: `src/pages/auth/AuthCallbackPage.tsx` segera menghapus parameter URL (`code`, `access_token`) via `window.history.replaceState` untuk mencegah kebocoran sesi ke referer (UU PDP).
+### A. Titik Masuk, Shell & Otorisasi
+1. **Bootstrap:** [`src/main.tsx`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/src/main.tsx) memuat `src/index.css` + Cluv Framework; [`src/App.tsx`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/src/App.tsx) merutekan ke `PublicLayout`, `AppLayout`, atau `AdminLayout` (`AdminRoute` granular: `business`, `users`, `config`, `ai_hub`, `governance`).
+2. **Sesi & PKCE Sanitasi:** `useAuthInit.ts` menyinkronkan profil/pass aktif (`active_subscriptions` anti Zombie Pass), sementara [`AuthCallbackPage.tsx`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/src/pages/auth/AuthCallbackPage.tsx) menyelesaikan PKCE/OTP lalu menyapu token URL dengan `history.replaceState` (Invarian 21).
 
-### B. Alur Transaksi AI (Face & Ingredient Scan)
+### B. Alur Transaksi AI (`Skin Assessment`, `Analisis Komposisi`, & `Skinsistant AI`)
 ```mermaid
 sequenceDiagram
     autonumber
     actor User as Pengguna (Browser)
-    participant UI as FaceScanPage / useInvokeAI
-    participant DB as Supabase DB (RPC)
+    participant UI as FaceScan / Chatbot UI
+    participant DB as Supabase PostgreSQL (RPC)
     participant Edge as Edge Function (invoke-ai)
-    participant AI as Google Gemini Flash API
+    participant AI as Gemini Flash / Claude / Groq
 
-    User->>UI: Ambil Foto / Upload Gambar
-    UI->>UI: Hitung Canonical Hash SHA-256
-    UI->>Edge: POST /invoke-ai (feature_slug: face_validation)
-    Edge->>AI: Validasi Wajah (gemini-3.5-flash, thinking_budget: 0, credit_cost: 0)
-    AI-->>Edge: Valid Human Face = true
-    Edge-->>UI: Lolos Gatekeeper 0-Kredit
-    UI->>DB: RPC deduct_quota() atau deduct_coins()
-    DB-->>UI: Kuota/Kredit Terpotong Atomik
-    UI->>Edge: POST /invoke-ai (feature_slug: face_analysis)
-    Edge->>AI: Analisis Klinis Mendalam (Reasoning penuh)
-    AI-->>Edge: Diagnosis Kondisi Kulit (Scores, Concerns, Recommendations)
-    Edge->>DB: Simpan rekam jejak ke face_scans
-    Edge-->>UI: Payload JSONB Hasil Scan
-    UI->>User: Render Visual Bento Card & Ring Score
+    User->>UI: Kirim Foto atau Pertanyaan
+    UI->>Edge: POST /functions/v1/invoke-ai (idempotency_key + optional stream:true)
+    Edge->>DB: Cek exact image hash / consume_rate_limit / deduct_quota atau deduct_coins
+    DB-->>Edge: Kuota/AI Credits terpotong atomik (atau 0-Credit gate face_validation)
+    Edge->>AI: Inferensi AI (+ Google Gemini Flash & SSE stage/delta jika chatbot)
+    AI-->>Edge: Hasil Analisis / Aliran Jawaban (rollbackDeduction jika gagal)
+    Edge-->>UI: JSON Terstruktur / SSE Stream (stage, delta, done)
+    UI->>User: Render ScoreRing / Visual Card + Micro-Disclaimer Non-Terapeutik
 ```
 
 ### C. Alur Pembayaran & Webhook Tripay
@@ -69,96 +58,45 @@ sequenceDiagram
 sequenceDiagram
     autonumber
     actor User as Pengguna
-    participant UI as AppPricingPage / CheckoutPage
-    participant EdgeInv as Edge Function (tripay-invoice)
-    participant TP as Tripay Payment Gateway
-    participant EdgeHook as Edge Function (tripay-webhook)
+    participant UI as CheckoutPage / PaymentSuccessPage
+    participant EdgeInv as tripay-invoice
+    participant TP as Tripay Gateway
+    participant EdgeHook as tripay-webhook (no-verify-jwt)
     participant DB as Supabase DB
 
-    User->>UI: Pilih Paket (Glow / Pro / Koin)
-    UI->>EdgeInv: Request Buat Transaksi
-    EdgeInv->>TP: Create Closed Payment Transaction
-    TP-->>EdgeInv: Return QRIS / VA / Payment Code & URL
-    EdgeInv->>DB: INSERT tripay_invoices (status: UNPAID)
-    EdgeInv-->>UI: Tampilkan instruksi bayar
-    User->>TP: Bayar via E-Wallet / Mobile Banking
-    TP->>EdgeHook: POST Webhook (Callback Signature HMAC-SHA256)
-    EdgeHook->>EdgeHook: Validasi Signature & Nonce
-    EdgeHook->>DB: UPDATE tripay_invoices (status: PAID)
-    EdgeHook->>DB: Tambahkan Kuota / Koin Atomik ke Akun Pengguna
-    EdgeHook-->>TP: HTTP 200 OK
-    UI->>DB: Realtime / Polling Status Update
-    UI->>User: Arahkan ke PaymentSuccessPage
+    User->>UI: Pilih Paket Akses (Glow / PRO) & Kanal Bayar
+    UI->>EdgeInv: POST /functions/v1/tripay-invoice
+    EdgeInv->>TP: Buat transaksi Closed Payment
+    EdgeInv->>DB: UPSERT tripay_invoices (status UNPAID, harga aktual price_idr)
+    User->>TP: Selesaikan Pembayaran
+    TP->>EdgeHook: POST Webhook (HMAC-SHA256 X-Callback-Signature)
+    EdgeHook->>DB: RPC process_tripay_payment() (UNPAID -> PAID + aktivasi pass atomik)
+    UI->>DB: Verifikasi via tripay-check-status -> tampilkan status faktur akurat
 ```
 
 ---
 
-## 3. Peta Fitur (UI ↔ API ↔ DB Status)
+## 3. Peta Fitur Utama (`UI ↔ API ↔ DB`)
 
-| Fitur | UI (File) | API / Edge Function | DB (Tabel / RPC) | Status Paritas |
+| Fitur / Domain | UI Utama | API / Edge / RPC | Tabel DB Inti | Status |
 |---|---|---|---|---|
-| **Autentikasi & Sesi** | `LoginPage.tsx`, `RegisterPage.tsx` | Supabase Auth API | `auth.users`, `user_profiles` | 🟢 **Nyata / Connected** |
-| **Dashboard Ringkasan** | `DashboardPage.tsx` | Supabase RPC | `get_dashboard_overview()` | 🟢 **Nyata / Connected** |
-| **Scan Wajah AI** | `FaceScanPage.tsx` | Edge Function `invoke-ai` | `face_scans`, RPC `deduct_coins` | 🟢 **Nyata / Connected** |
-| **Scan Komposisi Produk** | `IngredientScanPage.tsx` | Edge Function `invoke-ai` | `ingredient_scans`, `products_catalog` | 🟢 **Nyata / Connected** |
-| **Misi Rutin Perawatan** | `MissionsPage.tsx` | Supabase Client & RPC | `user_missions`, `mission_templates` | 🟢 **Nyata / Connected** |
-| **Skinsistant AI Chat** | `ChatbotPage.tsx` | Edge Function `invoke-ai` (Qwen) | `chat_sessions`, `chat_messages` | 🟢 **Nyata / Connected** |
-| **Riwayat Analisis Kulit** | `ScanHistoryPage.tsx` | Supabase RPC | `get_scan_history` | 🟢 **Nyata / Connected** |
-| **Buku Besar Kredit (Koin)**| `CoinHistoryPage.tsx` | Supabase Client | `coin_balances`, `coin_transactions`| 🟢 **Nyata / Connected** |
-| **Faktur & Langganan** | `ProfileBillingPage.tsx` | Edge Function `tripay-invoice` | `tripay_invoices`, `user_subscriptions` | 🟢 **Nyata / Connected** |
-| **Profil & Preferensi Kulit**| `ProfileSkinPage.tsx` | Supabase Client | `user_skin_profiles` | 🟢 **Nyata / Connected** |
-| **Pusat Privasi (UU PDP)** | `PrivacyCenterPage.tsx` | Supabase Client & RPC | Pembersihan atomik data biometrik | 🟢 **Nyata / Connected** |
-| **Admin Pengguna & Koin** | `AdminUsersPage.tsx` | Supabase Client (Admin RLS) | `user_profiles`, `coin_balances` | 🟢 **Nyata / Connected** |
-| **Admin Audit & Keamanan** | `AdminAuditLogsPage.tsx`| Supabase Client | `system_audit_logs` | 🟢 **Nyata / Connected** |
-| **Admin Suhu Provider** | `AdminSystemHealthPage.tsx` | Supabase Client | `ai_provider_health` | 🟢 **Nyata / Connected** |
-| **Admin Perbendaharaan WAC**| `AdminFinancialsPage.tsx` | Supabase Client | `provider_deposit_ledgers`, rollups | 🟢 **Nyata / Connected** |
+| **Autentikasi & PKCE** | `LoginPage`, `RegisterPage`, `ResetPasswordPage`, `AuthCallbackPage` | Supabase Auth PKCE/OTP | `auth.users`, `profiles`, `user_roles` | 🟢 **Tersambung & Terverifikasi Statis** |
+| **Dashboard Ringkasan** | `DashboardPage` + `dashboard/*` | RPC `get_user_dashboard_summary` | `face_scans`, `ingredient_scans`, `user_missions`, `active_subscriptions` | 🟢 **Tersambung & Kontrak §5.2 Terkunci** |
+| **Skin Assessment** | `FaceScanPage` + `face-scan/*` | `invoke-ai` (`face_validation`, `face_analysis`) | `face_scans`, `coin_balances`, `quota_usage` | 🟢 **Tersambung & Idempoten** |
+| **Analisis Komposisi** | `IngredientScanPage` + `ingredient-scan/*` | `invoke-ai` (`ingredient_scan`) | `ingredient_scans`, `skincare_ingredients`, `skincare_product_formulas`, `products` | 🟢 **Tersambung & Deterministik** |
+| **Skinsistant AI** | `ChatbotPage` + `chat/*` (`useChatStream`) | `invoke-ai` (SSE `stream: true`), `get_face_scan_chat_context`, `match_clinical_condition_rules` | `chat_sessions`, `chat_messages`, `user_clinical_memories`, `chat_session_summaries`, `skincluv_handbook` | 🟢 **Tersambung + Live SSE** |
+| **Misi Glow & Check-in** | `MissionsPage` + `missions/*` | RPC `track_daily_login`, `claim_mission` | `missions`, `user_missions`, `coin_transactions`, `mission_progress_events` | 🟢 **Tersambung (WIB Asia/Jakarta)** |
+| **Riwayat Scan & Buku Besar** | `ScanHistoryPage`, `TransactionHistoryPage`, `CoinHistoryPage` | Supabase Query (`is_repeat=false`) + `PUBLIC_INVOICE_SELECT` | `face_scans`, `ingredient_scans`, `tripay_invoices`, `coin_transactions` | 🟢 **Tersambung** |
+| **Paket Akses & Checkout** | `AppPricingPage`, `PricingPage`, `CheckoutPage`, `PaymentSuccessPage` | `tripay-invoice`, `tripay-check-status`, `tripay-webhook` | `subscription_tiers`, `subscriptions`, `active_subscriptions`, `tripay_invoices` | 🟢 **Tersambung** |
+| **Profil, Notifikasi & Privasi UU PDP** | `ProfilePage`, `ProfileSkinPage`, `ProfileBillingPage`, `NotificationsPage`, `PrivacyCenterPage` | `track_profile_completion`, `delete_user_face_scans_only`, `delete_user_account`, Storage `face-images` | `profiles`, `skin_profiles`, `tripay_invoices` (`ON DELETE SET NULL`) | 🟢 **Tersambung + Dual-Track UU PDP** |
+| **Admin CRM & Transaksi** | `AdminUsersPage`, `AdminTransactionsPage`, `AdminDashboardPage` | `cs_list_customers`, `cs_get_customer_summary`, `admin_adjust_user_coins`, `admin_set_user_role`, `admin_manual_*`, `tripay-check-status` | `profiles`, `user_roles`, `coin_balances`, `tripay_invoices` | 🟢 **Tersambung (RBAC Granular)** |
+| **Admin Keuangan & Harga** | `AdminFinancialsPage`, `AdminPricingPage`, `AdminMarketIntelligencePage` | `get_admin_financial_summary`, `get_market_intelligence_stats`, `get_market_correlations` | `provider_deposits`, `ai_providers`, `subscription_tiers`, `quota_configs`, `ai_features`, `market_skin_product_correlations` | 🟡 **Tersambung (Producer RPC korelasi/cache hit menunggu wiring `invoke-ai`)** |
+| **Admin AI Ops, Knowledge & Governance** | `AdminModelsPage`, `AdminPromptsPage`, `AdminLogsPage`, `AdminAuditLogsPage`, `AdminSystemHealthPage`, `AdminHandbookPage`, `AdminKnowledgeBasePage`, `AdminProductFormulasPage`, `AdminProductsPage`, `AdminMissionsPage`, `AdminTrainingDatasetsPage` | `admin-set-api-key`, `admin-system-health`, `admin_get_ai_request_logs`, `record_admin_audit_log` | `model_configs`, `prompt_versions`, `skincluv_handbook`, `skincare_ingredients`, `ingredient_interactions`, `clinical_condition_rules`, `skincare_product_formulas`, `products`, `missions`, `ai_training_datasets`, `admin_audit_logs` | 🟢 **Tersambung & Terkunci `Migration 098`** |
 
 ---
 
-## 4. Konvensi Arsitektur & Contoh Kode Nyata
+## 4. Konvensi Arsitektur & Kontrak Utama
 
-### A. Konvensi Styling UI (Cluv Framework)
-Seluruh komponen UI wajib merujuk ke token CSS variables resmi di `:root` tanpa nilai hex hardcoded.
-```tsx
-// BENAR: Menggunakan class kanonikal Cluv Framework
-<div className="cluv-canvas-focused">
-  <div className="cluv-card">
-    <div className="cluv-card-icon-wrap is-teal">
-      <Sparkles size={20} />
-    </div>
-    <button className="cluv-btn is-primary">Simpan Preferensi</button>
-  </div>
-</div>
-
-// SALAH (DILARANG): Class ad-hoc / inline hex
-<div style={{ backgroundColor: '#1f9d97' }} className="my-custom-box">...</div>
-```
-
-### B. Kontrak Integritas RPC ↔ TypeScript (Anti-Drift)
-Nama atribut pada `jsonb_build_object` di PostgreSQL wajib cocok 1:1 karakter dengan interface TypeScript consumer-nya.
-```sql
--- PostgreSQL Stored Procedure (RPC)
-RETURN jsonb_build_object(
-  'skin_assessment', v_latest_assessment,
-  'scan_counts', jsonb_build_object('face_total', v_face_count),
-  'recent_scans', v_scans_json
-);
-```
-```typescript
-// TypeScript Consumer (src/hooks/useDashboardData.ts)
-export interface DashboardData {
-  skin_assessment: SkinAssessmentSummary | null;
-  scan_counts: { face_total: number };
-  recent_scans: Array<{ type: 'face' | 'ingredient'; ... }>;
-}
-```
-
----
-
-## 5. Status Temuan & Kualitas Kode
-
-1. **Linter Status (Oxlint)**: **0 Warnings, 0 Errors** (42 peringatan unused imports, variables, dan escape regex telah dibersihkan secara menyeluruh pada 2026-10-27).
-2. **Kompilasi Produksi (`tsc -b && vite build`)**: **0 Errors**, lulus bersih dalam 3.60s.
-3. **Database Invariants**: Invarian 1 (`universal_ai`) dan Invarian 2 (`face_validation`) terkunci ganda di level PostgreSQL via CHECK constraints (Migration 081) dan trigger `BEFORE DELETE` (Migration 084).
-4. **Refactoring Admin Warisan**: `AdminKnowledgeBasePage.tsx` telah dimigrasikan dari inline styles ke Cluv Framework (`src/styles/admin-knowledge-base.css`).
-
+1. **Cluv Micro-Framework (`AGENTS.md` §5.5–5.9):** Seluruh gaya antarmuka menggunakan token `var(--cluv-*)` di [`src/styles/cluv/tokens.css`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/src/styles/cluv/tokens.css) (`0` literal `#hex`/`rgba(` di stylesheet admin/public, `0` inline `style={{}}` non-kalkulasi-dinamis).
+2. **Modularitas (`<= 300` Baris):** Seluruh berkas `.ts`/`.tsx` produksi di `src/` dan `supabase/functions/` terjaga `<= 300` baris, bersih `any` (`SRC_ZERO_ANY=0`), dan lolos `oxlint` + `tsc -b && vite build`.
+3. **Invarian Produk & Hukum (1–23):** Pengamanan database deterministik (`universal_ai`, `face_validation` `0` AI Credits, kontraindikasi `ingredient_interactions`/`clinical_condition_rules`), penghapusan Dual-Track UU PDP No. 27/2022 (`ON DELETE SET NULL` di `tripay_invoices`), serta batas klaim non-terapeutik & kanonikal UI (`AI Credits`, `Skin Assessment`, `Analisis Komposisi`, `Skinsistant AI`, `Paket Akses`).

@@ -191,7 +191,7 @@
 }
 
 .fin-kpi-icon.is-profit {
-  background: rgba(59, 130, 246, 0.12);
+  background: var(--cluv-info-soft);
   color: var(--cluv-status-info);
 }
 
@@ -632,7 +632,7 @@
 }
 
 .fin-billing-badge.is-prepaid_usd {
-  background: rgba(59, 130, 246, 0.12);
+  background: var(--cluv-info-soft);
   color: var(--cluv-status-info);
 }
 
@@ -886,9 +886,9 @@ progress.fin-progress.is-critical::-moz-progress-bar {
 }
 
 .fin-provider-tag.is-llm {
-  background: rgba(59, 130, 246, 0.12);
+  background: var(--cluv-info-soft);
   color: var(--cluv-status-info);
-  border-color: rgba(59, 130, 246, 0.25);
+  border-color: var(--cluv-info-line);
 }
 
 .fin-provider-tag.is-search {
@@ -970,7 +970,7 @@ progress.fin-progress.is-critical::-moz-progress-bar {
 }
 
 .fin-profit-badge.is-info {
-  background: rgba(59, 130, 246, 0.12);
+  background: var(--cluv-info-soft);
   color: var(--cluv-status-info);
 }
 

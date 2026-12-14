@@ -23,10 +23,14 @@ export interface ChatStreamRequest {
 }
 
 export type ChatStreamResult =
-  | { kind: 'done'; payload: Record<string, any> }
+  | { kind: 'done'; payload: Record<string, unknown> }
   | { kind: 'aborted'; partialText: string; stages: ChatStageItem[] }
   | { kind: 'cancelled' }
   | { kind: 'error'; error: string }
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
 
 function upsertStage(list: ChatStageItem[], next: ChatStageItem): ChatStageItem[] {
   const idx = list.findIndex((item) => item.step === next.step)
@@ -198,7 +202,7 @@ export function useChatStream() {
 
         const contentType = res.headers.get('content-type') || ''
         if (contentType.includes('application/json') || !res.body) {
-          const jsonPayload = (await res.json()) as Record<string, any>
+          const jsonPayload = (await res.json()) as Record<string, unknown>
           if (!jsonPayload?.success && !jsonPayload?.ok) {
             return {
               kind: 'error',
@@ -212,20 +216,24 @@ export function useChatStream() {
         const reader = res.body.getReader()
         const decoder = new TextDecoder('utf-8', { fatal: false })
         let buffer = ''
-        let donePayload: Record<string, any> | null = null
+        let donePayload: Record<string, unknown> | null = null
         let streamErrorMsg: string | null = null
 
         const handleEvent = (frame: { event: string; data: string }) => {
-          let parsed: any
+          let parsed: unknown
           try {
             parsed = JSON.parse(frame.data)
           } catch {
             return
           }
-          if (frame.event === 'stage' && parsed?.step) {
-            activeStagesRef.current = upsertStage(activeStagesRef.current, parsed as ChatStageItem)
+          if (!isPlainRecord(parsed)) return
+          if (frame.event === 'stage' && typeof parsed.step === 'string') {
+            activeStagesRef.current = upsertStage(
+              activeStagesRef.current,
+              parsed as unknown as ChatStageItem
+            )
             setLiveStages(activeStagesRef.current)
-          } else if (frame.event === 'delta' && typeof parsed?.text === 'string') {
+          } else if (frame.event === 'delta' && typeof parsed.text === 'string') {
             activeTextRef.current += parsed.text
             setStreamingText(activeTextRef.current)
           } else if (frame.event === 'done') {
@@ -258,18 +266,13 @@ export function useChatStream() {
           return { kind: 'done', payload: donePayload }
         }
         return { kind: 'error', error: 'Aliran respons AI berhenti sebelum selesai.' }
-      } catch (err: any) {
-        if (controller.signal.aborted || err?.name === 'AbortError') {
-          return {
-            kind: 'aborted',
-            partialText: activeTextRef.current,
-            stages: activeStagesRef.current,
-          }
+      } catch (err: unknown) {
+        const errName = err instanceof Error ? err.name : ''
+        const errMsg = err instanceof Error ? err.message : 'Koneksi ke server AI terputus.'
+        if (controller.signal.aborted || errName === 'AbortError') {
+          return { kind: 'aborted', partialText: activeTextRef.current, stages: activeStagesRef.current }
         }
-        return {
-          kind: 'error',
-          error: humanizeAiErrorMessage(String(err?.message || 'Koneksi ke server AI terputus.')),
-        }
+        return { kind: 'error', error: humanizeAiErrorMessage(errMsg) }
       } finally {
         abortControllerRef.current = null
         setIsStreaming(false)
@@ -281,14 +284,7 @@ export function useChatStream() {
   )
 
   return {
-    sendChatStream,
-    abortStream,
-    isStreaming,
-    liveStages,
-    streamingText,
-    pendingCoinConfirm,
-    confirmCoinUsage,
-    cancelCoinUsage,
-    askCoinConfirmation,
+    sendChatStream, abortStream, isStreaming, liveStages, streamingText,
+    pendingCoinConfirm, confirmCoinUsage, cancelCoinUsage, askCoinConfirmation,
   }
 }

@@ -1,6 +1,6 @@
 # Kontrak Spesifikasi API Edge Functions (Single Source of Truth)
 
-- **Diperbarui:** 2026-12-13 (Fase 2 Batch 2A/2B, Fase 4A Batch 4A-2, & Fase 6 Batch 6B; Handoff `030`, `031`, `038`, & `052`)
+- **Diperbarui:** 2026-12-14 (Fase 2 Batch 2A/2B, Fase 4A Batch 4A-2, Fase 6 Batch 6B/6E-2, & Fase 7 Batch 7A; Handoff `030`, `031`, `038`, `052`, & `061`)
 - **Konfigurasi Gateway:** [`supabase/config.toml`](../../supabase/config.toml)
 - **Adapter Shared:** `supabase/functions/_shared/` (`cors.ts`, `aiTypes.ts`, `aiPricing.ts`, `geminiProvider.ts`, `geminiStream.ts`, `aiProviders.ts`, `aiStreamProviders.ts`, `searchQuery.ts`, `searchProvider.ts`)
 
@@ -90,8 +90,8 @@ Router AI utama (`face_validation`, `face_analysis`, `ingredient_scan`, `chatbot
 
 ### 2.6 `POST /functions/v1/admin-system-health` (`verify_jwt = true`)
 Menjalankan diagnostik kesehatan infrastruktur nyata sisi server dan agregasi telemetri 24 jam tanpa mengunduh isi bucket biometrik atau mengekspos secret ke browser (dimodularisasi di `supabase/functions/admin-system-health/` dalam `index.ts`, `types.ts`, `infraProbes.ts`, `externalProbes.ts`).
-- **Auth & RBAC:** Bearer JWT + wajib lolos `supabaseAuth.rpc('has_role', { p_role: 'tech_lead' })` (`tech_lead`, `super_admin`, `admin`).
-- **Caller Frontend:** `src/pages/admin/AdminSystemHealthPage.tsx` (dijadwalkan terhubung penuh pada Batch 6E).
+- **Auth & RBAC:** Bearer JWT + wajib lolos `supabaseAuth.rpc('is_super_admin')` (`super_admin`, `admin`, selaras `App.tsx` `roleGroup="governance"`).
+- **Caller Frontend:** [`src/pages/admin/AdminSystemHealthPage.tsx`](../../src/pages/admin/AdminSystemHealthPage.tsx) (`systemHealthService.ts`).
 - **Request JSON (Opsional):** `{ service_id?: 'all' | 'supabase_db' | 'supabase_storage' | 'google_gemini' | 'tavily_search' | 'tripay_gateway' }` (default `'all'`; nilai di luar allowlist ditolak `400`).
 - **Probe Layanan Nyata (Timeout 8s / Probe):**
   - `supabase_db`: `HEAD` query ke `public.ai_features` via `service_role`.

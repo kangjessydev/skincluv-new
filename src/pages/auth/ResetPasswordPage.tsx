@@ -89,8 +89,8 @@ export default function ResetPasswordPage() {
       redirectTimerRef.current = setTimeout(() => {
         navigate('/dashboard', { replace: true })
       }, 2000)
-    } catch (err: any) {
-      setError(err?.message || 'Gagal memperbarui kata sandi. Coba lagi.')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Gagal memperbarui kata sandi. Coba lagi.')
     } finally {
       setIsLoading(false)
     }

@@ -79,7 +79,7 @@ export function useInvokeAI() {
     })
   }
 
-  const invoke = async <T = any>(req: InvokeAIRequest): Promise<T | null> => {
+  const invoke = async <T = Record<string, unknown>>(req: InvokeAIRequest): Promise<T | null> => {
     setIsLoading(true)
     updateError(null)
 

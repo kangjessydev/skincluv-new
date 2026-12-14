@@ -109,17 +109,27 @@ export default function InChatIngredientCard({
     )
   }
 
-  let rawAi: Record<string, any> = {}
+  interface RawLayeringWrapper {
+    layering_guide?: { danger_combos?: unknown[] }
+  }
+  let rawAi: RawLayeringWrapper = {}
   try {
     if (typeof scan.raw_ai_response === 'string') {
-      rawAi = JSON.parse(scan.raw_ai_response)
-    } else if (scan.raw_ai_response && typeof scan.raw_ai_response === 'object') {
-      rawAi = scan.raw_ai_response as Record<string, any>
+      const parsed: unknown = JSON.parse(scan.raw_ai_response)
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        rawAi = parsed as RawLayeringWrapper
+      }
+    } else if (
+      scan.raw_ai_response &&
+      typeof scan.raw_ai_response === 'object' &&
+      !Array.isArray(scan.raw_ai_response)
+    ) {
+      rawAi = scan.raw_ai_response as RawLayeringWrapper
     }
   } catch {
     rawAi = {}
   }
-  const dangerCombos = Array.isArray(rawAi?.layering_guide?.danger_combos)
+  const dangerCombos = Array.isArray(rawAi.layering_guide?.danger_combos)
     ? rawAi.layering_guide.danger_combos
     : []
 

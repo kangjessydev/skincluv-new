@@ -50,11 +50,9 @@ Deno.serve(async (req: Request) => {
       return jsonError(req, 'Unauthorized: invalid session', 401)
     }
 
-    const { data: canProbeSystem, error: roleErr } = await supabaseAuth.rpc('has_role', {
-      p_role: 'tech_lead',
-    })
+    const { data: canProbeSystem, error: roleErr } = await supabaseAuth.rpc('is_super_admin')
     if (roleErr || canProbeSystem !== true) {
-      return jsonError(req, 'Forbidden: hanya Tech Lead atau Super Admin yang berhak menjalankan diagnostik sistem', 403)
+      return jsonError(req, 'Forbidden: hanya Super Admin atau Admin yang berhak menjalankan diagnostik sistem', 403)
     }
 
     let rawServiceId = 'all'

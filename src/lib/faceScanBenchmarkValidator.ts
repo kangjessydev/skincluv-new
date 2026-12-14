@@ -81,8 +81,12 @@ export interface EvaluationResult {
 
 export function evaluateFaceScanAgainstBenchmark(
   benchmarkId: string,
-  actualResponse: any
+  actualResponse: unknown
 ): EvaluationResult {
+  const rec =
+    typeof actualResponse === 'object' && actualResponse !== null && !Array.isArray(actualResponse)
+      ? (actualResponse as Record<string, unknown>)
+      : null
   const profile = GOLDEN_BENCHMARK_PROFILES[benchmarkId]
   if (!profile) {
     return {
@@ -100,10 +104,10 @@ export function evaluateFaceScanAgainstBenchmark(
   const reasons: string[] = []
 
   // 1. Verifikasi Validitas Wajah
-  const faceValidationPassed = actualResponse?.is_valid_face === profile.expectedValidFace
+  const faceValidationPassed = rec?.is_valid_face === profile.expectedValidFace
   if (!faceValidationPassed) {
     reasons.push(
-      `Ekspektasi is_valid_face=${profile.expectedValidFace}, namun hasil aktual is_valid_face=${actualResponse?.is_valid_face}.`
+      `Ekspektasi is_valid_face=${profile.expectedValidFace}, namun hasil aktual is_valid_face=${String(rec?.is_valid_face)}.`
     )
   }
 
@@ -122,7 +126,7 @@ export function evaluateFaceScanAgainstBenchmark(
   }
 
   // 2. Evaluasi Rentang Skor (Tolerance Window — null/NaN harus gagal)
-  const rawScore = actualResponse?.overall_score
+  const rawScore = rec?.overall_score
   const hasValidScore = typeof rawScore === 'number' && Number.isFinite(rawScore)
   const scorePassed =
     profile.minScore !== undefined && profile.maxScore !== undefined
@@ -138,20 +142,20 @@ export function evaluateFaceScanAgainstBenchmark(
   // 3. Evaluasi Tipe Kulit
   const skinTypePassed =
     profile.targetSkinType !== undefined
-      ? actualResponse?.skin_type === profile.targetSkinType
+      ? rec?.skin_type === profile.targetSkinType
       : true
 
   if (!skinTypePassed) {
     reasons.push(
-      `Tipe kulit aktual "${actualResponse?.skin_type}" tidak cocok dengan target acuan "${profile.targetSkinType}".`
+      `Tipe kulit aktual "${String(rec?.skin_type ?? '')}" tidak cocok dengan target acuan "${profile.targetSkinType}".`
     )
   }
 
   // 4. Evaluasi Concerns Wajib (dengan normalisasi alias slug)
   let concernsPassed = true
   if (profile.requiredConcerns && profile.requiredConcerns.length > 0) {
-    const actualConcerns = Array.isArray(actualResponse?.skin_concerns)
-      ? actualResponse.skin_concerns.map((c: unknown) => String(c || '').toLowerCase().trim())
+    const actualConcerns = Array.isArray(rec?.skin_concerns)
+      ? rec.skin_concerns.map((c: unknown) => String(c || '').toLowerCase().trim())
       : []
 
     const missingConcerns = profile.requiredConcerns.filter((req) => {
@@ -167,10 +171,14 @@ export function evaluateFaceScanAgainstBenchmark(
 
   // 5. Evaluasi Bahan Terlarang / Kontraindikasi
   let contraindicationsPassed = true
-  if (profile.forbiddenIngredients && Array.isArray(actualResponse?.recommended_ingredients)) {
-    const recommendedNames = actualResponse.recommended_ingredients.map((ing: any) =>
-      (typeof ing === 'string' ? ing : (ing?.name ?? '')).toLowerCase()
-    )
+  if (profile.forbiddenIngredients && Array.isArray(rec?.recommended_ingredients)) {
+    const recommendedNames = rec.recommended_ingredients.map((ing: unknown) => {
+      if (typeof ing === 'string') return ing.toLowerCase()
+      if (typeof ing === 'object' && ing !== null && 'name' in ing) {
+        return String((ing as { name?: unknown }).name ?? '').toLowerCase()
+      }
+      return ''
+    })
 
     for (const forbidden of profile.forbiddenIngredients) {
       if (recommendedNames.some((name: string) => name.includes(forbidden.toLowerCase()))) {

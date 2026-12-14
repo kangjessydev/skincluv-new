@@ -53,8 +53,8 @@ export default function LoginPage() {
         setError(`Gagal login via Google: ${error.message}`)
         setGoogleLoading(false)
       }
-    } catch (err: any) {
-      setError(err?.message || 'Gagal terhubung ke Google Auth.')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Gagal terhubung ke Google Auth.')
       setGoogleLoading(false)
     }
   }
@@ -81,8 +81,8 @@ export default function LoginPage() {
       } else {
         navigate(from === '/' ? '/dashboard' : from, { replace: true })
       }
-    } catch (err: any) {
-      setError(err?.message || 'Gagal masuk ke akun.')
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Gagal masuk ke akun.')
     } finally {
       setIsLoading(false)
     }
