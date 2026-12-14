@@ -180,7 +180,6 @@ export default function App() {
               <Route path="/admin/models" element={<AdminModelsPage />} />
               <Route path="/admin/missions" element={<AdminMissionsPage />} />
               <Route path="/admin/products" element={<AdminProductsPage />} />
-              <Route path="/admin/training/datasets" element={<AdminTrainingDatasetsPage />} />
             </Route>
 
             {/* AI Knowledge Hub */}
@@ -198,6 +197,7 @@ export default function App() {
             <Route element={<AdminRoute roleGroup="governance" unauthorizedRedirectTo="/admin" />}>
               <Route path="/admin/audit-logs" element={<AdminAuditLogsPage />} />
               <Route path="/admin/system-health" element={<AdminSystemHealthPage />} />
+              <Route path="/admin/training/datasets" element={<AdminTrainingDatasetsPage />} />
             </Route>
           </Route>
         </Route>
