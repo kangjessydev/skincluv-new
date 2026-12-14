@@ -1,10 +1,14 @@
 /* ==========================================================================
    Admin Prompts & AI Features — Cluv Framework Extension
-   Tokens: var(--cluv-*)
+   100% Cluv Design System Tokens (zero literal #hex)
    ========================================================================== */
 
 .admin-prompts-page {
   width: 100%;
+}
+
+.admin-prompts-top-badge {
+  margin-bottom: 6px;
 }
 
 .admin-prompts-layout {
@@ -23,16 +27,16 @@
 /* Sidebar List */
 .admin-prompts-sidebar {
   background: var(--cluv-surface);
-  border-radius: var(--cluv-radius-lg, 14px);
+  border-radius: var(--cluv-radius-lg);
   border: 1px solid var(--cluv-border);
   padding: 16px;
   height: fit-content;
 }
 
 .admin-prompts-sidebar-heading {
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 800;
-  color: var(--cluv-neutral-400);
+  color: var(--cluv-neutral-500);
   text-transform: uppercase;
   margin-bottom: 12px;
   letter-spacing: 0.05em;
@@ -50,12 +54,12 @@
   align-items: flex-start;
   width: 100%;
   padding: 10px 12px;
-  border-radius: var(--cluv-radius-md, 8px);
+  border-radius: var(--cluv-radius-md);
   text-align: left;
   background: transparent;
   border: 1.5px solid transparent;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .admin-prompts-feature-item:hover {
@@ -71,11 +75,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   width: 100%;
 }
 
 .admin-prompts-feature-name {
-  font-size: 13.5px;
+  font-size: 0.84375rem;
   font-weight: 600;
   color: var(--cluv-neutral-800);
 }
@@ -86,30 +91,30 @@
 }
 
 .admin-prompts-feature-version {
-  font-size: 10.5px;
+  font-size: 0.65625rem;
   font-weight: 800;
   padding: 2px 6px;
-  border-radius: var(--cluv-radius-sm, 4px);
+  border-radius: var(--cluv-radius-sm);
   background: var(--cluv-neutral-100);
   color: var(--cluv-neutral-600);
 }
 
 .admin-prompts-feature-item.is-selected .admin-prompts-feature-version {
   background: var(--cluv-teal);
-  color: #ffffff;
+  color: var(--cluv-surface);
 }
 
 .admin-prompts-feature-slug {
-  font-size: 11px;
-  color: var(--cluv-neutral-400);
+  font-size: 0.6875rem;
+  color: var(--cluv-neutral-500);
   margin-top: 2px;
-  font-family: var(--cluv-font-mono, monospace);
+  font-family: var(--cluv-font-mono);
 }
 
 /* Editor Panel */
 .admin-prompts-editor-panel {
   background: var(--cluv-surface);
-  border-radius: var(--cluv-radius-lg, 14px);
+  border-radius: var(--cluv-radius-lg);
   border: 1px solid var(--cluv-border);
   padding: 24px;
 }
@@ -118,18 +123,20 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-bottom: 20px;
 }
 
 .admin-prompts-selected-title {
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 800;
   color: var(--cluv-neutral-900);
   margin: 0;
 }
 
 .admin-prompts-selected-slug {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--cluv-neutral-500);
   margin: 4px 0 0 0;
 }
@@ -137,10 +144,14 @@
 .admin-prompts-slug-badge {
   background: var(--cluv-neutral-100);
   padding: 2px 6px;
-  border-radius: var(--cluv-radius-sm, 4px);
-  font-family: var(--cluv-font-mono, monospace);
+  border-radius: var(--cluv-radius-sm);
+  font-family: var(--cluv-font-mono);
   color: var(--cluv-neutral-700);
   border: 1px solid var(--cluv-border);
+}
+
+.admin-prompts-active-meta {
+  text-align: right;
 }
 
 .admin-prompts-active-tag {
@@ -148,28 +159,52 @@
   align-items: center;
   gap: 5px;
   padding: 4px 10px;
-  border-radius: var(--cluv-radius-pill, 9999px);
+  border-radius: var(--cluv-radius-pill);
   background: var(--cluv-teal-soft);
   color: var(--cluv-teal-dark);
-  font-size: 11.5px;
+  font-size: 0.71875rem;
   font-weight: 800;
   border: 1px solid var(--cluv-teal-line);
+}
+
+.admin-prompts-active-date {
+  font-size: 0.6875rem;
+  color: var(--cluv-neutral-500);
+  margin-top: 4px;
+}
+
+.admin-prompts-field {
+  margin-bottom: 16px;
+}
+
+.admin-prompts-textarea-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.admin-prompts-textarea-meta {
+  font-size: 0.6875rem;
+  color: var(--cluv-neutral-500);
+  font-family: var(--cluv-font-mono);
 }
 
 .admin-prompts-textarea {
   width: 100%;
   padding: 14px;
-  font-size: 13px;
-  font-family: var(--cluv-font-mono, monospace);
+  font-size: 0.8125rem;
+  font-family: var(--cluv-font-mono);
   line-height: 1.6;
   border: 1.5px solid var(--cluv-border);
-  border-radius: var(--cluv-radius-md, 8px);
+  border-radius: var(--cluv-radius-md);
   background: var(--cluv-neutral-50);
   box-sizing: border-box;
   outline: none;
   resize: vertical;
   color: var(--cluv-neutral-900);
-  transition: all 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .admin-prompts-textarea:focus {
@@ -178,10 +213,26 @@
   box-shadow: 0 0 0 3px var(--cluv-teal-soft);
 }
 
+.admin-prompts-notes-input {
+  width: 100%;
+}
+
+.admin-prompts-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.admin-prompts-save-hint {
+  font-size: 0.75rem;
+  color: var(--cluv-neutral-500);
+}
+
 /* History List */
 .admin-prompts-history-section {
-  margin-top: 32px;
-  padding-top: 24px;
+  margin-top: 28px;
+  padding-top: 20px;
   border-top: 1px solid var(--cluv-border);
 }
 
@@ -189,7 +240,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 800;
   color: var(--cluv-neutral-900);
   margin-bottom: 14px;
@@ -197,15 +248,16 @@
 
 .admin-prompts-history-card {
   padding: 10px 14px;
-  border-radius: var(--cluv-radius-md, 8px);
+  border-radius: var(--cluv-radius-md);
   border: 1px solid var(--cluv-border);
   background: var(--cluv-surface);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 13px;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.8125rem;
   margin-bottom: 8px;
-  transition: all 0.15s ease;
 }
 
 .admin-prompts-history-card:hover {
@@ -217,12 +269,48 @@
   border-color: var(--cluv-teal-line);
 }
 
+.admin-prompts-history-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 .admin-prompts-history-ver {
   font-weight: 800;
   color: var(--cluv-neutral-900);
-  font-family: var(--cluv-font-mono, monospace);
+  font-family: var(--cluv-font-mono);
 }
 
 .admin-prompts-history-card.is-active .admin-prompts-history-ver {
   color: var(--cluv-teal-dark);
+}
+
+.admin-prompts-history-note {
+  color: var(--cluv-neutral-600);
+}
+
+.admin-prompts-history-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.admin-prompts-history-date {
+  font-size: 0.6875rem;
+  color: var(--cluv-neutral-500);
+}
+
+.admin-prompts-history-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin-prompts-empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--cluv-neutral-500);
+  font-size: 0.875rem;
 }
