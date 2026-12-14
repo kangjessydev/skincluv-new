@@ -1,13 +1,89 @@
 /* ==========================================================================
-   Admin Product Handbook Styles (Skincluv Admin)
-   Pure Cluv Design System tokens & classes
+   Admin Product Handbook Styles (Skincluv Admin — 100% Cluv Tokens)
    ========================================================================== */
 
 .admin-handbook-page {
   width: 100%;
 }
 
-/* Search Bar Wrapper */
+.ahb-eyebrow-badge {
+  margin-bottom: 6px;
+}
+
+.ahb-section-gap {
+  margin-bottom: 24px;
+}
+
+.ahb-alert-text {
+  font-weight: 600;
+}
+
+.ahb-stat-icon {
+  margin-bottom: 12px;
+}
+
+/* Prompt Simulator Drawer */
+.ahb-prompt-card,
+.ahb-filter-card {
+  padding: 16px 20px;
+}
+
+.ahb-prompt-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ahb-prompt-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ahb-prompt-icon {
+  color: var(--cluv-teal);
+  flex-shrink: 0;
+}
+
+.ahb-prompt-title {
+  font-weight: 800;
+  font-size: 0.8125rem;
+  color: var(--cluv-neutral-900);
+}
+
+.ahb-prompt-hint {
+  font-size: 0.6875rem;
+  color: var(--cluv-neutral-400);
+  font-weight: 600;
+}
+
+/* Filters Bar */
+.ahb-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ahb-filter-selects {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.ahb-select-cat {
+  width: 190px;
+}
+
+.ahb-select-status {
+  width: 145px;
+}
+
 .admin-handbook-search-wrap {
   position: relative;
   flex: 1;
@@ -20,12 +96,12 @@
   padding: 8px 34px 8px 36px;
   background: var(--cluv-neutral-50);
   border: 1.5px solid var(--cluv-border);
-  border-radius: var(--cluv-radius-md, 8px);
-  font-size: 13px;
+  border-radius: var(--cluv-radius-md);
+  font-size: 0.8125rem;
   color: var(--cluv-neutral-900);
   outline: none;
   box-sizing: border-box;
-  transition: all 0.15s ease;
+  transition: border-color var(--cluv-dur-fast) var(--cluv-ease), box-shadow var(--cluv-dur-fast) var(--cluv-ease);
 }
 
 .admin-handbook-search-input:focus {
@@ -62,10 +138,55 @@
   color: var(--cluv-neutral-700);
 }
 
-/* Handbook Card Entry */
-.admin-handbook-entry-card {
-  margin-bottom: 14px;
-  transition: all 0.15s ease;
+/* Loading & Empty States */
+.ahb-state-box {
+  padding: 48px;
+  text-align: center;
+  color: var(--cluv-neutral-400);
+}
+
+.ahb-state-spinner {
+  margin: 0 auto 12px;
+  display: block;
+  color: var(--cluv-teal);
+}
+
+.ahb-empty-card {
+  padding: 48px;
+  text-align: center;
+}
+
+.ahb-empty-icon {
+  color: var(--cluv-neutral-400);
+  margin: 0 auto 12px;
+  display: block;
+}
+
+.ahb-empty-title {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--cluv-neutral-900);
+}
+
+.ahb-empty-desc {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--cluv-neutral-500);
+}
+
+/* Handbook Card List */
+.ahb-entry-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-handbook-entry-card,
+.cluv-card.ahb-entry-card {
+  padding: 18px 22px;
+  margin-bottom: 0;
+  transition: border-color var(--cluv-dur-fast) var(--cluv-ease);
 }
 
 .admin-handbook-entry-card:hover {
@@ -73,19 +194,92 @@
 }
 
 .admin-handbook-entry-card.is-draft {
-  opacity: 0.65;
+  opacity: 0.68;
+}
+
+.ahb-entry-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.ahb-entry-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ahb-entry-title {
+  font-size: 0.9375rem;
+  font-weight: 800;
+  color: var(--cluv-neutral-900);
+}
+
+.ahb-slug-code {
+  font-size: 0.6875rem;
+  background: var(--cluv-neutral-100);
+  padding: 2px 8px;
+  border-radius: var(--cluv-radius-xs);
+  color: var(--cluv-neutral-600);
+  font-family: var(--cluv-font-mono, monospace);
+  border: 1px solid var(--cluv-border);
+}
+
+.ahb-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.ahb-status-dot.is-active {
+  background: var(--cluv-teal);
+}
+
+.ahb-status-dot.is-draft {
+  background: var(--cluv-neutral-400);
+}
+
+.ahb-entry-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ahb-btn-compact {
+  padding: 4px 8px;
+  font-size: 0.75rem;
+}
+
+.ahb-btn-danger-outline {
+  color: var(--cluv-rose);
+}
+
+.ahb-btn-danger-fill {
+  background: var(--cluv-rose);
+  border-color: var(--cluv-rose);
+}
+
+.ahb-entry-desc {
+  font-size: 0.8125rem;
+  color: var(--cluv-neutral-800);
+  line-height: 1.5;
+  margin-bottom: 8px;
 }
 
 /* Anti-Halusinasi "What It Is Not" Box */
 .admin-handbook-anti-box {
   background: var(--cluv-rose-soft);
   border: 1px solid var(--cluv-rose-line);
-  border-radius: var(--cluv-radius-md, 8px);
+  border-radius: var(--cluv-radius-md);
   padding: 10px 14px;
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  font-size: 12.5px;
+  font-size: 0.78125rem;
   color: var(--cluv-rose);
   line-height: 1.45;
 }
@@ -95,13 +289,35 @@
   margin-top: 1px;
 }
 
-/* Simulator code box */
+.ahb-anti-label {
+  font-weight: 800;
+}
+
+.ahb-entry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  font-size: 0.75rem;
+  color: var(--cluv-neutral-500);
+  border-top: 1px solid var(--cluv-border);
+  padding-top: 8px;
+  margin-top: 10px;
+}
+
+.ahb-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Simulator Code Box */
 .admin-handbook-code-block {
   background: var(--cluv-neutral-900);
-  color: #f8fafc;
+  color: var(--cluv-neutral-50);
   padding: 14px 16px;
-  border-radius: var(--cluv-radius-md, 8px);
-  font-size: 12px;
+  border-radius: var(--cluv-radius-md);
+  font-size: 0.75rem;
   line-height: 1.55;
   white-space: pre-wrap;
   max-height: 240px;
@@ -109,4 +325,152 @@
   margin: 0;
   font-family: var(--cluv-font-mono, monospace);
   border: 1px solid var(--cluv-neutral-800);
+}
+
+/* Modals */
+.cluv-modal-box.ahb-editor-modal {
+  max-width: 660px;
+}
+
+.cluv-modal-box.ahb-delete-modal {
+  max-width: 440px;
+}
+
+.ahb-modal-subtitle {
+  margin: 3px 0 0;
+  font-size: 0.75rem;
+  color: var(--cluv-neutral-500);
+}
+
+.ahb-modal-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.cluv-modal-body.ahb-modal-body {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ahb-invariant-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--cluv-radius-sm);
+  background: var(--cluv-teal-soft);
+  border: 1px solid var(--cluv-border);
+  font-size: 0.75rem;
+  color: var(--cluv-teal-dark);
+}
+
+.ahb-invariant-icon {
+  flex-shrink: 0;
+}
+
+.ahb-field-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--cluv-neutral-700);
+  margin-bottom: 4px;
+}
+
+.ahb-anti-field-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--cluv-rose);
+  margin-bottom: 4px;
+}
+
+.ahb-required-mark {
+  color: var(--cluv-rose);
+}
+
+.ahb-field-hint {
+  margin: 4px 0 0;
+  font-size: 0.6875rem;
+  color: var(--cluv-neutral-500);
+}
+
+.input-field.ahb-anti-textarea {
+  border-color: var(--cluv-rose-line);
+  background: var(--cluv-rose-soft);
+}
+
+.ahb-checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.ahb-checkbox-input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--cluv-teal);
+  cursor: pointer;
+}
+
+.ahb-checkbox-label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--cluv-neutral-800);
+  cursor: pointer;
+}
+
+.ahb-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--cluv-border);
+  background: var(--cluv-neutral-50);
+}
+
+.cluv-modal-body.ahb-delete-body {
+  padding: 24px 24px 16px;
+}
+
+.ahb-delete-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.ahb-delete-icon-wrap {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--cluv-radius-md);
+  background: var(--cluv-rose-soft);
+  color: var(--cluv-rose);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ahb-delete-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--cluv-neutral-900);
+}
+
+.ahb-delete-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
+  color: var(--cluv-neutral-500);
+}
+
+.ahb-delete-copy {
+  font-size: 0.875rem;
+  color: var(--cluv-neutral-700);
+  line-height: 1.5;
 }
