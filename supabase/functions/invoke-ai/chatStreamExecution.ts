@@ -3,6 +3,7 @@
 
 import { estimateCostUsd, type AiResponse } from '../_shared/aiProviders.ts'
 import { callAiProviderStream } from '../_shared/aiStreamProviders.ts'
+import { mergeGroundingSources } from '../_shared/geminiGrounding.ts'
 import { getCorsHeaders } from '../_shared/cors.ts'
 import { ControlTagStreamFilter } from './attachments.ts'
 import { mapAiErrorToDto, rollbackDeduction } from './billing.ts'
@@ -103,7 +104,7 @@ export function createChatbotSseResponse(params: ChatbotStreamParams): Response 
       }
 
       try {
-        const assembled = await assemblePromptAndMessages({ ...params, onStage: emitStage })
+        const assembled = await assemblePromptAndMessages({ ...params, modelProvider: model.provider, onStage: emitStage })
 
         const estimatedInputChars =
           assembled.systemPrompt.length +
@@ -138,14 +139,25 @@ export function createChatbotSseResponse(params: ChatbotStreamParams): Response 
         const aiStartTime = Date.now()
         const safeInputSummary = extractMessageText(trimmedMessages.at(-1)?.content).slice(0, 200)
 
+        let groundingEmitted = false
         const aiResult: AiResponse = await callAiProviderStream({
           provider: model.provider as 'google' | 'anthropic' | 'openai' | 'groq',
           modelName: model.model_name,
           apiKey: params.apiKey,
           systemPrompt: assembled.systemPrompt,
           messages: assembled.finalMessages as any[],
+          enableGoogleSearch: assembled.useNativeGoogleSearch,
           parameters: model.parameters ?? {},
           signal: upstreamController.signal,
+          onGrounding: ({ queries, sources }) => {
+            groundingEmitted = true
+            emitStage({
+              step: 'web_search',
+              status: 'done',
+              label: sources.length > 0 ? `Menemukan ${sources.length} referensi web terverifikasi` : 'Pencarian referensi web selesai',
+              detail: queries[0] || assembled.searchQueryHint || undefined,
+            })
+          },
           onDelta: (chunk) => {
             const visible = tagFilter.push(chunk)
             if (visible) {
@@ -161,7 +173,17 @@ export function createChatbotSseResponse(params: ChatbotStreamParams): Response 
           emit('delta', { text: remainingTail })
         }
 
+        if (assembled.useNativeGoogleSearch && !groundingEmitted) {
+          emitStage({
+            step: 'web_search',
+            status: 'done',
+            label: 'Referensi internal & web selesai diperiksa',
+            detail: assembled.searchQueryHint || undefined,
+          })
+        }
+
         emitStage({ step: 'generating', status: 'done', label: 'Jawaban selesai disusun' })
+        const mergedSources = mergeGroundingSources(assembled.searchSources, aiResult.groundingSources ?? [], 6)
 
         const latencyMs = Date.now() - aiStartTime
         const actualModelUsed = aiResult.modelUsed || model.model_name
@@ -199,7 +221,7 @@ export function createChatbotSseResponse(params: ChatbotStreamParams): Response 
           action: attachmentRes.detectedActions[0] || null,
           actions: attachmentRes.detectedActions,
           metadata: { schema_version: 1, attachments: attachmentRes.detectedAttachments },
-          sources: assembled.searchSources,
+          sources: mergedSources,
           deduct_mode: params.deductMode,
           tokens_used: aiResult.tokensUsed,
           model_used: actualModelUsed,

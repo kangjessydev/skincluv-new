@@ -17,6 +17,7 @@ import {
 
 export interface ChatStreamRequest {
   messages: Array<{ role: 'user' | 'assistant'; content: string }>
+  input_context?: { image_base64?: string; image_mime_type?: string }
   session_id?: string
   message_count?: number
   use_coins?: boolean
@@ -156,7 +157,7 @@ export function useChatStream() {
           body: JSON.stringify({
             feature_slug: 'chatbot',
             messages: req.messages,
-            input_context: {},
+            input_context: req.input_context ?? {},
             use_coins: useCoins,
             session_id: req.session_id,
             message_count: req.message_count,

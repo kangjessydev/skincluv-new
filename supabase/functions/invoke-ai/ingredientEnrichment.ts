@@ -25,7 +25,7 @@ export async function resolveSafeBackgroundModel(
     return { provider: 'groq', modelName: 'llama-3.1-8b-instant', apiKey: primaryApiKey }
   }
   if (model.provider === 'google') {
-    return { provider: 'google', modelName: model.model_name || 'gemini-3.5-flash', apiKey: primaryApiKey }
+    return { provider: 'google', modelName: model.model_name || 'gemini-3.5-flash-lite', apiKey: primaryApiKey }
   }
 
   // [BE-E06] Only call Google when an authentic gemini_api_key is actually available
@@ -34,7 +34,7 @@ export async function resolveSafeBackgroundModel(
     console.warn('[invoke-ai] Background job skipped: gemini_api_key not configured')
     return null
   }
-  return { provider: 'google', modelName: 'gemini-3.5-flash', apiKey: geminiKey }
+  return { provider: 'google', modelName: 'gemini-3.5-flash-lite', apiKey: geminiKey }
 }
 
 export async function logBackgroundAiRun(params: {
@@ -125,7 +125,7 @@ Aturan: category salah satu dari Active, Antioxidant, Emollient, Hydrating, Pres
       const bgStart = Date.now()
       const aiRes = await callAiProvider({
         provider: 'google',
-        modelName: 'gemini-3.5-flash',
+        modelName: 'gemini-3.5-flash-lite',
         apiKey: geminiKey,
         systemPrompt: 'Kamu adalah API database formulasi kosmetik. Respon HANYA JSON valid murni tanpa markdown.',
         messages: [{ role: 'user', content: promptText }],
@@ -133,7 +133,7 @@ Aturan: category salah satu dari Active, Antioxidant, Emollient, Hydrating, Pres
       })
       const bgLatency = Date.now() - bgStart
       const parsed = tryParseAiJson<Record<string, unknown>>(aiRes.content)
-      const bgModel = aiRes.modelUsed || 'gemini-3.5-flash'
+      const bgModel = aiRes.modelUsed || 'gemini-3.5-flash-lite'
 
       enrichmentsDone.push({
         name,

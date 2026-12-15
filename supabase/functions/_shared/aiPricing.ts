@@ -13,12 +13,59 @@ export function interpolatePrompt(template: string, context: Record<string, stri
   )
 }
 
-// Pricing benchmark rates per 1,000 tokens (USD) — Google AI Studio Paid Tier 1 & partner models.
+// Pricing benchmark rates per 1,000 tokens (USD) — Google AI Studio Paid Tier 1 Standard (Desember 2026) & partner models.
+export const GEMINI_ACTIVE_FALLBACKS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-4-hydrogen',
+] as const
+
+/**
+ * Builds the REST `thinkingConfig` object matching each Gemini model family's supported parameter contract.
+ * Gemini 4 and Gemini 3.8 reject `thinkingLevel: 'minimal'` (HTTP 400); lowest valid level is `'low'`.
+ */
+export function buildGeminiThinkingConfig(
+  modelName: string,
+  thinkingBudget: unknown
+): Record<string, unknown> | undefined {
+  if (
+    thinkingBudget === undefined ||
+    thinkingBudget === null ||
+    (typeof thinkingBudget === 'string' && thinkingBudget.trim() === '')
+  ) {
+    return undefined
+  }
+  const budgetNum = Number(thinkingBudget)
+  if (!Number.isFinite(budgetNum)) return undefined
+
+  if (modelName.startsWith('gemini-2.5')) {
+    return { thinkingBudget: budgetNum }
+  }
+
+  const supportsMinimal =
+    modelName.startsWith('gemini-3.5-flash-lite') ||
+    modelName.startsWith('gemini-3.1-flash-lite') ||
+    modelName.startsWith('gemini-3.6-flash') ||
+    modelName.startsWith('gemini-3-flash')
+
+  if (budgetNum === 0) {
+    return { thinkingLevel: supportsMinimal ? 'minimal' : 'low' }
+  }
+  return { thinkingLevel: 'high' }
+}
+
 const MODEL_TOKEN_RATES: Record<string, TokenRate> = {
-  'gemini-3.6-flash':              { inputPer1k: 0.0003,   outputPer1k: 0.0025 },
-  'gemini-3.5-flash':              { inputPer1k: 0.0003,   outputPer1k: 0.0025 },
+  // Active Google Gemini Paid Tier Standard rates (verified 2026-12-15)
+  'gemini-3.1-flash-lite':         { inputPer1k: 0.00025,  outputPer1k: 0.0015 },
+  'gemini-3.5-flash-lite':         { inputPer1k: 0.0003,   outputPer1k: 0.0025 },
+  'gemini-4-hydrogen':             { inputPer1k: 0.0015,   outputPer1k: 0.0075 },
+  'gemini-4-neon':                 { inputPer1k: 0.003,    outputPer1k: 0.015 },
+  'gemini-4-carbon':               { inputPer1k: 0.004,    outputPer1k: 0.020 },
+  'gemini-3.8-flash':              { inputPer1k: 0.0015,   outputPer1k: 0.0075 },
+  'gemini-3.6-flash':              { inputPer1k: 0.0015,   outputPer1k: 0.0075 },
+  // Deprecated/legacy aliases kept solely for accurate telemetry attribution on historical rows
+  'gemini-3.5-flash':              { inputPer1k: 0.0015,   outputPer1k: 0.0075 },
   'gemini-2.5-flash':              { inputPer1k: 0.0003,   outputPer1k: 0.0025 },
-  'gemini-3.5-flash-lite':         { inputPer1k: 0.0001,   outputPer1k: 0.0004 },
   'gemini-2.5-flash-lite':         { inputPer1k: 0.0001,   outputPer1k: 0.0004 },
   'gemini-2.0-flash':              { inputPer1k: 0.0001,   outputPer1k: 0.0004 },
   'claude-sonnet-4-6':             { inputPer1k: 0.003,    outputPer1k: 0.015 },
@@ -37,10 +84,15 @@ const MODEL_TOKEN_RATES: Record<string, TokenRate> = {
 }
 
 const BLENDED_FALLBACK_PER_1K: Record<string, number> = {
-  'gemini-3.6-flash':              0.0014,
-  'gemini-3.5-flash':              0.0014,
+  'gemini-3.1-flash-lite':         0.000875,
+  'gemini-3.5-flash-lite':         0.0014,
+  'gemini-4-hydrogen':             0.0045,
+  'gemini-4-neon':                 0.009,
+  'gemini-4-carbon':               0.012,
+  'gemini-3.8-flash':              0.0045,
+  'gemini-3.6-flash':              0.0045,
+  'gemini-3.5-flash':              0.0045,
   'gemini-2.5-flash':              0.0014,
-  'gemini-3.5-flash-lite':         0.00025,
   'gemini-2.5-flash-lite':         0.00025,
   'gemini-2.0-flash':              0.00025,
   'claude-sonnet-4-6':             0.009,

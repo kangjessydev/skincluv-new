@@ -6,18 +6,21 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { Loader2, AlertCircle, Mail, Lock, Eye, EyeOff, ShieldCheck } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/store/authStore'
+import { getDefaultAuthenticatedPath, isAdminOnlySurface } from '@/utils/appSurface'
 
 export default function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
-  const from = (location.state as { from?: string })?.from || '/dashboard'
+  const isAdminSurface = isAdminOnlySurface()
+  const defaultAuthedPath = getDefaultAuthenticatedPath()
+  const from = (location.state as { from?: string })?.from || defaultAuthedPath
   const { user, isLoading: isAuthLoading } = useAuthStore()
 
   useEffect(() => {
     if (user && !isAuthLoading) {
-      navigate(from === '/' ? '/dashboard' : from, { replace: true })
+      navigate(from === '/' ? defaultAuthedPath : from, { replace: true })
     }
-  }, [user, isAuthLoading, from, navigate])
+  }, [user, isAuthLoading, from, defaultAuthedPath, navigate])
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -205,26 +208,29 @@ export default function LoginPage() {
         </button>
       </form>
 
-      {/* REGISTER LINK */}
-      <p className="cluv-caption cluv-text-center cluv-mt-4">
-        Belum punya akun?{' '}
-        <Link to="/register" className="cluv-link">
-          Daftar gratis sekarang
-        </Link>
-      </p>
+      {/* REGISTER & LEGAL FOOTER (consumer surface only) */}
+      {!isAdminSurface && (
+        <>
+          <p className="cluv-caption cluv-text-center cluv-mt-4">
+            Belum punya akun?{' '}
+            <Link to="/register" className="cluv-link">
+              Daftar gratis sekarang
+            </Link>
+          </p>
 
-      {/* LEGAL DISCLAIMER FOOTER */}
-      <p className="cluv-micro cluv-text-center cluv-text-muted cluv-mt-3">
-        Dengan mendaftar atau masuk, Anda menyetujui{' '}
-        <Link to="/terms" className="cluv-link is-muted is-underline">
-          Syarat Layanan
-        </Link>{' '}
-        dan{' '}
-        <Link to="/privacy" className="cluv-link is-muted is-underline">
-          Kebijakan Privasi
-        </Link>
-        .
-      </p>
+          <p className="cluv-micro cluv-text-center cluv-text-muted cluv-mt-3">
+            Dengan mendaftar atau masuk, Anda menyetujui{' '}
+            <Link to="/terms" className="cluv-link is-muted is-underline">
+              Syarat Layanan
+            </Link>{' '}
+            dan{' '}
+            <Link to="/privacy" className="cluv-link is-muted is-underline">
+              Kebijakan Privasi
+            </Link>
+            .
+          </p>
+        </>
+      )}
     </div>
   )
 }

@@ -6,12 +6,19 @@ export interface AiMessage {
   content: string | Array<{ type: string; [key: string]: unknown }>
 }
 
+export interface GroundingSourceItem {
+  title: string
+  url: string
+  snippet: string
+}
+
 export interface AiRequestOptions {
   provider: 'google' | 'anthropic' | 'openai' | 'groq'
   modelName: string
   apiKey: string
   systemPrompt: string
   messages: AiMessage[]
+  enableGoogleSearch?: boolean
   parameters?: {
     temperature?: number
     max_tokens?: number
@@ -21,6 +28,7 @@ export interface AiRequestOptions {
 
 export interface AiStreamRequestOptions extends AiRequestOptions {
   onDelta: (chunk: string) => void
+  onGrounding?: (info: { queries: string[]; sources: GroundingSourceItem[] }) => void
   signal?: AbortSignal
 }
 
@@ -31,6 +39,8 @@ export interface AiResponse {
   outputTokens: number
   thoughtsTokens?: number
   modelUsed?: string
+  groundingSources?: GroundingSourceItem[]
+  groundingQueries?: string[]
   rawResponse: unknown
 }
 

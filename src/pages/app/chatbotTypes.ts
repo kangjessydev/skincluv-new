@@ -64,6 +64,12 @@ export interface ChatToastNotice {
 }
 
 export const BANNER_BUBBLE_THRESHOLD = 8
+export const DEFAULT_PHOTO_ANALYSIS_PROMPT =
+  'Tolong baca dan analisis komposisi produk skincare pada foto kemasan ini sesuai profil kulitku.'
+
+export function formatPhotoChatBubbleText(query: string, hasPhoto: boolean): string {
+  return hasPhoto ? `📷 [Foto kemasan dilampirkan]\n${query}` : query
+}
 
 export const SUGGESTION_CHIPS = [
   'Rekomendasi ingredient',

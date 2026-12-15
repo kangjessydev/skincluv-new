@@ -9,6 +9,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:app": "VITE_APP_SURFACE=app tsc -b && VITE_APP_SURFACE=app vite build",
+    "build:admin": "VITE_APP_SURFACE=admin tsc -b && VITE_APP_SURFACE=admin vite build",
     "lint": "oxlint",
     "test": "vitest run",
     "test:watch": "vitest",

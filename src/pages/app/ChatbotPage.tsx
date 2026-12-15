@@ -6,12 +6,9 @@ import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuthStore } from '@/store/authStore'
 import { useChatStream } from '@/hooks/useChatStream'
 import { useChatbotSession } from '@/hooks/useChatbotSession'
+import { useChatImageAttachment } from '@/hooks/useChatImageAttachment'
 import { resolveFaceScanChatPrefill } from '@/lib/chatbotPersistence'
-import {
-  getFeatureCreditCost,
-  hasPaidAiQuota,
-  isActivePremium,
-} from '@/utils/subscriptionHelpers'
+import { getFeatureCreditCost, hasPaidAiQuota, isActivePremium } from '@/utils/subscriptionHelpers'
 import { Toast } from '@/components/ui'
 import CoinConfirmModal from '@/components/ui/CoinConfirmModal'
 import FaceScanDetailModal from '@/components/scans/FaceScanDetailModal'
@@ -23,9 +20,11 @@ import ChatMessageList from '@/components/chat/ChatMessageList'
 import ChatComposer from '@/components/chat/ChatComposer'
 import type { FaceScan, IngredientScan } from '@/types/database'
 import {
+  DEFAULT_PHOTO_ANALYSIS_PROMPT,
   buildErrorBotMessage,
   buildLocalMessage,
   extractBotReplyPayload,
+  formatPhotoChatBubbleText,
   getTrivialGreetingReply,
 } from './chatbotTypes'
 
@@ -35,31 +34,17 @@ export default function ChatbotPage() {
   const [searchParams] = useSearchParams()
 
   const { user, profile, setProfile, coinBalance, subscription } = useAuthStore()
-  const {
-    sendChatStream,
-    abortStream,
-    liveStages,
-    streamingText,
-    pendingCoinConfirm,
-    confirmCoinUsage,
-    cancelCoinUsage,
-    askCoinConfirmation,
-  } = useChatStream()
+  const stream = useChatStream()
 
   const currentCoins = coinBalance?.balance ?? 0
   const chatbotCost = getFeatureCreditCost('chatbot')
   const isFreeTierOutOfCredits = !hasPaidAiQuota(subscription) && currentCoins < chatbotCost
 
-  const chat = useChatbotSession({
-    sessionId,
-    userId: user?.id,
-    profile,
-    setProfile,
-    navigate,
-  })
+  const chat = useChatbotSession({ sessionId, userId: user?.id, profile, setProfile, navigate })
 
   const [inputText, setInputText] = useState('')
   const [isSending, setIsSending] = useState(false)
+  const imageAttachment = useChatImageAttachment()
   const [activeFaceModalScan, setActiveFaceModalScan] = useState<FaceScan | null>(null)
   const [activeIngredientModalScan, setActiveIngredientModalScan] = useState<IngredientScan | null>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
@@ -85,7 +70,7 @@ export default function ChatbotPage() {
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [chat.messages, isSending, streamingText, liveStages])
+  }, [chat.messages, isSending, stream.streamingText, stream.liveStages])
 
   const userName = profile?.full_name?.split(' ')[0] || 'Pengguna'
   const userInitials = profile?.full_name
@@ -93,10 +78,12 @@ export default function ChatbotPage() {
     : 'PE'
 
   const handleSendMessage = async (textToSend?: string) => {
-    const query = textToSend ?? inputText
-    if (!query.trim() || isSending) return
+    const activePhoto = textToSend ? null : imageAttachment.attachment
+    const rawQuery = (textToSend ?? inputText).trim()
+    if ((!rawQuery && !activePhoto) || isSending) return
+    const query = rawQuery || DEFAULT_PHOTO_ANALYSIS_PROMPT
 
-    const trivialReply = getTrivialGreetingReply(query)
+    const trivialReply = activePhoto ? null : getTrivialGreetingReply(query)
     if (trivialReply) {
       const activeSid = await chat.ensureActiveSessionForSend()
       if (!activeSid) return
@@ -115,18 +102,20 @@ export default function ChatbotPage() {
     }
 
     if (isFreeTierOutOfCredits) {
-      const confirmed = await askCoinConfirmation(chatbotCost, 'Konsultasi Skinsistant AI')
+      const confirmed = await stream.askCoinConfirmation(chatbotCost, 'Konsultasi Skinsistant AI')
       if (!confirmed) return
     }
 
     const activeSid = await chat.ensureActiveSessionForSend()
     if (!activeSid) return
 
-    chat.setMessages((prev) => [...prev, buildLocalMessage('user', query)])
+    const bubbleText = formatPhotoChatBubbleText(query, Boolean(activePhoto))
+    chat.setMessages((prev) => [...prev, buildLocalMessage('user', bubbleText)])
     setInputText('')
+    if (activePhoto) imageAttachment.clearAttachment()
     setIsSending(true)
 
-    await chat.persistMessages([{ session_id: activeSid, role: 'user', content: query }])
+    await chat.persistMessages([{ session_id: activeSid, role: 'user', content: bubbleText }])
     await chat.touchSessionActivity(activeSid, query)
 
     try {
@@ -136,8 +125,11 @@ export default function ChatbotPage() {
         content: m.text,
       }))
 
-      const result = await sendChatStream({
+      const result = await stream.sendChatStream({
         messages: [...historyFormatted, { role: 'user', content: query }],
+        input_context: activePhoto
+          ? { image_base64: activePhoto.base64, image_mime_type: activePhoto.mimeType }
+          : undefined,
         session_id: activeSid,
         message_count: chat.messages.length + 1,
       })
@@ -182,14 +174,14 @@ export default function ChatbotPage() {
 
   return (
     <div className="cluv-canvas-bleed cluv-chat-root">
-      {pendingCoinConfirm && (
+      {stream.pendingCoinConfirm && (
         <CoinConfirmModal
           isOpen={true}
-          coinCost={pendingCoinConfirm.coinCost}
+          coinCost={stream.pendingCoinConfirm.coinCost}
           currentBalance={currentCoins}
-          featureName={pendingCoinConfirm.featureName || 'Skinsistant AI Chat'}
-          onConfirm={confirmCoinUsage}
-          onCancel={cancelCoinUsage}
+          featureName={stream.pendingCoinConfirm.featureName || 'Skinsistant AI Chat'}
+          onConfirm={stream.confirmCoinUsage}
+          onCancel={stream.cancelCoinUsage}
         />
       )}
 
@@ -244,8 +236,8 @@ export default function ChatbotPage() {
         messages={chat.messages}
         isLoadingMessages={chat.isLoadingMessages}
         isSending={isSending}
-        liveStages={liveStages}
-        streamingText={streamingText}
+        liveStages={stream.liveStages}
+        streamingText={stream.streamingText}
         userName={userName}
         userInitials={userInitials}
         chatbotCost={chatbotCost}
@@ -260,9 +252,14 @@ export default function ChatbotPage() {
         inputText={inputText}
         isSending={isSending}
         isFreeTierOutOfCredits={isFreeTierOutOfCredits}
+        attachment={imageAttachment.attachment}
+        isCompressingAttachment={imageAttachment.isCompressing}
+        attachmentError={imageAttachment.error}
+        onSelectImage={(file) => void imageAttachment.selectFile(file)}
+        onRemoveAttachment={imageAttachment.clearAttachment}
         onInputChange={setInputText}
         onSubmit={() => void handleSendMessage()}
-        onStop={abortStream}
+        onStop={stream.abortStream}
         onNavigate={(path) => navigate(path)}
       />
 

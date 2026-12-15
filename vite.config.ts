@@ -4,22 +4,26 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
-export default defineConfig({
-  plugins: [
-    react(),
-    {
-      name: 'spa-fallback-generator',
-      closeBundle() {
-        const distDir = path.resolve(import.meta.dirname, 'dist')
-        const indexHtml = path.join(distDir, 'index.html')
-        if (fs.existsSync(indexHtml)) {
-          fs.copyFileSync(indexHtml, path.join(distDir, '200.html'))
-          fs.copyFileSync(indexHtml, path.join(distDir, '404.html'))
-        }
+export default defineConfig(() => {
+  const appSurface = (process.env.VITE_APP_SURFACE || 'all').toLowerCase()
+
+  return {
+    plugins: [
+      react(),
+      {
+        name: 'spa-fallback-generator',
+        closeBundle() {
+          const distDir = path.resolve(import.meta.dirname, 'dist')
+          const indexHtml = path.join(distDir, 'index.html')
+          if (fs.existsSync(indexHtml)) {
+            fs.copyFileSync(indexHtml, path.join(distDir, '200.html'))
+            fs.copyFileSync(indexHtml, path.join(distDir, '404.html'))
+          }
+        },
       },
-    },
-    VitePWA({
-      registerType: 'autoUpdate',
+      VitePWA({
+        disable: appSurface === 'admin',
+        registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icons.svg'],
       manifest: {
         name: 'Skincluv',
@@ -74,4 +78,5 @@ export default defineConfig({
       },
     },
   },
+  }
 })

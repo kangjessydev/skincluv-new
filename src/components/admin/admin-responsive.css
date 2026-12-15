@@ -1019,3 +1019,60 @@ textarea.input-field {
   line-height: 1.5;
 }
 
+.admin-nav-collapse-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 12px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: var(--cluv-radius-md);
+  background: transparent;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  color: var(--cluv-neutral-500);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.admin-nav-collapse-btn:hover {
+  background: var(--cluv-neutral-100);
+  color: var(--cluv-neutral-900);
+}
+
+.admin-nav-collapse-chevron {
+  transition: transform 0.18s ease;
+  flex-shrink: 0;
+}
+
+.admin-nav-collapse-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.admin-nav-advanced-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 2px;
+}
+
+.admin-kpi-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.admin-tile-label {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.admin-health-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+

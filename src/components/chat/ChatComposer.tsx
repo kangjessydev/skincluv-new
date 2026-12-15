@@ -1,13 +1,28 @@
 // src/components/chat/ChatComposer.tsx
-// Sticky chat composer with zero-credit banner, auto-resizing textarea & PerBPOM disclaimer.
+// Sticky chat composer with zero-credit banner, packaging photo upload, auto-resizing textarea & PerBPOM disclaimer.
 
 import { useEffect, useRef } from 'react'
-import { Coins, Crown, Loader2, Paperclip, Send, ShieldAlert, Square, Trophy } from 'lucide-react'
+import {
+  Coins,
+  Crown,
+  Loader2,
+  Paperclip,
+  Send,
+  ShieldAlert,
+  Square,
+  Trophy,
+  X,
+} from 'lucide-react'
 
 interface ChatComposerProps {
   inputText: string
   isSending: boolean
   isFreeTierOutOfCredits: boolean
+  attachment?: { previewUrl: string; fileName: string } | null
+  isCompressingAttachment?: boolean
+  attachmentError?: string | null
+  onSelectImage?: (file: File) => void
+  onRemoveAttachment?: () => void
   onInputChange: (val: string) => void
   onSubmit: () => void
   onStop?: () => void
@@ -18,12 +33,18 @@ export default function ChatComposer({
   inputText,
   isSending,
   isFreeTierOutOfCredits,
+  attachment = null,
+  isCompressingAttachment = false,
+  attachmentError = null,
+  onSelectImage,
+  onRemoveAttachment,
   onInputChange,
   onSubmit,
   onStop,
   onNavigate,
 }: ChatComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     if (!textareaRef.current) return
@@ -31,13 +52,15 @@ export default function ChatComposer({
     textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 140)}px`
   }, [inputText])
 
+  const canSend = (inputText.trim().length > 0 || Boolean(attachment)) && !isSending && !isCompressingAttachment
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     const isMobileViewport =
       typeof window !== 'undefined' && (window.innerWidth <= 768 || 'ontouchstart' in window)
     if (isMobileViewport) return
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()
-      if (inputText.trim() && !isSending) onSubmit()
+      if (canSend) onSubmit()
     }
   }
 
@@ -71,21 +94,70 @@ export default function ChatComposer({
         </div>
       )}
 
+      {attachmentError && (
+        <p className="cluv-chat-attach-error" role="alert">
+          {attachmentError}
+        </p>
+      )}
+
+      {attachment && (
+        <div className="cluv-chat-attachment-preview">
+          <img
+            src={attachment.previewUrl}
+            alt="Pratinjau foto kemasan"
+            className="cluv-chat-attachment-thumb"
+          />
+          <div className="cluv-chat-attachment-info">
+            <span className="cluv-chat-attachment-name">{attachment.fileName}</span>
+            <span className="cluv-chat-attachment-hint">
+              Siap dianalisis bersama pesanmu (tidak disimpan permanen)
+            </span>
+          </div>
+          {onRemoveAttachment && (
+            <button
+              type="button"
+              onClick={onRemoveAttachment}
+              className="cluv-chat-attachment-remove"
+              aria-label="Hapus lampiran foto"
+              title="Hapus foto"
+            >
+              <X size={14} />
+            </button>
+          )}
+        </div>
+      )}
+
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          onSubmit()
+          if (canSend) onSubmit()
         }}
         className="cluv-chat-input-wrap"
       >
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="cluv-sr-only"
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            e.target.value = ''
+            if (file && onSelectImage) onSelectImage(file)
+          }}
+        />
         <button
           type="button"
           className="cluv-chat-attach-btn"
-          disabled
-          aria-disabled="true"
-          title="Lampirkan foto (segera hadir)"
+          onClick={() => fileInputRef.current?.click()}
+          disabled={isSending || isCompressingAttachment || !onSelectImage}
+          title="Lampirkan foto kemasan / komposisi skincare"
+          aria-label="Lampirkan foto kemasan skincare"
         >
-          <Paperclip size={18} />
+          {isCompressingAttachment ? (
+            <Loader2 size={16} className="cluv-animate-spin" />
+          ) : (
+            <Paperclip size={18} />
+          )}
         </button>
 
         <textarea
@@ -97,7 +169,9 @@ export default function ChatComposer({
           placeholder={
             isFreeTierOutOfCredits
               ? 'Credits Anda 0. Kerjakan misi atau aktifkan paket akses...'
-              : 'Tanyakan seputar kulit Anda...'
+              : attachment
+                ? 'Tambahkan pertanyaan tentang produk ini (opsional)...'
+                : 'Tanyakan skincare atau lampirkan foto kemasan...'
           }
           disabled={isSending}
           aria-label="Ketik pesan untuk Skinsistant"
@@ -116,7 +190,7 @@ export default function ChatComposer({
         ) : (
           <button
             type="submit"
-            disabled={!inputText.trim() || isSending}
+            disabled={!canSend}
             className="cluv-chat-send-btn"
             aria-label="Kirim pesan"
           >

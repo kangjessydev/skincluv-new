@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Loader2, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { getDefaultAuthenticatedPath } from '@/utils/appSurface'
 
 const DISALLOWED_NEXT_PATHS = new Set([
   '/',
@@ -42,7 +43,8 @@ interface CapturedCallbackParams {
 }
 
 function sanitizeInternalNextPath(raw: string | null | undefined): string {
-  if (typeof raw !== 'string') return '/dashboard'
+  const defaultAuthedPath = getDefaultAuthenticatedPath()
+  if (typeof raw !== 'string') return defaultAuthedPath
   const trimmed = raw.trim()
   if (
     !trimmed.startsWith('/') ||
@@ -50,11 +52,11 @@ function sanitizeInternalNextPath(raw: string | null | undefined): string {
     trimmed.includes('\\') ||
     trimmed.includes('://')
   ) {
-    return '/dashboard'
+    return defaultAuthedPath
   }
   const pathnameOnly = trimmed.split(/[?#]/)[0]
   if (DISALLOWED_NEXT_PATHS.has(pathnameOnly)) {
-    return '/dashboard'
+    return defaultAuthedPath
   }
   return trimmed
 }

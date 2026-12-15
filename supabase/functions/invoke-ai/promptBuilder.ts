@@ -30,6 +30,8 @@ export interface AssembledPromptContext {
   verifiedInteractions: VerifiedInteractionRow[]
   interactionsLoaded: boolean
   searchSources: SearchSource[]
+  useNativeGoogleSearch: boolean
+  searchQueryHint: string | null
   chatbotState: Awaited<ReturnType<typeof buildChatbotPromptContext>> | null
 }
 
@@ -40,6 +42,7 @@ export async function assemblePromptAndMessages(params: {
   userMetadataName?: string
   featureSlug: FeatureSlug
   prompt: PromptRecord
+  modelProvider?: string
   trimmedMessages: IncomingMessage[]
   inputContext: SanitizedInputContext
   sessionId?: string
@@ -53,10 +56,10 @@ export async function assemblePromptAndMessages(params: {
     userMetadataName,
     featureSlug,
     prompt,
+    modelProvider,
     trimmedMessages,
     inputContext,
     sessionId,
-    isPro,
     onStage,
   } = params
 
@@ -209,37 +212,64 @@ export async function assemblePromptAndMessages(params: {
   })
 
   let searchSources: SearchSource[] = []
-  if (featureSlug === 'chatbot' && isPro) {
+  let useNativeGoogleSearch = false
+  let searchQueryHint: string | null = null
+
+  if (featureSlug === 'chatbot' && inputContext.image_base64) {
+    systemPrompt +=
+      '\n\n[PANDUAN FOTO PRODUK / KEMASAN SKINSISTANT]:\n' +
+      '- Fokus membaca nama produk dan daftar komposisi (INCI) pada foto kemasan, lalu evaluasi kecocokannya dengan profil kulit pengguna.\n' +
+      '- Jika foto yang dikirim jelas merupakan wajah/selfie pengguna, sarankan dengan sopan untuk memakai tombol pemetaan wajah terkalibrasi dan sertakan tag [ACTION:FACE_SCAN] di akhir respons.\n' +
+      '- Jika tulisan pada foto kemasan buram atau terpotong, katakan jujur bagian mana yang tidak terbaca dan minta foto ulang yang lebih jelas tanpa mengarang bahan.\n' +
+      '- Tetap patuhi batas edukasi perawatan kosmetik non-terapeutik (dilarang membuat diagnosis atau resep medis).'
+  }
+
+  if (featureSlug === 'chatbot') {
     const msgText = extractMessageText(trimmedMessages.filter((m) => m.role === 'user').at(-1)?.content)
     if (msgText.trim() && needsWebSearch(msgText)) {
       const searchQuery = buildSearchQuery(msgText, trimmedMessages)
-      onStage?.({
-        step: 'web_search',
-        status: 'running',
-        label: `Mencari referensi skincare: "${searchQuery}"`,
-        detail: searchQuery,
-      })
-      try {
-        searchSources = await fetchSearchResults(supabaseService, searchQuery)
-        if (searchSources.length > 0) {
-          systemPrompt += `\n\n[OVERRIDE — REFERENSI WEB TERVERIFIKASI AKTIF]:\nGunakan referensi nyata berikut:\n\n${formatSourcesForPrompt(searchSources)}\n\nWAJIB kutip [1], [2], atau [3] saat menggunakan sumber.`
-        }
+      const provider = (modelProvider ?? 'google').toLowerCase()
+      if (provider === 'google') {
+        useNativeGoogleSearch = true
+        searchQueryHint = searchQuery
+        systemPrompt +=
+          `\n\n[ATURAN GOOGLE SEARCH GROUNDING (INVARIAN 5)]: Gunakan tool Google Search untuk memverifikasi klaim bahan aktif, produk BPOM, atau literatur skincare terbaru. ` +
+          `Query pencarian WAJIB netral hanya seputar skincare/dermatologi (contoh: "${searchQuery}") dan DILARANG memasukkan nama pengguna, email, kota, atau informasi pribadi.`
         onStage?.({
           step: 'web_search',
-          status: 'done',
-          label:
-            searchSources.length > 0
-              ? `Menemukan ${searchSources.length} referensi terverifikasi`
-              : 'Tidak ada referensi eksternal relevan',
+          status: 'running',
+          label: 'Mencari referensi skincare di Google Search...',
           detail: searchQuery,
         })
-      } catch (searchErr) {
-        console.warn('[invoke-ai] Web search skipped:', searchErr)
+      } else {
         onStage?.({
           step: 'web_search',
-          status: 'skipped',
-          label: 'Pencarian web dilewati karena kendala sementara',
+          status: 'running',
+          label: `Mencari referensi skincare: "${searchQuery}"`,
+          detail: searchQuery,
         })
+        try {
+          searchSources = await fetchSearchResults(supabaseService, searchQuery)
+          if (searchSources.length > 0) {
+            systemPrompt += `\n\n[OVERRIDE — REFERENSI WEB TERVERIFIKASI AKTIF]:\nGunakan referensi nyata berikut:\n\n${formatSourcesForPrompt(searchSources)}\n\nWAJIB kutip [1], [2], atau [3] saat menggunakan sumber.`
+          }
+          onStage?.({
+            step: 'web_search',
+            status: 'done',
+            label:
+              searchSources.length > 0
+                ? `Menemukan ${searchSources.length} referensi terverifikasi`
+                : 'Tidak ada referensi eksternal relevan',
+            detail: searchQuery,
+          })
+        } catch (searchErr) {
+          console.warn('[invoke-ai] Web search skipped:', searchErr)
+          onStage?.({
+            step: 'web_search',
+            status: 'skipped',
+            label: 'Pencarian web dilewati karena kendala sementara',
+          })
+        }
       }
     }
   }
@@ -252,6 +282,8 @@ export async function assemblePromptAndMessages(params: {
     verifiedInteractions,
     interactionsLoaded,
     searchSources,
+    useNativeGoogleSearch,
+    searchQueryHint,
     chatbotState,
   }
 }

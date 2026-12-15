@@ -66,7 +66,7 @@ export const SUPPORTED_PROVIDERS: ReadonlyArray<{
     value: 'google',
     label: 'Google (Gemini)',
     defaultSecret: 'gemini_api_key',
-    defaultModel: 'gemini-3.5-flash',
+    defaultModel: 'gemini-3.5-flash-lite',
   },
   {
     value: 'groq',
@@ -91,10 +91,9 @@ export const ALLOWED_MODEL_SECRET_NAMES = [
 ] as const
 
 export const GEMINI_FLASH_FALLBACKS = [
-  'gemini-3.5-flash',
-  'gemini-3.6-flash',
-  'gemini-2.5-flash-lite',
-  'gemini-2.5-flash',
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-4-hydrogen',
 ] as const
 
 export const RECOMMENDED_MODELS: Record<
@@ -102,10 +101,10 @@ export const RECOMMENDED_MODELS: Record<
   ReadonlyArray<{ name: string; desc: string }>
 > = {
   google: [
-    { name: 'gemini-3.5-flash', desc: 'Rekomendasi Utama (Multimodal & Analisis Stabil)' },
-    { name: 'gemini-3.6-flash', desc: 'Generasi Terbaru (Akurasi Tinggi & Cepat)' },
-    { name: 'gemini-2.5-flash-lite', desc: 'Failover Ringan Ultra-Cepat' },
-    { name: 'gemini-2.5-flash', desc: 'Fallback Stabil (1M Context)' },
+    { name: 'gemini-3.5-flash-lite', desc: 'Rekomendasi Utama MVP (Multimodal Cepat & Hemat $0.30/$2.50)' },
+    { name: 'gemini-3.1-flash-lite', desc: 'Gatekeeper Ultra-Hemat (Face Validation $0.25/$1.50)' },
+    { name: 'gemini-4-hydrogen', desc: 'Akurasi Tinggi & Anti-Halusinasi (Face Analysis Pro $1.50/$7.50)' },
+    { name: 'gemini-3.8-flash', desc: 'Alternatif Reasoning Flash ($1.50/$7.50)' },
   ],
   groq: [
     { name: 'llama-3.3-70b-versatile', desc: 'Rekomendasi Utama (70B, Cepat & Konsisten)' },

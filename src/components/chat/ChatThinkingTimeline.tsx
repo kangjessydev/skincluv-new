@@ -57,7 +57,7 @@ export default function ChatThinkingTimeline({
               )}
               <span className="cluv-chat-timeline-label">
                 {stage.label}
-                {stage.detail && stage.step !== 'web_search' && (
+                {stage.detail && (
                   <span className="cluv-chat-timeline-detail">{stage.detail}</span>
                 )}
               </span>

@@ -1,9 +1,10 @@
 // _shared/geminiStream.ts
 // Google Gemini SSE streaming adapter (:streamGenerateContent?alt=sse) & shared SSE block reader.
 
+import { buildGeminiThinkingConfig, GEMINI_ACTIVE_FALLBACKS } from './aiPricing.ts'
+import { extractGeminiGrounding, mergeGroundingSources, type GroundingSource } from './geminiGrounding.ts'
 import { AiProviderError, type AiResponse, type AiStreamRequestOptions } from './aiTypes.ts'
 
-const FLASH_FALLBACKS = ['gemini-3.5-flash', 'gemini-3.6-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-flash']
 const MIN_ATTEMPT_TIME_MS = 500
 const BASE_DELAY_MS = 300
 const MAX_DELAY_MS = 2000
@@ -64,13 +65,24 @@ export async function* iterateSseDataLines(
   }
 }
 
+function toGeminiPart(part: unknown): Record<string, unknown> {
+  if (typeof part === 'string') return { text: part }
+  if (part && typeof part === 'object') {
+    const rec = part as Record<string, unknown>
+    if ('inlineData' in rec && rec.inlineData) return { inlineData: rec.inlineData }
+    if (typeof rec.text === 'string') return { text: rec.text }
+    return rec
+  }
+  return { text: String(part ?? '') }
+}
+
 function buildGeminiBody(opts: AiStreamRequestOptions, currentModel: string): Record<string, unknown> {
   const contents = opts.messages.map((m) => {
     let parts: unknown[] = []
     if (Array.isArray(m.content)) {
-      parts = m.content.map((part) => (typeof part === 'string' ? { text: part } : part))
+      parts = m.content.map(toGeminiPart)
     } else if (typeof m.content === 'object' && m.content !== null) {
-      parts = [m.content]
+      parts = [toGeminiPart(m.content)]
     } else {
       parts = [{ text: String(m.content ?? '') }]
     }
@@ -82,24 +94,22 @@ function buildGeminiBody(opts: AiStreamRequestOptions, currentModel: string): Re
     maxOutputTokens: opts.parameters?.max_tokens ?? 2500,
   }
 
-  const is25 = currentModel.startsWith('gemini-2.5')
-  if (opts.parameters?.thinking_budget !== undefined && opts.parameters?.thinking_budget !== null) {
-    const budgetNum = Number(opts.parameters.thinking_budget)
-    generationConfig.thinkingConfig = is25
-      ? { thinkingBudget: budgetNum }
-      : { thinkingLevel: budgetNum === 0 ? 'minimal' : 'high' }
+  const thinkingConfig = buildGeminiThinkingConfig(currentModel, opts.parameters?.thinking_budget)
+  if (thinkingConfig) {
+    generationConfig.thinkingConfig = thinkingConfig
   }
 
   return {
     systemInstruction: { parts: [{ text: opts.systemPrompt }] },
     contents,
     generationConfig,
+    ...(opts.enableGoogleSearch ? { tools: [{ googleSearch: {} }] } : {}),
   }
 }
 
 export async function callGeminiStream(opts: AiStreamRequestOptions): Promise<AiResponse> {
   const { apiKey, modelName, onDelta, signal } = opts
-  const candidateModels = [modelName, ...FLASH_FALLBACKS.filter((f) => f !== modelName)]
+  const candidateModels = [modelName, ...GEMINI_ACTIVE_FALLBACKS.filter((f) => f !== modelName)]
   const startTime = performance.now()
 
   let lastStatus = 0
@@ -188,6 +198,8 @@ export async function callGeminiStream(opts: AiStreamRequestOptions): Promise<Ai
         let thoughtsTokens = 0
         let totalTokenCount = 0
         let lastChunk: unknown = null
+        const groundingQueries: string[] = []
+        let groundingSources: GroundingSource[] = []
 
         for await (const frame of iterateSseDataLines(res.body, controller.signal)) {
           if (!frame.data || frame.data === '[DONE]') continue
@@ -198,13 +210,25 @@ export async function callGeminiStream(opts: AiStreamRequestOptions): Promise<Ai
             continue
           }
           lastChunk = chunk
-          const parts: any[] = chunk.candidates?.[0]?.content?.parts ?? []
+          const candidate = chunk.candidates?.[0]
+          const parts: any[] = candidate?.content?.parts ?? []
           for (const part of parts) {
             if (part?.thought === true) continue
             if (typeof part?.text === 'string' && part.text.length > 0) {
               hasEmittedDelta = true
               content += part.text
               onDelta(part.text)
+            }
+          }
+          if (candidate?.groundingMetadata) {
+            const extracted = extractGeminiGrounding(candidate.groundingMetadata)
+            const prevLen = groundingQueries.length + groundingSources.length
+            for (const q of extracted.queries) {
+              if (!groundingQueries.includes(q) && groundingQueries.length < 5) groundingQueries.push(q)
+            }
+            groundingSources = mergeGroundingSources(groundingSources, extracted.sources, 6)
+            if (groundingQueries.length + groundingSources.length > prevLen) {
+              opts.onGrounding?.({ queries: [...groundingQueries], sources: groundingSources })
             }
           }
           if (chunk.usageMetadata) {
@@ -228,7 +252,12 @@ export async function callGeminiStream(opts: AiStreamRequestOptions): Promise<Ai
 
         const outputTokens = candidatesTokens + thoughtsTokens
         const tokensUsed = totalTokenCount || inputTokens + outputTokens
-        return { content, tokensUsed, inputTokens, outputTokens, thoughtsTokens, modelUsed: currentModel, rawResponse: lastChunk }
+        return {
+          content, tokensUsed, inputTokens, outputTokens, thoughtsTokens, modelUsed: currentModel,
+          ...(groundingSources.length > 0 ? { groundingSources } : {}),
+          ...(groundingQueries.length > 0 ? { groundingQueries } : {}),
+          rawResponse: lastChunk,
+        }
       } catch (err: any) {
         if (signal?.aborted) throw err
         if (hasEmittedDelta || (err instanceof AiProviderError && !err.details.isTransient)) throw err

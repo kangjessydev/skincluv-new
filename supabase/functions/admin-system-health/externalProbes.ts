@@ -28,7 +28,7 @@ export async function probeGoogleGemini(
       ? cfg.api_key_secret
       : 'gemini_api_key'
   const activeModel =
-    typeof cfg?.model_name === 'string' && cfg.model_name ? cfg.model_name : 'gemini-3.5-flash'
+    typeof cfg?.model_name === 'string' && cfg.model_name ? cfg.model_name : 'gemini-3.5-flash-lite'
   const apiKey = await resolveVaultOrEnvSecret(supabaseService, secretName)
   const base = {
     id: 'google_gemini' as const,

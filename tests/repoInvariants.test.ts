@@ -132,4 +132,23 @@ describe('Repository Static Invariants & Regression Guards', () => {
     const offending = landingFiles.filter((relPath) => forbiddenPattern.test(readRepoFile(relPath)))
     expect(offending).toEqual([])
   })
+
+  it('menjaga kode runtime bebas literal model Gemini deprecated dan memvalidasi Migration 100', () => {
+    const deprecatedModelPattern = /['"]gemini-(?:2\.5-flash(?:-lite)?|3\.5-flash)['"]/
+    const legacyPricingOnly = new Set(['supabase/functions/_shared/aiPricing.ts'])
+    const runtimeFiles = [...srcFiles, ...edgeFiles].filter(
+      (relPath) => !legacyPricingOnly.has(relPath)
+    )
+
+    const deprecatedHits = runtimeFiles.filter((relPath) =>
+      deprecatedModelPattern.test(readRepoFile(relPath))
+    )
+    expect(deprecatedHits).toEqual([])
+
+    const mig100 = readRepoFile(
+      'supabase/migrations/20240001000100_upgrade_gemini_models_2026_q4.sql'
+    )
+    expect(mig100).toContain("'gemini-3.1-flash-lite'")
+    expect(mig100).toContain("'gemini-3.5-flash-lite'")
+  })
 })

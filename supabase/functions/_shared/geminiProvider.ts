@@ -1,9 +1,9 @@
 // _shared/geminiProvider.ts
 // Google Gemini adapter with multi-tier failover, jittered backoff, and header auth.
 
+import { buildGeminiThinkingConfig, GEMINI_ACTIVE_FALLBACKS } from './aiPricing.ts'
 import { AiProviderError, type AiRequestOptions, type AiResponse } from './aiTypes.ts'
 
-const FLASH_FALLBACKS = ['gemini-3.5-flash', 'gemini-3.6-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-flash']
 const MIN_ATTEMPT_TIME_MS = 500
 const BASE_DELAY_MS = 300
 const MAX_DELAY_MS = 2000
@@ -12,7 +12,7 @@ export async function callGemini(opts: AiRequestOptions): Promise<AiResponse> {
   const { apiKey, systemPrompt, messages, parameters } = opts
 
   const candidateModels = [opts.modelName]
-  for (const fallback of FLASH_FALLBACKS) {
+  for (const fallback of GEMINI_ACTIVE_FALLBACKS) {
     if (!candidateModels.includes(fallback)) {
       candidateModels.push(fallback)
     }
@@ -61,12 +61,9 @@ export async function callGemini(opts: AiRequestOptions): Promise<AiResponse> {
       generationConfig.responseSchema = responseSchema
     }
 
-    const is25 = currentModel.startsWith('gemini-2.5')
-    if (parameters?.thinking_budget !== undefined && parameters?.thinking_budget !== null) {
-      const budgetNum = Number(parameters.thinking_budget)
-      generationConfig.thinkingConfig = is25
-        ? { thinkingBudget: budgetNum }
-        : { thinkingLevel: budgetNum === 0 ? 'minimal' : 'high' }
+    const thinkingConfig = buildGeminiThinkingConfig(currentModel, parameters?.thinking_budget)
+    if (thinkingConfig) {
+      generationConfig.thinkingConfig = thinkingConfig
     }
 
     const body = {

@@ -1,5 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
+import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/store/authStore'
+import { getMainAppDashboardHref, isAdminOnlySurface } from '@/utils/appSurface'
 
 import LoadingScreen from '@/components/ui/LoadingScreen'
 
@@ -52,7 +54,35 @@ export default function AdminRoute({
   const isAuthorized = isLegacyAdminFallback || userRoles.some((r) => targetRoles.includes(r))
 
   if (!isAuthorized) {
-    const fallbackPath = unauthorizedRedirectTo ?? (allowedRoles || roleGroup ? '/admin' : '/dashboard')
+    const isAdminSurface = isAdminOnlySurface()
+    if (isAdminSurface && !allowedRoles && !roleGroup && !unauthorizedRedirectTo) {
+      const mainApp = getMainAppDashboardHref()
+      return (
+        <div className="cluv-page is-centered cluv-p-6">
+          <div className="cluv-card cluv-container is-narrow cluv-flex-col cluv-gap-4 cluv-text-center">
+            <h1 className="cluv-title-card">Akses Portal Admin Ditolak</h1>
+            <p className="cluv-body cluv-text-muted">
+              Akun yang sedang masuk tidak memiliki hak akses staf pengelola Skincluv.
+            </p>
+            <div className="cluv-btn-group is-center is-stack-mobile">
+              <a href={mainApp.href} className="cluv-btn is-primary is-md">
+                Kembali ke Aplikasi Utama
+              </a>
+              <button
+                type="button"
+                onClick={() => void supabase.auth.signOut()}
+                className="cluv-btn is-outline is-md"
+              >
+                Keluar &amp; Ganti Akun
+              </button>
+            </div>
+          </div>
+        </div>
+      )
+    }
+
+    const fallbackPath =
+      unauthorizedRedirectTo ?? (allowedRoles || roleGroup ? '/admin' : '/dashboard')
     if (import.meta.env.DEV) {
       console.warn(`[AdminRoute] Akses ditolak untuk peran saat ini. Mengarahkan ke ${fallbackPath}:`, {
         email: user.email,

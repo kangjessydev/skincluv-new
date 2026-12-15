@@ -6,6 +6,7 @@ import {
   ArrowRight,
   Coins,
   Crown,
+  ExternalLink,
   FileText,
   Loader2,
   ScanFace,
@@ -155,6 +156,24 @@ export default function ChatMessageList({
 
               {msg.sender === 'bot' && safeSources.length > 0 && (
                 <div className="cluv-chat-sources">
+                  <div className="cluv-chat-source-pills">
+                    {safeSources.slice(0, 4).map((src, i) => {
+                      const validHref = toSafeExternalHref(src.url)
+                      if (!validHref) return null
+                      return (
+                        <a
+                          key={`${msg.id}-pill-${i}`}
+                          href={validHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="cluv-chat-source-pill"
+                        >
+                          <span>[{i + 1}] {src.title}</span>
+                          <ExternalLink size={11} />
+                        </a>
+                      )
+                    })}
+                  </div>
                   <button
                     type="button"
                     className="cluv-chat-sources-toggle"
