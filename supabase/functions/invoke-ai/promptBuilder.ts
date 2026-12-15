@@ -10,6 +10,7 @@ import {
   type SearchSource,
 } from '../_shared/searchProvider.ts'
 import { buildChatbotPromptContext } from './chatbotContext.ts'
+import { SKINCARE_ARTIFACTS_PROMPT } from './chatbotGuidelines.ts'
 import { buildClinicalRulesContext } from './clinicalRules.ts'
 import type {
   ClinicalMemoryRow,
@@ -32,6 +33,7 @@ export interface AssembledPromptContext {
   searchSources: SearchSource[]
   useNativeGoogleSearch: boolean
   searchQueryHint: string | null
+  skinType: string | null
   chatbotState: Awaited<ReturnType<typeof buildChatbotPromptContext>> | null
 }
 
@@ -225,6 +227,7 @@ export async function assemblePromptAndMessages(params: {
   }
 
   if (featureSlug === 'chatbot') {
+    systemPrompt += `\n\n${SKINCARE_ARTIFACTS_PROMPT}`
     const msgText = extractMessageText(trimmedMessages.filter((m) => m.role === 'user').at(-1)?.content)
     if (msgText.trim() && needsWebSearch(msgText)) {
       const searchQuery = buildSearchQuery(msgText, trimmedMessages)
@@ -284,6 +287,7 @@ export async function assemblePromptAndMessages(params: {
     searchSources,
     useNativeGoogleSearch,
     searchQueryHint,
+    skinType: skinProfile?.skin_type ?? null,
     chatbotState,
   }
 }

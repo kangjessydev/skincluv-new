@@ -188,11 +188,78 @@ export interface IngredientScanParsed {
   [key: string]: unknown
 }
 
-export interface ChatAttachment {
-  type: 'face_scan_summary' | 'ingredient_scan_summary'
-  resource_id: string
-  resource_version: number
+export interface ConflictMatrixPair {
+  ingredient_a: string
+  ingredient_b: string
+  severity: 'hindari' | 'pisahkan' | 'hati'
+  risk_title: string
+  clinical_action: string
+  bpom_warning?: string | null
 }
+
+export interface ConflictMatrixPayload {
+  pairs: ConflictMatrixPair[]
+  source_label: string
+}
+
+export interface RoutineStepItem {
+  order: number
+  step: string
+  product_type: string
+  key_active?: string
+  note?: string
+}
+
+export interface RoutinePlanPayload {
+  title: string
+  skin_type?: string
+  am: RoutineStepItem[]
+  pm: RoutineStepItem[]
+  note?: string
+}
+
+export interface ProductComparisonItem {
+  id: string
+  name: string
+  brand: string | null
+  category: string
+  key_ingredients: string[]
+  skin_type_fit: string[]
+  price_estimate: string | null
+  marketplace_url: string | null
+  listing_type: 'organic' | 'affiliate' | 'endorse'
+}
+
+export interface ProductComparisonPayload {
+  title: string
+  skin_type?: string
+  products: ProductComparisonItem[]
+}
+
+export type ChatAttachment =
+  | {
+      type: 'face_scan_summary' | 'ingredient_scan_summary'
+      resource_id: string
+      resource_version: number
+    }
+  | {
+      type: 'conflict_matrix'
+      resource_id: string
+      resource_version: number
+      payload: ConflictMatrixPayload
+    }
+  | {
+      type: 'routine_plan'
+      resource_id: string
+      resource_version: number
+      payload: RoutinePlanPayload
+    }
+  | {
+      type: 'product_comparison'
+      resource_id: string
+      resource_version: number
+      payload: ProductComparisonPayload
+    }
 
 export interface DatePeriod {
   start: string

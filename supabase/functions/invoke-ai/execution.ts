@@ -189,10 +189,11 @@ export async function finalizeOutputsAndBackgroundJobs(params: {
     mainLogId,
     assembled,
   } = params
+  const lastUserText = extractMessageText(trimmedMessages.filter((m) => m.role === 'user').at(-1)?.content)
   const visualRejected = isRejectedVisualScan(featureSlug, aiContent)
   const missionAction = MISSION_ACTION_MAP[featureSlug]
   if (missionAction && !visualRejected) {
-    const msgText = extractMessageText(trimmedMessages.filter((m) => m.role === 'user').at(-1)?.content).trim()
+    const msgText = lastUserText.trim()
     const eligible = featureSlug !== 'chatbot' || (msgText.length >= 12 && msgText.split(/\s+/).length >= 2)
     if (eligible) {
       scheduleBackground(
@@ -261,17 +262,14 @@ export async function finalizeOutputsAndBackgroundJobs(params: {
     }
   }
 
-  if (featureSlug === 'chatbot' && assembled.hasMemoryConsent) {
-    const lastUserText = extractMessageText(trimmedMessages.filter((m) => m.role === 'user').at(-1)?.content)
-    if (lastUserText.trim()) {
-      scheduleBackground(
-        extractMemoryWithAi(supabaseService, userId, lastUserText, finalContent, model, apiKey, {
-          featureId: feature.id,
-          promptVersionId: prompt.id,
-          modelConfigId: model.id,
-        }).catch((e) => console.warn('[invoke-ai] Memory warning:', e))
-      )
-    }
+  if (featureSlug === 'chatbot' && assembled.hasMemoryConsent && lastUserText.trim()) {
+    scheduleBackground(
+      extractMemoryWithAi(supabaseService, userId, lastUserText, finalContent, model, apiKey, {
+        featureId: feature.id,
+        promptVersionId: prompt.id,
+        modelConfigId: model.id,
+      }).catch((e) => console.warn('[invoke-ai] Memory warning:', e))
+    )
     if (sessionId && messageCount >= 4) {
       scheduleBackground(
         generateSessionSummary(supabaseService, sessionId, userId, model, apiKey, {
@@ -287,10 +285,14 @@ export async function finalizeOutputsAndBackgroundJobs(params: {
     featureSlug === 'chatbot'
       ? await resolveChatbotAttachments({
           supabaseUser,
+          supabaseService,
           finalContent,
           cachedChatbotScanContext: assembled.chatbotState?.cachedChatbotScanContext ?? null,
           historicalScanContext: assembled.chatbotState?.historicalScanContext ?? null,
           requestedDatePeriod: assembled.chatbotState?.requestedDatePeriod ?? null,
+          verifiedInteractions: assembled.verifiedInteractions,
+          userText: lastUserText,
+          skinType: assembled.skinType,
         })
       : { cleanFinalContent: finalContent, detectedActions: [], detectedAttachments: [] }
   return { ...attachmentResult, visualRejected }

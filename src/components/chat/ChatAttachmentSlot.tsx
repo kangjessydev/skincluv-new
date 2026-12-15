@@ -1,16 +1,22 @@
 // src/components/chat/ChatAttachmentSlot.tsx
-// RFC 012: In-Chat Visual Cards router for verified face & ingredient attachments.
+// RFC 012 + Fase P1-B: In-Chat Visual Cards router for verified scans and interactive skincare artifacts.
 
+import InChatConflictMatrixCard from './InChatConflictMatrixCard'
 import InChatFaceCard from './InChatFaceCard'
 import InChatIngredientCard from './InChatIngredientCard'
+import InChatProductComparisonCard from './InChatProductComparisonCard'
+import InChatRoutineCard from './InChatRoutineCard'
+import {
+  isConflictMatrixPayload,
+  isProductComparisonPayload,
+  isRoutinePlanPayload,
+  type ChatAttachmentDescriptor,
+} from './artifactTypes'
 import type { FaceScan, IngredientScan } from '@/types/database'
 import '@/styles/chat-attachments.css'
+import '@/styles/cluv/components/chat-artifacts.css'
 
-export interface ChatAttachmentDescriptor {
-  type: 'face_scan_summary' | 'ingredient_scan_summary' | string
-  resource_id: string
-  resource_version?: number
-}
+export type { ChatAttachmentDescriptor } from './artifactTypes'
 
 interface ChatAttachmentSlotProps {
   attachments?: ChatAttachmentDescriptor[]
@@ -30,10 +36,11 @@ export default function ChatAttachmentSlot({
   return (
     <div className="chat-attachments-container">
       {attachments.map((att, idx) => {
+        const key = `${att.type}-${att.resource_id}-${idx}`
         if (att.type === 'face_scan_summary' && att.resource_id) {
           return (
             <InChatFaceCard
-              key={`${att.resource_id}-${idx}`}
+              key={key}
               scanId={att.resource_id}
               onOpenDetail={onOpenFaceScan}
             />
@@ -42,11 +49,20 @@ export default function ChatAttachmentSlot({
         if (att.type === 'ingredient_scan_summary' && att.resource_id) {
           return (
             <InChatIngredientCard
-              key={`${att.resource_id}-${idx}`}
+              key={key}
               scanId={att.resource_id}
               onOpenDetail={onOpenIngredientScan}
             />
           )
+        }
+        if (att.type === 'conflict_matrix' && isConflictMatrixPayload(att.payload)) {
+          return <InChatConflictMatrixCard key={key} payload={att.payload} />
+        }
+        if (att.type === 'routine_plan' && isRoutinePlanPayload(att.payload)) {
+          return <InChatRoutineCard key={key} payload={att.payload} />
+        }
+        if (att.type === 'product_comparison' && isProductComparisonPayload(att.payload)) {
+          return <InChatProductComparisonCard key={key} payload={att.payload} />
         }
         return null
       })}

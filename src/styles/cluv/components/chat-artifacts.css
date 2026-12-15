@@ -1,0 +1,193 @@
+/* src/styles/cluv/components/chat-artifacts.css
+ * Interactive Skinsistant 2.0 Skincare Artifact Cards (Cluv tokens only, zero hardcoded hex).
+ */
+
+.chat-attachments-container:has(.cluv-artifact-card) { max-width: 560px; }
+
+.cluv-artifact-card {
+  background: var(--cluv-surface);
+  border: 1px solid var(--cluv-border);
+  border-radius: var(--cluv-radius-lg);
+  padding: 14px 16px;
+  box-shadow: var(--cluv-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.cluv-artifact-card:hover { border-color: var(--cluv-teal-line); box-shadow: var(--cluv-shadow-md); }
+
+.cluv-artifact-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--cluv-neutral-100);
+}
+
+.cluv-artifact-title-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+.cluv-artifact-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--cluv-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cluv-artifact-icon.is-rose { background: var(--cluv-rose-soft); color: var(--cluv-rose); border: 1px solid var(--cluv-rose-line); }
+.cluv-artifact-icon.is-teal { background: var(--cluv-teal-soft); color: var(--cluv-teal-dark); border: 1px solid var(--cluv-teal-line); }
+.cluv-artifact-icon.is-gold { background: var(--cluv-gold-soft); color: var(--cluv-gold); border: 1px solid var(--cluv-gold-line); }
+
+.cluv-artifact-title { margin: 0; font-size: 0.85rem; font-weight: 800; color: var(--cluv-neutral-900); line-height: 1.3; }
+
+.cluv-artifact-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--cluv-radius-pill);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cluv-artifact-badge.is-teal { background: var(--cluv-teal-soft); color: var(--cluv-teal-dark); border: 1px solid var(--cluv-teal-line); }
+.cluv-artifact-badge.is-rose { background: var(--cluv-rose-soft); color: var(--cluv-rose); border: 1px solid var(--cluv-rose-line); }
+.cluv-artifact-badge.is-gold { background: var(--cluv-gold-soft); color: var(--cluv-gold); border: 1px solid var(--cluv-gold-line); }
+.cluv-artifact-badge.is-info { background: var(--cluv-info-soft); color: var(--cluv-status-info); border: 1px solid var(--cluv-info-line); }
+.cluv-artifact-badge.is-purple { background: var(--cluv-purple-soft); color: var(--cluv-purple); border: 1px solid var(--cluv-purple-line); }
+
+.cluv-artifact-conflict-list,
+.cluv-artifact-steps { display: flex; flex-direction: column; gap: 8px; }
+
+.cluv-artifact-conflict-row {
+  background: var(--cluv-neutral-50);
+  border: 1px solid var(--cluv-border);
+  border-radius: var(--cluv-radius-md);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cluv-artifact-conflict-top,
+.cluv-artifact-step-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+
+.cluv-artifact-pair-label { font-size: 0.78rem; font-weight: 800; color: var(--cluv-neutral-900); }
+.cluv-artifact-risk-title { margin: 0; font-size: 0.75rem; font-weight: 700; color: var(--cluv-neutral-800); }
+.cluv-artifact-action-copy { margin: 0; font-size: 0.72rem; color: var(--cluv-neutral-600); line-height: 1.45; }
+.cluv-artifact-bpom-note { margin: 2px 0 0; font-size: 0.6875rem; font-weight: 600; color: var(--cluv-gold); }
+
+.cluv-artifact-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--cluv-neutral-100);
+  padding: 4px;
+  border-radius: var(--cluv-radius-md);
+}
+
+.cluv-artifact-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--cluv-radius-sm);
+  background: transparent;
+  color: var(--cluv-neutral-600);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+
+.cluv-artifact-tab.is-active { background: var(--cluv-surface); color: var(--cluv-teal-dark); box-shadow: var(--cluv-shadow-sm); }
+
+.cluv-artifact-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: var(--cluv-radius-md);
+  border: 1px solid var(--cluv-border);
+  background: var(--cluv-neutral-50);
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.cluv-artifact-step:hover { border-color: var(--cluv-teal-line); }
+.cluv-artifact-step.is-checked { background: var(--cluv-teal-soft); border-color: var(--cluv-teal-line); }
+.cluv-artifact-step-check { color: var(--cluv-teal); flex-shrink: 0; margin-top: 1px; }
+.cluv-artifact-step-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.cluv-artifact-step-name { font-size: 0.78rem; font-weight: 800; color: var(--cluv-neutral-900); font-variant-numeric: tabular-nums; }
+.cluv-artifact-step-type { font-size: 0.6875rem; font-weight: 700; color: var(--cluv-neutral-500); }
+.cluv-artifact-step-note { margin: 0; font-size: 0.71rem; color: var(--cluv-neutral-600); line-height: 1.4; }
+
+.cluv-artifact-compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+
+.cluv-artifact-compare-item {
+  border: 1px solid var(--cluv-border);
+  border-radius: var(--cluv-radius-md);
+  background: var(--cluv-neutral-50);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.cluv-artifact-brand { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--cluv-teal-dark); }
+.cluv-artifact-prod-name { margin: 0; font-size: 0.78rem; font-weight: 800; color: var(--cluv-neutral-900); line-height: 1.35; }
+.cluv-artifact-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.cluv-artifact-chip {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--cluv-neutral-700);
+  background: var(--cluv-surface);
+  border: 1px solid var(--cluv-border);
+  border-radius: var(--cluv-radius-sm);
+  padding: 2px 6px;
+  width: fit-content;
+}
+
+.cluv-artifact-price { margin-top: auto; font-size: 0.72rem; font-weight: 700; color: var(--cluv-neutral-800); font-variant-numeric: tabular-nums; }
+
+.cluv-artifact-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: var(--cluv-radius-sm);
+  background: var(--cluv-teal);
+  color: var(--cluv-surface);
+  font-size: 0.71rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 150ms ease;
+}
+
+.cluv-artifact-link:hover { background: var(--cluv-teal-hover); }
+
+.cluv-artifact-foot {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--cluv-neutral-100);
+  font-size: 0.675rem;
+  color: var(--cluv-neutral-500);
+  line-height: 1.4;
+}
+
+@media (max-width: 640px) {
+  .cluv-artifact-compare-grid { grid-template-columns: minmax(0, 1fr); }
+}
