@@ -1,0 +1,210 @@
+// src/components/auth/TurnstileWidget.tsx
+// Explicit-render Cloudflare Turnstile widget with single-use token lifecycle & graceful fallback.
+
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
+import {
+  getTurnstileSiteKey,
+  isTurnstileEnabled,
+  isValidTurnstileAction,
+  TURNSTILE_SCRIPT_URL,
+  type TurnstileAction,
+} from '@/utils/turnstile'
+import '@/styles/cluv/components/turnstile.css'
+
+interface TurnstileRenderOptions {
+  sitekey: string
+  action?: string
+  theme?: 'light' | 'dark' | 'auto'
+  language?: string
+  callback?: (token: string) => void
+  'expired-callback'?: () => void
+  'error-callback'?: (errorCode?: string) => void
+  'timeout-callback'?: () => void
+}
+
+interface TurnstileApi {
+  render: (container: HTMLElement, options: TurnstileRenderOptions) => string
+  reset: (widgetId?: string) => void
+  remove: (widgetId?: string) => void
+}
+
+interface TurnstileWindow extends Window {
+  turnstile?: TurnstileApi
+}
+
+export interface TurnstileWidgetHandle {
+  reset: () => void
+}
+
+interface TurnstileWidgetProps {
+  action: TurnstileAction
+  onTokenChange: (token: string | null) => void
+  onWidgetError?: (message: string) => void
+}
+
+let scriptPromise: Promise<TurnstileApi> | null = null
+
+function loadTurnstileScript(): Promise<TurnstileApi> {
+  const win = window as TurnstileWindow
+  if (win.turnstile) return Promise.resolve(win.turnstile)
+  if (scriptPromise) return scriptPromise
+
+  scriptPromise = new Promise<TurnstileApi>((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>('script[data-skincluv-turnstile="true"]')
+    const script = existing ?? document.createElement('script')
+
+    const cleanupFailure = (reason: string) => {
+      scriptPromise = null
+      script.remove()
+      reject(new Error(reason))
+    }
+
+    const timer = window.setTimeout(() => {
+      cleanupFailure('Waktu muat verifikasi keamanan habis.')
+    }, 12000)
+
+    const onLoad = () => {
+      window.clearTimeout(timer)
+      if (win.turnstile) {
+        resolve(win.turnstile)
+      } else {
+        cleanupFailure('API verifikasi keamanan tidak tersedia.')
+      }
+    }
+
+    const onError = () => {
+      window.clearTimeout(timer)
+      cleanupFailure('Gagal memuat skrip verifikasi keamanan Cloudflare.')
+    }
+
+    script.addEventListener('load', onLoad, { once: true })
+    script.addEventListener('error', onError, { once: true })
+
+    if (!existing) {
+      script.src = TURNSTILE_SCRIPT_URL
+      script.async = true
+      script.defer = true
+      script.dataset.skincluvTurnstile = 'true'
+      document.head.appendChild(script)
+    }
+  })
+
+  return scriptPromise
+}
+
+export const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidgetProps>(
+  function TurnstileWidget({ action, onTokenChange, onWidgetError }, ref) {
+    const enabled = isTurnstileEnabled()
+    const siteKey = getTurnstileSiteKey()
+    const containerRef = useRef<HTMLDivElement>(null)
+    const widgetIdRef = useRef<string | null>(null)
+    const callbacksRef = useRef({ onTokenChange, onWidgetError })
+    useEffect(() => {
+      callbacksRef.current = { onTokenChange, onWidgetError }
+    })
+
+    const [loadError, setLoadError] = useState<string | null>(null)
+    const [retryKey, setRetryKey] = useState(0)
+
+    useImperativeHandle(ref, () => ({
+      reset: () => {
+        callbacksRef.current.onTokenChange(null)
+        const api = (window as TurnstileWindow).turnstile
+        if (api && widgetIdRef.current) {
+          try {
+            api.reset(widgetIdRef.current)
+          } catch {
+            // Abaikan error reset jika widget belum terpasang penuh
+          }
+        }
+      },
+    }))
+
+    useEffect(() => {
+      if (!enabled || !siteKey) return
+      let cancelled = false
+      let mountedWidgetId: string | null = null
+
+      setLoadError(null)
+      callbacksRef.current.onTokenChange(null)
+
+      loadTurnstileScript()
+        .then((api) => {
+          if (cancelled || !containerRef.current) return
+          const safeAction = isValidTurnstileAction(action) ? action : undefined
+          mountedWidgetId = api.render(containerRef.current, {
+            sitekey: siteKey,
+            action: safeAction,
+            theme: 'light',
+            language: 'id',
+            callback: (token) => {
+              if (cancelled) return
+              setLoadError(null)
+              callbacksRef.current.onTokenChange(token)
+            },
+            'expired-callback': () => {
+              if (cancelled) return
+              callbacksRef.current.onTokenChange(null)
+              setLoadError('Verifikasi kedaluwarsa. Selesaikan ulang verifikasi di atas.')
+            },
+            'timeout-callback': () => {
+              if (cancelled) return
+              callbacksRef.current.onTokenChange(null)
+              setLoadError('Waktu verifikasi habis. Silakan muat ulang verifikasi.')
+            },
+            'error-callback': () => {
+              if (cancelled) return
+              callbacksRef.current.onTokenChange(null)
+              const msg = 'Gagal memverifikasi keamanan perangkat. Coba muat ulang verifikasi.'
+              setLoadError(msg)
+              callbacksRef.current.onWidgetError?.(msg)
+            },
+          })
+          widgetIdRef.current = mountedWidgetId
+        })
+        .catch((err: unknown) => {
+          if (cancelled) return
+          callbacksRef.current.onTokenChange(null)
+          const msg =
+            err instanceof Error
+              ? err.message
+              : 'Verifikasi keamanan gagal dimuat. Periksa koneksi atau pemblokir skrip.'
+          setLoadError(msg)
+          callbacksRef.current.onWidgetError?.(msg)
+        })
+
+      return () => {
+        cancelled = true
+        const api = (window as TurnstileWindow).turnstile
+        if (api && mountedWidgetId) {
+          try {
+            api.remove(mountedWidgetId)
+          } catch {
+            // Widget sudah terlepas
+          }
+        }
+        widgetIdRef.current = null
+      }
+    }, [enabled, siteKey, action, retryKey])
+
+    if (!enabled) return null
+
+    return (
+      <div className="cluv-turnstile-wrap">
+        <div ref={containerRef} className="cluv-turnstile-slot" />
+        {loadError && (
+          <p className="cluv-turnstile-status is-error" role="status">
+            <span>{loadError}</span>
+            <button
+              type="button"
+              className="cluv-turnstile-retry"
+              onClick={() => setRetryKey((prev) => prev + 1)}
+            >
+              Muat Ulang Verifikasi
+            </button>
+          </p>
+        )}
+      </div>
+    )
+  }
+)

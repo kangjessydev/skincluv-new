@@ -1,10 +1,19 @@
 // src/pages/auth/RegisterPage.tsx
 // Halaman Pendaftaran Akun Skincluv (100% Cluv Micro-Framework)
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Mail, Lock, User, Eye, EyeOff, Loader2, AlertCircle, CheckCircle2, ShieldCheck } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { TurnstileWidget, type TurnstileWidgetHandle } from '@/components/auth/TurnstileWidget'
+import {
+  buildAuthCaptchaOption,
+  CAPTCHA_FAILED_MSG,
+  CAPTCHA_REQUIRED_MSG,
+  isCaptchaAuthError,
+  isTurnstileEnabled,
+  TURNSTILE_ACTIONS,
+} from '@/utils/turnstile'
 
 export default function RegisterPage() {
   const [fullName, setFullName] = useState('')
@@ -15,6 +24,9 @@ export default function RegisterPage() {
   const [googleLoading, setGoogleLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [registered, setRegistered] = useState(false)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const turnstileRef = useRef<TurnstileWidgetHandle>(null)
+  const turnstileEnabled = isTurnstileEnabled()
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -22,6 +34,10 @@ export default function RegisterPage() {
 
     if (password.length < 8) {
       setError('Password minimal 8 karakter.')
+      return
+    }
+    if (turnstileEnabled && !captchaToken) {
+      setError(CAPTCHA_REQUIRED_MSG)
       return
     }
 
@@ -34,6 +50,7 @@ export default function RegisterPage() {
         options: {
           data: { full_name: fullName },
           emailRedirectTo: `${window.location.origin}/auth/callback?type=signup`,
+          ...buildAuthCaptchaOption(captchaToken),
         },
       })
 
@@ -46,6 +63,8 @@ export default function RegisterPage() {
         ) {
           // Anti-user-enumeration: perlakukan email duplikat seperti respons generik
           setRegistered(true)
+        } else if (isCaptchaAuthError(error.message)) {
+          setError(CAPTCHA_FAILED_MSG)
         } else if (lowerMsg.includes('rate limit') || lowerMsg.includes('too many')) {
           setError('Terlalu banyak percobaan pendaftaran. Silakan tunggu beberapa menit lalu coba lagi.')
         } else {
@@ -57,6 +76,10 @@ export default function RegisterPage() {
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Gagal mendaftar akun.')
     } finally {
+      if (turnstileEnabled) {
+        turnstileRef.current?.reset()
+        setCaptchaToken(null)
+      }
       setIsLoading(false)
     }
   }
@@ -221,9 +244,16 @@ export default function RegisterPage() {
           </div>
         </div>
 
+        <TurnstileWidget
+          ref={turnstileRef}
+          action={TURNSTILE_ACTIONS.SIGNUP}
+          onTokenChange={setCaptchaToken}
+          onWidgetError={setError}
+        />
+
         <button
           type="submit"
-          disabled={isLoading || googleLoading}
+          disabled={isLoading || googleLoading || (turnstileEnabled && !captchaToken)}
           className="cluv-btn is-primary is-block is-md cluv-mt-2"
         >
           {isLoading ? <Loader2 size={16} className="cluv-animate-spin" /> : 'Buat Akun Baru'}

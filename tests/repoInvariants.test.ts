@@ -151,4 +151,19 @@ describe('Repository Static Invariants & Regression Guards', () => {
     expect(mig100).toContain("'gemini-3.1-flash-lite'")
     expect(mig100).toContain("'gemini-3.5-flash-lite'")
   })
+
+  it('mengizinkan domain Cloudflare Turnstile di CSP script-src, frame-src, dan connect-src sambil menjaga frame-ancestors none', () => {
+    for (const file of ['vercel.json', 'public/_headers']) {
+      const content = readRepoFile(file)
+      const scriptSrc = content.match(/script-src[^;]*/)?.[0] ?? ''
+      const connectSrc = content.match(/connect-src[^;]*/)?.[0] ?? ''
+      const frameSrc = content.match(/frame-src[^;]*/)?.[0] ?? ''
+      const frameAncestors = content.match(/frame-ancestors[^;]*/)?.[0] ?? ''
+
+      expect(scriptSrc).toContain('https://challenges.cloudflare.com')
+      expect(connectSrc).toContain('https://challenges.cloudflare.com')
+      expect(frameSrc).toContain('https://challenges.cloudflare.com')
+      expect(frameAncestors).toContain("'none'")
+    }
+  })
 })

@@ -1,12 +1,21 @@
 // src/pages/auth/LoginPage.tsx
 // Halaman Masuk Akun Skincluv (100% Cluv Micro-Framework)
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { Loader2, AlertCircle, Mail, Lock, Eye, EyeOff, ShieldCheck } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/store/authStore'
 import { getDefaultAuthenticatedPath, isAdminOnlySurface } from '@/utils/appSurface'
+import { TurnstileWidget, type TurnstileWidgetHandle } from '@/components/auth/TurnstileWidget'
+import {
+  buildAuthCaptchaOption,
+  CAPTCHA_FAILED_MSG,
+  CAPTCHA_REQUIRED_MSG,
+  isCaptchaAuthError,
+  isTurnstileEnabled,
+  TURNSTILE_ACTIONS,
+} from '@/utils/turnstile'
 
 export default function LoginPage() {
   const navigate = useNavigate()
@@ -28,6 +37,9 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const turnstileRef = useRef<TurnstileWidgetHandle>(null)
+  const turnstileEnabled = isTurnstileEnabled()
 
   const handleGoogleLogin = async () => {
     setGoogleLoading(true)
@@ -68,25 +80,41 @@ export default function LoginPage() {
       setError('Harap isi email dan password terlebih dahulu.')
       return
     }
+    if (turnstileEnabled && !captchaToken) {
+      setError(CAPTCHA_REQUIRED_MSG)
+      return
+    }
 
     setError(null)
     setIsLoading(true)
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+        ...(captchaToken ? { options: buildAuthCaptchaOption(captchaToken) } : {}),
+      })
 
       if (error) {
-        setError(
-          error.message === 'Invalid login credentials'
-            ? 'Email atau password salah. Coba lagi.'
-            : error.message
-        )
+        if (isCaptchaAuthError(error.message)) {
+          setError(CAPTCHA_FAILED_MSG)
+        } else {
+          setError(
+            error.message === 'Invalid login credentials'
+              ? 'Email atau password salah. Coba lagi.'
+              : error.message
+          )
+        }
       } else {
         navigate(from === '/' ? '/dashboard' : from, { replace: true })
       }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Gagal masuk ke akun.')
     } finally {
+      if (turnstileEnabled) {
+        turnstileRef.current?.reset()
+        setCaptchaToken(null)
+      }
       setIsLoading(false)
     }
   }
@@ -199,9 +227,16 @@ export default function LoginPage() {
           </div>
         </div>
 
+        <TurnstileWidget
+          ref={turnstileRef}
+          action={TURNSTILE_ACTIONS.LOGIN}
+          onTokenChange={setCaptchaToken}
+          onWidgetError={setError}
+        />
+
         <button
           type="submit"
-          disabled={isLoading || googleLoading}
+          disabled={isLoading || googleLoading || (turnstileEnabled && !captchaToken)}
           className="cluv-btn is-primary is-block is-md cluv-mt-2"
         >
           {isLoading ? <Loader2 size={16} className="cluv-animate-spin" /> : 'Masuk Ke Akun'}

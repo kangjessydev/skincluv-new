@@ -1,0 +1,47 @@
+/* src/styles/cluv/components/turnstile.css
+ * Cloudflare Turnstile anti-bot widget container (100% Cluv design tokens, zero hex literals).
+ */
+
+.cluv-turnstile-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.cluv-turnstile-slot {
+  min-height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.cluv-turnstile-status {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--cluv-neutral-500);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cluv-turnstile-status.is-error {
+  color: var(--cluv-rose);
+}
+
+.cluv-turnstile-retry {
+  border: 1px solid var(--cluv-teal-line);
+  background: var(--cluv-teal-soft);
+  color: var(--cluv-teal-dark);
+  border-radius: var(--cluv-radius-sm);
+  padding: 3px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.cluv-turnstile-retry:hover {
+  background: var(--cluv-teal-line);
+}

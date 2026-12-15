@@ -2,10 +2,19 @@
 // Halaman Permintaan Reset Password Resmi Supabase Auth (100% Cluv Micro-Framework)
 // Kepatuhan: Invarian 21 & Anti-Enumeration Security Checklist
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { Mail, ArrowLeft, Loader2, CheckCircle2, AlertCircle, ShieldCheck } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { TurnstileWidget, type TurnstileWidgetHandle } from '@/components/auth/TurnstileWidget'
+import {
+  buildAuthCaptchaOption,
+  CAPTCHA_FAILED_MSG,
+  CAPTCHA_REQUIRED_MSG,
+  isCaptchaAuthError,
+  isTurnstileEnabled,
+  TURNSTILE_ACTIONS,
+} from '@/utils/turnstile'
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
@@ -13,6 +22,9 @@ export default function ForgotPasswordPage() {
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [cooldown, setCooldown] = useState(0)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const turnstileRef = useRef<TurnstileWidgetHandle>(null)
+  const turnstileEnabled = isTurnstileEnabled()
 
   useEffect(() => {
     if (cooldown <= 0) return
@@ -28,6 +40,10 @@ export default function ForgotPasswordPage() {
       setError('Harap masukkan alamat email Anda.')
       return
     }
+    if (turnstileEnabled && !captchaToken) {
+      setError(CAPTCHA_REQUIRED_MSG)
+      return
+    }
 
     setIsLoading(true)
     setError(null)
@@ -38,7 +54,13 @@ export default function ForgotPasswordPage() {
 
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
         redirectTo: redirectUrl,
+        ...buildAuthCaptchaOption(captchaToken),
       })
+
+      if (resetError && isCaptchaAuthError(resetError.message)) {
+        setError(CAPTCHA_FAILED_MSG)
+        return
+      }
 
       if (resetError) {
         // Jangan membocorkan status pendaftaran email ke penyerang (Anti-Enumeration)
@@ -51,6 +73,10 @@ export default function ForgotPasswordPage() {
     } catch {
       setError('Terjadi kendala saat mengirim instruksi. Periksa koneksi Anda.')
     } finally {
+      if (turnstileEnabled) {
+        turnstileRef.current?.reset()
+        setCaptchaToken(null)
+      }
       setIsLoading(false)
     }
   }
@@ -109,7 +135,14 @@ export default function ForgotPasswordPage() {
             <button
               type="button"
               className="cluv-btn is-outline is-sm"
-              onClick={handleResetRequest}
+              onClick={
+                turnstileEnabled
+                  ? () => {
+                      setError(null)
+                      setSubmitted(false)
+                    }
+                  : handleResetRequest
+              }
               disabled={isLoading}
             >
               Kirim Ulang Tautan
@@ -137,9 +170,16 @@ export default function ForgotPasswordPage() {
             </div>
           </div>
 
+          <TurnstileWidget
+            ref={turnstileRef}
+            action={TURNSTILE_ACTIONS.FORGOT_PASSWORD}
+            onTokenChange={setCaptchaToken}
+            onWidgetError={setError}
+          />
+
           <button
             type="submit"
-            disabled={isLoading}
+            disabled={isLoading || (turnstileEnabled && !captchaToken)}
             className="cluv-btn is-primary is-block is-md cluv-mt-2"
           >
             {isLoading ? <Loader2 size={16} className="cluv-animate-spin" /> : 'Kirim Tautan Pemulihan'}
