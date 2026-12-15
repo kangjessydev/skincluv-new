@@ -43,28 +43,29 @@ export function LandingHeroSection({ isLoggedIn }: LandingHeroSectionProps) {
           <div>
             <div className="cluv-badge is-teal cluv-animate-fade">
               <Sparkles size={14} />
-              <span>Teman Tenang Meja Riasmu</span>
+              <span>Teman Rapat Meja Riasmu</span>
             </div>
 
             <h1 className="cluv-title-hero cluv-animate-fade">
-              Rawat Kulitmu Pelan-pelan, Tanpa Rasa Cemas.
+              Pahami Kebutuhan Kulitmu Sebelum Salah Pilih Skincare.
             </h1>
 
             <p className="cluv-lead cluv-animate-fade cluv-stagger-1 cluv-mt-4 landing-hero-lead">
-              Cukup satu foto santai di depan cermin. Skinsistant membantumu membaca kebutuhan kulit harian
-              dan mencocokkan skincare yang tepat — tanpa vonis angka, tanpa bikin overthinking.
+              Satu foto wajah santai atau foto label komposisi produk sudah cukup. AI Skin Assessment dan
+              Skinsistant AI membantumu membaca kondisi 3 zona wajah, mengecek kecocokan bahan, serta
+              memantau tren 28 hari tanpa menebak-nebak.
             </p>
 
             <div className="cluv-btn-group is-stack-mobile cluv-mt-6">
               {isLoggedIn ? (
                 <Link to="/dashboard" className="cluv-btn is-primary is-lg">
                   <LayoutDashboard size={16} />
-                  <span>Buka Dashboard</span>
+                  <span>Buka Dashboard Saya</span>
                 </Link>
               ) : (
                 <Link to="/register" className="cluv-btn is-primary is-lg">
                   <Heart size={16} />
-                  <span>Yuk, Mulai Cerita Kulitmu</span>
+                  <span>Mulai Skin Assessment Gratis</span>
                 </Link>
               )}
               <Link to="/download" className="cluv-btn is-secondary is-lg">
@@ -76,17 +77,17 @@ export function LandingHeroSection({ isLoggedIn }: LandingHeroSectionProps) {
             <div className="cluv-trust-strip is-left cluv-mt-4">
               <span className="cluv-trust-item">
                 <Heart size={14} className="cluv-trust-icon cluv-text-rose" />
-                <span>Tanpa Vonis Menghakimi</span>
+                <span>Panduan Skor Jelas</span>
               </span>
               <span className="cluv-trust-dot">•</span>
               <span className="cluv-trust-item">
                 <Gift size={14} className="cluv-trust-icon cluv-text-teal" />
-                <span>Gratis AI Credits Pertama</span>
+                <span>Gratis AI Credits Awal</span>
               </span>
               <span className="cluv-trust-dot">•</span>
               <span className="cluv-trust-item">
                 <ShieldCheck size={14} className="cluv-trust-icon cluv-text-teal" />
-                <span>Privasi Dilindungi UU PDP</span>
+                <span>Kendali Privasi UU PDP</span>
               </span>
             </div>
           </div>
@@ -95,11 +96,11 @@ export function LandingHeroSection({ isLoggedIn }: LandingHeroSectionProps) {
             <div className="sweet-hero-photo-wrap">
               <div className="sweet-floating-sticker top-left cluv-animate-float">
                 <Cloud size={14} className="cluv-text-teal" />
-                <span>Santai Dulu</span>
+                <span>Foto Natural</span>
               </div>
               <div className="sweet-floating-sticker top-right cluv-animate-pulse">
                 <Sparkles size={14} className="cluv-text-gold" />
-                <span>Glowing Alami</span>
+                <span>Cek Komposisi</span>
               </div>
 
               <img
@@ -115,12 +116,12 @@ export function LandingHeroSection({ isLoggedIn }: LandingHeroSectionProps) {
                 <div className="cluv-flex-row cluv-gap-2 cluv-mb-1">
                   <Heart size={14} className="cluv-text-rose" />
                   <span className="cluv-font-bold cluv-text-muted landing-bubble-meta">
-                    Skinsistant • Menemanimu
+                    Skinsistant AI • Contoh Catatan
                   </span>
                 </div>
                 <p className="cluv-font-semibold cluv-m-0 cluv-line-relaxed landing-bubble-text">
-                  &ldquo;Tarik napas dulu ya. Kemerahan ini wajar karena semalam tidurmu kurang lelap.
-                  Hari ini kita rawat pelan-pelan tanpa panik.&rdquo;
+                  &ldquo;Skor area pipi hari ini stabil. Karena selisihnya baru 2 poin dari 5 hari lalu,
+                  lanjutkan dulu pelembap lembut dan sunscreen tanpa menambah eksfoliator baru ya.&rdquo;
                 </p>
               </div>
             </div>

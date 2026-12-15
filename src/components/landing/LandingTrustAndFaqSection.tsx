@@ -1,5 +1,5 @@
 // src/components/landing/LandingTrustAndFaqSection.tsx
-// Seksi 6-9 Landing Page (Testimonials, Trust Bento, FAQ Accordion aksesibel, CTA akhir).
+// Seksi 6-9 Landing Page (Scenario Cards, Trust Bento, FAQ Accordion aksesibel, CTA akhir).
 
 import { Link } from 'react-router-dom'
 import {
@@ -13,7 +13,7 @@ import {
   Smartphone,
   Trash2,
 } from 'lucide-react'
-import { LANDING_FAQS, TESTIMONIALS } from './landingData'
+import { LANDING_FAQS, SCENARIO_CARDS } from './landingData'
 
 interface LandingTrustAndFaqSectionProps {
   isLoggedIn: boolean
@@ -28,29 +28,29 @@ export function LandingTrustAndFaqSection({
 }: LandingTrustAndFaqSectionProps) {
   return (
     <>
-      {/* 6. SUARA HATI TEMAN MEJA RIAS */}
+      {/* 6. SKENARIO PENGGUNAAN NYATA (PENGGANTI TESTIMONI FIKTIF) */}
       <section className="landing-section">
         <div className="landing-container">
           <div className="cluv-section-header cluv-reveal">
             <div className="cluv-badge is-rose cluv-mb-3">
               <Heart size={14} />
-              <span>Suara Hati Sahabat</span>
+              <span>Cocok untuk Berbagai Situasi</span>
             </div>
-            <h2 className="cluv-title-section">Kisah Teman-teman yang Berhenti Overthinking</h2>
+            <h2 className="cluv-title-section">Dirancang untuk 3 Momen Paling Sering Terjadi</h2>
             <p className="cluv-subtitle cluv-mt-3">
-              Cerita nyata dari mereka yang kini merawat diri dengan lebih tenang, percaya diri, dan hemat di
-              kantong.
+              Ilustrasi bagaimana Skincluv membantu keputusan perawatan kulit harian Anda secara lebih tenang
+              dan terencana.
             </p>
           </div>
 
           <div className="sweet-testimonial-grid cluv-reveal-group">
-            {TESTIMONIALS.map((item) => (
-              <div key={item.name} className="sweet-testimonial-card cluv-hover-lift">
+            {SCENARIO_CARDS.map((item) => (
+              <div key={item.title} className="sweet-testimonial-card cluv-hover-lift">
                 <p className="sweet-testimonial-quote">{item.quote}</p>
                 <div className="sweet-testimonial-author">
                   <div className="sweet-author-avatar">{item.initial}</div>
                   <div className="sweet-author-info">
-                    <h4>{item.name}</h4>
+                    <h4>{item.title}</h4>
                     <p>{item.role}</p>
                   </div>
                 </div>
@@ -60,17 +60,18 @@ export function LandingTrustAndFaqSection({
         </div>
       </section>
 
-      {/* 7. RUANG AMAN & JANJI ETIKA */}
+      {/* 7. RUANG AMAN & BATAS EDUKASI */}
       <section className="landing-section alt-surface">
         <div className="landing-container">
           <div className="cluv-section-header cluv-reveal">
             <div className="cluv-badge is-teal cluv-mb-3">
               <ShieldCheck size={14} />
-              <span>Ruang Aman &amp; Terpercaya</span>
+              <span>Privasi &amp; Batas Layanan</span>
             </div>
-            <h2 className="cluv-title-section">Ruang Amanmu, Sepenuhnya Milikmu</h2>
+            <h2 className="cluv-title-section">Prinsip Keamanan &amp; Keterbukaan Skincluv</h2>
             <p className="cluv-subtitle cluv-mt-3">
-              Kami menjaga privasimu dengan standar hukum tertinggi, bukan sekadar janji manis.
+              Setiap foto wajah dan riwayat komposisi Anda dikelola dengan kontrol privasi eksplisit serta
+              batasan layanan yang jujur.
             </p>
           </div>
 
@@ -81,8 +82,8 @@ export function LandingTrustAndFaqSection({
               </div>
               <h3 className="cluv-title-card">Privasi Dilindungi UU PDP</h3>
               <p className="cluv-body">
-                Foto wajahmu dienkripsi dan diproses sesuai standar UU PDP No. 27/2022. Kami tidak pernah
-                menjual atau membagikan datamu ke pihak pengiklan.
+                Foto wajah dan catatan kulit Anda diproses sesuai prinsip UU PDP No. 27/2022. Anda dapat
+                mengatur izin penggunaan konteks untuk AI langsung di Pusat Privasi.
               </p>
             </div>
 
@@ -92,8 +93,8 @@ export function LandingTrustAndFaqSection({
               </div>
               <h3 className="cluv-title-card">Hak Dihapus Sekali Klik</h3>
               <p className="cluv-body">
-                Kamu memiliki kendali mutlak (<em>Right to be Forgotten</em>). Seluruh rekam jejak foto dan
-                riwayat percakapan bisa kamu musnahkan permanen kapan saja.
+                Anda memegang kendali atas jejak akun (<em>Right to be Forgotten</em>). Foto wajah, riwayat
+                scan, dan memori chat dapat dihapus permanen kapan saja.
               </p>
             </div>
 
@@ -101,27 +102,27 @@ export function LandingTrustAndFaqSection({
               <div className="trust-bento-icon">
                 <Heart size={22} />
               </div>
-              <h3 className="cluv-title-card">Batas Kasih &amp; Etika Medis</h3>
+              <h3 className="cluv-title-card">Pendamping Edukasi, Bukan Dokter</h3>
               <p className="cluv-body">
-                Skincluv adalah pendamping mandiri untuk edukasi kosmetik, bukan pengganti diagnosis medis
-                klinik dokter spesialis dermatologi (Sp.DVE/Sp.KK).
+                Skincluv menyajikan pemetaan visual kosmetik dan edukasi bahan aktif. Layanan ini bukan alat
+                kesehatan dan bukan pengganti konsultasi dokter spesialis kulit (Sp.DVE/Sp.KK).
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 8. TANYA JAWAB YANG MENENANGKAN */}
+      {/* 8. TANYA JAWAB UMUM */}
       <section className="landing-section">
         <div className="landing-container">
           <div className="cluv-section-header cluv-reveal">
             <div className="cluv-badge is-teal cluv-mb-3">
               <HelpCircle size={14} />
-              <span>Tanya Jawab Santai</span>
+              <span>Pertanyaan Umum</span>
             </div>
-            <h2 className="cluv-title-section">Punya Pertanyaan Sebelum Mulai?</h2>
+            <h2 className="cluv-title-section">Hal yang Sering Ditanyakan Sebelum Mencoba</h2>
             <p className="cluv-subtitle cluv-mt-3">
-              Semua hal penting yang sering ditanyakan sahabat meja rias kami.
+              Jawaban singkat dan apa adanya tentang privasi, cara pakai, dan batasan layanan kami.
             </p>
           </div>
 
@@ -180,14 +181,14 @@ export function LandingTrustAndFaqSection({
           <div className="final-cta-container cluv-reveal is-zoom">
             <div className="cluv-badge is-rose cluv-mx-auto cluv-mb-3">
               <Heart size={14} />
-              <span>Akhir dari Rasa Cemas Sendirian</span>
+              <span>Siap Merawat Lebih Terarah</span>
             </div>
             <h2 className="cluv-title-section">
-              Mulai Hari Ini, Biar Skincluv yang Menemani Perjalanan Meja Riasmu
+              Kenali Kondisi Kulitmu Hari Ini, Pantau Pelan-pelan Selama 28 Hari
             </h2>
             <p className="cluv-subtitle cluv-mt-3 cluv-mb-6 cluv-mx-auto cluv-max-w-sm">
-              Kulit butuh waktu alami 28 hari untuk bernapas dan beregenerasi. Tarik napas lega, rawat
-              dirimu dengan penuh kelembutan mulai hari ini.
+              Siklus regenerasi alami kulit berlangsung sekitar 28 hari. Mulai langkah pertamamu dengan
+              pemetaan yang tenang dan daftar komposisi yang lebih jelas.
             </p>
             <div className="cluv-btn-group is-center is-stack-mobile">
               {isLoggedIn ? (
@@ -199,7 +200,7 @@ export function LandingTrustAndFaqSection({
               ) : (
                 <Link to="/register" className="cluv-btn is-primary is-lg landing-cta-btn">
                   <Heart size={16} />
-                  <span>Yuk, Mulai Cerita Kulitmu</span>
+                  <span>Mulai Skin Assessment Gratis</span>
                   <ArrowRight size={16} />
                 </Link>
               )}
@@ -222,7 +223,7 @@ export function LandingTrustAndFaqSection({
               <span className="cluv-trust-dot">•</span>
               <span className="cluv-trust-item">
                 <ShieldCheck size={14} className="cluv-trust-icon cluv-text-teal" />
-                <span>100% Aman Privasi</span>
+                <span>Kendali Privasi UU PDP</span>
               </span>
             </div>
           </div>

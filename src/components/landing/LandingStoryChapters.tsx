@@ -22,12 +22,12 @@ export function LandingStoryChapters() {
           <div className="cluv-section-header cluv-reveal">
             <div className="cluv-badge is-rose cluv-mb-3">
               <Clock size={14} />
-              <span>Cerita Sehari-hari</span>
+              <span>Masalah Sehari-hari</span>
             </div>
-            <h2 className="cluv-title-section">Pernah Ngerasain Momen-momen Sepi Ini?</h2>
+            <h2 className="cluv-title-section">Pernah Mengalami Kebingungan Ini Saat Merawat Kulit?</h2>
             <p className="cluv-subtitle cluv-mt-3">
-              Bukan salahmu kalau selama ini merawat kulit terasa melelahkan. Kadang kita cuma lelah
-              dibanjiri janji muluk dan istilah rumit.
+              Sering kali kulit bukan rewel tanpa sebab—kita hanya kekurangan konteks yang jujur sebelum
+              memakai atau membeli produk baru.
             </p>
           </div>
 
@@ -49,12 +49,12 @@ export function LandingStoryChapters() {
           <div className="cluv-section-header cluv-reveal">
             <div className="cluv-badge is-teal cluv-mb-3">
               <Sparkles size={14} />
-              <span>Tiga Sentuhan di Ponselmu</span>
+              <span>Tiga Fitur Utama Skincluv</span>
             </div>
-            <h2 className="cluv-title-section">Bukan Software Rumit, Cukup Tiga Hal Sederhana Ini</h2>
+            <h2 className="cluv-title-section">Tiga Langkah Praktis di Satu Aplikasi Ringan</h2>
             <p className="cluv-subtitle cluv-mt-3">
-              Langsung bisa kamu rasakan manfaatnya dalam hitungan detik. Tanpa istilah medis yang bikin
-              bingung dan tanpa menakut-nakuti.
+              Dirancang untuk dipakai harian sebelum merawat wajah atau sebelum checkout di toko, dengan
+              bahasa sederhana tanpa istilah teknis yang membingungkan.
             </p>
           </div>
 
@@ -63,21 +63,21 @@ export function LandingStoryChapters() {
               <div className="feature-mock-screen">
                 <div className="feature-mock-tag teal">
                   <Camera size={14} />
-                  <span>Cermin Alami 3 Detik</span>
+                  <span>Pemetaan 3 Zona Wajah</span>
                 </div>
                 <div className="feature-mock-tag mint">
                   <Smile size={14} />
-                  <span>Kulit Butuh Hidrasi Lembut</span>
+                  <span>Skor 78 • Hidrasi Perlu Dijaga</span>
                 </div>
               </div>
               <div className="cluv-badge is-gold cluv-mb-2 cluv-self-start">
                 <Sun size={12} />
-                <span>07:00 Pagi</span>
+                <span>Pagi / Rutin</span>
               </div>
-              <h3 className="cluv-title-card">Biar Gak Ragu Mau Pakai Apa Hari Ini</h3>
+              <h3 className="cluv-title-card">AI Skin Assessment</h3>
               <p className="cluv-body cluv-mt-2">
-                Cukup 1 foto santai di dekat jendela tanpa bedak. Langsung tahu kondisi kulitmu tanpa vonis
-                angka yang bikin insecure.
+                Unggah satu foto natural dekat cahaya alami. Sistem memvalidasi kelayakan foto (0 AI Credits
+                jika gagal) lalu memetakan Dahi, Pipi/T-Zone, dan Dagu secara terstruktur.
               </p>
             </div>
 
@@ -85,42 +85,42 @@ export function LandingStoryChapters() {
               <div className="feature-mock-screen">
                 <div className="feature-mock-tag mint">
                   <CheckCircle2 size={14} />
-                  <span>Niacinamide: Cocok &amp; Ramah</span>
+                  <span>Niacinamide: Sesuai Profil</span>
                 </div>
                 <div className="feature-mock-tag amber">
                   <ShoppingBag size={14} />
-                  <span>Ada Retinol: Jangan barengan serum!</span>
+                  <span>Retinol + AHA: Pisahkan Waktu Pakai</span>
                 </div>
               </div>
               <div className="cluv-badge is-teal cluv-mb-2 cluv-self-start">
                 <Scan size={12} />
-                <span>Di Toko / Kasir</span>
+                <span>Sebelum Beli</span>
               </div>
-              <h3 className="cluv-title-card">Cegah Salah Beli Sebelum Boncos</h3>
+              <h3 className="cluv-title-card">Analisis Komposisi</h3>
               <p className="cluv-body cluv-mt-2">
-                Tertarik racun skincare viral di medsos? Foto kardus belakangnya. Kami bacakan jujur
-                bahannya cocok atau malah bikin bruntusan.
+                Foto tabel komposisi (INCI) di kemasan atau tempel daftar bahannya. Lihat skor kesesuaian
+                formula, potensi komedogenik, serta peringatan bahan berisiko bagi profil kulitmu.
               </p>
             </div>
 
             <div className="feature-showcase-card cluv-hover-lift">
               <div className="feature-mock-screen is-chat">
-                <div className="feature-mock-chat-bubble user">Toner dulu apa serum dulu ya?</div>
+                <div className="feature-mock-chat-bubble user">Toner dulu atau serum dulu malam ini?</div>
                 <div className="feature-mock-chat-bubble assistant">
                   <span className="cluv-inline-flex cluv-items-center cluv-gap-1">
-                    Toner dulu ya manis, tepuk pelan baru lanjut serumnya!
+                    Pakai toner menghidrasi dulu ya, tunggu meresap sebentar baru lanjutkan serumnya.
                     <Flower2 size={14} className="cluv-text-rose cluv-flex-shrink-0" />
                   </span>
                 </div>
               </div>
               <div className="cluv-badge is-purple cluv-mb-2 cluv-self-start">
                 <Moon size={12} />
-                <span>21:30 Malam</span>
+                <span>Konsultasi AI</span>
               </div>
-              <h3 className="cluv-title-card">Gak Ada Pertanyaan yang Terlalu Sepele</h3>
+              <h3 className="cluv-title-card">Skinsistant AI</h3>
               <p className="cluv-body cluv-mt-2">
-                Bingung urutan layering atau kulit lagi perih kena AC kantor? Tanya kapan saja, dijawab ramah
-                kayak bestie sendiri tanpa rasa takut.
+                Tanyakan urutan pemakaian produk atau pertimbangan bahan aktif kapan saja. Konteks riwayat scan
+                hanya dibaca jika Anda mengaktifkan izin privasi.
               </p>
             </div>
           </div>
@@ -144,12 +144,12 @@ export function LandingStoryChapters() {
           <div className="cluv-section-header cluv-reveal">
             <div className="cluv-badge is-gold cluv-mb-3">
               <Sun size={14} />
-              <span>Babak 1 • 07:00 Pagi</span>
+              <span>Langkah 1 • Pemetaan Rutin</span>
             </div>
-            <h2 className="cluv-title-section">Alih-alih Panik Menumpuk Produk, Cukup 3 Langkah Tenang Ini</h2>
+            <h2 className="cluv-title-section">Mulai dari 3 Kebiasaan Pagi yang Terukur</h2>
             <p className="cluv-subtitle cluv-mt-3">
-              Gak ada istilah medis rumit atau grafik angka yang bikin overthinking. Hanya langkah sederhana
-              yang bikin kamu merasa didengar.
+              Alih-alih menumpuk banyak produk baru sekaligus, gunakan observasi berkala agar perubahan kulit
+              terbaca lebih jernih.
             </p>
           </div>
 
@@ -167,8 +167,9 @@ export function LandingStoryChapters() {
             <Sparkles size={18} className="cluv-alert-icon" />
             <div className="cluv-alert-content">
               <p className="cluv-body cluv-m-0 cluv-font-semibold cluv-text-center">
-                <strong>Janji Manis Skincluv:</strong> Kami tidak pernah memberi angka merah 40/100 pada
-                wajahmu. Karena kulit adalah organ hidup yang butuh dipahami, bukan kertas ujian yang dihakimi.
+                <strong>Komitmen Skincluv:</strong> Skor 0–100 dan grafik tren 28 hari kami hadir sebagai
+                panduan perawatan, bukan alat penentu benar-salah. Selisih di bawah 5 poin atau rentang kurang
+                dari 7 hari selalu kami tandai sebagai variasi cahaya dan sudut foto yang wajar.
               </p>
             </div>
           </div>
@@ -182,26 +183,27 @@ export function LandingStoryChapters() {
             <div className="sweet-deep-dive-text cluv-reveal is-left">
               <div className="cluv-badge is-teal cluv-mb-3">
                 <ShoppingBag size={14} />
-                <span>Babak 2 • 14:00 Siang</span>
+                <span>Langkah 2 • Sebelum Belanja</span>
               </div>
-              <h2 className="cluv-title-section">Berdiri Ragu di Depan Rak Toko Kosmetik</h2>
+              <h2 className="cluv-title-section">Ragu di Depan Rak Toko atau Keranjang Belanja?</h2>
               <p className="cluv-subtitle cluv-mt-3">
-                Lagi scroll keranjang olshop atau berdiri di lorong toko kecantikan? Rasanya pengen beli
-                semua botol yang lagi viral. Tapi dalam hati ragu:{' '}
-                <em>&ldquo;Bakal cocok gak ya di kulitku? Jangan-jangan malah bikin bruntusan lagi.&rdquo;</em>
+                Promo sedang ramai, botolnya menarik, dan semua orang membicarakannya. Sebelum menekan tombol
+                bayar, sempatkan cek:{' '}
+                <em>&ldquo;Cocokkah formulanya dengan profil kulitku sekarang?&rdquo;</em>
               </p>
               <p className="cluv-body cluv-mt-2">
-                Cukup foto kardus belakangnya. Skinsistant bakal bacain kandungannya secara jujur, kayak
-                sahabat yang berdiri di sampingmu sambil berbisik:
+                Gunakan Analisis Komposisi lewat foto kemasan atau salinan daftar INCI. Sistem memeriksa
+                kecocokan bahan, peringatan iritasi kulit sensitif, dan kombinasi bahan aktif:
               </p>
               <div className="story-dialogue-card cluv-mt-3">
                 <div className="dialogue-bubble friend">
                   <div className="dialogue-meta">
                     <Heart size={13} />
-                    <span>Skinsistant</span>
+                    <span>Skinsistant AI</span>
                   </div>
-                  &ldquo;Bahan pencerahnya bagus kok, tapi pelembapmu yang di meja rias udah punya kandungan
-                  Niacinamide tinggi. Kalau digabung rawan perih. Mending simpan dulu uangmu ya!&rdquo;
+                  &ldquo;Formula pelembap ini ringan untuk kulit berminyak. Namun karena serum malammu sudah
+                  memakai eksfoliator kuat, sebaiknya pisahkan jadwal pemakaian agar skin barrier tetap
+                  nyaman.&rdquo;
                 </div>
               </div>
             </div>
@@ -237,44 +239,44 @@ export function LandingStoryChapters() {
             <div className="sweet-deep-dive-text cluv-reveal is-left">
               <div className="cluv-badge is-purple cluv-mb-3">
                 <Moon size={14} />
-                <span>Babak 3 • 21:30 Malam</span>
+                <span>Langkah 3 • Ruang Konsultasi Pribadi</span>
               </div>
               <h2 className="cluv-title-section cluv-text-white">
-                Ruang Curhat Waktu Lampu Kamar Mulai Redup
+                Tanya Jawab Rutinitas Tanpa Bingung Sendiri
               </h2>
               <p className="cluv-subtitle cluv-mt-3 landing-night-sub">
-                Setelah seharian lelah beraktivitas dan cuci muka, kadang pikiran malam mulai datang:{' '}
-                <em>&ldquo;Kapan ya kulitku bisa tenang sepenuhnya?&rdquo;</em>
+                Sepulang beraktivitas, wajar muncul pertanyaan sederhana:{' '}
+                <em>&ldquo;Kenapa pipiku terasa kering setelah seharian di ruangan ber-AC, ya?&rdquo;</em>
               </p>
               <p className="cluv-body cluv-mt-2 landing-night-body">
-                Di sini, kamu punya ruang aman untuk cerita apa saja. Tanyakan urutan skincare malam, keluhkan
-                kulit yang seharian kering kena AC, tanpa takut dianggap berlebihan.
+                Skinsistant AI merangkum jawaban edukatif berdasarkan profil kulit Anda beserta aturan interaksi
+                bahan dari basis data Skincluv—bukan sekadar tebakan acak.
               </p>
               <div className="cluv-trust-strip is-left cluv-mt-5">
                 <span className="cluv-trust-item landing-night-sub">
                   <Lock size={14} className="cluv-trust-icon cluv-text-teal" />
-                  <span>Rahasia Diary 100% Aman</span>
+                  <span>Kendali Izin Memori (UU PDP)</span>
                 </span>
                 <span className="cluv-trust-dot landing-night-dot">•</span>
                 <span className="cluv-trust-item landing-night-sub">
                   <Trash2 size={14} className="cluv-trust-icon cluv-text-rose" />
-                  <span>Bisa Dihapus Kapan Saja</span>
+                  <span>Hapus Riwayat Kapan Saja</span>
                 </span>
               </div>
             </div>
 
             <div className="story-dialogue-card night-card cluv-reveal is-right">
               <div className="dialogue-bubble user">
-                &ldquo;Hari ini seharian kena AC kantor, pipiku rasanya ketarik dan kering banget...&rdquo;
+                &ldquo;Hari ini seharian di ruang ber-AC, pipiku terasa agak ketarik dan kering…&rdquo;
               </div>
               <div className="dialogue-bubble friend">
                 <div className="dialogue-meta">
                   <Heart size={13} />
-                  <span>Skinsistant</span>
+                  <span>Skinsistant AI</span>
                 </div>
-                &ldquo;Paham banget rasanya. Malam ini oleskan pelembapmu sedikit lebih tebal ya, kayak selimut
-                tidur buat kulit. Jangan lupa minum segelas air hangat sekarang, terus istirahat yang nyenyak.
-                Kamu udah hebat hari ini!&rdquo;
+                &ldquo;Jika kulit terasa kering setelah terpapar AC, malam ini cukup fokus ke pembersih lembut
+                tanpa bilas berulang, pelembap berfokus hidrasi, dan tunda dulu bahan aktif yang berisiko
+                membuat kulit kering. Besok pagi jangan lupa sunscreen ya.&rdquo;
               </div>
             </div>
           </div>

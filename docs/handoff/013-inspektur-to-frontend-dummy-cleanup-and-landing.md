@@ -3,7 +3,8 @@
 - **Dari:** role-inspektur
 - **Untuk:** role-frontend (koordinasi dengan role-copywriter bila diperlukan)
 - **Tanggal:** 2026-11-08
-- **Status:** in_progress (Bagian A Pembersihan Data Dummy App/Admin/Kontak selesai; Bagian B Teks Resmi Landing Page menunggu teks dari user)
+- **Status:** done (Bagian A Pembersihan Data Dummy App/Admin/Kontak selesai; Bagian B Pemasangan Copy Resmi Landing Page selesai via [`064-copywriter-to-frontend-landing-official-copy.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/handoff/064-copywriter-to-frontend-landing-official-copy.md))
+- **Diselesaikan di:** [`docs/reports/2026-12-15-copywriter-landing-page-official-copy.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/reports/2026-12-15-copywriter-landing-page-official-copy.md) & [`docs/handoff/064-copywriter-to-frontend-landing-official-copy.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/handoff/064-copywriter-to-frontend-landing-official-copy.md)
 - **Laporan Audit Terkait:** [2026-11-08-inspektur-audit-menyeluruh-kesiapan-produksi.md](file:///home/kangjessy/Documents/projects/skinscan/skincluv/docs/reports/2026-11-08-inspektur-audit-menyeluruh-kesiapan-produksi.md)
 
 ---

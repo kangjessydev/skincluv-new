@@ -124,4 +124,12 @@ describe('Repository Static Invariants & Regression Guards', () => {
     expect(mig099).toContain('public = false')
     expect(mig099).toContain('(storage.foldername(name))[1] = auth.uid()::text')
   })
+
+  it('menjaga Landing Page bebas testimoni fiktif, klaim kontradiktif, dan klaim mutlak/medis terlarang (Handoff 013/064)', () => {
+    const landingFiles = walkFiles('src/components/landing', ['.ts', '.tsx'])
+    const forbiddenPattern =
+      /Nadia Amanda|Tara Clarissa|Rania Putri|40\/100|50\/100|tanpa vonis|Cermin Alami 3 Detik|100% Aman|Etika Medis|check-in pagi dan malam/i
+    const offending = landingFiles.filter((relPath) => forbiddenPattern.test(readRepoFile(relPath)))
+    expect(offending).toEqual([])
+  })
 })

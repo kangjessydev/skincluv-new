@@ -1,5 +1,5 @@
 // src/components/landing/landingData.ts
-// Data konten naratif halaman depan Skincluv (Invarian 13/19/23).
+// Data konten naratif halaman depan Skincluv (Invarian 13/14/19/23).
 
 export interface LandingFaqItem {
   q: string
@@ -20,29 +20,29 @@ export interface MorningStepData {
   description: string
 }
 
-export interface TestimonialData {
+export interface ScenarioCardData {
   initial: string
-  name: string
+  title: string
   role: string
   quote: string
 }
 
 export const LANDING_FAQS: LandingFaqItem[] = [
   {
-    q: 'Apakah Skincluv beneran aman untuk privasi foto wajahku?',
-    a: 'Aman banget! Foto wajahmu diproses dengan standar privasi ketat (UU PDP No. 27/2022). Kami tidak pernah menjual atau membagikan fotomu ke pihak pengiklan mana pun. Kamu juga punya kendali penuh untuk menghapus seluruh riwayat fotomu kapan saja sekali klik.',
+    q: 'Apakah foto wajah saya aman dan bisa dihapus kapan saja?',
+    a: 'Ya. Pemrosesan data mengikuti aturan privasi UU PDP No. 27/2022 dan tidak dibagikan ke pengiklan. Di menu Pusat Privasi, Anda bisa mencabut izin memori AI atau menghapus seluruh foto wajah dan riwayat scan kapan saja.',
   },
   {
-    q: 'Gimana cara kerja Cek Kandungan Skincare (Ingredient Check)?',
-    a: 'Gampang banget, tinggal foto label komposisi (INCI) di belakang kemasan atau kardus skincare-mu. AI Skincluv bakal membaca dan memberi tahu apakah bahannya cocok untuk jenis kulitmu, ada potensi memicu komedo, atau ada bahan aktif yang rawan tabrakan dengan produkmu yang di rumah.',
+    q: 'Bagaimana cara kerja Analisis Komposisi (Ingredient Scan)?',
+    a: 'Anda cukup mengunggah foto label komposisi (Ingredients/INCI) pada kemasan atau menempel teks daftar bahannya. Skincluv memetakan setiap bahan berdasarkan kecocokan profil kulit, potensi komedogenik, serta interaksi antar-bahan aktif.',
   },
   {
-    q: 'Bisa dipakai gratis tanpa langganan kartu kredit?',
-    a: 'Tentu saja! Pas daftar pertama kali kamu langsung dapat AI Credits gratis. Setiap hari kamu juga bisa mengumpulkan AI Credits tambahan dengan menyelesaikan misi harian santai seperti check-in pagi dan malam.',
+    q: 'Apakah Skincluv bisa dipakai gratis tanpa kartu kredit?',
+    a: 'Bisa. Saat mendaftar pertama kali, akun Anda langsung menerima AI Credits awal untuk mencoba layanan. Anda juga dapat mengumpulkan AI Credits tambahan lewat Glow Missions seperti check-in harian WIB atau melengkapi profil kulit—tanpa perlu kartu kredit.',
   },
   {
-    q: 'Apakah Skincluv sama dengan resep dokter spesialis dermatologi?',
-    a: 'Skincluv adalah asisten pintar untuk edukasi dan observasi perawatan kulit mandiri, bukan pengganti diagnosis medis klinik dokter spesialis (Sp.DVE/Sp.KK). Tujuannya membantumu mengenali kondisi kulit harian dan memilih skincare yang tepat tanpa salah beli.',
+    q: 'Apakah hasil AI Skin Assessment sama dengan pemeriksaan dokter kulit?',
+    a: 'Tidak. AI Skin Assessment adalah pemetaan kondisi visual kulit untuk edukasi dan perawatan mandiri, bukan pengganti konsultasi maupun pemeriksaan langsung oleh dokter spesialis kulit (Sp.DVE/Sp.KK). Jika muncul keluhan kulit yang parah atau berkepanjangan, segera konsultasikan ke dokter.',
   },
 ]
 
@@ -51,69 +51,69 @@ export const PROBLEM_CARDS: ProblemCardData[] = [
     tintClass: 'tint-peach',
     iconName: 'bag',
     iconToneClass: 'cluv-text-rose',
-    quote: '“Udah checkout racun FYP, kok malah perih?”',
+    quote: '“Sudah beli produk viral, hasilnya malah perih?”',
     description:
-      'Beli produk mahal yang lagi viral di TikTok karena katanya bikin glowing instan. Baru 3 hari pakai, kulit malah ngambek, bruntusan, dan uang tabungan terkuras sia-sia.',
+      'Terbujuk ulasan media sosial, lalu baru dipakai tiga hari kulit terasa ketarik dan muncul bruntusan baru. Produk menumpuk di meja, anggaran belanja habis.',
   },
   {
     tintClass: 'tint-mint',
     iconName: 'layers',
     iconToneClass: 'cluv-text-teal',
-    quote: '“Meja rias penuh, tapi bingung mana yang cocok digabung...”',
+    quote: '“Botol skincare lengkap, tapi takut bahannya tabrakan...”',
     description:
-      'Serum, toner, dan pelembap berjejer rapi. Tapi tiap pagi bingung: bahan aktif ini boleh digabung gak ya? Takut kandungannya tabrakan dan bikin iritasi parah.',
+      'Serum, toner, dan pelembap sudah siap. Namun setiap pagi tetap ragu: apakah retinol ini aman dipakai bergantian dengan produk eksfoliasimu yang lama?',
   },
   {
     tintClass: 'tint-pink',
     iconName: 'heart',
     iconToneClass: 'cluv-text-rose',
-    quote: '“Capek dikasih skor merah jelek sama aplikasi scanner...”',
+    quote: '“Bingung membaca angka skor wajah tanpa penjelasan yang jelas?”',
     description:
-      'Bosan dengan aplikasi yang memberi vonis nilai 50/100 seolah wajahmu kertas ujian. Kulitmu adalah organ hidup yang butuh dirawat dengan sabar, bukan dihukum.',
+      'Melihat skor berubah beberapa poin tiap minggu sering bikin panik. Padahal fluktuasi kecil bisa sekadar efek cahaya atau sudut kamera, bukan tanda rutinitasmu gagal.',
   },
 ]
 
 export const MORNING_STEPS: MorningStepData[] = [
   {
     num: '1',
-    title: 'Jepret Santai di Dekat Jendela',
+    title: 'Ambil Foto di Cahaya Alami',
     description:
-      'Tanpa perlu dandan atau ditutupi bedak. Cukup satu foto apa adanya di pencahayaan alami kamarmu.',
+      'Gunakan pencahayaan jendela yang merata tanpa riasan tebal agar pemetaan tekstur dan kelembapan tetap konsisten.',
   },
   {
     num: '2',
-    title: 'Dengar Cerita Kulitmu Hari Ini',
+    title: 'Baca Catatan per Zona',
     description:
-      'Bukan vonis menakutkan, melainkan rangkuman lembut: bagian mana yang lagi haus hidrasi dan bagian mana yang lagi butuh istirahat.',
+      'Tinjau bagian mana yang sudah cukup terjaga dan area mana yang masih membutuhkan hidrasi atau penyesuaian rutinitas.',
   },
   {
     num: '3',
-    title: 'Pakai yang Memang Dibutuhkan',
+    title: 'Fokus pada Kebutuhan Inti',
     description:
-      'Cukup pelembap lembut dan sunscreen. Gak perlu coba-coba produk eksfoliasi keras waktu skin barrier-mu lagi memberi sinyal lelah.',
+      'Prioritaskan pembersih lembut, pelembap pendukung skin barrier, dan sunscreen sebelum menambah bahan aktif baru.',
   },
 ]
 
-export const TESTIMONIALS: TestimonialData[] = [
+export const SCENARIO_CARDS: ScenarioCardData[] = [
   {
-    initial: 'N',
-    name: 'Nadia Amanda',
-    role: '24 tahun • Mahasiswi',
+    initial: '1',
+    title: 'Sebelum Checkout Skincare Viral',
+    role: 'Skenario Pembeli Cermat',
     quote:
-      '“Dompet dan muka beneran terselamatkan! Dulu gampang banget kalap checkout karena racun TikTok, ujungnya bruntusan parah. Sekarang tiap mau beli di toko atau olshop, aku selalu scan kardus belakangnya dulu. Kulit tenang, uang jajan aman.”',
+      '“Daripada ikut tren tanpa cek daftar INCI, Anda bisa memotret komposisi produk dulu untuk melihat potensi komedogenik dan kecocokannya dengan sensitivitas kulit Anda.”',
   },
   {
-    initial: 'T',
-    name: 'Tara Clarissa',
-    role: '27 tahun • Product Designer',
+    initial: '2',
+    title: 'Saat Merangkai Rutinitas Pagi & Malam',
+    role: 'Skenario Pengguna Bahan Aktif',
     quote:
-      '“Paling suka waktu malam sebelum tidur. Skinsistant kayak bestie yang ngingetin: ‘Kemerahan ini wajar kok karena semalam kurang tidur, malam ini pakai pelembap tebal dan istirahat ya’. Bikin rutinitas skincare jadi momen me-time yang rileks tanpa overthinking.”',
+      '“Bingung menggabungkan Vitamin C, Niacinamide, atau Retinol? Skinsistant AI membantu mengingatkan pasangan bahan yang saling melengkapi maupun yang sebaiknya dipakai terpisah.”',
   },
   {
-    initial: 'R',
-    name: 'Rania Putri',
-    role: '29 tahun • Ibu Muda & Pekerja',
+    initial: '3',
+    title: 'Saat Memantau Siklus Kulit 28 Hari',
+    role: 'Skenario Pemantauan Berkala',
     quote:
-      '“Rutinitas pagi jadi super simpel. Gak ada lagi drama tumpuk 10 tahap skincare waktu skin barrier lagi ngambek. Fitur Cek Bahan Aktif ngebantu banget biar kandungan serum gak tabrakan. Meja rias rapi, pikiran tenang!”',
+      '“Foto wajah berkala dirangkum menjadi tren 28 hari dengan batas ukur yang realistis—membantu Anda membedakan kemajuan nyata dari sekadar beda cahaya ruangan.”',
   },
 ]
