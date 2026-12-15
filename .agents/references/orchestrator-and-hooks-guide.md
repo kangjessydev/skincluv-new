@@ -23,31 +23,37 @@ KruAI menggunakan rekomendasi berbasis **3 Tier Kapabilitas** agar tetap relevan
 
 ## 2. Mengaktifkan Lifecycle Hooks (`.agents/hooks.json`)
 
-Google Antigravity mendukung otomasi berbasis siklus hidup agen lewat berkas `.agents/hooks.json`. Starter template tersedia di `.agents/templates/hooks.json` dengan seluruh hook berstatus `"enabled": false` agar tidak mengganggu proyek sebelum Anda sesuaikan.
+Google Antigravity (serta Claude Code & Cursor melalui engine terpadu `.agents/scripts/kruai-hook.mjs`) mendukung otomasi berbasis siklus hidup agen lewat `.agents/hooks.json`. Starter template tersedia di `.agents/templates/hooks.json` dengan **2 guard keamanan inti aktif default** (`kruai-destructive-command-guard` dan `kruai-readonly-trust-boundary`) saat dipasang lewat `--with-hooks`, sedangkan 3 hook alur kerja lainnya tetap *opt-in* (`"enabled": false`).
 
-### Cara Memasang & Mengunci Mode Read-Only
-- **Saat inisialisasi proyek baru:**
+### Cara Memasang, Mengunci Read-Only, & Reset Batch
+- **Saat inisialisasi / pembaruan proyek:**
   ```bash
   npx kruai init --with-hooks
+  # atau untuk proyek berjalan:
+  npx kruai update --with-hooks
   ```
 - **Mengunci / membuka sesi Read-Only dari terminal (agar tidak bergantung pada kepatuhan LLM):**
   ```bash
   npx kruai lock-readonly   # Buat gembok .agents/.readonly-session sebelum audit
   npx kruai unlock          # Buka gembok setelah audit selesai
   ```
+- **Reset penanda *Hard Batch Cap* setelah build/tes hijau:**
+  ```bash
+  npx kruai verify-mark     # Perbarui .agents/.batch-anchor untuk batch <=3 file berikutnya
+  ```
 
-### Struktur Starter di `.agents/templates/hooks.json`
-1. **`kruai-destructive-command-guard` (`PreToolUse` pada `run_command`):**
-   - Membaca payload JSON dari `stdin` (`toolCall.args.CommandLine`) dan mengembalikan `{"decision":"force_ask","reason":"..."}` apabila mendeteksi perintah berisiko tinggi (`git push --force`, `DROP TABLE`, `TRUNCATE`, `rm -rf /`), atau `{"decision":"allow"}` selainnya.
-2. **`kruai-readonly-trust-boundary` (`PreToolUse` pada `edit_file|write_file`):**
-   - **Anti-Self-Tampering:** Selalu memblokir (`"decision":"deny"`) upaya agen mengedit/menghapus `.agents/.readonly-session`, `.agents/.diff-allowlist`, atau `.agents/hooks.json` sendiri.
-   - Saat `KRUAI_READONLY_ROLE=1` disetel atau `.agents/.readonly-session` aktif, hook memblokir penulisan ke luar `docs/reports/`, `docs/handoff/`, `CHANGELOG.md`, atau `docs/decisions.md`.
-3. **`kruai-hard-batch-cap` (`PreToolUse` pada `edit_file|write_file`):**
-   - Menghitung jumlah berkas kode (non-dokumen) yang sudah berubah di `git diff --name-only`. Jika sudah `>= 3` file kode berubah dan agen mencoba mengedit file kode ke-4, hook memicu `"decision":"force_ask"` agar agen berhenti sejenak untuk menjalankan build/tes sebelum lanjut.
-4. **`kruai-diff-allowlist-check` (`PreToolUse` pada `run_command`):**
-   - Saat menjalankan `git commit` atau `git push` dan berkas `.agents/.diff-allowlist` tersedia, hook membandingkan `git diff --name-only` terhadap daftar tersebut dan memicu `"decision":"force_ask"` bila ada berkas di luar *allowlist*.
-5. **`kruai-post-edit-lint` (`PostToolUse` pada `edit_file|write_file`):**
-   - Kerangka hook pasca-edit. Ganti `command` dengan skrip lint cepat proyek Anda (misal `eslint --quiet` atau `pint --test`) yang tetap mencetak `{}` ke `stdout` di akhir eksekusi sesuai kontrak `PostToolUse`.
+### Struktur Starter di `.agents/templates/hooks.json` (via `.agents/scripts/kruai-hook.mjs`)
+1. **`kruai-destructive-command-guard` (`enabled: true`, `PreToolUse` pada `run_command|Bash`):**
+   - Mendeteksi perintah berisiko tinggi (`git push -f/--force/--force-with-lease`, `git reset --hard`, `git clean -fd`, `DROP TABLE/DATABASE/SCHEMA/VIEW`, `TRUNCATE`, `DELETE FROM` tanpa `WHERE`, `rm -rf`/`rm -fr` pada `/`, `.`, `~`, `*`) dan mengembalikan `force_ask` (fail-closed jika payload JSON rusak).
+2. **`kruai-readonly-trust-boundary` (`enabled: true`, `PreToolUse` pada `edit_file|write_file|Edit|Write|run_command|Bash`):**
+   - **Anti-Self-Tampering:** Memblokir (`deny`) upaya mengubah/menghapus `.agents/.readonly-session`, `.agents/.diff-allowlist`, `.agents/.batch-anchor`, `.agents/hooks.json`, atau `.agents/scripts/kruai-hook.mjs` baik via tool file maupun via shell (`rm`, `sed -i`, `tee`, `>`).
+   - Saat `KRUAI_READONLY_ROLE=1` atau `.agents/.readonly-session` aktif (diselesaikan relatif terhadap `payload.cwd` repo), memblokir penulisan kode ke luar `docs/reports/`, `docs/handoff/`, `CHANGELOG.md`, `docs/decisions.md` dan meminta izin eksplisit (`force_ask`) untuk perintah shell bermutasi.
+3. **`kruai-hard-batch-cap` (`enabled: false`, `PreToolUse` pada `edit_file|write_file|Edit|Write`):**
+   - Menghitung berkas kode (unstaged + staged + untracked non-dokumen) yang berubah sejak `.agents/.batch-anchor` (`npx kruai verify-mark`). Jika `>= 3` file kode berubah dan agen mencoba mengedit file ke-4, hook memicu `force_ask`.
+4. **`kruai-diff-allowlist-check` (`enabled: false`, `PreToolUse` pada `run_command|Bash`):**
+   - Saat menjalankan `git commit` atau `git push` dan `.agents/.diff-allowlist` tersedia, membandingkan gabungan berkas **unstaged + staged (`--cached`) + untracked** terhadap daftar allowlist dan memicu `force_ask` bila ada berkas di luar cakupan.
+5. **`kruai-post-edit-lint` (`enabled: false`, `PostToolUse` pada `edit_file|write_file|Edit|Write`):**
+   - Kerangka hook pasca-edit yang mencetak `{}` ke `stdout`.
 
 ### Aturan Kontrak & Keamanan Hooks
 - **Kontrak `stdin` / `stdout` JSON:** `PreToolUse` membaca JSON di `stdin` dan **wajib** mencetak JSON ber-field `"decision"` (`"allow"`, `"deny"`, `"ask"`, atau `"force_ask"`) ke `stdout`. `PostToolUse` mengharapkan `{}` di `stdout`.

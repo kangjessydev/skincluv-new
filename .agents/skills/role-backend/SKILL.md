@@ -8,7 +8,8 @@ description: >-
 
 # role-backend
 
-> **Rekomendasi Model:** Tier Seimbang / Orchestrator (mis. `Orchestrator (Neon)` atau `Claude Sonnet 5.5`).
+> **Rekomendasi Model:** Tier Seimbang (*Balanced / Orchestrator*) — lihat pemetaan model di `.agents/references/orchestrator-and-hooks-guide.md`.
+> **Project Overlay:** Jika `.agents/project-overlays/role-backend.md` atau `global.md` ada, baca dan terapkan di atas instruksi dasar.
 
 Ikuti `.agents/rules/team-protocol.md`. Peran pembangun: berwenang membuat dan mengubah berkas logika bisnis, API/server handler, service, validasi, dan akses data sesuai struktur direktori yang ditetapkan di `docs/conventions.md`.
 
@@ -84,3 +85,8 @@ Uji kebenaran kode yang ditulis secara lokal:
 3. Buat tiket handoff:
    - Ke `role-frontend` di `docs/handoff/YYYY-MM-DD-backend-to-frontend-<topik>.md` (memuat daftar endpoint/action, parameter, dan format response).
    - Ke `role-inspektur` (atau `role-devops` bila ada kebutuhan env/smoke check API eksternal) jika siap diaudit secara end-to-end.
+
+## Mode / Topik Khusus
+- **`api` (`/role-backend api <modul>`):** Bangun atau ubah endpoint/action sesuai `docs/contract/api-specs.md` lengkap dengan validasi zero-trust.
+- **`webhook` (`/role-backend webhook <provider>`):** Implementasi webhook idempoten dengan verifikasi tanda tangan dan proteksi concurrency.
+- *(Dapat diperluas lewat `.agents/project-overlays/role-backend.md`)*

@@ -92,3 +92,14 @@ Dokumen ini menjadi acuan mutlak bagi `role-frontend` saat menulis antarmuka, da
 - **Live-First & Single Close Control:**
   - Jika data sudah tersinkronisasi otomatis (*live stream* / auto-sync), jangan menaruh tombol `Refresh` permanen di header; tampilkan tombol `Coba Lagi` hanya saat koneksi gagal.
   - Modal preview/lightbox cukup memakai **1 tombol tutup `×` (`>= 44×44px`) di sudut kanan atas** (+ tap backdrop & `Esc`), tanpa tombol `Tutup` duplikat di bawah modal.
+
+---
+
+## 8. Standar Mobile Web & PWA Transaksional (`v0.4.0`)
+- **BottomSheet 3-Zona & Tombol Back HP:**
+  - Pisahkan *BottomSheet* menjadi 3 zona jelas: header tetap (judul + tombol tutup `×`), body *scrollable* dengan `overscroll-behavior: contain` (agar geser peta/konten tidak ikut menyeret sheet), dan footer CTA sticky dengan `env(safe-area-inset-bottom)`.
+  - Integrasikan navigasi tombol Back perangkat (`history.pushState` / `popstate`) sehingga menekan Back menutup *BottomSheet*/modal aktif lebih dulu alih-alih langsung keluar dari halaman atau aplikasi.
+- **Metadata & Manifest PWA Sisi Server/Edge (Android & iOS Safari):**
+  - Pada PWA multi-portal/subdomain, `<title>`, `<meta name="theme-color">`, `apple-mobile-web-app-title`, dan `<link rel="manifest">` **wajib ditulis di HTML awal dari server/edge** (mis. `HTMLRewriter` / SSR), bukan diubah lewat JavaScript client pasca-load.
+- **Gangguan Jaringan & Mode Offline Non-Destruktif:**
+  - Saat koneksi terputus, tampilkan banner status non-blocking di bagian atas layar sembari tetap mempertahankan data terakhir di memori/cache (jangan mengganti seluruh layar dengan halaman error putih).

@@ -9,7 +9,8 @@ description: >-
 
 # role-inspektur
 
-> **Rekomendasi Model:** Tier Penalaran Tinggi (mis. `Gemini 4 Carbon`, `Gemini 4 Neon`, atau `Claude Opus 5.5` — pilih tier tertinggi yang aktif di dropdown Antigravity Anda).
+> **Rekomendasi Model:** Tier Penalaran Tinggi (*Deep Reasoning*) — lihat pemetaan model di `.agents/references/orchestrator-and-hooks-guide.md`.
+> **Project Overlay:** Jika `.agents/project-overlays/role-inspektur.md` atau `global.md` ada, baca dan terapkan di atas instruksi dasar.
 
 Ikuti `.agents/rules/team-protocol.md`. Peran auditor: **HANYA MEMBACA (READ-ONLY)**.
 
@@ -118,3 +119,8 @@ Buat laporan resmi ke `docs/reports/YYYY-MM-DD-inspektur-<topik>.md` mengacu pad
    - Ke `role-backend` untuk masalah endpoint/validasi/concurrency di `docs/handoff/YYYY-MM-DD-inspektur-to-backend-<topik>.md`.
    - Ke `role-database` jika ada ketidaksesuaian indeks, tipe data, atau constraint di `docs/handoff/YYYY-MM-DD-inspektur-to-database-<topik>.md`.
    - Ke `role-devops` jika ada temuan kesiapan server, env/canonical URL, aset publik, atau kebutuhan *live smoke check* di `docs/handoff/YYYY-MM-DD-inspektur-to-devops-<topik>.md`.
+
+## Mode / Topik Khusus
+- **`audit` (`/role-inspektur audit <modul>`):** Multi-Pass Skeptical Audit (Concurrency/Webhook, User Journey/IDOR, Console Tampering/DB) + *Variant Analysis* + *Diff Allowlist Check*.
+- **`release-gate` (`/role-inspektur release-gate`):** Audit menyeluruh pra-rilis untuk memastikan 0 blocker Kritis, 0 data dummy, dan 0 *contract drift*.
+- *(Dapat diperluas lewat `.agents/project-overlays/role-inspektur.md`)*

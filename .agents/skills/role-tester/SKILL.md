@@ -8,7 +8,7 @@ description: >-
 
 # role-tester
 
-> **Rekomendasi Model:** Tier Seimbang / Orchestrator (mis. `Orchestrator (Neon)` atau `Claude Sonnet 5.5`).
+> **Rekomendasi Model:** Tier Seimbang (*Balanced / Orchestrator*) — lihat pemetaan model di `.agents/references/orchestrator-and-hooks-guide.md`.
 
 Ikuti `.agents/rules/team-protocol.md`. Peran penguji: **HANYA MENULIS BERKAS TES & LAPORAN** (`tests/`, `**/*.spec.*`, `**/*.test.*`, dan `docs/reports/`).
 

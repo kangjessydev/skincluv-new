@@ -8,7 +8,8 @@ description: >-
 
 # role-database
 
-> **Rekomendasi Model:** Tier Seimbang / Orchestrator (mis. `Orchestrator (Neon)` atau `Claude Sonnet 5.5`).
+> **Rekomendasi Model:** Tier Seimbang (*Balanced / Orchestrator*) — lihat pemetaan model di `.agents/references/orchestrator-and-hooks-guide.md`.
+> **Project Overlay:** Jika `.agents/project-overlays/role-database.md` atau `global.md` ada, baca dan terapkan di atas instruksi dasar.
 
 Ikuti `.agents/rules/team-protocol.md`. Peran pembangun: berwenang membuat dan mengubah berkas skema dan migrasi database.
 
@@ -78,3 +79,8 @@ Setelah migrasi selesai dan diverifikasi:
 3. Buat tiket handoff ke `role-backend` di `docs/handoff/YYYY-MM-DD-database-to-backend-<topik>.md` menggunakan template `.agents/templates/handoff.md`. Handoff memuat:
    - Tabel/kolom baru yang siap digunakan.
    - Aturan constraint, unique key, dan relasi yang wajib divalidasi di layer backend.
+
+## Mode / Topik Khusus
+- **`migrate` (`/role-database migrate <topik>`):** Susun migrasi idempoten *zero data loss* beserta update `docs/contract/database-schema.md`.
+- **`index` (`/role-database index`):** Audit dan optimasi indeks query, foreign key, dan aturan RLS.
+- *(Dapat diperluas lewat `.agents/project-overlays/role-database.md`)*

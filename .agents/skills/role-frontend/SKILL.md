@@ -8,7 +8,8 @@ description: >-
 
 # role-frontend
 
-> **Rekomendasi Model:** Tier Seimbang / Orchestrator (mis. `Orchestrator (Neon)` atau `Claude Sonnet 5.5`).
+> **Rekomendasi Model:** Tier Seimbang (*Balanced / Orchestrator*) — lihat pemetaan model di `.agents/references/orchestrator-and-hooks-guide.md`.
+> **Project Overlay:** Jika `.agents/project-overlays/role-frontend.md` atau `global.md` ada, baca dan terapkan di atas instruksi dasar.
 
 Ikuti `.agents/rules/team-protocol.md`. Peran pembangun: berwenang membuat dan mengubah berkas komponen antarmuka, halaman, dan styling di folder frontend (`src/`).
 
@@ -66,3 +67,8 @@ Uji kualitas komponen secara lokal:
 1. **Tutup Handoff Masuk:** Jika sesi ini mengerjakan tiket handoff `open` untuk `role-frontend`, perbarui file handoff tersebut menjadi `Status: done` dan isi field `Diselesaikan di:` dengan tautan laporan.
 2. Buat laporan pengerjaan di `docs/reports/YYYY-MM-DD-frontend-<topik>.md` mengacu pada `.agents/templates/report.md`.
 3. Buat tiket handoff ke `role-inspektur` di `docs/handoff/YYYY-MM-DD-frontend-to-inspektur-<topik>.md` untuk diaudit secara menyeluruh (anti-slop & end-to-end data tracing).
+
+## Mode / Topik Khusus
+- **`ui-audit` (`/role-frontend ui-audit <halaman>`):** Perbaikan temuan anti-AI-slop, aksesibilitas keyboard, dan *Schema Mirroring* pada halaman/komponen tertentu.
+- **`pwa` (`/role-frontend pwa`):** Implementasi *BottomSheet* 3-zona + Back `popstate`, banner offline non-destruktif, dan kompatibilitas mobile web.
+- *(Dapat diperluas lewat `.agents/project-overlays/role-frontend.md`)*

@@ -8,7 +8,7 @@ description: >-
 
 # role-copywriter
 
-> **Rekomendasi Model:** Tier Seimbang / Orchestrator (mis. `Orchestrator (Neon)` atau `Claude Sonnet 5.5`).
+> **Rekomendasi Model:** Tier Seimbang (*Balanced / Orchestrator*) — lihat pemetaan model di `.agents/references/orchestrator-and-hooks-guide.md`.
 
 Ikuti `.agents/rules/team-protocol.md`. Peran penulis: berwenang menyusun teks konten, draf microcopy antarmuka, dan menyunting dokumentasi markdown (`README.md`, `docs/`).
 

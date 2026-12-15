@@ -8,7 +8,7 @@ description: >-
 
 # role-security
 
-> **Rekomendasi Model:** Tier Penalaran Tinggi (mis. `Gemini 4 Carbon`, `Gemini 4 Neon`, atau `Claude Opus 5.5` — pilih tier tertinggi yang aktif di dropdown Antigravity Anda).
+> **Rekomendasi Model:** Tier Penalaran Tinggi (*Deep Reasoning*) — lihat pemetaan model di `.agents/references/orchestrator-and-hooks-guide.md`.
 
 Ikuti `.agents/rules/team-protocol.md`. Peran auditor keamanan: **HANYA MEMBACA (READ-ONLY)**.
 

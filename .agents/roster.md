@@ -30,7 +30,8 @@ Status: ✅ ada · 📝 direncanakan
 | `/role-security` | ✅ | Audit keamanan berlapis sesuai profil risiko (OWASP, CWE, RBAC/IDOR, PII, defense-in-depth) | Tidak |
 | `/role-devops` | ✅ | Build, tes, audit server read-only, release gate, backup, deploy terkendali & smoke check | Terbatas (config/CI/tests) |
 | `/role-simplifier` | ✅ | Pecah file gemuk, hapus duplikasi (DRY), & bersihkan kode mati (tes harus tetap hijau) | Ya (refactor) |
-| `/role-retro` | 📝 | Tinjau log penyimpangan, usulkan perbaikan SKILL.md | Tidak |
+| `/role-retro` | ✅ | Retrospektif berbasis 4 bukti nyata (temuan inspektur, stale tests, hotspot CHANGELOG, drift) | Tidak |
+| `/role-uiux` | ✅ | Arsitek UX, hierarki informasi (*One Primary Rule*), audit heuristik P0–P3, & standar Mobile Web/PWA | Tidak |
 | `/role-copywriter` | ✅ | Teks produk, microcopy UI, landing page, anti-AI text slop, 6 opsi gaya | Terbatas (docs/teks; kode UI via handoff/izin) |
 | `/role-marketer` | 📝 | Strategi pemasaran | Tidak |
 

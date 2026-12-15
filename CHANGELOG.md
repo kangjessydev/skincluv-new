@@ -9,6 +9,10 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 ## [Unreleased] - 2026-12-12
 
 ### Ditambahkan & Diperbaiki
+- **Pembaruan Sistem Tim Peran KruAI (`v0.3.0` → `v0.4.1`)**:
+  - Menjalankan `npx github:kangjessydev/kruai update` (20 berkas: 2 baru `.agents/scripts/kruai-hook.mjs` & `.agents/project-overlays/README.md`, 18 diperbarui lintas `skills/role-*`, `references/`, `rules/team-protocol.md`, `roster.md`, `templates/hooks.json`).
+  - Mempertahankan penuh `.agents/hooks.json`, `AGENTS.md`, `docs/decisions.md`, `diskusikan`, `skincluv-frontend`, dan `role-mobile` (`Custom Project Tools` di `.agents/roster.md`).
+  - Terverifikasi sehat lewat `npx kruai doctor` (`14/14` komponen inti aktif; 3 catatan non-blokir: `role-mobile` di section custom, peran opsional `role-retro`/`role-uiux` tersedia via `kruai add`, dan `86` laporan siap `npx kruai archive <tag>` pasca-rilis), `oxlint` (`0 warnings/0 errors` pada 363 file), dan `vitest run` (`47/47 passed`).
 - **Hardening CSP QRIS Tripay & Migrasi Storage Privat `face-images` (`Migration 099`)**:
   - Menambahkan `https://tripay.co.id https://*.tripay.co.id` ke directive `img-src` pada [`vercel.json:34`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/vercel.json#L34) dan [`public/_headers:9`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/public/_headers#L9) agar gambar kode QRIS di checkout tidak terblokir CSP browser.
   - Membuat migrasi idempoten [`supabase/migrations/20240001000099_ensure_face_images_private_bucket.sql`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/supabase/migrations/20240001000099_ensure_face_images_private_bucket.sql) untuk menjamin bucket privat `face-images` (`5 MB`, `jpeg/png/webp`) dan 4 policy RLS pemilik `(storage.foldername(name))[1] = auth.uid()::text` otomatis terbentuk pada *restore* maupun project Supabase baru, serta menyinkronkan [`docs/contract/database-schema.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/contract/database-schema.md) dan [`docs/project-map.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/project-map.md).

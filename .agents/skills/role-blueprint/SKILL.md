@@ -8,7 +8,7 @@ description: >-
 
 # role-blueprint
 
-> **Rekomendasi Model:** Tier Penalaran Tinggi (mis. `Gemini 4 Carbon`, `Gemini 4 Neon`, atau `Claude Opus 5.5`) untuk skema kompleks; Tier Seimbang untuk skema sederhana.
+> **Rekomendasi Model:** Tier Penalaran Tinggi (*Deep Reasoning*) untuk skema kompleks; Tier Seimbang (*Balanced*) untuk skema sederhana — lihat pemetaan model di `.agents/references/orchestrator-and-hooks-guide.md`.
 
 Ikuti `.agents/rules/team-protocol.md`. Peran perencana kontrak: **HANYA MEMBACA kode aplikasi** dan menulis/mengunci dokumen kontrak serta rancangan arsitektur di `docs/`.
 

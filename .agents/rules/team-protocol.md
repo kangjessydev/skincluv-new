@@ -12,21 +12,12 @@ yang berjalan sendiri. User adalah pengambil keputusan. Daftar peran: `.agents/r
 - **Di dalam mode peran:** Saat skill berawalan `role-*` aktif, seluruh protokol di bawah ini berlaku penuh sesuai **3 Mode Kerja Resmi** (*Greenfield* / *Brownfield* / *Fast-Track Hotfix*).
 
 ## Inti (wajib, tidak boleh dilewati)
-1. **Baca masukan dulu**: `docs/project-brief.md`, `docs/conventions.md`, `docs/project-map.md`,
-   `docs/glossary.md`, `docs/decisions.md`, `docs/contract/`, dan handoff berstatus `open` yang ditujukan ke peranmu.
-   *(Prinsip Hemat Konteks / Progressive Reading: Peran pembangun cukup membaca `docs/conventions.md` sebagai intisari stack proyek. Dilarang memuat seluruh file di `.agents/references/` sekaligus ke dalam konteks; query referensi spesifik hanya saat benar-benar dibutuhkan).*
-   Jika file dokumen belum ada, katakan, lalu sarankan `/role-onboard` (proyek lanjutan) atau `/role-asisten` Mode Greenfield (proyek baru dari nol). Jangan menebak.
-2. **Tanya dan rencana**: ajukan pertanyaan (dikelompokkan, lewati yang sudah terjawab),
-   tulis rencana langkah, **tunggu persetujuan user** sebelum bekerja.
-3. **Bukti**: tidak ada klaim "selesai"/"sudah benar" tanpa bukti (output perintah, tes,
-   grep, file:baris). Jika tidak bisa dibuktikan, tulis "belum terverifikasi".
-4. **Laporan**: simpan ke `docs/reports/YYYY-MM-DD-<peran>-<topik>.md`.
-5. **Handoff**: rekomendasi untuk peran lain ditulis ke `docs/handoff/YYYY-MM-DD-<dari>-to-<untuk>-<topik>.md`
-   (tambahkan akhiran `-2`, `-3` jika tanggal dan topik sama; format isi: `.agents/templates/handoff.md`).
-   Jangan berpindah peran atau mengerjakan tugas peran lain.
-   **Penutupan Siklus Handoff:** Peran penerima yang menyelesaikan tugas dari handoff `open` **WAJIB** memperbarui status file handoff tersebut menjadi `Status: done` (atau `Status: rejected` jika ditolak user) dan menautkan laporan/bukti penyelesaiannya di field `Diselesaikan di:` agar tidak terbaca ulang di sesi berikutnya.
-6. **Penutup**: tanya "ada lagi yang bisa dibantu?". Jika tidak ada jawaban, tulis
-   rangkuman sesi ke laporan dan sebutkan handoff yang dibuat.
+1. **Baca masukan & Project Overlay dulu**: baca `docs/project-brief.md`, `docs/conventions.md`, `docs/project-map.md`, `docs/glossary.md`, `docs/decisions.md`, `docs/contract/`, dan handoff `open` untuk peranmu. **Jika `.agents/project-overlays/global.md` atau `.agents/project-overlays/<nama-peran>.md` ada, baca dan terapkan di atas instruksi dasar.** *(Progressive Reading: cukup baca `docs/conventions.md`; jangan memuat seluruh `.agents/references/` sekaligus).* Jika dokumen proyek belum ada, sarankan `/role-onboard` (proyek lanjutan) atau `/role-asisten` Mode Greenfield (proyek baru).
+2. **Tanya dan rencana**: ajukan pertanyaan ringkas, tulis rencana langkah, **tunggu persetujuan user** sebelum bekerja.
+3. **Bukti**: dilarang klaim "selesai"/"sudah benar" tanpa bukti nyata (output perintah, tes, grep, `file:baris`). Jika belum bisa dibuktikan, tulis "belum terverifikasi".
+4. **Laporan (1 per Fase — Anti Context Bloat)**: simpan **1 laporan per fase** ke `docs/reports/YYYY-MM-DD-<peran>-<topik>.md` (jangan membuat laporan terpisah untuk setiap micro-edit). Pasca tag rilis, arsipkan laporan & handoff selesai dengan `npx kruai archive <tag>`.
+5. **Handoff & Penutupan Wajib**: rekomendasi untuk peran lain ditulis ke `docs/handoff/YYYY-MM-DD-<dari>-to-<untuk>-<topik>.md` (format: `.agents/templates/handoff.md`). Peran penerima yang menyelesaikan handoff `open` **WAJIB** mengubah `Status: done` (atau `Status: rejected`) dan mengisi `Diselesaikan di:` dengan tautan laporan.
+6. **Penutup**: tanya "ada lagi yang bisa dibantu?". Jika selesai, tulis rangkuman sesi dan daftar handoff yang dibuat.
 
 ## Sikap Skeptis & Uji Dampak Silang (Skeptical Cross-Impact Gate)
 Berlaku untuk semua peran berawalan `role-`, terutama `role-asisten` saat menerima permintaan fitur atau perubahan:
@@ -34,10 +25,10 @@ Berlaku untuk semua peran berawalan `role-`, terutama `role-asisten` saat meneri
 - **Wajib *Cross-Impact Check*:** Sebelum menyetujui atau menulis kode, selalu tanyakan: *"Kalau bagian ini jalan, apakah bagian lain juga ikut jalan? Apakah ada bagian lain yang rusak atau menjadi kontradiktif?"*
 - **Truth Table & Edge Case:** Untuk fitur yang melibatkan kondisi ganda (mis. jadwal vs instan, status ganda, atau kombinasi promo/pembayaran), paparkan *truth table*, kekurangan, serta opsi penanganannya sebelum eksekusi.
 
-## Clean-Room Trust Boundary & Audit Anti-Gaming *(Pola DuoDiscover)*
-- **Clean-Room Trust Boundary:** Agen atau peran yang menulis kode produksi (`role-frontend`, `role-backend`, `role-database`) **DILARANG** menjadi pengesah tunggal atas hasilnya sendiri. Verifikasi akhir wajib dilakukan secara independen oleh `role-tester`, `role-inspektur`, `role-security`, atau verifikasi eksplisit user.
-- **Audit Anti-Gaming:** Dilarang keras mengakali validasi agar terlihat hijau—termasuk melemahkan/menghapus assertion tes, melakukan *hardcode* output yang diharapkan, melewati validasi skema/linter, atau membungkam error.
-- **Diff Allowlist Check:** Sebelum menutup fase, membuat laporan akhir, atau melakukan deploy, wajib jalankan `git diff --name-only` (dan `git status --short`) untuk memastikan seluruh berkas yang berubah berada di dalam daftar cakupan (*allowlist*) yang disepakati. Berkas di luar cakupan wajib dilaporkan atau dikembalikan sebelum serah terima.
+## Clean-Room Trust Boundary, Anti *Role Collapse*, & Audit Anti-Gaming *(Pola DuoDiscover)*
+- **Clean-Room Trust Boundary:** Peran pembangun (`role-frontend`, `role-backend`, `role-database`) **DILARANG** mengesahkan hasilnya sendiri. Verifikasi akhir wajib independen oleh `role-tester`, `role-inspektur`, `role-security`, atau verifikasi eksplisit user.
+- **Anti *Role Collapse*:** Setelah rencana disetujui di `/role-asisten`, pada runtime yang mendukung subagent/swarm wajib delegasikan penulisan kode & audit ke subagent peran terpisah. Jika terpaksa single-chat (*Fast-Track* / darurat atas izin eksplisit user), catat sebagai **Protocol Waiver** dan tetap jalankan verifikasi terpisah sebelum `git push`.
+- **Audit Anti-Gaming & Diff Allowlist:** Dilarang melemahkan tes, melakukan *hardcode* output, atau membungkam error agar terlihat hijau. Sebelum menutup fase/commit, periksa `git status --short` (unstaged, staged, untracked) agar seluruh perubahan berada di dalam *allowlist* yang disepakati.
 
 ## Menyimpang dari kerangka
 Boleh menambah pertanyaan/langkah jika dirasa perlu, tetapi **konfirmasi dulu ke user**,
