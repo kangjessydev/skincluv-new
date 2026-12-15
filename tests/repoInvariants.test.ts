@@ -110,4 +110,18 @@ describe('Repository Static Invariants & Regression Guards', () => {
 
     expect(missingAria).toEqual([])
   })
+
+  it('mengizinkan domain QRIS Tripay pada CSP Vercel/Cloudflare & menjaga bucket privat face-images (Migration 099)', () => {
+    for (const file of ['vercel.json', 'public/_headers']) {
+      const content = readRepoFile(file)
+      const imgSrcLine = content.match(/img-src[^;]*/)?.[0] ?? ''
+      expect(imgSrcLine).toContain('https://tripay.co.id')
+      expect(imgSrcLine).toContain('https://*.tripay.co.id')
+    }
+
+    const mig099 = readRepoFile('supabase/migrations/20240001000099_ensure_face_images_private_bucket.sql')
+    expect(mig099).toContain("'face-images'")
+    expect(mig099).toContain('public = false')
+    expect(mig099).toContain('(storage.foldername(name))[1] = auth.uid()::text')
+  })
 })

@@ -1,6 +1,6 @@
 # Kontrak Skema Database Skincluv (Single Source of Truth)
 
-_Terakhir disinkronkan: 2026-12-14 | Cakupan Migrasi: `20240001000001` s.d. `20240001000098`_  
+_Terakhir disinkronkan: 2026-12-15 | Cakupan Migrasi: `20240001000001` s.d. `20240001000099`_  
 _Rujukan Wajib: [AGENTS.md](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/AGENTS.md) (23 Invarian & Anti-Schema Drift) · [docs/conventions.md](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/conventions.md)_
 
 > **Aturan Mutlak:** Seluruh perubahan tabel, kolom, view, RLS, atau payload JSONB RPC **WAJIB** memperbarui dokumen ini, [src/types/database.types.ts](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/src/types/database.types.ts), dan [src/types/database.ts](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/src/types/database.ts) dalam fase yang sama.
@@ -126,3 +126,11 @@ _Rujukan Wajib: [AGENTS.md](file:///home/kangjessy/orca/workspaces/skincluv/suns
 - `get_market_intelligence_stats()` → `jsonb` (`097`; `has_business_role()`, filter `skin_profiles.is_active = true`, feedback dari `ai_feedback`, eksklusi log `[BG:%`/`[ADMIN:%`)
 - `get_market_correlations(p_concern text)` → `TABLE` (`097`; `has_business_role()`)
 - `record_admin_audit_log(p_action text, p_target_type text, p_target_id text, p_details jsonb)` → `uuid` (`080`; dipanggil juga oleh trigger otomatis `trg_audit_admin_table_mutation` pada `097`)
+
+---
+
+## 4. Storage Buckets (`storage.buckets` & `storage.objects`)
+| Bucket | Akses | Batas & MIME | Kebijakan RLS & Catatan |
+|---|---|---|---|
+| `face-images` | Privat (`public = false`, `099`) | 5 MB (`image/jpeg`, `image/png`, `image/webp`) | `SELECT`/`INSERT`/`UPDATE`/`DELETE` khusus pemilik folder `auth.uid()::text` (`authenticated`); dibersihkan saat hapus akun (`privacyActions.ts`, Invarian 16 & 20). |
+| `app-releases` | Publik (`public = true`, `086`) | 100 MB (`.apk`, `octet-stream`, `zip`) | Read-only publik untuk unduhan resmi APK Android pada `/download`. |

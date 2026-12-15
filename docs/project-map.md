@@ -20,7 +20,7 @@ Rujukan arsitektur terkait: [`docs/contract/database-schema.md`](file:///home/ka
 | `src/styles/cluv/` | **Cluv Micro-Framework**: tokens CSS (`tokens.css`), layout kanvas (`layout.css`), surface & komponen (`components/*.css`), utilities, dan animasi. |
 | `src/types/` | Kontrak tipe TypeScript database (`database.types.ts`, `database.ts`). |
 | `src/utils/` | Utilitas murni: `wibTime.ts`, `ledgerFormatters.ts`, `adminPermissions.ts`, `subscriptionHelpers.ts`, `tripayHelpers.ts`, `faceLandmarkDetector.ts`, `imageQualityValidator.ts`, `skinProfileOptions.ts`, `downloadJson.ts`, `dashboardHelpers.ts`, `missionHelpers.ts`, `faceScanHelpers.ts`, `ingredientScanHelpers.ts`, `scanHistoryHelpers.ts`. |
-| `supabase/migrations/` | `98` skrip migrasi PostgreSQL (`001` s.d. `098`), termasuk hardening RBAC, RLS, idempotency, constraint, audit trigger, & UU PDP. |
+| `supabase/migrations/` | `99` skrip migrasi PostgreSQL (`001` s.d. `099`), termasuk hardening RBAC, RLS, idempotency, constraint, audit trigger, storage privat `face-images`, & UU PDP. |
 | `supabase/functions/` | `6` Deno Edge Functions aktif pada `supabase/config.toml` (`invoke-ai` 16 modul, `tripay-invoice`, `tripay-webhook`, `tripay-check-status`, `admin-set-api-key`, `admin-system-health`) + `_shared/` (CORS allowlist, adapter streaming & pricing AI, Tavily cache). |
 | `docs/` | Laporan audit, handoff terstruktur, ADR keputusan arsitektural, kontrak DB/API, & runbook deploy. |
 | `tests/` & `vitest.config.ts` | Suite tes otomatis `Vitest` (`adminPermissions`, `wibAndMissions`, `dashboardMcid`, `billingAndTripay`, `scansAndBenchmark`, `repoInvariants`) yang mengunci RBAC, WIB, MCID, Tripay, scan guard, & invarian statis repo. |
