@@ -122,7 +122,7 @@ export function normalizeIngredientBreakdown(rawItems: IngredientItem[]): Ingred
 
     let badgeLabel = item.badgeLabel
     if (item.is_drug_or_banned) {
-      badgeLabel = badgeLabel || 'Bahaya/Ilegal'
+      badgeLabel = 'Bahaya/Ilegal'
     } else if (!badgeLabel || badgeLabel.toLowerCase().trim() === 'aman') {
       badgeLabel = getDefaultBadgeLabel(badge, item.is_drug_or_banned)
     }

@@ -1,0 +1,113 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+const ROOT_DIR = path.resolve(import.meta.dirname, '..')
+
+function walkFiles(relDir: string, exts: string[], out: string[] = []): string[] {
+  const absDir = path.join(ROOT_DIR, relDir)
+  for (const entry of fs.readdirSync(absDir, { withFileTypes: true })) {
+    const relPath = path.posix.join(relDir, entry.name)
+    if (entry.isDirectory()) {
+      walkFiles(relPath, exts, out)
+    } else if (exts.some((ext) => entry.name.endsWith(ext))) {
+      out.push(relPath)
+    }
+  }
+  return out
+}
+
+function countLines(content: string): number {
+  if (content.length === 0) return 0
+  return content.replace(/\r?\n$/, '').split(/\r?\n/).length
+}
+
+function readRepoFile(relPath: string): string {
+  return fs.readFileSync(path.join(ROOT_DIR, relPath), 'utf8')
+}
+
+describe('Repository Static Invariants & Regression Guards', () => {
+  const srcFiles = walkFiles('src', ['.ts', '.tsx'])
+  const edgeFiles = walkFiles('supabase/functions', ['.ts'])
+
+  it('menjaga nol kebocoran service_role, dangerouslySetInnerHTML, dan window.alert di src/', () => {
+    const serviceRoleHits: string[] = []
+    const dangerousHtmlHits: string[] = []
+    const windowAlertHits: string[] = []
+
+    for (const relPath of srcFiles) {
+      const text = readRepoFile(relPath)
+      if (/SUPABASE_SERVICE_ROLE_KEY/.test(text)) serviceRoleHits.push(relPath)
+      if (/dangerouslySetInnerHTML/.test(text)) dangerousHtmlHits.push(relPath)
+      if (/\bwindow\.alert\s*\(/.test(text)) windowAlertHits.push(relPath)
+    }
+
+    expect(serviceRoleHits).toEqual([])
+    expect(dangerousHtmlHits).toEqual([])
+    expect(windowAlertHits).toEqual([])
+  })
+
+  it('menjaga nol simbol corsHeaders legacy di supabase/functions/', () => {
+    const legacyCorsHits = edgeFiles.filter((relPath) => /\bcorsHeaders\b/.test(readRepoFile(relPath)))
+    expect(legacyCorsHits).toEqual([])
+  })
+
+  it('menjaga nol anotasi any di src/ (di luar generated database.types.ts)', () => {
+    const excluded = new Set(['src/types/database.types.ts'])
+    const anyHits = srcFiles
+      .filter((relPath) => !excluded.has(relPath))
+      .filter((relPath) => /(:\s*any\b|\bas\s+any\b|<any>)/.test(readRepoFile(relPath)))
+
+    expect(anyHits).toEqual([])
+  })
+
+  it('menjaga seluruh berkas produksi src/ & supabase/functions/ <= 300 baris (kecuali pengecualian resmi)', () => {
+    const excludedSrc = new Set([
+      'src/types/database.types.ts',
+      'src/types/database.ts',
+      'src/pages/DesignSystemPage.tsx',
+    ])
+
+    const oversizedSrc = srcFiles
+      .filter((relPath) => !excludedSrc.has(relPath))
+      .map((relPath) => ({ relPath, lines: countLines(readRepoFile(relPath)) }))
+      .filter((item) => item.lines > 300)
+
+    const oversizedEdge = edgeFiles
+      .map((relPath) => ({ relPath, lines: countLines(readRepoFile(relPath)) }))
+      .filter((item) => item.lines > 300)
+
+    expect(oversizedSrc).toEqual([])
+    expect(oversizedEdge).toEqual([])
+  })
+
+  it('memastikan constraint DB Invarian 1 & 2 (Migration 081) dan lockdown RLS QA-01/02 (Migration 098) terpasang', () => {
+    const mig081 = readRepoFile('supabase/migrations/20240001000081_db_invariant_hardening_and_ai_feedback.sql')
+    expect(mig081).toContain("slug != 'face_validation' OR credit_cost = 0")
+    expect(mig081).toContain("slug != 'universal_ai' OR is_active = true")
+
+    const mig098 = readRepoFile('supabase/migrations/20240001000098_phase7a_post_refactor_rls_lockdown.sql')
+    expect(mig098).toContain('public.is_super_admin()')
+    expect(mig098).toContain('SET search_path = public, pg_temp')
+  })
+
+  it('mengunci atribut dialog aksesibilitas (role="dialog" & aria-modal="true") pada 8 modal admin Handoff 027', () => {
+    const adminModals = [
+      'src/components/admin/financials/DeleteDepositModal.tsx',
+      'src/components/admin/financials/DepositFormModal.tsx',
+      'src/components/admin/financials/VendorRegisterModal.tsx',
+      'src/components/admin/transactions/CreateManualPassModal.tsx',
+      'src/components/admin/transactions/InvoiceDetailModal.tsx',
+      'src/components/admin/users/AdjustCreditsModal.tsx',
+      'src/components/admin/users/ManageRoleModal.tsx',
+      'src/components/admin/users/CsCustomerSummaryModal.tsx',
+    ]
+
+    const missingAria = adminModals.filter((relPath) => {
+      const text = readRepoFile(relPath)
+      return !text.includes('role="dialog"') || !text.includes('aria-modal="true"')
+    })
+
+    expect(missingAria).toEqual([])
+  })
+})

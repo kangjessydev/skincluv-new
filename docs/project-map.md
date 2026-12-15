@@ -1,6 +1,6 @@
 # Project Map: Skincluv
 
-_Terakhir diverifikasi: 2026-12-14 (Fase 1–7 Batch 7A)_  
+_Terakhir diverifikasi: 2026-12-15 (Fase 1–7 Batch 7A + Suite Tes Vitest `tests/`)_  
 Rujukan arsitektur terkait: [`docs/contract/database-schema.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/contract/database-schema.md) · [`docs/contract/api-specs.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/contract/api-specs.md) · [`docs/architecture/FE_BE_PARITY_MATRIX.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/architecture/FE_BE_PARITY_MATRIX.md)
 
 ---
@@ -23,6 +23,7 @@ Rujukan arsitektur terkait: [`docs/contract/database-schema.md`](file:///home/ka
 | `supabase/migrations/` | `98` skrip migrasi PostgreSQL (`001` s.d. `098`), termasuk hardening RBAC, RLS, idempotency, constraint, audit trigger, & UU PDP. |
 | `supabase/functions/` | `6` Deno Edge Functions aktif pada `supabase/config.toml` (`invoke-ai` 16 modul, `tripay-invoice`, `tripay-webhook`, `tripay-check-status`, `admin-set-api-key`, `admin-system-health`) + `_shared/` (CORS allowlist, adapter streaming & pricing AI, Tavily cache). |
 | `docs/` | Laporan audit, handoff terstruktur, ADR keputusan arsitektural, kontrak DB/API, & runbook deploy. |
+| `tests/` & `vitest.config.ts` | Suite tes otomatis `Vitest` (`adminPermissions`, `wibAndMissions`, `dashboardMcid`, `billingAndTripay`, `scansAndBenchmark`, `repoInvariants`) yang mengunci RBAC, WIB, MCID, Tripay, scan guard, & invarian statis repo. |
 | `.agents/` | Instruksi peran (`role-*`), `strict-qa-reviewer`, `skincluv-frontend`, dan aturan protokol tim. |
 
 ---

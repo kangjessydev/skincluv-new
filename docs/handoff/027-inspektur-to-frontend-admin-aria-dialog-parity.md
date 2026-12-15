@@ -2,7 +2,8 @@
 
 - **Dari:** role-inspektur   **Untuk:** role-frontend
 - **Tanggal:** 2026-12-07
-- **Status:** open  <!-- open → accepted → done | rejected -->
+- **Status:** done  <!-- open → accepted → done | rejected -->
+- **Diselesaikan di:** Fase 6C/6D-1 modular refactor (terverifikasi pada 8 komponen modal di `src/components/admin/financials/`, `src/components/admin/transactions/`, `src/components/admin/users/` + dikunci oleh regression test `tests/repoInvariants.test.ts`)
 - **Prioritas:** rendah (opsional / non-blocking)
 
 ## Masalah / kebutuhan
@@ -35,4 +36,4 @@ Audit verifikasi final pasca Fase A–F (`2026-12-07`) mengonfirmasi bahwa selur
 - `npx oxlint` pada ketiga file melaporkan 0 warning/error; `npm run build && npm run lint` lulus 0 error.
 
 ## Disetujui user
-menunggu
+ya (penutupan administratif disetujui 2026-12-15)
