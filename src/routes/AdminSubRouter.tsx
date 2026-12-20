@@ -17,6 +17,7 @@ const AdminTrainingDatasetsPage = lazy(() => import('@/pages/admin/AdminTraining
 const AdminTransactionsPage = lazy(() => import('@/pages/admin/AdminTransactionsPage'))
 const AdminFinancialsPage = lazy(() => import('@/pages/admin/AdminFinancialsPage'))
 const AdminUsersPage = lazy(() => import('@/pages/admin/AdminUsersPage'))
+const AdminContactInboxPage = lazy(() => import('@/pages/admin/AdminContactInboxPage'))
 const AdminMarketIntelligencePage = lazy(() => import('@/pages/admin/AdminMarketIntelligencePage'))
 const AdminAuditLogsPage = lazy(() => import('@/pages/admin/AdminAuditLogsPage'))
 const AdminSystemHealthPage = lazy(() => import('@/pages/admin/AdminSystemHealthPage'))
@@ -39,6 +40,7 @@ export default function AdminSubRouter() {
           {/* Pengguna & CRM */}
           <Route element={<AdminRoute roleGroup="users" unauthorizedRedirectTo="/admin" />}>
             <Route path="users" element={<AdminUsersPage />} />
+            <Route path="inbox" element={<AdminContactInboxPage />} />
           </Route>
 
           {/* Konfigurasi Sistem */}

@@ -449,3 +449,9 @@ entrypoint = "./functions/admin-system-health/index.ts"
 enabled = true
 verify_jwt = false
 entrypoint = "./functions/tripay-webhook/index.ts"
+
+# Public contact form enforces server-side Turnstile siteverify + DB rate limit instead of JWT
+[functions.submit-contact]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/submit-contact/index.ts"

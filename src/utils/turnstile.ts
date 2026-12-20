@@ -7,6 +7,7 @@ export const TURNSTILE_ACTIONS = {
   SIGNUP: 'signup',
   LOGIN: 'login',
   FORGOT_PASSWORD: 'forgot-password',
+  CONTACT: 'contact',
 } as const
 
 export type TurnstileAction = (typeof TURNSTILE_ACTIONS)[keyof typeof TURNSTILE_ACTIONS]

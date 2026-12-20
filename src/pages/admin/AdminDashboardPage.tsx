@@ -42,6 +42,7 @@ export default function AdminDashboardPage() {
   const quickActions = useMemo(() => {
     const items: Array<{ to: string; label: string; badge: string; show: boolean }> = [
       { to: '/admin/users', label: 'Manajemen Pengguna & Credits', badge: 'CRM', show: permissions.canSeeUsers },
+      { to: '/admin/inbox', label: 'Kotak Masuk Pesan CS', badge: 'CS', show: permissions.canSeeUsers },
       { to: '/admin/transactions', label: 'Tagihan Tripay & Pass Manual', badge: 'Kas', show: permissions.canSeeBusiness },
       { to: '/admin/products', label: 'Katalog Produk Terkurasi & Affiliate', badge: 'Katalog', show: permissions.canSeeConfig },
       { to: '/admin/models', label: 'Model Gemini & Secret Vault', badge: 'AI', show: permissions.canSeeConfig },

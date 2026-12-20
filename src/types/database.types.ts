@@ -84,7 +84,9 @@ export type Database = {
           category: string
           message: string
           status: string
+          admin_notes: string | null
           created_at: string
+          updated_at: string
         }
         Insert: {
           id?: string
@@ -94,7 +96,9 @@ export type Database = {
           category?: string
           message: string
           status?: string
+          admin_notes?: string | null
           created_at?: string
+          updated_at?: string
         }
         Update: {
           id?: string
@@ -104,7 +108,9 @@ export type Database = {
           category?: string
           message?: string
           status?: string
+          admin_notes?: string | null
           created_at?: string
+          updated_at?: string
         }
         Relationships: []
       }

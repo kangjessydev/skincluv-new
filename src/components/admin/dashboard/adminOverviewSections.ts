@@ -7,6 +7,7 @@ import {
   CreditCard,
   FileText,
   FlaskConical,
+  Inbox,
   Layers,
   Package,
   Server,
@@ -90,17 +91,30 @@ export function buildAdminOverviewSections(perms: AdminPermissions): AdminOvervi
     }
 
     if (perms.canSeeUsers) {
-      cards.push({
-        id: 'users',
-        to: '/admin/users',
-        icon: Users,
-        iconVariantClass: 'is-rose',
-        ctaVariantClass: 'is-rose',
-        title: 'Manajemen Pengguna',
-        description:
-          'Daftar akun pelanggan, paket akses aktif, saldo AI Credits, dan ringkasan bantuan CS bebas data biometrik.',
-        ctaLabel: 'Kelola Pengguna',
-      })
+      cards.push(
+        {
+          id: 'users',
+          to: '/admin/users',
+          icon: Users,
+          iconVariantClass: 'is-rose',
+          ctaVariantClass: 'is-rose',
+          title: 'Manajemen Pengguna',
+          description:
+            'Daftar akun pelanggan, paket akses aktif, saldo AI Credits, dan ringkasan bantuan CS bebas data biometrik.',
+          ctaLabel: 'Kelola Pengguna',
+        },
+        {
+          id: 'contact-inbox',
+          to: '/admin/inbox',
+          icon: Inbox,
+          iconVariantClass: 'is-teal',
+          ctaVariantClass: 'is-teal',
+          title: 'Kotak Masuk Sahabat CS',
+          description:
+            'Baca pesan masuk dari formulir publik /contact, pantau kendala tagihan, dan perbarui status penanganan.',
+          ctaLabel: 'Buka Kotak Masuk',
+        }
+      )
     }
 
     sections.push({

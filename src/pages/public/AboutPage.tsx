@@ -116,7 +116,7 @@ export default function AboutPage() {
               <div className="cluv-relative cluv-w-full">
                 <div className="cluv-photo-frame cluv-hover-lift">
                   <img
-                    src="/images/skincare-routine-warmth.jpg"
+                    src="/images/skincare-routine-warmth.webp"
                     alt="Rutinitas skincare hangat dan tenang di meja rias"
                     className="cluv-photo-img"
                     width={640}
@@ -235,7 +235,7 @@ export default function AboutPage() {
               <div>
                 <div className="cluv-photo-frame cluv-hover-lift">
                   <img
-                    src="/images/mirror-skin-note.jpg"
+                    src="/images/mirror-skin-note.webp"
                     alt="Pesan pengingat di cermin: Kulitmu berharga, rawat pelan-pelan ya"
                     className="cluv-photo-img"
                     width={640}

@@ -13,7 +13,7 @@ export default function AuthLayout() {
         {/* SISI KIRI: Visual Editorial Showcase (Desktop Only) */}
         <div className="cluv-auth-showcase">
           <img
-            src="/images/skincare-routine-warmth.jpg"
+            src="/images/skincare-routine-warmth.webp"
             alt="Meja Rias Skincluv"
             className="cluv-auth-showcase-bg"
           />
@@ -63,7 +63,7 @@ export default function AuthLayout() {
           {/* Mobile Canopy Visual (Hanya di layar <= 960px) */}
           <div className="cluv-auth-mobile-canopy">
             <img
-              src="/images/skincare-routine-warmth.jpg"
+              src="/images/skincare-routine-warmth.webp"
               alt="Meja Rias Skincluv"
               className="cluv-auth-mobile-canopy-bg"
             />

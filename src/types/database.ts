@@ -462,7 +462,9 @@ export interface ContactMessage {
   category: string
   message: string
   status: 'open' | 'in_progress' | 'resolved'
+  admin_notes?: string | null
   created_at: string
+  updated_at?: string
 }
 
 export interface AiFeedback {

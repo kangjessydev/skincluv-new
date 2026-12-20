@@ -104,7 +104,7 @@ export function LandingHeroSection({ isLoggedIn }: LandingHeroSectionProps) {
               </div>
 
               <img
-                src="/images/notion-2d-girl.jpg"
+                src="/images/notion-2d-girl.webp"
                 alt="Ilustrasi manis 2D cermin selfie santai ditemani stiker skincare"
                 className="sweet-hero-img"
                 width={600}

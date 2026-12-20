@@ -1,18 +1,18 @@
-import { useState } from 'react'
-import {
-  Mail,
-  Phone,
-  Clock,
-  MessageSquare,
-  ShieldCheck,
-  CheckCircle2,
-  Send,
-  ArrowRight,
-  Sparkles,
-} from 'lucide-react'
+// src/pages/public/ContactPage.tsx
+// Public support form backed by server-verified `submit-contact` Edge Function & Cloudflare Turnstile.
+
+import { useRef, useState } from 'react'
+import { CheckCircle2, MessageSquare, Send } from 'lucide-react'
 import { useScrollReveal } from '@/hooks/useScrollReveal'
 import { supabase } from '@/lib/supabase'
-import { useAuthStore } from '@/store/authStore'
+import { ContactInfoColumn } from '@/components/public/ContactInfoColumn'
+import { TurnstileWidget, type TurnstileWidgetHandle } from '@/components/auth/TurnstileWidget'
+import {
+  CAPTCHA_REQUIRED_MSG,
+  isTurnstileEnabled,
+  isTurnstileUiError,
+  TURNSTILE_ACTIONS,
+} from '@/utils/turnstile'
 
 const TOPIC_OPTIONS = [
   { value: 'transaksi', label: 'Kendala Pembayaran / Tagihan Tripay' },
@@ -22,19 +22,38 @@ const TOPIC_OPTIONS = [
   { value: 'lainnya', label: 'Masukan Fitur / Obrolan Lainnya' },
 ]
 
-const RAW_WA = import.meta.env.VITE_SUPPORT_WHATSAPP_NUMBER as string | undefined
-const WA_NUM = RAW_WA ? RAW_WA.replace(/\D/g, '') : ''
+async function extractSubmitError(err: unknown): Promise<string> {
+  const fallback =
+    'Gagal mengirim pesan saat ini. Silakan periksa kembali isian formulir atau kirim langsung ke support@skincluv.com.'
+  if (typeof err === 'object' && err !== null && 'context' in err) {
+    const ctx = (err as { context?: { json?: () => Promise<unknown> } }).context
+    if (ctx && typeof ctx.json === 'function') {
+      try {
+        const body = (await ctx.json()) as { error?: unknown }
+        if (typeof body?.error === 'string' && body.error.trim()) return body.error
+      } catch {
+        // Keep fallback
+      }
+    }
+  }
+  return fallback
+}
 
 export default function ContactPage() {
   useScrollReveal()
-  const { user } = useAuthStore()
   const [formData, setFormData] = useState({ name: '', email: '', category: 'transaksi', message: '' })
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const turnstileRef = useRef<TurnstileWidgetHandle>(null)
+  const submittingRef = useRef(false)
+  const turnstileEnabled = isTurnstileEnabled()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (submittingRef.current) return
+
     const cleanName = formData.name.trim()
     const cleanEmail = formData.email.trim()
     const cleanMessage = formData.message.trim()
@@ -51,25 +70,43 @@ export default function ContactPage() {
       setSubmitError('Isi pesan minimal 5 karakter dan maksimal 4.000 karakter.')
       return
     }
+    if (turnstileEnabled && !captchaToken) {
+      setSubmitError(CAPTCHA_REQUIRED_MSG)
+      return
+    }
 
+    submittingRef.current = true
     setSubmitting(true)
     setSubmitError(null)
     try {
-      const { error } = await supabase.from('contact_messages').insert({
-        user_id: user?.id ?? null,
-        name: cleanName,
-        email: cleanEmail,
-        category: formData.category,
-        message: cleanMessage,
+      const { data, error } = await supabase.functions.invoke('submit-contact', {
+        body: {
+          name: cleanName,
+          email: cleanEmail,
+          category: formData.category,
+          message: cleanMessage,
+          ...(captchaToken ? { captcha_token: captchaToken } : {}),
+        },
       })
-      if (error) throw error
+      if (error) {
+        setSubmitError(await extractSubmitError(error))
+        return
+      }
+      if (!data || typeof data !== 'object' || (data as { success?: boolean }).success !== true) {
+        const msg = (data as { error?: unknown } | null)?.error
+        setSubmitError(typeof msg === 'string' && msg.trim() ? msg : await extractSubmitError(null))
+        return
+      }
       setSubmitted(true)
     } catch (err: unknown) {
       console.error('[ContactPage] Failed submitting contact message:', err)
-      setSubmitError(
-        'Gagal mengirim pesan saat ini. Silakan periksa kembali isian formulir atau kirim langsung ke support@skincluv.com.'
-      )
+      setSubmitError(await extractSubmitError(err))
     } finally {
+      if (turnstileEnabled) {
+        turnstileRef.current?.reset()
+        setCaptchaToken(null)
+      }
+      submittingRef.current = false
       setSubmitting(false)
     }
   }
@@ -78,7 +115,6 @@ export default function ContactPage() {
     <div className="cluv-page cluv-surface-public">
       <section className="cluv-section">
         <div className="cluv-container is-md">
-          {/* HEADER */}
           <header className="cluv-section-header">
             <div className="cluv-badge is-teal cluv-mb-3">
               <MessageSquare size={14} />
@@ -92,110 +128,8 @@ export default function ContactPage() {
           </header>
 
           <div className="cluv-grid cols-2 cluv-reveal-group">
-            {/* KOLOM KIRI: KANAL BANTUAN & JAM PELAYANAN */}
-            <div className="cluv-flex-col cluv-gap-4">
-              <div className="cluv-card">
-                <div className="cluv-mb-4">
-                  <div className="cluv-badge is-teal cluv-mb-2">
-                    <Sparkles size={13} />
-                    <span>Respons Cepat</span>
-                  </div>
-                  <h2 className="cluv-title-card cluv-mb-1">Kanal Komunikasi Langsung</h2>
-                  <p className="cluv-body cluv-text-muted">
-                    Pilih kanal resmi untuk terhubung dengan tim dukungan Skincluv.
-                  </p>
-                </div>
+            <ContactInfoColumn />
 
-                <div className="cluv-flex-col cluv-gap-3">
-                  {/* WhatsApp / Formulir Langsung */}
-                  <div className="cluv-card-strip">
-                    <div className="cluv-card-strip-main">
-                      <div className="cluv-card-icon-wrap is-sm">
-                        {WA_NUM ? <Phone size={18} /> : <MessageSquare size={18} />}
-                      </div>
-                      <div className="cluv-card-strip-body">
-                        <div className="cluv-card-strip-title">
-                          {WA_NUM ? 'WhatsApp Sahabat CS' : 'Formulir Pesan Terlacak'}
-                        </div>
-                        <p className="cluv-card-strip-desc">
-                          {WA_NUM
-                            ? 'Respon tercepat untuk kendala tagihan Tripay'
-                            : 'Kirim nomor tagihan INV-... langsung ke antrean CS'}
-                        </p>
-                      </div>
-                    </div>
-                    {WA_NUM ? (
-                      <a
-                        href={`https://wa.me/${WA_NUM}?text=Halo%20Admin%20Skincluv,%20saya%20butuh%20bantuan`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="cluv-btn is-primary is-sm is-stack-mobile"
-                      >
-                        <span>Chat WhatsApp</span>
-                        <ArrowRight size={13} />
-                      </a>
-                    ) : (
-                      <a href="#contact-form" className="cluv-btn is-primary is-sm is-stack-mobile">
-                        <span>Tulis Pesan</span>
-                        <ArrowRight size={13} />
-                      </a>
-                    )}
-                  </div>
-
-                  {/* Email Box */}
-                  <div className="cluv-card-strip is-neutral">
-                    <div className="cluv-card-strip-main">
-                      <div className="cluv-card-icon-wrap is-sm is-gold">
-                        <Mail size={18} />
-                      </div>
-                      <div className="cluv-card-strip-body">
-                        <div className="cluv-card-strip-title">Email Dukungan &amp; Masukan</div>
-                        <p className="cluv-card-strip-desc">
-                          Privasi data UU PDP, refund &amp; bantuan akun (support@skincluv.com)
-                        </p>
-                      </div>
-                    </div>
-                    <a
-                      href="mailto:support@skincluv.com"
-                      className="cluv-btn is-secondary is-sm is-stack-mobile"
-                    >
-                      <span>Kirim Email</span>
-                      <ArrowRight size={13} />
-                    </a>
-                  </div>
-                </div>
-              </div>
-
-              {/* KARTU 2: JAM OPERASIONAL & KEAMANAN TRIPAY */}
-              <div className="cluv-card">
-                <div className="cluv-flex-row cluv-gap-3 cluv-mb-4">
-                  <div className="cluv-card-icon-wrap is-sm is-gold cluv-flex-shrink-0">
-                    <Clock size={18} />
-                  </div>
-                  <div>
-                    <h3 className="cluv-title-card is-sm">Jam Operasional Pelayanan</h3>
-                    <p className="cluv-caption cluv-line-normal">
-                      <strong>Senin – Jumat:</strong> 09.00 – 18.00 WIB
-                      <br />
-                      <strong>Sabtu – Minggu / Libur:</strong> 10.00 – 16.00 WIB (Piket Khusus Kendala Tagihan)
-                    </p>
-                  </div>
-                </div>
-
-                <div className="cluv-alert is-info is-sm cluv-mt-2">
-                  <ShieldCheck size={18} className="cluv-alert-icon" />
-                  <div className="cluv-alert-content">
-                    <div className="cluv-alert-title">Jaminan Transaksi Berizin Resmi</div>
-                    <p className="cluv-alert-message">
-                      Seluruh transaksi digitalmu diproses secara resmi melalui mitra payment gateway berizin
-                      Bank Indonesia: <strong>PT Trikarya Pratama Sukses (Tripay)</strong>.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* KOLOM KANAN: FORMULIR PESAN SAHABAT */}
             <div id="contact-form" className="cluv-card">
               <h2 className="cluv-title-card cluv-mb-2">Tinggalkan Pesan untuk Kami</h2>
               <p className="cluv-body cluv-mb-5">
@@ -265,6 +199,18 @@ export default function ContactPage() {
                     />
                   </div>
 
+                  <TurnstileWidget
+                    ref={turnstileRef}
+                    action={TURNSTILE_ACTIONS.CONTACT}
+                    onTokenChange={(tok) => {
+                      setCaptchaToken(tok)
+                      if (tok) setSubmitError((prev) => (isTurnstileUiError(prev) ? null : prev))
+                    }}
+                    onWidgetError={(msg) =>
+                      setSubmitError((prev) => (msg === null ? (isTurnstileUiError(prev) ? null : prev) : msg))
+                    }
+                  />
+
                   {submitError && (
                     <div role="alert" className="cluv-alert is-danger is-sm">
                       <div className="cluv-alert-content"><p className="cluv-alert-message">{submitError}</p></div>
@@ -272,7 +218,11 @@ export default function ContactPage() {
                   )}
 
                   <div className="cluv-mt-2">
-                    <button type="submit" disabled={submitting} className="cluv-btn is-primary is-md is-block">
+                    <button
+                      type="submit"
+                      disabled={submitting || (turnstileEnabled && !captchaToken)}
+                      className="cluv-btn is-primary is-md is-block"
+                    >
                       <Send size={16} />
                       <span>{submitting ? 'Mengirim Pesan...' : 'Kirim Pesan Sahabat'}</span>
                     </button>

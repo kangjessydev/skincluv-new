@@ -71,18 +71,21 @@ describe('App Surface Isolation & Streamlined Admin Navigation', () => {
 
     const superPerms = getAdminPermissions(['super_admin'], true)
     expect(filterAdminNavByPermissions(CORE_ADMIN_NAV_ITEMS, superPerms)).toHaveLength(5)
-    expect(filterAdminNavByPermissions(ADVANCED_ADMIN_NAV_ITEMS, superPerms)).toHaveLength(11)
+    expect(filterAdminNavByPermissions(ADVANCED_ADMIN_NAV_ITEMS, superPerms)).toHaveLength(12)
 
     const supportPerms = getAdminPermissions(['support_agent'], true)
     expect(filterAdminNavByPermissions(CORE_ADMIN_NAV_ITEMS, supportPerms).map((i) => i.to)).toEqual([
       '/admin',
       '/admin/users',
     ])
-    expect(filterAdminNavByPermissions(ADVANCED_ADMIN_NAV_ITEMS, supportPerms)).toEqual([])
+    expect(filterAdminNavByPermissions(ADVANCED_ADMIN_NAV_ITEMS, supportPerms).map((i) => i.to)).toEqual([
+      '/admin/inbox',
+    ])
   })
 
   it('mendeteksi rute lanjutan vs rute inti agar grup sidebar otomatis terbuka saat diakses langsung', () => {
     expect(isAdvancedAdminRoute('/admin/system-health')).toBe(true)
+    expect(isAdvancedAdminRoute('/admin/inbox')).toBe(true)
     expect(isAdvancedAdminRoute('/admin/knowledge/ingredients')).toBe(true)
     expect(isAdvancedAdminRoute('/admin/training/datasets')).toBe(true)
     expect(isAdvancedAdminRoute('/admin/users')).toBe(false)

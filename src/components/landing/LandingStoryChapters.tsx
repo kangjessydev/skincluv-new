@@ -210,7 +210,7 @@ export function LandingStoryChapters() {
 
             <div className="sweet-story-img-frame cluv-reveal is-right">
               <img
-                src="/images/skincare-routine-warmth.jpg"
+                src="/images/skincare-routine-warmth.webp"
                 alt="Botol skincare di meja rias yang hangat"
                 className="sweet-story-img"
                 width={560} height={420} loading="lazy" decoding="async"
