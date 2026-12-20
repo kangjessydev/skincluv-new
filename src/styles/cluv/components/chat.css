@@ -1428,4 +1428,75 @@
   font-weight: 600;
 }
 
+/* AI Response Meta Row & Feedback Controls */
+.cluv-chat-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.cluv-chat-meta-row .cluv-chat-timestamp {
+  margin-top: 0;
+}
+
+.cluv-chat-row.is-user .cluv-chat-meta-row {
+  justify-content: flex-end;
+}
+
+.cluv-chat-feedback {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cluv-chat-feedback-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: var(--cluv-radius-sm);
+  border: 1px solid var(--cluv-border);
+  background: var(--cluv-surface);
+  color: var(--cluv-neutral-500);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.cluv-chat-feedback-btn:hover:not(:disabled) {
+  color: var(--cluv-neutral-800);
+  border-color: var(--cluv-neutral-300);
+  background: var(--cluv-neutral-50);
+}
+
+.cluv-chat-feedback-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cluv-chat-feedback-btn.is-up.is-active {
+  color: var(--cluv-teal-dark);
+  background: var(--cluv-teal-soft);
+  border-color: var(--cluv-teal-line);
+}
+
+.cluv-chat-feedback-btn.is-down.is-active {
+  color: var(--cluv-rose);
+  background: var(--cluv-rose-soft);
+  border-color: var(--cluv-rose-line);
+}
+
+.cluv-chat-feedback-note {
+  font-size: 0.6875rem;
+  color: var(--cluv-teal-dark);
+  margin-left: 2px;
+}
+
+.cluv-chat-feedback-note.is-error {
+  color: var(--cluv-rose);
+}
+
 

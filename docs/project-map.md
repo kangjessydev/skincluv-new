@@ -1,6 +1,6 @@
 # Project Map: Skincluv
 
-_Terakhir diverifikasi: 2026-12-20 (Batch D-1 WebP Assets, `submit-contact` Turnstile, Admin CS Inbox & Migration 103)_  
+_Terakhir diverifikasi: 2026-12-20 (Batch D-2 Analytics Producers, Formula Semantic Cache Hit & AI Feedback)_  
 Rujukan arsitektur terkait: [`docs/contract/database-schema.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/contract/database-schema.md) · [`docs/contract/api-specs.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/contract/api-specs.md) · [`docs/architecture/FE_BE_PARITY_MATRIX.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/architecture/FE_BE_PARITY_MATRIX.md)
 
 ---
@@ -24,7 +24,7 @@ Rujukan arsitektur terkait: [`docs/contract/database-schema.md`](file:///home/ka
 | `supabase/migrations/` | `103` skrip migrasi PostgreSQL (`001` s.d. `103`), termasuk hardening RBAC, RLS, idempotency, constraint, audit trigger, storage privat `face-images`, upgrade model Gemini Des 2026, consent fail-closed & revokasi refund Tripay (`101`), konsistensi streak (`102`), Admin CS Inbox `contact_messages` (`103`), & UU PDP. |
 | `supabase/functions/` | `7` Deno Edge Functions aktif pada `supabase/config.toml` (`invoke-ai`, `tripay-invoice`, `tripay-webhook`, `tripay-check-status`, `admin-set-api-key`, `admin-system-health`, `submit-contact`) + `_shared/` (CORS allowlist, `http.ts` JSON helpers, adapter streaming & pricing AI, Google Search Grounding parser, Tavily cache). |
 | `docs/` | Laporan audit, handoff terstruktur, ADR keputusan arsitektural, kontrak DB/API, & runbook deploy. |
-| `tests/` & `vitest.config.ts` | Suite tes otomatis `Vitest` (`14` file termasuk `batchASecurityAndAi`, `batchBUxPwaAndClaims`, `batchD1AssetsAndInbox`, `repoInvariants`, `appSurfaceAndAdminNav`, dll.). |
+| `tests/` & `vitest.config.ts` | Suite tes otomatis `Vitest` (`15` file termasuk `batchASecurityAndAi`, `batchBUxPwaAndClaims`, `batchD1AssetsAndInbox`, `batchD2AnalyticsAndFeedback`, `repoInvariants`, `appSurfaceAndAdminNav`, dll.). |
 | `.agents/` | Instruksi peran (`role-*`), `strict-qa-reviewer`, `skincluv-frontend`, dan aturan protokol tim. |
 
 ---
@@ -92,7 +92,7 @@ sequenceDiagram
 | **Paket Akses & Checkout** | `AppPricingPage`, `PricingPage`, `CheckoutPage`, `PaymentSuccessPage` | `tripay-invoice`, `tripay-check-status`, `tripay-webhook` | `subscription_tiers`, `subscriptions`, `active_subscriptions`, `tripay_invoices` | 🟢 **Tersambung** |
 | **Profil, Notifikasi & Privasi UU PDP** | `ProfilePage`, `ProfileSkinPage`, `ProfileBillingPage`, `NotificationsPage`, `PrivacyCenterPage` | `track_profile_completion`, `delete_user_face_scans_only`, `delete_user_account`, Storage `face-images` | `profiles`, `skin_profiles`, `tripay_invoices` (`ON DELETE SET NULL`) | 🟢 **Tersambung + Dual-Track UU PDP** |
 | **Admin CRM & Transaksi** | `AdminUsersPage`, `AdminTransactionsPage`, `AdminDashboardPage` | `cs_list_customers`, `cs_get_customer_summary`, `admin_adjust_user_coins`, `admin_set_user_role`, `admin_manual_*`, `tripay-check-status` | `profiles`, `user_roles`, `coin_balances`, `tripay_invoices` | 🟢 **Tersambung (RBAC Granular)** |
-| **Admin Keuangan & Harga** | `AdminFinancialsPage`, `AdminPricingPage`, `AdminMarketIntelligencePage` | `get_admin_financial_summary`, `get_market_intelligence_stats`, `get_market_correlations` | `provider_deposits`, `ai_providers`, `subscription_tiers`, `quota_configs`, `ai_features`, `market_skin_product_correlations` | 🟡 **Tersambung (Producer RPC korelasi/cache hit menunggu wiring `invoke-ai`)** |
+| **Admin Keuangan & Harga** | `AdminFinancialsPage`, `AdminPricingPage`, `AdminMarketIntelligencePage` | `get_admin_financial_summary`, `get_market_intelligence_stats`, `get_market_correlations` | `provider_deposits`, `ai_providers`, `subscription_tiers`, `quota_configs`, `ai_features`, `market_skin_product_correlations` | 🟢 **Tersambung (Producer korelasi pasar, cache hit formula & AI feedback aktif)** |
 | **Admin AI Ops, Knowledge & Governance** | `AdminModelsPage`, `AdminPromptsPage`, `AdminLogsPage`, `AdminAuditLogsPage`, `AdminSystemHealthPage`, `AdminHandbookPage`, `AdminKnowledgeBasePage`, `AdminProductFormulasPage`, `AdminProductsPage`, `AdminMissionsPage`, `AdminTrainingDatasetsPage` | `admin-set-api-key`, `admin-system-health`, `admin_get_ai_request_logs`, `record_admin_audit_log` | `model_configs`, `prompt_versions`, `skincluv_handbook`, `skincare_ingredients`, `ingredient_interactions`, `clinical_condition_rules`, `skincare_product_formulas`, `products`, `missions`, `ai_training_datasets`, `admin_audit_logs` | 🟢 **Tersambung & Terkunci `Migration 098`** |
 
 ---

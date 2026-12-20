@@ -223,6 +223,7 @@ export function createChatbotSseResponse(params: ChatbotStreamParams): Response 
           metadata: { schema_version: 1, attachments: attachmentRes.detectedAttachments },
           sources: mergedSources,
           deduct_mode: params.deductMode,
+          log_id: insertedMainLog?.id ?? null,
           tokens_used: aiResult.tokensUsed,
           model_used: actualModelUsed,
         })

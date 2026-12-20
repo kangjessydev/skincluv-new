@@ -35,6 +35,7 @@ export interface AssembledPromptContext {
   useNativeGoogleSearch: boolean
   searchQueryHint: string | null
   skinType: string | null
+  skinConcerns: string[]
   chatbotState: Awaited<ReturnType<typeof buildChatbotPromptContext>> | null
 }
 
@@ -277,6 +278,7 @@ export async function assemblePromptAndMessages(params: {
     useNativeGoogleSearch,
     searchQueryHint,
     skinType: skinProfile?.skin_type ?? null,
+    skinConcerns: Array.isArray(skinProfile?.skin_concerns) ? (skinProfile.skin_concerns as string[]) : [],
     chatbotState,
   }
 }

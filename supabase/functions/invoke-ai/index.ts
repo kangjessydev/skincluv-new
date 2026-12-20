@@ -14,6 +14,7 @@ import {
 import { createChatbotSseResponse } from './chatStreamExecution.ts'
 import { finalizeOutputsAndBackgroundJobs, runAiWithTelemetryAndRollback } from './execution.ts'
 import { ANALYSIS_VERSION, resolveExactFaceCacheHit } from './faceCache.ts'
+import { resolveFormulaSemanticCacheHit } from './formulaCache.ts'
 import { assemblePromptAndMessages } from './promptBuilder.ts'
 import type { FeatureRecord, ModelConfigRecord, PromptRecord, SubscriptionRecord } from './types.ts'
 import { extractMessageText, jsonError, jsonResponse, parseAndValidateRequest } from './validation.ts'
@@ -113,6 +114,13 @@ Deno.serve(async (req: Request) => {
       })
       imageContentHash = cacheRes.imageContentHash
       if (cacheRes.cachedResponse) return cacheRes.cachedResponse
+    }
+    if (feature_slug === 'ingredient_scan') {
+      const formulaCacheRes = await resolveFormulaSemanticCacheHit({
+        req, supabaseService, userId: user.id, feature, prompt, model,
+        inputContext: input_context, forceReanalysis: force_reanalysis, operationRef,
+      })
+      if (formulaCacheRes.cachedResponse) return formulaCacheRes.cachedResponse
     }
 
     // 5. Usage Deduction & Vault Secret Lookup
@@ -243,6 +251,7 @@ Deno.serve(async (req: Request) => {
         sources: mergeGroundingSources(assembled.searchSources, aiRun.aiResult.groundingSources ?? [], 6),
         deduct_mode: creditRefunded ? null : deductMode,
         credit_refunded: creditRefunded,
+        log_id: aiRun.mainLogId ?? null,
         tokens_used: aiRun.aiResult.tokensUsed,
         image_content_hash: imageContentHash,
         analysis_version: ANALYSIS_VERSION,

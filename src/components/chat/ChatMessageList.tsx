@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import FormattedMarkdown from '@/components/ui/FormattedMarkdown'
 import ChatAttachmentSlot from '@/components/chat/ChatAttachmentSlot'
+import ChatFeedbackBar from '@/components/chat/ChatFeedbackBar'
 import ChatThinkingTimeline from '@/components/chat/ChatThinkingTimeline'
 import type { FaceScan, IngredientScan } from '@/types/database'
 import {
@@ -252,7 +253,15 @@ export default function ChatMessageList({
                 </div>
               )}
 
-              <span className="cluv-chat-timestamp">{msg.created_at}</span>
+              <div className="cluv-chat-meta-row">
+                <span className="cluv-chat-timestamp">{msg.created_at}</span>
+                {msg.sender === 'bot' && msg.metadata?.log_id && (
+                  <ChatFeedbackBar
+                    logId={msg.metadata.log_id}
+                    initialFeedback={msg.metadata.feedback}
+                  />
+                )}
+              </div>
             </div>
 
             {msg.sender === 'user' && (

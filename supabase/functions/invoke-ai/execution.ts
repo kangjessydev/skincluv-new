@@ -2,6 +2,7 @@
 // Circuit breaker, AI invocation with rollback & telemetry, and post-processing/background dispatch.
 
 import { callAiProvider, estimateCostUsd, type AiResponse } from '../_shared/aiProviders.ts'
+import { dispatchFacePostScanAnalytics, dispatchIngredientPostScanAnalytics } from './analyticsTracking.ts'
 import { resolveChatbotAttachments } from './attachments.ts'
 import { extractMemoryWithAi, generateSessionSummary } from './backgroundJobs.ts'
 import { mapAiErrorToDto, rollbackDeduction } from './billing.ts'
@@ -44,21 +45,9 @@ export async function runAiWithTelemetryAndRollback(params: {
   operationRef: string
 }): Promise<{ ok: true; aiResult: AiResponse; mainLogId?: string } | { ok: false; response: Response }> {
   const {
-    req,
-    supabaseService,
-    userId,
-    feature,
-    featureSlug,
-    prompt,
-    model,
-    apiKey,
-    assembled,
-    safeInputSummary,
-    deductedFeatureId,
-    subscriptionId,
-    deductMode,
-    creditCost,
-    operationRef,
+    req, supabaseService, userId, feature, featureSlug, prompt, model, apiKey,
+    assembled, safeInputSummary, deductedFeatureId, subscriptionId, deductMode,
+    creditCost, operationRef,
   } = params
   const estimatedInputChars =
     assembled.systemPrompt.length +
@@ -171,21 +160,8 @@ export async function finalizeOutputsAndBackgroundJobs(params: {
   assembled: AssembledPromptContext
 }) {
   const {
-    supabaseService,
-    supabaseUser,
-    userId,
-    feature,
-    featureSlug,
-    prompt,
-    model,
-    apiKey,
-    trimmedMessages,
-    sessionId,
-    messageCount,
-    operationRef,
-    aiContent,
-    mainLogId,
-    assembled,
+    supabaseService, supabaseUser, userId, feature, featureSlug, prompt, model, apiKey,
+    trimmedMessages, sessionId, messageCount, operationRef, aiContent, mainLogId, assembled,
   } = params
   const lastUserText = extractMessageText(trimmedMessages.filter((m) => m.role === 'user').at(-1)?.content)
   const visualRejected = isRejectedVisualScan(featureSlug, aiContent)
@@ -217,6 +193,16 @@ export async function finalizeOutputsAndBackgroundJobs(params: {
       memories: assembled.memories,
       hasMemoryConsent: assembled.hasMemoryConsent,
     })
+    if (!visualRejected) {
+      scheduleBackground(
+        dispatchFacePostScanAnalytics({
+          supabaseService,
+          parsedFace: tryParseAiJson(finalContent),
+          fallbackSkinType: assembled.skinType,
+          fallbackConcerns: assembled.skinConcerns,
+        })
+      )
+    }
   } else if (featureSlug === 'ingredient_scan') {
     const ingRes = await postProcessIngredientScan({
       supabaseService,
@@ -226,36 +212,25 @@ export async function finalizeOutputsAndBackgroundJobs(params: {
     })
     finalContent = ingRes.finalContent
     const parsedIng = ingRes.parsedScan ?? tryParseAiJson(finalContent)
-    if (parsedIng && parsedIng.is_valid_skincare !== false && Array.isArray(parsedIng.ingredients_breakdown)) {
-      const prodName = String(parsedIng.product_name || 'Produk Skincare')
-      const breakdown = parsedIng.ingredients_breakdown
-      const formulaHash =
-        breakdown
-          .map((i: any) => String(i.name || '').toLowerCase().trim())
-          .filter(Boolean)
-          .sort()
-          .slice(0, 30)
-          .join('|') || `${prodName.toLowerCase()}_${Date.now()}`
-
+    if (
+      parsedIng &&
+      parsedIng.is_valid_skincare !== false &&
+      Array.isArray(parsedIng.ingredients_breakdown) &&
+      parsedIng.ingredients_breakdown.length > 0
+    ) {
+      const enrichMeta = {
+        parentLogId: mainLogId, userId, featureId: feature.id,
+        promptVersionId: prompt.id, modelConfigId: model.id,
+      }
       scheduleBackground(
-        supabaseService.rpc('ingest_ingredient_scan_knowledge', {
-          p_product_name: prodName,
-          p_brand: parsedIng.brand || null,
-          p_formula_hash: formulaHash,
-          p_ingredients: breakdown,
-          p_safety_score: parsedIng.safety_score ?? 85,
+        dispatchIngredientPostScanAnalytics({
+          supabaseService,
+          parsedIng,
+          skinType: assembled.skinType,
+          skinConcerns: assembled.skinConcerns,
+          enrichMeta,
+          onEnrich: (candidates) => enrichMissingIngredientsWithGemini(supabaseService, candidates, enrichMeta),
         })
-      )
-
-      const candidates = breakdown.map((i: any) => String(i.name || '').trim()).filter(Boolean)
-      scheduleBackground(
-        enrichMissingIngredientsWithGemini(supabaseService, candidates, {
-          parentLogId: mainLogId,
-          userId,
-          featureId: feature.id,
-          promptVersionId: prompt.id,
-          modelConfigId: model.id,
-        }).catch((e) => console.warn('[invoke-ai] Enrichment warning:', e))
       )
     }
   }

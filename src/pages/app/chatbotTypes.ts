@@ -19,11 +19,15 @@ export interface ChatSource {
   snippet: string
 }
 
+export type AiFeedbackRating = -1 | 0 | 1
+
 export interface ChatMessageMetadata {
   schema_version?: number
   attachments?: ChatAttachmentDescriptor[]
   sources?: ChatSource[]
   actions?: ChatAction[]
+  log_id?: string
+  feedback?: AiFeedbackRating
 }
 
 export interface Message {
@@ -147,6 +151,19 @@ export function sanitizeChatSources(raw: unknown): ChatSource[] {
   return valid
 }
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+export function sanitizeUuid(raw: unknown): string | undefined {
+  if (typeof raw !== 'string') return undefined
+  const clean = raw.trim()
+  return UUID_REGEX.test(clean) ? clean : undefined
+}
+
+export function sanitizeFeedbackRating(raw: unknown): AiFeedbackRating | undefined {
+  if (raw === -1 || raw === 0 || raw === 1) return raw
+  return undefined
+}
+
 export function toDbMetadataJson(meta: ChatMessageMetadata): Json {
   return meta as unknown as Json
 }
@@ -191,6 +208,7 @@ export function extractBotReplyPayload(res: Record<string, unknown>): {
     dataObj?.actions ??
     (res.action ? [res.action] : dataObj?.action ? [dataObj.action] : [])
   const validatedActions = sanitizeChatActions(rawActions)
+  const logId = sanitizeUuid(res.log_id ?? dataObj?.log_id ?? rawMeta.log_id)
   const metadata: ChatMessageMetadata = {
     schema_version: typeof rawMeta.schema_version === 'number' ? rawMeta.schema_version : 1,
     attachments: Array.isArray(rawMeta.attachments)
@@ -198,6 +216,7 @@ export function extractBotReplyPayload(res: Record<string, unknown>): {
       : [],
     ...(validatedSources.length > 0 ? { sources: validatedSources } : {}),
     ...(validatedActions.length > 0 ? { actions: validatedActions } : {}),
+    ...(logId ? { log_id: logId } : {}),
   }
   return { replyText, metadata }
 }

@@ -5,7 +5,10 @@ import { supabase } from '@/lib/supabase'
 import {
   sanitizeChatActions,
   sanitizeChatSources,
+  sanitizeFeedbackRating,
+  sanitizeUuid,
   toDbMetadataJson,
+  type AiFeedbackRating,
   type ChatMessageMetadata,
   type ClinicalMemory,
   type Message,
@@ -76,11 +79,12 @@ export async function loadSessionMessages(sessionId: string): Promise<Message[]>
 
   if (error) throw error
 
-  return (data ?? []).map((m) => {
+  const messages: Message[] = (data ?? []).map((m) => {
     const meta =
       m.metadata && typeof m.metadata === 'object' && !Array.isArray(m.metadata)
         ? (m.metadata as ChatMessageMetadata)
         : undefined
+    const logId = sanitizeUuid(meta?.log_id)
     return {
       id: m.id,
       sender: m.role === 'user' ? 'user' : 'bot',
@@ -94,10 +98,40 @@ export async function loadSessionMessages(sessionId: string): Promise<Message[]>
             ...meta,
             sources: sanitizeChatSources(meta.sources),
             actions: sanitizeChatActions(meta.actions),
+            ...(logId ? { log_id: logId } : { log_id: undefined }),
           }
         : undefined,
     }
   })
+
+  const logIds = Array.from(
+    new Set(messages.map((m) => m.metadata?.log_id).filter((id): id is string => Boolean(id)))
+  )
+  if (logIds.length > 0) {
+    try {
+      const { data: feedbackRows, error: fbErr } = await supabase
+        .from('ai_feedback')
+        .select('log_id, feedback')
+        .in('log_id', logIds)
+      if (!fbErr && Array.isArray(feedbackRows)) {
+        const ratingMap = new Map<string, AiFeedbackRating>()
+        for (const row of feedbackRows) {
+          const rating = sanitizeFeedbackRating(row.feedback)
+          if (typeof row.log_id === 'string' && rating !== undefined) ratingMap.set(row.log_id, rating)
+        }
+        return messages.map((m) => {
+          const logId = m.metadata?.log_id
+          const rating = logId ? ratingMap.get(logId) : undefined
+          return logId && rating !== undefined && m.metadata
+            ? { ...m, metadata: { ...m.metadata, feedback: rating } }
+            : m
+        })
+      }
+    } catch {
+      // Non-fatal: feedback ratings are supplementary UI state
+    }
+  }
+  return messages
 }
 
 export async function insertChatSession(userId: string): Promise<Session | null> {
@@ -113,22 +147,15 @@ export async function insertChatSession(userId: string): Promise<Session | null>
     return null
   }
   return {
-    id: data.id,
-    title: data.title,
-    created_at: data.created_at,
-    last_activity: data.last_activity,
+    id: data.id, title: data.title, created_at: data.created_at, last_activity: data.last_activity,
   }
 }
 
 export async function updateScanConsentRpc(
-  master: boolean,
-  face: boolean,
-  product: boolean
+  master: boolean, face: boolean, product: boolean
 ): Promise<boolean> {
   const { error } = await supabase.rpc('set_chatbot_scan_consent', {
-    p_master: master,
-    p_face: face,
-    p_product: product,
+    p_master: master, p_face: face, p_product: product,
   })
   return !error
 }
@@ -196,18 +223,33 @@ export async function insertChatMessagesDb(
   }>
 ): Promise<boolean> {
   const { error } = await supabase.from('chat_messages').insert(
-    rows.map((r) => ({
-      session_id: r.session_id,
-      role: r.role,
-      content: r.content,
-      ...(r.metadata ? { metadata: toDbMetadataJson(r.metadata) } : {}),
-    }))
+    rows.map((r) => {
+      if (!r.metadata) return { session_id: r.session_id, role: r.role, content: r.content }
+      const { feedback: _ephemeralFeedback, ...persistedMeta } = r.metadata
+      return {
+        session_id: r.session_id,
+        role: r.role,
+        content: r.content,
+        metadata: toDbMetadataJson(persistedMeta),
+      }
+    })
   )
   if (error) {
     console.error('Failed to persist chat messages:', error)
     return false
   }
   return true
+}
+
+export async function submitAiFeedbackRpc(
+  logId: string,
+  feedback: AiFeedbackRating
+): Promise<boolean> {
+  const { error } = await supabase.rpc('record_ai_feedback', {
+    p_log_id: logId,
+    p_feedback: feedback,
+  })
+  return !error
 }
 
 export async function touchSessionDb(
