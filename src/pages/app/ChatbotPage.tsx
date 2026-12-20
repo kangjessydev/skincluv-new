@@ -13,9 +13,9 @@ import { Toast } from '@/components/ui'
 import CoinConfirmModal from '@/components/ui/CoinConfirmModal'
 import FaceScanDetailModal from '@/components/scans/FaceScanDetailModal'
 import IngredientScanDetailModal from '@/components/scans/IngredientScanDetailModal'
-import ChatHeaderBar from '@/components/chat/ChatHeaderBar'
+import ChatWorkspaceLayout from '@/components/chat/ChatWorkspaceLayout'
 import ChatMemoryModal from '@/components/chat/ChatMemoryModal'
-import ChatHistoryModal from '@/components/chat/ChatHistoryModal'
+import ChatConfirmSheet from '@/components/chat/ChatConfirmSheet'
 import ChatMessageList from '@/components/chat/ChatMessageList'
 import ChatComposer from '@/components/chat/ChatComposer'
 import type { FaceScan, IngredientScan } from '@/types/database'
@@ -181,113 +181,99 @@ export default function ChatbotPage() {
   const activeSession = chat.sessions.find((s) => s.id === sessionId)
 
   return (
-    <div className="cluv-canvas-bleed cluv-chat-root">
-      {stream.pendingCoinConfirm && (
-        <CoinConfirmModal
-          isOpen={true}
-          coinCost={stream.pendingCoinConfirm.coinCost}
-          currentBalance={currentCoins}
-          featureName={stream.pendingCoinConfirm.featureName || 'Skinsistant AI Chat'}
-          onConfirm={stream.confirmCoinUsage}
-          onCancel={stream.cancelCoinUsage}
+    <ChatWorkspaceLayout
+      sessions={chat.sessions}
+      activeSessionId={sessionId}
+      activeSessionTitle={activeSession?.title ?? undefined}
+      memoryCount={chat.clinicalMemories.length}
+      hasResettableMessages={Boolean(sessionId && chat.messages.length > 0)}
+      showConsentBanner={Boolean(chat.showConsentBanner && user?.id)}
+      onCreateNewChat={() => void chat.handleCreateNewChat()}
+      onSelectSession={(sid) => navigate(`/chatbot/${sid}`)}
+      onDeleteSession={(sid, e) => chat.requestDeleteSession(sid, e)}
+      onOpenMemory={() => {
+        void chat.fetchClinicalMemories()
+        chat.setShowMemoryModal(true)
+      }}
+      onRequestResetSession={() => chat.setPendingConfirm('reset_session')}
+      onSetMemoryConsent={(next) => void chat.handleSetMemoryConsent(next)}
+    >
+      <div className="cluv-canvas-bleed cluv-chat-root">
+        {stream.pendingCoinConfirm && (
+          <CoinConfirmModal
+            isOpen={true}
+            coinCost={stream.pendingCoinConfirm.coinCost}
+            currentBalance={currentCoins}
+            featureName={stream.pendingCoinConfirm.featureName || 'Skinsistant AI Chat'}
+            onConfirm={stream.confirmCoinUsage}
+            onCancel={stream.cancelCoinUsage}
+          />
+        )}
+
+        <ChatMemoryModal
+          isOpen={chat.showMemoryModal}
+          onClose={() => chat.setShowMemoryModal(false)}
+          memoryConsent={chat.memoryConsent}
+          onToggleMemoryConsent={(next) => void chat.handleSetMemoryConsent(next)}
+          scanMasterConsent={chat.scanMasterConsent}
+          scanFaceConsent={chat.scanFaceConsent}
+          scanProductConsent={chat.scanProductConsent}
+          onUpdateScanConsent={(m, f, p) => void chat.handleSetScanConsent(m, f, p)}
+          clinicalMemories={chat.clinicalMemories}
+          isLoadingMemories={chat.isLoadingMemories}
+          onDeleteSingleMemory={(id) => void chat.handleDeleteSingleMemory(id)}
+          onRequestClearMemories={() => chat.setPendingConfirm('clear_memories')}
         />
-      )}
 
-      <ChatHeaderBar
-        sessionCount={chat.sessions.length}
-        memoryCount={chat.clinicalMemories.length}
-        activeSessionTitle={activeSession?.title ?? undefined}
-        hasResettableMessages={Boolean(sessionId && chat.messages.length > 0)}
-        showConsentBanner={Boolean(chat.showConsentBanner && user?.id)}
-        onToggleHistory={() => chat.setShowHistoryModal(!chat.showHistoryModal)}
-        onOpenMemory={() => {
-          void chat.fetchClinicalMemories()
-          chat.setShowMemoryModal(true)
-        }}
-        onRequestResetSession={() => chat.setPendingConfirm('reset_session')}
-        onCreateNewChat={() => void chat.handleCreateNewChat()}
-        onSetMemoryConsent={(next) => void chat.handleSetMemoryConsent(next)}
-      />
+        <ChatConfirmSheet
+          pendingConfirm={chat.pendingConfirm}
+          isProcessingConfirm={chat.isProcessingConfirm}
+          onCancel={chat.cancelPendingConfirm}
+          onConfirm={() => void chat.confirmPendingAction()}
+        />
 
-      <ChatMemoryModal
-        isOpen={chat.showMemoryModal}
-        onClose={() => chat.setShowMemoryModal(false)}
-        memoryConsent={chat.memoryConsent}
-        onToggleMemoryConsent={(next) => void chat.handleSetMemoryConsent(next)}
-        scanMasterConsent={chat.scanMasterConsent}
-        scanFaceConsent={chat.scanFaceConsent}
-        scanProductConsent={chat.scanProductConsent}
-        onUpdateScanConsent={(m, f, p) => void chat.handleSetScanConsent(m, f, p)}
-        clinicalMemories={chat.clinicalMemories}
-        isLoadingMemories={chat.isLoadingMemories}
-        onDeleteSingleMemory={(id) => void chat.handleDeleteSingleMemory(id)}
-        onRequestClearMemories={() => chat.setPendingConfirm('clear_memories')}
-      />
+        <ChatMessageList
+          messages={chat.messages}
+          isLoadingMessages={chat.isLoadingMessages}
+          isSending={isSending}
+          liveStages={stream.liveStages}
+          streamingText={stream.streamingText}
+          userName={userName}
+          userInitials={userInitials}
+          chatbotCost={chatbotCost}
+          messagesEndRef={messagesEndRef}
+          onSuggestionClick={(chip) => void handleSendMessage(chip)}
+          onNavigate={(path) => navigate(path)}
+          onOpenFaceScan={(scan) => setActiveFaceModalScan(scan)}
+          onOpenIngredientScan={(scan) => setActiveIngredientModalScan(scan)}
+          onTriggerPhotoUpload={() => composerFileInputRef.current?.click()}
+        />
 
-      <ChatHistoryModal
-        isOpen={chat.showHistoryModal}
-        onClose={() => chat.setShowHistoryModal(false)}
-        sessions={chat.sessions}
-        activeSessionId={sessionId}
-        onSelectSession={(sid) => {
-          navigate(`/chatbot/${sid}`)
-          chat.setShowHistoryModal(false)
-        }}
-        onDeleteSession={(sid, e) => void chat.handleDeleteSession(sid, e)}
-        pendingConfirm={chat.pendingConfirm}
-        isProcessingConfirm={chat.isProcessingConfirm}
-        onCancelConfirm={() => chat.setPendingConfirm(null)}
-        onConfirmAction={() => void chat.confirmPendingAction()}
-      />
+        <ChatComposer
+          inputText={inputText}
+          isSending={isSending}
+          isFreeTierOutOfCredits={isFreeTierOutOfCredits}
+          fileInputRef={composerFileInputRef}
+          attachment={imageAttachment.attachment}
+          isCompressingAttachment={imageAttachment.isCompressing}
+          attachmentError={imageAttachment.error}
+          onSelectImage={(file) => void imageAttachment.selectFile(file)}
+          onRemoveAttachment={imageAttachment.clearAttachment}
+          onInputChange={setInputText}
+          onSubmit={() => void handleSendMessage()}
+          onStop={stream.abortStream}
+          onNavigate={(path) => navigate(path)}
+        />
 
-      <ChatMessageList
-        messages={chat.messages}
-        isLoadingMessages={chat.isLoadingMessages}
-        isSending={isSending}
-        liveStages={stream.liveStages}
-        streamingText={stream.streamingText}
-        userName={userName}
-        userInitials={userInitials}
-        chatbotCost={chatbotCost}
-        messagesEndRef={messagesEndRef}
-        onSuggestionClick={(chip) => void handleSendMessage(chip)}
-        onNavigate={(path) => navigate(path)}
-        onOpenFaceScan={(scan) => setActiveFaceModalScan(scan)}
-        onOpenIngredientScan={(scan) => setActiveIngredientModalScan(scan)}
-        onTriggerPhotoUpload={() => composerFileInputRef.current?.click()}
-      />
-
-      <ChatComposer
-        inputText={inputText}
-        isSending={isSending}
-        isFreeTierOutOfCredits={isFreeTierOutOfCredits}
-        fileInputRef={composerFileInputRef}
-        attachment={imageAttachment.attachment}
-        isCompressingAttachment={imageAttachment.isCompressing}
-        attachmentError={imageAttachment.error}
-        onSelectImage={(file) => void imageAttachment.selectFile(file)}
-        onRemoveAttachment={imageAttachment.clearAttachment}
-        onInputChange={setInputText}
-        onSubmit={() => void handleSendMessage()}
-        onStop={stream.abortStream}
-        onNavigate={(path) => navigate(path)}
-      />
-
-      <FaceScanDetailModal
-        scan={activeFaceModalScan}
-        onClose={() => setActiveFaceModalScan(null)}
-      />
-      <IngredientScanDetailModal
-        scan={activeIngredientModalScan}
-        onClose={() => setActiveIngredientModalScan(null)}
-      />
-
-      <Toast
-        isOpen={Boolean(chat.toastNotice)}
-        onClose={chat.clearToastNotice}
-        variant={chat.toastNotice?.variant ?? 'info'}
-        message={chat.toastNotice?.message ?? ''}
-      />
-    </div>
+        <FaceScanDetailModal scan={activeFaceModalScan} onClose={() => setActiveFaceModalScan(null)} />
+        <IngredientScanDetailModal scan={activeIngredientModalScan} onClose={() => setActiveIngredientModalScan(null)} />
+        <Toast
+          isOpen={Boolean(chat.toastNotice)}
+          onClose={chat.clearToastNotice}
+          variant={chat.toastNotice?.variant ?? 'info'}
+          message={chat.toastNotice?.message ?? ''}
+        />
+      </div>
+    </ChatWorkspaceLayout>
   )
 }

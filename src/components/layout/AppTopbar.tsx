@@ -1,16 +1,14 @@
 // src/components/layout/AppTopbar.tsx
-// Sticky Topbar (64px Desktop / 58px Mobile) dengan dropdown Notifikasi, Menu Chatbot & Profil
+// Sticky Topbar (64px Desktop / 58px Mobile) dengan dropdown Notifikasi & Profil
 
 import { useState, useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  Sparkles, ShieldCheck, Bell, Zap, Receipt, LogOut,
-  User, ArrowLeft, History, CheckCheck,
+  Sparkles, ShieldCheck, Bell, Zap, Receipt, LogOut, User, ArrowLeft, History, CheckCheck,
 } from 'lucide-react'
 import type { NotificationItem } from '@/hooks/useNotifications'
 import { getPageContextTitle } from './appLayoutNav'
 import { AdminPortalLink } from './AdminPortalLink'
-import ChatbotMobileMenu from './ChatbotMobileMenu'
 
 interface AppTopbarProps {
   pathname: string
@@ -51,8 +49,7 @@ export default function AppTopbar({
     }
     const handleKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setIsUserDropdownOpen(false)
-        setIsNotifDropdownOpen(false)
+        setIsUserDropdownOpen(false); setIsNotifDropdownOpen(false)
       }
     }
     document.addEventListener('mousedown', handleClickOutside)
@@ -68,8 +65,7 @@ export default function AppTopbar({
     setIsNotifDropdownOpen(false)
   }, [pathname])
 
-  const isChatbotRoute = pathname.startsWith('/chatbot')
-  const isHomeRoute = pathname === '/dashboard' || pathname === '/' || isChatbotRoute
+  const isHomeRoute = pathname === '/dashboard' || pathname === '/'
   const capsuleTarget = pathname.startsWith('/missions') ? '/paket' : '/missions'
   return (
     <header className="cluv-topbar">
@@ -97,9 +93,7 @@ export default function AppTopbar({
           <span className="cluv-credits-label">Credits</span>
         </button>
 
-        {isChatbotRoute ? (
-          <ChatbotMobileMenu />
-        ) : isHomeRoute ? (
+        {isHomeRoute ? (
           <button type="button" onClick={() => navigate('/notifications')} className="cluv-topbar-bell-btn cluv-hide-desktop" aria-label="Notifikasi" title="Pusat Notifikasi">
             <Bell size={18} />
             {unreadCount > 0 && <span className="cluv-topbar-bell-badge cluv-tabular-nums">{unreadCount > 9 ? '9+' : unreadCount}</span>}

@@ -36,6 +36,27 @@ export const navOtherItems: AppNavItem[] = [
   { to: '/faq', icon: CircleHelp, label: 'Bantuan & FAQ' },
 ]
 
+export const STAFF_ROLES: readonly string[] = [
+  'super_admin',
+  'tech_lead',
+  'business_lead',
+  'support_agent',
+  'clinical_reviewer',
+  'admin',
+]
+
+export function hasStaffRole(isAdmin: boolean, userRoles: string[]): boolean {
+  return isAdmin || userRoles.some((role) => STAFF_ROLES.includes(role))
+}
+
+export const chatWorkspaceTools: AppNavItem[] = [
+  { to: '/dashboard', icon: Home, label: 'Ringkasan Kulit' },
+  { to: '/face-scan', icon: ScanFace, label: 'Skin Assessment' },
+  { to: '/ingredient-scan', icon: FlaskConical, label: 'Analisis Komposisi' },
+  { to: '/scan-history', icon: CalendarDays, label: 'Riwayat Scan' },
+  { to: '/missions', icon: HeartPulse, label: 'Misi Glow' },
+]
+
 export const mobileBottomNavItems: AppNavItem[] = [
   { to: '/dashboard', icon: Home, label: 'Ringkasan' },
   { to: '/ingredient-scan', icon: FlaskConical, label: 'Komposisi' },

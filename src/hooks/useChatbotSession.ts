@@ -47,9 +47,9 @@ export function useChatbotSession({
   const [sessions, setSessions] = useState<Session[]>([])
   const [messages, setMessages] = useState<Message[]>([])
   const [isLoadingMessages, setIsLoadingMessages] = useState(false)
-  const [showHistoryModal, setShowHistoryModal] = useState(false)
   const [showMemoryModal, setShowMemoryModal] = useState(false)
   const [pendingConfirm, setPendingConfirm] = useState<ChatConfirmAction | null>(null)
+  const [pendingDeleteSessionId, setPendingDeleteSessionId] = useState<string | null>(null)
   const [isProcessingConfirm, setIsProcessingConfirm] = useState(false)
   const [toastNotice, setToastNotice] = useState<ChatToastNotice | null>(null)
 
@@ -65,7 +65,7 @@ export function useChatbotSession({
     messageCount: messages.length,
     onToast: setToastNotice,
   })
-  const { fetchClinicalMemories, clearAllMemories } = consent
+  const { clearAllMemories } = consent
 
   useEffect(() => {
     if (!userId) return
@@ -140,35 +140,15 @@ export function useChatbotSession({
   }, [createNewSession, navigate])
 
   useEffect(() => {
-    const onHistory = () => setShowHistoryModal((prev) => !prev)
-    const onMemory = () => {
-      void fetchClinicalMemories()
-      setShowMemoryModal(true)
-    }
-    const onNewChat = () => {
-      void handleCreateNewChat()
-    }
-    window.addEventListener('cluv:chatbot-history', onHistory)
-    window.addEventListener('cluv:chatbot-memory', onMemory)
-    window.addEventListener('cluv:chatbot-new', onNewChat)
-    return () => {
-      window.removeEventListener('cluv:chatbot-history', onHistory)
-      window.removeEventListener('cluv:chatbot-memory', onMemory)
-      window.removeEventListener('cluv:chatbot-new', onNewChat)
-    }
-  }, [fetchClinicalMemories, handleCreateNewChat])
-
-  useEffect(() => {
-    if (!showMemoryModal && !showHistoryModal) return
+    if (!showMemoryModal) return
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !document.querySelector('.cluv-sheet-overlay')) {
         setShowMemoryModal(false)
-        setShowHistoryModal(false)
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [showMemoryModal, showHistoryModal])
+  }, [showMemoryModal])
 
   const confirmPendingAction = async () => {
     if (!pendingConfirm || isProcessingConfirm) return
@@ -184,8 +164,16 @@ export function useChatbotSession({
         if (!(await resetSessionDataDb(sessionId, userId))) throw new Error('reset failed')
         setMessages([])
         setToastNotice({ variant: 'success', message: 'Riwayat obrolan sesi ini dikosongkan.' })
+      } else if (pendingConfirm === 'delete_session' && pendingDeleteSessionId) {
+        if (!userId || !(await deleteSessionCascadeDb(pendingDeleteSessionId, userId))) {
+          throw new Error('delete session failed')
+        }
+        setSessions((prev) => prev.filter((s) => s.id !== pendingDeleteSessionId))
+        if (sessionId === pendingDeleteSessionId) navigate('/chatbot')
+        setToastNotice({ variant: 'success', message: 'Percakapan berhasil dihapus.' })
       }
       setPendingConfirm(null)
+      setPendingDeleteSessionId(null)
     } catch {
       setToastNotice({ variant: 'error', message: 'Gagal memproses penghapusan data di server.' })
     } finally {
@@ -193,15 +181,16 @@ export function useChatbotSession({
     }
   }
 
-  const handleDeleteSession = async (sid: string, e: React.MouseEvent) => {
+  const cancelPendingConfirm = useCallback(() => {
+    setPendingConfirm(null)
+    setPendingDeleteSessionId(null)
+  }, [])
+
+  const requestDeleteSession = (sid: string, e: React.MouseEvent) => {
     e.stopPropagation()
     if (!userId) return
-    if (!(await deleteSessionCascadeDb(sid, userId))) {
-      setToastNotice({ variant: 'error', message: 'Gagal menghapus sesi percakapan.' })
-      return
-    }
-    setSessions((prev) => prev.filter((s) => s.id !== sid))
-    if (sessionId === sid) navigate('/chatbot')
+    setPendingDeleteSessionId(sid)
+    setPendingConfirm('delete_session')
   }
 
   const persistMessages = useCallback(
@@ -244,12 +233,12 @@ export function useChatbotSession({
     messages,
     setMessages,
     isLoadingMessages,
-    showHistoryModal,
-    setShowHistoryModal,
     showMemoryModal,
     setShowMemoryModal,
     pendingConfirm,
     setPendingConfirm,
+    pendingDeleteSessionId,
+    cancelPendingConfirm,
     isProcessingConfirm,
     toastNotice,
     clearToastNotice,
@@ -257,7 +246,7 @@ export function useChatbotSession({
     ensureActiveSessionForSend,
     handleCreateNewChat,
     confirmPendingAction,
-    handleDeleteSession,
+    requestDeleteSession,
     persistMessages,
     touchSessionActivity,
   }

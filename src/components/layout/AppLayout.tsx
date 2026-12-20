@@ -10,20 +10,12 @@ import { isActivePremium } from '@/utils/subscriptionHelpers'
 import { useNotifications } from '@/hooks/useNotifications'
 import AppTopbar from './AppTopbar'
 import {
+  hasStaffRole,
   isSubpagePath,
   mobileBottomNavItems,
   navMainItems,
   navOtherItems,
 } from './appLayoutNav'
-
-const STAFF_ROLES = [
-  'super_admin',
-  'tech_lead',
-  'business_lead',
-  'support_agent',
-  'clinical_reviewer',
-  'admin',
-]
 
 export default function AppLayout() {
   const { coinBalance, profile, subscription, isAdmin, userRoles, reset } = useAuthStore()
@@ -31,7 +23,7 @@ export default function AppLayout() {
   const location = useLocation()
   const navigate = useNavigate()
 
-  const canAccessAdmin = isAdmin || userRoles.some((r) => STAFF_ROLES.includes(r))
+  const canAccessAdmin = hasStaffRole(isAdmin, userRoles)
   const isPro = isActivePremium(subscription)
   const fullUserName = profile?.full_name || 'Pengguna Skincluv'
   const userInitials = profile?.full_name

@@ -1,5 +1,5 @@
 import { lazy } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { useAuthStore } from '@/store/authStore'
 import AppLayout from '@/components/layout/AppLayout'
 import PublicLayout from '@/components/layout/PublicLayout'
@@ -70,6 +70,12 @@ export default function ConsumerSubRouter() {
         </>
       )}
 
+      {/* Protected Chat-First workspace (dedicated ChatGPT / Claude / Gemini shell) */}
+      <Route element={user ? <Outlet /> : <Navigate to="/login" replace />}>
+        <Route path="chatbot" element={<ChatbotPage />} />
+        <Route path="chatbot/:sessionId" element={<ChatbotPage />} />
+      </Route>
+
       {/* Protected app routes */}
       <Route element={user ? <AppLayout /> : <Navigate to="/login" replace />}>
         <Route path="dashboard" element={<DashboardPage />} />
@@ -78,8 +84,6 @@ export default function ConsumerSubRouter() {
         <Route path="face-scan" element={<FaceScanPage />} />
         <Route path="scan-history" element={<ScanHistoryPage />} />
         <Route path="ingredient-scan" element={<IngredientScanPage />} />
-        <Route path="chatbot" element={<ChatbotPage />} />
-        <Route path="chatbot/:sessionId" element={<ChatbotPage />} />
         <Route path="missions" element={<MissionsPage />} />
         <Route path="paket" element={<AppPricingPage />} />
         <Route path="pricing" element={<Navigate to="/paket" replace />} />

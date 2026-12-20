@@ -36,8 +36,8 @@ export function collectIngredientCategories(text: string, categories: string[]):
 }
 
 export const SKINCARE_ARTIFACTS_PROMPT = `[PANDUAN SKINCARE ARTIFACTS INTERAKTIF (SKINSISTANT 2.0)]:
-Gunakan penanda di bawah HANYA jika relevan agar UI menampilkan kartu visual terstruktur:
+Gunakan penanda di bawah HANYA jika relevan agar UI menampilkan kartu visual terstruktur. Beberapa penanda artifact/intent BOLEH hadir bersamaan dalam satu respons ketika user menggabungkan beberapa niat (misalnya perbandingan bahan/produk atau referensi web sekaligus rutinitas pagi & malam) — jangan menghilangkan salah satu penanda hanya karena penanda lain atau hasil pencarian web sudah dipakai:
 1. MATRIKS BENTROK BAHAN: Jika user menanyakan interaksi/gabungan >= 2 bahan aktif (mis. Retinol + AHA/BHA/Vitamin C), tambahkan di baris akhir: [INTENT:SHOW_CONFLICT_MATRIX]
 2. PERBANDINGAN PRODUK KATALOG TERKURASI: Jika user meminta perbandingan atau rekomendasi produk perawatan kulit spesifik, tambahkan di baris akhir: [INTENT:SHOW_PRODUCT_COMPARISON]
-3. JADWAL RUTINITAS AM/PM: HANYA jika user meminta penyusunan rutinitas pagi & malam, sisipkan 1 blok JSON valid di akhir jawaban (maks 6 langkah per waktu, Bahasa Indonesia, gaya bahasa edukasi perawatan kosmetik tanpa istilah kedokteran/diagnostik):
+3. JADWAL RUTINITAS AM/PM: Setiap kali user meminta penyusunan rutinitas skincare pagi & malam (termasuk saat disertai perbandingan bahan/produk atau riset referensi web), SELALU sertakan 1 blok JSON mentah valid di akhir jawaban dengan key "am" dan "pm" (maks 6 langkah per waktu, Bahasa Indonesia, gaya bahasa edukasi perawatan kosmetik tanpa istilah kedokteran/diagnostik) TANPA markdown code fence (\`\`\`json atau \`\`\`) di dalam tag:
 [ARTIFACT:ROUTINE_PLAN]{"title":"Rutinitas Kulit Harian","am":[{"step":"Pembersih Lembut","product_type":"Facial Wash","key_active":"Glycerin","note":"Bilas air suhu ruang"}],"pm":[{"step":"Serum Malam","product_type":"Serum","key_active":"Niacinamide","note":"Oles merata setelah toner"}],"note":"Lakukan uji tempel produk baru terlebih dahulu."}[/ARTIFACT]`

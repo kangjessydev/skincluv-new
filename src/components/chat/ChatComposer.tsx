@@ -215,7 +215,7 @@ export default function ChatComposer({
       </form>
 
       <p className="cluv-chat-disclaimer">
-        <ShieldAlert size={12} />
+        <ShieldAlert size={12} aria-hidden="true" />
         <span>
           Skinsistant memberikan edukasi dan panduan perawatan kosmetik, bukan diagnosis atau
           tindakan medis profesional.

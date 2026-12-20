@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
+  chatWorkspaceTools,
   getPageContextTitle,
   isSubpagePath,
   mobileBottomNavItems,
@@ -44,6 +45,93 @@ const INVARIANT_19_FORBIDDEN =
 const HARDCODED_COLOR_PATTERN = /#[0-9a-fA-F]{3,8}\b|rgba?\(/
 const INLINE_STYLE_PATTERN = /\bstyle=\{\{/
 const CLICKABLE_DIV_PATTERN = /<div\b[^>]*\bonClick=/s
+const EXPLICIT_ANY_ANNOTATION_PATTERN = /(:\s*any\b|\bas\s+any\b|<any>|\bany\s*\[\]|\bany\s*\||\|\s*any\b)/
+
+function walkSourceFiles(relDir: string, exts: string[], out: string[] = []): string[] {
+  const absDir = path.join(ROOT_DIR, relDir)
+  for (const entry of fs.readdirSync(absDir, { withFileTypes: true })) {
+    const relPath = path.posix.join(relDir, entry.name)
+    if (entry.isDirectory()) {
+      walkSourceFiles(relPath, exts, out)
+    } else if (exts.some((ext) => entry.name.endsWith(ext))) {
+      out.push(relPath)
+    }
+  }
+  return out
+}
+
+function stripComments(source: string): string {
+  return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
+}
+
+function extractOpeningTags(source: string, tagName: string): string[] {
+  const tags: string[] = []
+  const marker = `<${tagName}`
+  let idx = 0
+  while (idx < source.length) {
+    const found = source.indexOf(marker, idx)
+    if (found === -1) break
+    const nextChar = source[found + marker.length]
+    if (!nextChar || !/[\s/>]/.test(nextChar)) {
+      idx = found + marker.length
+      continue
+    }
+    let pos = found + marker.length
+    let braceDepth = 0
+    let quote: string | null = null
+    while (pos < source.length) {
+      const ch = source[pos]
+      if (quote) {
+        if (ch === '\\') {
+          pos += 2
+          continue
+        }
+        if (ch === quote) quote = null
+      } else if (ch === '"' || ch === "'" || ch === '`') {
+        quote = ch
+      } else if (ch === '{') {
+        braceDepth += 1
+      } else if (ch === '}') {
+        braceDepth = Math.max(0, braceDepth - 1)
+      } else if (ch === '>' && braceDepth === 0) {
+        tags.push(source.slice(found, pos + 1))
+        pos += 1
+        break
+      }
+      pos += 1
+    }
+    idx = pos
+  }
+  return tags
+}
+
+function extractBraceBlock(text: string, openBraceIndex: number): string {
+  let depth = 0
+  for (let i = openBraceIndex; i < text.length; i++) {
+    if (text[i] === '{') depth += 1
+    else if (text[i] === '}') {
+      depth -= 1
+      if (depth === 0) return text.slice(openBraceIndex + 1, i)
+    }
+  }
+  return ''
+}
+
+function extractRouteBlock(source: string, elementExpr: string): string {
+  const marker = `element={${elementExpr}}>`
+  const start = source.indexOf(marker)
+  if (start === -1) return ''
+  const end = source.indexOf('</Route>', start)
+  return end === -1 ? '' : source.slice(start, end)
+}
+
+function extractCssRuleBody(css: string, selector: string): string | null {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const match = css.match(new RegExp(`(?:^|\\})\\s*${escaped}\\s*\\{`))
+  if (!match || match.index === undefined) return null
+  const openIdx = css.indexOf('{', match.index)
+  return openIdx === -1 ? null : extractBraceBlock(css, openIdx)
+}
 
 describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', () => {
   it('menempatkan Skinsistant AI di posisi pertama navMainItems, menjaga Ringkasan Kulit, label Invarian 23 & Center FAB mobile', () => {
@@ -85,51 +173,233 @@ describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', (
     expect(isSubpagePath('/profile/skin')).toBe(true)
   })
 
-  it('memastikan escape hatch navigasi mobile /chatbot di AppTopbar & ChatbotMobileMenu tidak menjebak di navigate(-1)', () => {
-    const topbar = readRepo('src/components/layout/AppTopbar.tsx')
-    expect(topbar).toContain("const isChatbotRoute = pathname.startsWith('/chatbot')")
-    expect(topbar).toMatch(
-      /const isHomeRoute\s*=[^\n]*isChatbotRoute/
-    )
-    expect(topbar).toContain('<Link to="/chatbot" className="cluv-topbar-mobile-brand"')
-    // Conditional mobile header branch: /chatbot renders ChatbotMobileMenu instead of mobile bell
-    expect(topbar).toMatch(/isChatbotRoute\s*\?\s*\(\s*<ChatbotMobileMenu\s*\/>\s*\)\s*:\s*isHomeRoute/)
-    // Desktop bell remains hidden on mobile so there is no duplicate mobile bell
-    expect(topbar).toContain('cluv-topbar-notif-wrap cluv-hide-mobile')
+  it('memvalidasi kontrak Chat-First Shell (routing terisolasi, hapus file legacy, a11y, token murni, hitbox & disclaimer mobile)', () => {
+    // 1. ConsumerSubRouter routes /chatbot & /chatbot/:sessionId outside <AppLayout />
+    const router = readRepo('src/routes/ConsumerSubRouter.tsx')
+    const chatRouteBlock = extractRouteBlock(router, 'user ? <Outlet /> : <Navigate to="/login" replace />')
+    const appLayoutBlock = extractRouteBlock(router, 'user ? <AppLayout /> : <Navigate to="/login" replace />')
 
-    const mobileMenu = readRepo('src/components/layout/ChatbotMobileMenu.tsx')
-    expect(mobileMenu).toContain('cluv-hide-desktop')
-    for (const target of ['/dashboard', '/face-scan', '/ingredient-scan', '/profile']) {
-      expect(mobileMenu).toContain(`to: '${target}'`)
-    }
-    expect(mobileMenu).toContain("event.key === 'Escape'")
-    expect(mobileMenu).toContain("document.addEventListener('mousedown', handleOutside)")
-    expect(mobileMenu).toContain('!menuRef.current.contains(event.target as Node)')
-    expect(mobileMenu).toContain('role="menu"')
-    expect(mobileMenu).toContain('role="menuitem"')
-    expect(mobileMenu).toContain('aria-expanded={isOpen}')
-    expect(mobileMenu).toContain('aria-haspopup="menu"')
+    expect(chatRouteBlock.length).toBeGreaterThan(0)
+    expect(chatRouteBlock).toContain('path="chatbot"')
+    expect(chatRouteBlock).toContain('path="chatbot/:sessionId"')
+    expect(chatRouteBlock).toContain('<ChatbotPage />')
 
-    const allButtonTags = mobileMenu.match(/<button\b[^>]*>/g) ?? []
-    expect(allButtonTags.length).toBeGreaterThanOrEqual(4)
-    for (const tag of allButtonTags) {
-      expect(tag).toContain('type="button"')
-    }
-
-    // Cross-impact check: listeners registered & cleaned up in useChatbotSession.ts
-    const sessionHook = readRepo('src/hooks/useChatbotSession.ts')
-    for (const evt of ['cluv:chatbot-history', 'cluv:chatbot-memory', 'cluv:chatbot-new']) {
-      expect(mobileMenu).toContain(evt)
-      expect(sessionHook).toContain(`window.addEventListener('${evt}'`)
-      expect(sessionHook).toContain(`window.removeEventListener('${evt}'`)
+    expect(appLayoutBlock.length).toBeGreaterThan(0)
+    expect(appLayoutBlock).not.toContain('path="chatbot"')
+    expect(appLayoutBlock).not.toContain('<ChatbotPage />')
+    for (const keptRoute of ['dashboard', 'face-scan', 'ingredient-scan', 'profile']) {
+      expect(appLayoutBlock).toContain(`path="${keptRoute}"`)
     }
 
     // Cross-impact check: authenticated public CTA, /app redirect, and LoginPage open-redirect list
     expect(readRepo('src/components/layout/PublicLayout.tsx')).toContain('to="/chatbot"')
-    expect(readRepo('src/routes/ConsumerSubRouter.tsx')).toContain(
-      '<Route path="app" element={<Navigate to="/chatbot" replace />} />'
-    )
+    expect(appLayoutBlock).toContain('<Route path="app" element={<Navigate to="/chatbot" replace />} />')
     expect(readRepo('src/pages/auth/LoginPage.tsx')).toContain("'/chatbot'")
+
+    // AppTopbar no longer uses legacy ChatbotMobileMenu or isChatbotRoute branch
+    const topbar = readRepo('src/components/layout/AppTopbar.tsx')
+    expect(topbar).not.toContain('ChatbotMobileMenu')
+    expect(topbar).not.toContain('isChatbotRoute')
+    expect(topbar).toContain('cluv-topbar-notif-wrap cluv-hide-mobile')
+
+    // 2. Deleted legacy files are absent on disk and unreferenced across src/
+    const removedLegacy = [
+      'src/components/chat/ChatHeaderBar.tsx',
+      'src/components/chat/ChatHistoryModal.tsx',
+      'src/components/layout/ChatbotMobileMenu.tsx',
+    ]
+    for (const rel of removedLegacy) {
+      expect(fs.existsSync(path.join(ROOT_DIR, rel)), `${rel} seharusnya sudah dihapus`).toBe(false)
+    }
+
+    const legacyRefPattern = /\b(ChatHeaderBar|ChatHistoryModal|ChatbotMobileMenu)\b|cluv:chatbot-/
+    const srcFiles = walkSourceFiles('src', ['.ts', '.tsx', '.css'])
+    const staleRefs = srcFiles.filter((rel) => legacyRefPattern.test(readRepo(rel)))
+    expect(staleRefs).toEqual([])
+
+    // 3. New Chat-First Shell components satisfy clean-room, Invarian 19, a11y & <= 300 lines
+    const shellFiles = [
+      'src/components/chat/ChatWorkspaceSidebar.tsx',
+      'src/components/chat/ChatWorkspaceTopbar.tsx',
+      'src/components/chat/ChatWorkspaceLayout.tsx',
+      'src/components/chat/ChatConfirmSheet.tsx',
+    ]
+
+    for (const rel of shellFiles) {
+      expect(fs.existsSync(path.join(ROOT_DIR, rel)), `${rel} harus ada`).toBe(true)
+      const src = readRepo(rel)
+      const codeOnly = stripComments(src)
+
+      expect(countLines(src), `${rel} melebihi 300 baris`).toBeLessThanOrEqual(300)
+      expect(src, `${rel} mengandung hardcoded color`).not.toMatch(HARDCODED_COLOR_PATTERN)
+      expect(src, `${rel} mengandung inline style`).not.toMatch(INLINE_STYLE_PATTERN)
+      expect(src, `${rel} mengandung <div onClick>`).not.toMatch(CLICKABLE_DIV_PATTERN)
+      expect(src, `${rel} mengandung anotasi any eksplisit`).not.toMatch(EXPLICIT_ANY_ANNOTATION_PATTERN)
+      expect(codeOnly, `${rel} mengandung identifier any eksplisit`).not.toMatch(/\bany\b/)
+      expect(src, `${rel} mengandung istilah terlarang Invarian 19`).not.toMatch(INVARIANT_19_FORBIDDEN)
+      expect(src, `${rel} mengandung dangerouslySetInnerHTML`).not.toContain('dangerouslySetInnerHTML')
+
+      const buttonTags = extractOpeningTags(src, 'button')
+      for (const tag of buttonTags) {
+        expect(tag, `${rel} memiliki <button> tanpa type valid: ${tag}`).toMatch(
+          /\btype="(button|submit)"/
+        )
+      }
+    }
+
+    // Escape handler, focus return, focus trap & inert contracts (P1-02)
+    const layout = readRepo('src/components/chat/ChatWorkspaceLayout.tsx')
+    expect(layout).toContain("event.key === 'Escape'")
+    expect(layout).toContain("document.querySelector('.cluv-sheet-overlay')")
+    expect(layout).toContain('setIsMobileDrawerOpen(false)')
+    expect(layout).toContain('mobileTriggerRef.current?.focus()')
+    expect(layout).toContain('pendingDesktopFocusRef')
+    expect(layout).toContain('const handleToggleDesktopSidebar = () =>')
+    expect(layout).toContain('onToggleCollapse={handleToggleDesktopSidebar}')
+    expect(layout).toContain('onExpandDesktopSidebar={handleToggleDesktopSidebar}')
+    expect(layout).toContain('expandButtonRef.current?.focus()')
+    expect(layout).toContain('collapseButtonRef.current?.focus()')
+
+    const sidebar = readRepo('src/components/chat/ChatWorkspaceSidebar.tsx')
+    expect(sidebar).toContain('id="cluv-chat-sidebar"')
+    expect(sidebar).toContain("event.key === 'Escape'")
+    expect(sidebar).toContain('accountBtnRef.current?.focus()')
+    expect(sidebar).toContain("role={isMobileViewport && isMobileDrawerOpen ? 'dialog' : undefined}")
+    expect(sidebar).toContain("aria-modal={isMobileViewport && isMobileDrawerOpen ? 'true' : undefined}")
+    expect(sidebar).toContain('inert={isSidebarHidden || undefined}')
+    expect(sidebar).toContain('closeDrawerBtnRef.current?.focus()')
+    expect(sidebar).toContain("event.key !== 'Tab'")
+    expect(sidebar).toContain('FOCUSABLE_SELECTOR')
+    expect(sidebar).toContain("document.querySelector('.cluv-sheet-overlay')")
+    expect(sidebar).toContain('ref={collapseButtonRef}')
+    expect(sidebar).toContain('chatWorkspaceTools.map')
+    // Backdrop button must not be keyboard-tabbable
+    const backdropTag = extractOpeningTags(sidebar, 'button').find((t) =>
+      t.includes('cluv-chat-sidebar-backdrop')
+    )
+    expect(backdropTag, 'Backdrop button harus ada').toBeDefined()
+    expect(backdropTag).toContain('tabIndex={-1}')
+    // Canonical label "Paket Akses" (P2-01) & distinct icons
+    expect(sidebar).toContain('<span>Paket Akses</span>')
+    expect(sidebar).not.toContain('Paket &amp; Credits')
+    expect(sidebar).not.toContain('Paket & Credits')
+    expect(sidebar).toContain('<Crown size={15} aria-hidden="true" />')
+    expect(sidebar).toContain('<Lock size={15} aria-hidden="true" />')
+
+    const workspaceTopbar = readRepo('src/components/chat/ChatWorkspaceTopbar.tsx')
+    expect(workspaceTopbar).toContain('ref={mobileMenuTriggerRef}')
+    expect(workspaceTopbar).toContain('ref={expandButtonRef}')
+    expect(workspaceTopbar).toContain('aria-controls="cluv-chat-sidebar"')
+    expect(workspaceTopbar).toContain('aria-expanded={isMobileDrawerOpen}')
+
+    // P1-01: Confirmed session deletion via ChatConfirmSheet + ChatConfirmAction
+    const chatbotTypes = readRepo('src/pages/app/chatbotTypes.ts')
+    expect(chatbotTypes).toMatch(/type ChatConfirmAction\s*=[^;\n]*'delete_session'/)
+
+    const confirmSheet = readRepo('src/components/chat/ChatConfirmSheet.tsx')
+    expect(confirmSheet).toContain('<BottomSheet')
+    expect(confirmSheet).toContain('onClose={onCancel}')
+    expect(confirmSheet).toContain('Hapus Percakapan Ini?')
+
+    const sessionHook = readRepo('src/hooks/useChatbotSession.ts')
+    expect(sessionHook).toContain('requestDeleteSession')
+    expect(sessionHook).toContain("pendingConfirm === 'delete_session'")
+    expect(sessionHook).toContain('cancelPendingConfirm')
+    expect(sessionHook).toMatch(
+      /if\s*\(\s*e\.key\s*===\s*'Escape'\s*&&\s*!document\.querySelector\('\.cluv-sheet-overlay'\)\s*\)/
+    )
+
+    const chatbotPageSrc = readRepo('src/pages/app/ChatbotPage.tsx')
+    expect(chatbotPageSrc).toContain('chat.requestDeleteSession')
+    expect(chatbotPageSrc).toContain('chat.cancelPendingConfirm')
+
+    // Navigation links to all secondary app destinations exist in sidebar + chatWorkspaceTools
+    const literalSidebarLinks = [...sidebar.matchAll(/\bto="(\/[^"]+)"/g)].map((m) => m[1])
+    const reachableRoutes = new Set([...chatWorkspaceTools.map((i) => i.to), ...literalSidebarLinks])
+    for (const target of [
+      '/dashboard',
+      '/face-scan',
+      '/ingredient-scan',
+      '/scan-history',
+      '/missions',
+      '/paket',
+      '/profile',
+      '/transactions',
+      '/privacy-center',
+    ]) {
+      expect(reachableRoutes.has(target), `Tautan navigasi ${target} hilang dari ChatWorkspaceSidebar`).toBe(true)
+    }
+
+    // 4. ChatFeedbackBar exposes data-feedback-rating, aria-hidden icons & activeLogIdRef race guard (P2-06)
+    const feedbackBar = readRepo('src/components/chat/ChatFeedbackBar.tsx')
+    expect(feedbackBar).toContain('data-feedback-rating={rating}')
+    expect(feedbackBar).toContain('<ThumbsUp size={13} aria-hidden="true" />')
+    expect(feedbackBar).toContain('<ThumbsDown size={13} aria-hidden="true" />')
+    expect(feedbackBar).toContain('activeLogIdRef')
+    expect(feedbackBar).toContain('activeLogIdRef.current !== requestLogId')
+    expect(feedbackBar).toContain('activeLogIdRef.current === requestLogId')
+
+    // 5. chat-shell.css uses pure var(--cluv-*) tokens, avoids grid-template-columns transition (P2-03), safe-area & 36px touch delete target
+    const chatShellCss = readRepo('src/styles/cluv/app/chat-shell.css')
+    expect(chatShellCss).not.toMatch(HARDCODED_COLOR_PATTERN)
+    expect(chatShellCss).not.toMatch(/transition\s*:[^;]*grid-template-columns/i)
+    expect(chatShellCss).toContain('env(safe-area-inset-bottom')
+    expect(readRepo('src/styles/cluv/index.css')).toContain("@import './app/chat-shell.css'")
+
+    const tabletMediaMatch = chatShellCss.match(/@media\s*\(\s*max-width\s*:\s*1024px\s*\)\s*\{/)
+    expect(tabletMediaMatch).not.toBeNull()
+    const tabletBlock = extractBraceBlock(
+      chatShellCss,
+      chatShellCss.indexOf('{', tabletMediaMatch?.index ?? 0)
+    )
+    const touchDeleteRule = extractCssRuleBody(tabletBlock, '.cluv-chat-nav-session-del')
+    expect(touchDeleteRule).not.toBeNull()
+    expect(touchDeleteRule).toMatch(/\bwidth\s*:\s*36px\b/)
+    expect(touchDeleteRule).toMatch(/\bheight\s*:\s*36px\b/)
+
+    // 6. chat.css removes .cluv-chat-feedback-btn::after overlay, uses real >=32px box (36px mobile/touch) & gap>=8px, stacks .cluv-chat-banner & keeps .cluv-chat-disclaimer visible on mobile
+    const chatCss = readRepo('src/styles/cluv/components/chat.css')
+    expect(chatCss).not.toContain('.cluv-chat-feedback-btn::after')
+    const feedbackRule = extractCssRuleBody(chatCss, '.cluv-chat-feedback')
+    const feedbackBtnRule = extractCssRuleBody(chatCss, '.cluv-chat-feedback-btn')
+    expect(feedbackRule, '.cluv-chat-feedback rule harus ada').not.toBeNull()
+    expect(feedbackBtnRule, '.cluv-chat-feedback-btn rule harus ada').not.toBeNull()
+
+    const gapMatch = feedbackRule?.match(/\bgap\s*:\s*(\d+(?:\.\d+)?)px/i)
+    const gapPx = gapMatch ? Number(gapMatch[1]) : 0
+    const btnWidthMatch = feedbackBtnRule?.match(/\bwidth\s*:\s*(\d+(?:\.\d+)?)px/i)
+    const btnHeightMatch = feedbackBtnRule?.match(/\bheight\s*:\s*(\d+(?:\.\d+)?)px/i)
+    expect(gapPx).toBeGreaterThanOrEqual(8)
+    expect(btnWidthMatch ? Number(btnWidthMatch[1]) : 0).toBeGreaterThanOrEqual(32)
+    expect(btnHeightMatch ? Number(btnHeightMatch[1]) : 0).toBeGreaterThanOrEqual(32)
+
+    const feedbackTouchMedia = chatCss.match(
+      /@media\s*\(\s*max-width\s*:\s*768px\s*\)\s*,\s*\(\s*hover\s*:\s*none\s*\)\s*\{/
+    )
+    expect(feedbackTouchMedia).not.toBeNull()
+    const feedbackTouchBlock = extractBraceBlock(
+      chatCss,
+      chatCss.indexOf('{', feedbackTouchMedia?.index ?? 0)
+    )
+    const feedbackTouchBtnRule = extractCssRuleBody(feedbackTouchBlock, '.cluv-chat-feedback-btn')
+    expect(feedbackTouchBtnRule).toMatch(/\bwidth\s*:\s*36px\b/)
+    expect(feedbackTouchBtnRule).toMatch(/\bheight\s*:\s*36px\b/)
+
+    const mobileMediaMatch = chatCss.match(/@media\s*\(\s*max-width\s*:\s*768px\s*\)\s*\{/)
+    expect(mobileMediaMatch, '@media (max-width: 768px) harus ada di chat.css').not.toBeNull()
+    const mobileOpenBrace = chatCss.indexOf('{', mobileMediaMatch?.index ?? 0)
+    const mobileBlock = extractBraceBlock(chatCss, mobileOpenBrace)
+    const mobileBannerRule = extractCssRuleBody(mobileBlock, '.cluv-chat-banner')
+    expect(mobileBannerRule, '.cluv-chat-banner rule di mobile harus ada').not.toBeNull()
+    expect(mobileBannerRule).toMatch(/\bflex-direction\s*:\s*column\b/i)
+    const mobileDisclaimerRule = extractCssRuleBody(mobileBlock, '.cluv-chat-disclaimer')
+    expect(mobileDisclaimerRule, '.cluv-chat-disclaimer rule di mobile harus ada').not.toBeNull()
+    expect(mobileDisclaimerRule).not.toMatch(/\bdisplay\s*:\s*none\b/i)
+
+    // ChatComposer decorative warning icon hidden from AT
+    expect(readRepo('src/components/chat/ChatComposer.tsx')).toContain(
+      '<ShieldAlert size={12} aria-hidden="true" />'
+    )
   })
 
   it('memvalidasi SUGGESTION_CHIPS, ChatWelcomeHero (Invarian 19, a11y, zero hex/style), dan ChatComposer', () => {
@@ -183,7 +453,10 @@ describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', (
 
   it('menjaga seluruh file Skinsistant-First terbaru tetap ramping <= 300 baris', () => {
     const targets = [
-      'src/components/layout/ChatbotMobileMenu.tsx',
+      'src/components/chat/ChatWorkspaceSidebar.tsx',
+      'src/components/chat/ChatWorkspaceTopbar.tsx',
+      'src/components/chat/ChatWorkspaceLayout.tsx',
+      'src/components/chat/ChatConfirmSheet.tsx',
       'src/components/chat/ChatWelcomeHero.tsx',
       'src/components/layout/AppTopbar.tsx',
       'src/pages/app/ChatbotPage.tsx',

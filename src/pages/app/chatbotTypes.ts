@@ -46,7 +46,7 @@ export interface Session {
 }
 
 export type ChatAction = 'FACE_SCAN' | 'INGREDIENT_SCAN'
-export type ChatConfirmAction = 'clear_memories' | 'reset_session'
+export type ChatConfirmAction = 'clear_memories' | 'reset_session' | 'delete_session'
 
 export type ChatStageStep =
   | 'context'

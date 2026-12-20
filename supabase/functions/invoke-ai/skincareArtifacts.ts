@@ -145,17 +145,21 @@ export function parseRoutinePlanArtifact(rawContent: string): ChatAttachment | n
   const match = rawContent?.match(/\[ARTIFACT:ROUTINE_PLAN\]([\s\S]*?)\[\/ARTIFACT\]/i)
   if (!match || match[1].length > 4000) return null
 
+  const trimmed = match[1].trim()
+  const fenceMatch = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i)
+  const jsonText = (fenceMatch ? fenceMatch[1] : trimmed).trim()
+
   let parsed: unknown
   try {
-    parsed = JSON.parse(match[1].trim())
+    parsed = JSON.parse(jsonText)
   } catch {
     return null
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null
 
   const obj = parsed as Record<string, unknown>
-  const am = normalizeRoutineSteps(obj.am)
-  const pm = normalizeRoutineSteps(obj.pm)
+  const am = normalizeRoutineSteps(obj.am ?? obj.pagi)
+  const pm = normalizeRoutineSteps(obj.pm ?? obj.malam)
   if (am.length === 0 && pm.length === 0) return null
 
   const title = sanitizeNonTherapeuticText(obj.title, 80) || 'Jadwal Rutinitas AM/PM'
