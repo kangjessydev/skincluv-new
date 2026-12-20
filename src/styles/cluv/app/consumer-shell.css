@@ -1,15 +1,16 @@
-/* src/styles/cluv/app/chat-shell.css
+/* src/styles/cluv/app/consumer-shell.css
    =============================================================================
-   Skincluv Chat-First Workspace Shell (.cluv-chat-shell)
+   Skincluv Unified Mobile-First Consumer Shell (.cluv-consumer-shell)
    =============================================================================
-   Dedicated Claude / ChatGPT / Gemini style shell for /chatbot & /chatbot/:sessionId.
-   100% pure var(--cluv-*) tokens — zero hardcoded hex or translucent color literals.
+   Desktop (>1024px): persistent collapsible left sidebar (264px) + topbar (56px).
+   Mobile (<=1024px): topbar (56px) + off-canvas drawer + conditional 5-tab bottom bar.
+   100% pure var(--cluv-*) tokens — zero hardcoded hex, zero rgba(), zero transition: all.
 */
 
 /* 1. Root Grid Shell */
-.cluv-chat-shell {
+.cluv-consumer-shell {
   display: grid;
-  grid-template-columns: 272px minmax(0, 1fr);
+  grid-template-columns: 264px minmax(0, 1fr);
   height: 100dvh;
   width: 100%;
   background: var(--cluv-current-bg);
@@ -20,13 +21,13 @@
   -webkit-font-smoothing: antialiased;
 }
 
-.cluv-chat-shell.is-sidebar-collapsed {
+.cluv-consumer-shell.is-sidebar-collapsed {
   grid-template-columns: 0px minmax(0, 1fr);
 }
 
 /* 2. Persistent Left Sidebar (Desktop > 1024px) */
-.cluv-chat-sidebar {
-  width: 272px;
+.cluv-consumer-sidebar {
+  width: 264px;
   min-width: 0;
   height: 100dvh;
   background: var(--cluv-surface);
@@ -37,10 +38,12 @@
   box-sizing: border-box;
   overflow: hidden;
   z-index: 40;
-  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease, visibility 200ms ease;
+  visibility: visible;
+  transition: transform var(--cluv-duration-normal) var(--cluv-ease-out),
+              opacity var(--cluv-duration-fast) var(--cluv-ease-out);
 }
 
-.cluv-chat-shell.is-sidebar-collapsed .cluv-chat-sidebar {
+.cluv-consumer-shell.is-sidebar-collapsed .cluv-consumer-sidebar {
   transform: translateX(-100%);
   opacity: 0;
   visibility: hidden;
@@ -48,11 +51,11 @@
   border-right-color: transparent;
 }
 
-.cluv-chat-sidebar-backdrop {
+.cluv-consumer-sidebar-backdrop {
   display: none;
 }
 
-.cluv-chat-sidebar-head {
+.cluv-consumer-sidebar-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -61,7 +64,7 @@
   flex-shrink: 0;
 }
 
-.cluv-chat-brand {
+.cluv-consumer-brand {
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -71,7 +74,7 @@
   padding: 2px 4px;
 }
 
-.cluv-chat-brand-icon {
+.cluv-consumer-brand-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -84,25 +87,24 @@
   flex-shrink: 0;
 }
 
-.cluv-chat-brand-text {
+.cluv-consumer-brand-text {
   font-size: 1.3rem;
   font-weight: 800;
   letter-spacing: -0.03em;
   color: var(--cluv-current-text);
 }
 
-.cluv-chat-brand-text span {
+.cluv-consumer-brand-text span {
   color: var(--cluv-teal);
 }
 
-.cluv-chat-sidebar-head-actions {
+.cluv-consumer-sidebar-head-actions {
   display: flex;
   align-items: center;
   gap: 4px;
 }
 
-.cluv-chat-sidebar-icon-btn,
-.cluv-chat-topbar-icon-btn {
+.cluv-consumer-icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -115,28 +117,33 @@
   color: var(--cluv-neutral-600);
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  transition: background-color var(--cluv-duration-fast) var(--cluv-ease-out),
+              color var(--cluv-duration-fast) var(--cluv-ease-out),
+              transform var(--cluv-duration-instant) var(--cluv-ease-out);
 }
 
-.cluv-chat-sidebar-icon-btn:hover,
-.cluv-chat-topbar-icon-btn:hover {
+.cluv-consumer-icon-btn:hover {
   background: var(--cluv-neutral-100);
   color: var(--cluv-current-text);
 }
 
-.cluv-chat-topbar-icon-btn.is-primary {
+.cluv-consumer-icon-btn:active {
+  transform: scale(0.97);
+}
+
+.cluv-consumer-icon-btn.is-primary {
   background: var(--cluv-teal);
   color: var(--cluv-surface);
   box-shadow: var(--cluv-shadow-sm);
 }
 
-.cluv-chat-topbar-icon-btn.is-primary:hover {
+.cluv-consumer-icon-btn.is-primary:hover {
   background: var(--cluv-teal-hover);
   color: var(--cluv-surface);
 }
 
 /* Primary New Chat CTA */
-.cluv-chat-new-btn {
+.cluv-consumer-new-btn {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -155,17 +162,23 @@
   cursor: pointer;
   flex-shrink: 0;
   box-shadow: var(--cluv-shadow-sm);
-  transition: background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+  transition: background-color var(--cluv-duration-fast) var(--cluv-ease-out),
+              transform var(--cluv-duration-instant) var(--cluv-ease-out),
+              box-shadow var(--cluv-duration-fast) var(--cluv-ease-out);
 }
 
-.cluv-chat-new-btn:hover {
+.cluv-consumer-new-btn:hover {
   background: var(--cluv-teal-hover);
   box-shadow: var(--cluv-shadow-glow);
   transform: translateY(-1px);
 }
 
+.cluv-consumer-new-btn:active {
+  transform: scale(0.98);
+}
+
 /* 3. Scrollable Session History */
-.cluv-chat-nav-scroll {
+.cluv-consumer-nav-scroll {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -175,16 +188,16 @@
   scrollbar-width: thin;
 }
 
-.cluv-chat-nav-scroll::-webkit-scrollbar {
+.cluv-consumer-nav-scroll::-webkit-scrollbar {
   width: 4px;
 }
 
-.cluv-chat-nav-scroll::-webkit-scrollbar-thumb {
+.cluv-consumer-nav-scroll::-webkit-scrollbar-thumb {
   background: var(--cluv-neutral-200);
   border-radius: var(--cluv-radius-pill);
 }
 
-.cluv-chat-nav-section-title {
+.cluv-consumer-section-title {
   font-size: 0.75rem;
   font-weight: 800;
   color: var(--cluv-neutral-500);
@@ -192,11 +205,11 @@
   letter-spacing: -0.01em;
 }
 
-.cluv-chat-nav-section-title.is-footer {
+.cluv-consumer-section-title.is-footer {
   margin: 0 8px 4px;
 }
 
-.cluv-chat-nav-empty {
+.cluv-consumer-nav-empty {
   margin: 8px;
   padding: 12px;
   border-radius: var(--cluv-radius-md);
@@ -207,30 +220,30 @@
   color: var(--cluv-neutral-500);
 }
 
-.cluv-chat-nav-sessions {
+.cluv-consumer-session-list {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.cluv-chat-nav-session-row {
+.cluv-consumer-session-row {
   display: flex;
   align-items: center;
   gap: 2px;
   border-radius: var(--cluv-radius-md);
   padding-right: 4px;
-  transition: background-color 150ms ease;
+  transition: background-color var(--cluv-duration-fast) var(--cluv-ease-out);
 }
 
-.cluv-chat-nav-session-row:hover {
+.cluv-consumer-session-row:hover {
   background: var(--cluv-neutral-100);
 }
 
-.cluv-chat-nav-session-row.is-active {
+.cluv-consumer-session-row.is-active {
   background: var(--cluv-teal-soft);
 }
 
-.cluv-chat-nav-session-btn {
+.cluv-consumer-session-btn {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -249,21 +262,21 @@
   cursor: pointer;
 }
 
-.cluv-chat-nav-session-btn.is-active {
+.cluv-consumer-session-btn.is-active {
   color: var(--cluv-teal-dark);
   font-weight: 800;
 }
 
-.cluv-chat-nav-session-icon {
+.cluv-consumer-session-icon {
   color: var(--cluv-neutral-400);
   flex-shrink: 0;
 }
 
-.cluv-chat-nav-session-btn.is-active .cluv-chat-nav-session-icon {
+.cluv-consumer-session-btn.is-active .cluv-consumer-session-icon {
   color: var(--cluv-teal);
 }
 
-.cluv-chat-nav-session-title {
+.cluv-consumer-session-title {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -271,7 +284,7 @@
   white-space: nowrap;
 }
 
-.cluv-chat-nav-session-del {
+.cluv-consumer-session-del {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -285,22 +298,24 @@
   cursor: pointer;
   flex-shrink: 0;
   opacity: 0;
-  transition: opacity 150ms ease, color 150ms ease, background-color 150ms ease;
+  transition: opacity var(--cluv-duration-fast) var(--cluv-ease-out),
+              color var(--cluv-duration-fast) var(--cluv-ease-out),
+              background-color var(--cluv-duration-fast) var(--cluv-ease-out);
 }
 
-.cluv-chat-nav-session-row:hover .cluv-chat-nav-session-del,
-.cluv-chat-nav-session-row:focus-within .cluv-chat-nav-session-del,
-.cluv-chat-nav-session-row.is-active .cluv-chat-nav-session-del {
+.cluv-consumer-session-row:hover .cluv-consumer-session-del,
+.cluv-consumer-session-row:focus-within .cluv-consumer-session-del,
+.cluv-consumer-session-row.is-active .cluv-consumer-session-del {
   opacity: 1;
 }
 
-.cluv-chat-nav-session-del:hover {
+.cluv-consumer-session-del:hover {
   color: var(--cluv-rose);
   background: var(--cluv-rose-soft);
 }
 
-/* 4. Pinned Sidebar Footer (Tools + Account) */
-.cluv-chat-sidebar-footer {
+/* 4. Pinned Sidebar Footer (Alat Kulit + Account Trigger) */
+.cluv-consumer-sidebar-footer {
   flex-shrink: 0;
   padding-top: 10px;
   margin-top: 6px;
@@ -310,13 +325,13 @@
   gap: 8px;
 }
 
-.cluv-chat-tools-nav {
+.cluv-consumer-tools-nav {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.cluv-chat-tool-link {
+.cluv-consumer-tool-link {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -328,27 +343,26 @@
   font-size: 0.8125rem;
   font-weight: 700;
   white-space: nowrap;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition: background-color var(--cluv-duration-fast) var(--cluv-ease-out),
+              color var(--cluv-duration-fast) var(--cluv-ease-out);
 }
 
-.cluv-chat-tool-link:hover {
+.cluv-consumer-tool-link:hover {
   background: var(--cluv-neutral-100);
   color: var(--cluv-current-text);
 }
 
-.cluv-chat-tool-link.is-active {
+.cluv-consumer-tool-link.is-active {
   background: var(--cluv-teal-soft);
   color: var(--cluv-teal-dark);
 }
 
-/* Account Popover Trigger */
-.cluv-chat-account-wrap {
-  position: relative;
+.cluv-consumer-account-wrap {
   padding-top: 6px;
   border-top: 1px solid var(--cluv-neutral-100);
 }
 
-.cluv-chat-account-btn {
+.cluv-consumer-account-btn {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -361,15 +375,28 @@
   font-family: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease;
+  transition: background-color var(--cluv-duration-fast) var(--cluv-ease-out),
+              border-color var(--cluv-duration-fast) var(--cluv-ease-out);
 }
 
-.cluv-chat-account-btn:hover {
+.cluv-consumer-account-btn:hover {
   background: var(--cluv-surface);
   border-color: var(--cluv-neutral-300);
 }
 
-.cluv-chat-account-avatar {
+.cluv-consumer-account-menu {
+  min-width: 240px;
+}
+
+.cluv-consumer-menu-label-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.cluv-consumer-account-avatar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -383,13 +410,13 @@
   flex-shrink: 0;
 }
 
-.cluv-chat-account-avatar.is-pro {
+.cluv-consumer-account-avatar.is-pro {
   background: var(--cluv-teal-soft);
   color: var(--cluv-teal-dark);
   border: 2px solid var(--cluv-gold-light);
 }
 
-.cluv-chat-account-meta {
+.cluv-consumer-account-meta {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -397,7 +424,7 @@
   gap: 2px;
 }
 
-.cluv-chat-account-name {
+.cluv-consumer-account-name {
   font-size: 0.8125rem;
   font-weight: 800;
   color: var(--cluv-current-text);
@@ -406,7 +433,7 @@
   white-space: nowrap;
 }
 
-.cluv-chat-account-sub {
+.cluv-consumer-account-sub {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -415,7 +442,7 @@
   color: var(--cluv-neutral-500);
 }
 
-.cluv-chat-tier-badge {
+.cluv-consumer-tier-badge {
   display: inline-flex;
   align-items: center;
   padding: 1px 6px;
@@ -427,42 +454,24 @@
   border: 1px solid var(--cluv-teal-line);
 }
 
-.cluv-chat-tier-badge.is-pro {
+.cluv-consumer-tier-badge.is-pro {
   background: var(--cluv-gold-soft);
   color: var(--cluv-gold);
   border-color: var(--cluv-gold-line);
 }
 
-.cluv-chat-account-chevron {
+.cluv-consumer-account-chevron {
   color: var(--cluv-neutral-400);
   flex-shrink: 0;
-  transition: transform 160ms ease;
+  transition: transform var(--cluv-duration-fast) var(--cluv-ease-out);
 }
 
-.cluv-chat-account-chevron.is-open {
+.cluv-consumer-account-chevron.is-open {
   transform: rotate(180deg);
 }
 
-.cluv-chat-account-popover {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(100% + 8px);
-  background: var(--cluv-surface);
-  border: 1px solid var(--cluv-current-border);
-  border-radius: var(--cluv-radius-xl);
-  box-shadow: var(--cluv-shadow-lg);
-  padding: 8px;
-  z-index: 65;
-  max-height: min(360px, 60dvh);
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-/* 5. Main Chat Column & Slim 56px Topbar */
-.cluv-chat-main {
+/* 5. Main Content Column, Offline Banner & Slim 56px Topbar */
+.cluv-consumer-main {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -472,27 +481,40 @@
   background: var(--cluv-current-bg);
 }
 
-.cluv-chat-shell .cluv-chat-root {
-  flex: 1;
-  min-height: 0;
-  height: auto;
+.cluv-offline-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--cluv-gold-soft);
+  border-bottom: 1px solid var(--cluv-gold-line);
+  color: var(--cluv-gold);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  z-index: 25;
 }
 
-.cluv-chat-topbar {
+.cluv-offline-banner-icon {
+  flex-shrink: 0;
+}
+
+.cluv-consumer-topbar {
   height: 56px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 0 18px;
+  padding: 0 20px;
   background: var(--cluv-surface);
   border-bottom: 1px solid var(--cluv-current-border);
   z-index: 20;
   box-sizing: border-box;
 }
 
-.cluv-chat-topbar-left {
+.cluv-consumer-topbar-left {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -500,14 +522,14 @@
   flex: 1;
 }
 
-.cluv-chat-topbar-desktop-controls {
+.cluv-consumer-topbar-desktop-controls {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
 }
 
-.cluv-chat-topbar-title {
+.cluv-consumer-topbar-title {
   margin: 0;
   font-size: 0.96875rem;
   font-weight: 800;
@@ -518,14 +540,14 @@
   white-space: nowrap;
 }
 
-.cluv-chat-topbar-right {
+.cluv-consumer-topbar-right {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
 }
 
-.cluv-chat-topbar-btn {
+.cluv-consumer-topbar-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -540,22 +562,24 @@
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  transition: background-color var(--cluv-duration-fast) var(--cluv-ease-out),
+              color var(--cluv-duration-fast) var(--cluv-ease-out),
+              border-color var(--cluv-duration-fast) var(--cluv-ease-out);
 }
 
-.cluv-chat-topbar-btn:hover {
+.cluv-consumer-topbar-btn:hover {
   background: var(--cluv-neutral-50);
   color: var(--cluv-teal-dark);
   border-color: var(--cluv-teal-line);
 }
 
-.cluv-chat-topbar-btn.is-danger-hover:hover {
+.cluv-consumer-topbar-btn.is-danger-hover:hover {
   background: var(--cluv-rose-soft);
   color: var(--cluv-rose);
   border-color: var(--cluv-rose-line);
 }
 
-.cluv-chat-topbar-count-badge {
+.cluv-consumer-topbar-count-badge {
   display: none;
   min-width: 17px;
   height: 17px;
@@ -569,7 +593,50 @@
   justify-content: center;
 }
 
-.cluv-chat-credits-pill {
+.cluv-consumer-bell-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--cluv-radius-pill);
+  border: 1px solid var(--cluv-border);
+  background: var(--cluv-surface);
+  color: var(--cluv-neutral-600);
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: background-color var(--cluv-duration-fast) var(--cluv-ease-out),
+              color var(--cluv-duration-fast) var(--cluv-ease-out),
+              border-color var(--cluv-duration-fast) var(--cluv-ease-out);
+}
+
+.cluv-consumer-bell-btn:hover {
+  background: var(--cluv-neutral-50);
+  color: var(--cluv-current-text);
+  border-color: var(--cluv-neutral-300);
+}
+
+.cluv-consumer-bell-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--cluv-radius-pill);
+  background: var(--cluv-rose);
+  color: var(--cluv-surface);
+  font-size: 0.625rem;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--cluv-surface);
+}
+
+.cluv-consumer-credits-pill {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -583,82 +650,118 @@
   font-weight: 800;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+  transition: background-color var(--cluv-duration-fast) var(--cluv-ease-out),
+              border-color var(--cluv-duration-fast) var(--cluv-ease-out),
+              transform var(--cluv-duration-instant) var(--cluv-ease-out);
 }
 
-.cluv-chat-credits-pill:hover {
+.cluv-consumer-credits-pill:hover {
   background: var(--cluv-gold-soft);
   border-color: var(--cluv-gold-line);
   transform: translateY(-1px);
 }
 
-.cluv-chat-credits-icon {
+.cluv-consumer-credits-icon {
   color: var(--cluv-gold-light);
   flex-shrink: 0;
 }
 
-.cluv-chat-credits-label {
+.cluv-consumer-credits-label {
   font-weight: 700;
   color: var(--cluv-neutral-500);
 }
 
-/* 6. Centered Reading Column & Composer (Claude / ChatGPT Width) */
-.cluv-chat-shell .cluv-chat-banner {
+/* 6. Main Scroll Container */
+.cluv-consumer-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  padding: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior-y: auto;
+  position: relative;
+}
+
+.cluv-consumer-content.is-bleed {
+  overflow: hidden;
+}
+
+.cluv-consumer-content .cluv-chat-root {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
+/* 7. Centered Reading Column & Composer (Chat Route) */
+.cluv-consumer-shell .cluv-chat-banner {
   max-width: 820px;
   width: calc(100% - 32px);
   margin: 12px auto 0;
   box-sizing: border-box;
+  flex-shrink: 0;
 }
 
-.cluv-chat-shell .cluv-chat-row,
-.cluv-chat-shell .cluv-chat-input-wrap,
-.cluv-chat-shell .cluv-chat-attachment-preview,
-.cluv-chat-shell .cluv-chat-warning-strip,
-.cluv-chat-shell .cluv-chat-attach-error,
-.cluv-chat-shell .cluv-chat-disclaimer {
+.cluv-consumer-shell .cluv-chat-row,
+.cluv-consumer-shell .cluv-chat-input-wrap,
+.cluv-consumer-shell .cluv-chat-attachment-preview,
+.cluv-consumer-shell .cluv-chat-warning-strip,
+.cluv-consumer-shell .cluv-chat-attach-error,
+.cluv-consumer-shell .cluv-chat-disclaimer {
   max-width: 820px;
   width: 100%;
   margin-inline: auto;
   box-sizing: border-box;
 }
 
-/* 7. Focus-Visible Ring Discipline */
-.cluv-chat-shell button:focus-visible,
-.cluv-chat-shell a:focus-visible {
+/* 8. Focus-Visible Ring Discipline */
+.cluv-consumer-shell button:focus-visible,
+.cluv-consumer-shell a:focus-visible {
   outline: 2px solid var(--cluv-teal);
   outline-offset: 2px;
 }
 
 /* Viewport Visibility Utilities */
-.cluv-chat-sidebar-icon-btn.is-mobile-only,
-.cluv-chat-topbar-icon-btn.is-mobile-only {
+.cluv-consumer-icon-btn.is-mobile-only,
+.cluv-consumer-topbar-btn.is-mobile-only {
   display: none;
 }
 
-/* 8. Touch / Tablet / Mobile Off-Canvas Drawer (<= 1024px) */
+/* PageHeader helper: avoid duplicate visible titles on mobile when Topbar shows it */
+.cluv-page-header-title-wrap.is-hide-mobile {
+  display: block;
+}
+
+/* 9. Touch / Tablet / Mobile Off-Canvas Drawer (<= 1024px) */
 @media (max-width: 1024px) {
-  .cluv-chat-shell,
-  .cluv-chat-shell.is-sidebar-collapsed {
+  .cluv-consumer-shell,
+  .cluv-consumer-shell.is-sidebar-collapsed {
     display: block;
     grid-template-columns: 1fr;
   }
 
-  .cluv-chat-sidebar-backdrop {
+  .cluv-consumer-sidebar-backdrop {
     display: block;
     position: fixed;
     inset: 0;
     border: none;
     padding: 0;
     margin: 0;
-    background: color-mix(in srgb, var(--cluv-neutral-900) 40%, transparent);
+    background: var(--cluv-overlay-scrim-soft);
     backdrop-filter: blur(2px);
     -webkit-backdrop-filter: blur(2px);
     z-index: 55;
     cursor: pointer;
   }
 
-  .cluv-chat-sidebar,
-  .cluv-chat-shell.is-sidebar-collapsed .cluv-chat-sidebar {
+  .cluv-consumer-sidebar,
+  .cluv-consumer-shell.is-sidebar-collapsed .cluv-consumer-sidebar {
     position: fixed;
     inset: 0 auto 0 0;
     width: min(304px, 86vw);
@@ -672,85 +775,99 @@
     pointer-events: none;
   }
 
-  .cluv-chat-sidebar.is-mobile-open,
-  .cluv-chat-shell.is-sidebar-collapsed .cluv-chat-sidebar.is-mobile-open {
+  .cluv-consumer-sidebar.is-mobile-open,
+  .cluv-consumer-shell.is-sidebar-collapsed .cluv-consumer-sidebar.is-mobile-open {
     transform: translateX(0);
     visibility: visible;
     pointer-events: auto;
   }
 
-  .cluv-chat-nav-session-row {
+  .cluv-consumer-session-row {
     gap: 6px;
   }
 
-  .cluv-chat-nav-session-del {
+  .cluv-consumer-session-del {
     opacity: 1;
     width: 36px;
     height: 36px;
   }
 
-  .cluv-chat-sidebar-icon-btn.is-desktop-only,
-  .cluv-chat-topbar-desktop-controls {
+  .cluv-consumer-icon-btn.is-desktop-only,
+  .cluv-consumer-bell-btn.is-desktop-only,
+  .cluv-consumer-credits-pill.is-desktop-only,
+  .cluv-consumer-topbar-desktop-controls {
     display: none;
   }
 
-  .cluv-chat-sidebar-icon-btn.is-mobile-only,
-  .cluv-chat-topbar-icon-btn.is-mobile-only {
+  .cluv-consumer-icon-btn.is-mobile-only,
+  .cluv-consumer-topbar-btn.is-mobile-only {
     display: inline-flex;
   }
 
-  .cluv-chat-topbar {
+  .cluv-consumer-topbar {
     padding: 0 12px;
     gap: 8px;
   }
 
-  .cluv-chat-topbar-btn-label,
-  .cluv-chat-credits-label {
+  .cluv-consumer-topbar-btn-label,
+  .cluv-consumer-credits-label {
     display: none;
   }
 
-  .cluv-chat-topbar-btn {
+  .cluv-consumer-topbar-btn {
     padding: 0 8px;
     gap: 4px;
     min-width: 36px;
     justify-content: center;
   }
 
-  .cluv-chat-topbar-count-badge {
+  .cluv-consumer-topbar-count-badge {
     display: inline-flex;
   }
 
-  .cluv-chat-credits-pill {
+  .cluv-consumer-credits-pill {
     padding: 0 10px;
+  }
+
+  .cluv-consumer-content.has-bottom-nav {
+    scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .cluv-page-header.is-hide-title-mobile .cluv-page-header-title-row {
+    display: none;
+  }
+
+  .cluv-page-header.is-hide-title-mobile.is-title-only {
+    display: none;
   }
 }
 
 @media (hover: none) {
-  .cluv-chat-nav-session-row {
+  .cluv-consumer-session-row {
     gap: 6px;
   }
 
-  .cluv-chat-nav-session-del {
+  .cluv-consumer-session-del {
     opacity: 1;
     width: 36px;
     height: 36px;
   }
 }
 
-/* 9. Reduced Motion Preference */
+/* 10. Reduced Motion Preference */
 @media (prefers-reduced-motion: reduce) {
-  .cluv-chat-shell,
-  .cluv-chat-sidebar,
-  .cluv-chat-sidebar-icon-btn,
-  .cluv-chat-topbar-icon-btn,
-  .cluv-chat-new-btn,
-  .cluv-chat-nav-session-row,
-  .cluv-chat-nav-session-del,
-  .cluv-chat-tool-link,
-  .cluv-chat-account-btn,
-  .cluv-chat-account-chevron,
-  .cluv-chat-topbar-btn,
-  .cluv-chat-credits-pill {
+  .cluv-consumer-shell,
+  .cluv-consumer-sidebar,
+  .cluv-consumer-icon-btn,
+  .cluv-consumer-new-btn,
+  .cluv-consumer-session-row,
+  .cluv-consumer-session-del,
+  .cluv-consumer-tool-link,
+  .cluv-consumer-account-btn,
+  .cluv-consumer-account-chevron,
+  .cluv-consumer-topbar-btn,
+  .cluv-consumer-bell-btn,
+  .cluv-consumer-credits-pill {
     transition: none;
   }
 }

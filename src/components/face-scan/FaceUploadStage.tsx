@@ -152,7 +152,7 @@ export function FaceUploadStage({
             onClick={onStartFlow}
             disabled={!imageBase64}
           >
-            Analisa Sekarang
+            Analisis Sekarang
           </Button>
 
           <div className="cluv-scan-trust-strip">
@@ -199,8 +199,8 @@ export function FaceUploadStage({
               <div className="cluv-guide-content">
                 <strong className="cluv-guide-title">Observasi 3 Zona Wajah</strong>
                 <p className="cluv-guide-desc">
-                  AI memetakan kelembapan, sebum, tekstur pori, dan kemerahan tanpa menyimpan foto
-                  mentah di server.
+                  AI memetakan kelembapan, sebum, tekstur pori, dan kemerahan secara privat. Foto
+                  disimpan terenkripsi dan dapat dihapus kapan saja di Pusat Privasi.
                 </p>
               </div>
             </div>

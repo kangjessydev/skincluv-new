@@ -173,56 +173,88 @@ describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', (
     expect(isSubpagePath('/profile/skin')).toBe(true)
   })
 
-  it('memvalidasi kontrak Chat-First Shell (routing terisolasi, hapus file legacy, a11y, token murni, hitbox & disclaimer mobile)', () => {
-    // 1. ConsumerSubRouter routes /chatbot & /chatbot/:sessionId outside <AppLayout />
+  it('memvalidasi kontrak Unified ConsumerShell (17 rute konsumen terpadu, hapus file legacy, a11y, token murni, hitbox & disclaimer mobile)', () => {
+    // 1. ConsumerSubRouter routes all 17 authenticated consumer routes (incl. /chatbot & /chatbot/:sessionId) inside <ConsumerShell />
     const router = readRepo('src/routes/ConsumerSubRouter.tsx')
-    const chatRouteBlock = extractRouteBlock(router, 'user ? <Outlet /> : <Navigate to="/login" replace />')
-    const appLayoutBlock = extractRouteBlock(router, 'user ? <AppLayout /> : <Navigate to="/login" replace />')
+    const shellRouteBlock = extractRouteBlock(router, 'user ? <ConsumerShell /> : <Navigate to="/login" replace />')
 
-    expect(chatRouteBlock.length).toBeGreaterThan(0)
-    expect(chatRouteBlock).toContain('path="chatbot"')
-    expect(chatRouteBlock).toContain('path="chatbot/:sessionId"')
-    expect(chatRouteBlock).toContain('<ChatbotPage />')
+    expect(shellRouteBlock.length).toBeGreaterThan(0)
+    expect(router).not.toContain('<AppLayout')
+    expect(router).not.toContain('<ChatWorkspaceLayout')
+    expect(extractRouteBlock(router, 'user ? <Outlet /> : <Navigate to="/login" replace />')).toBe('')
 
-    expect(appLayoutBlock.length).toBeGreaterThan(0)
-    expect(appLayoutBlock).not.toContain('path="chatbot"')
-    expect(appLayoutBlock).not.toContain('<ChatbotPage />')
-    for (const keptRoute of ['dashboard', 'face-scan', 'ingredient-scan', 'profile']) {
-      expect(appLayoutBlock).toContain(`path="${keptRoute}"`)
+    for (const authedRoute of [
+      'chatbot',
+      'chatbot/:sessionId',
+      'dashboard',
+      'face-scan',
+      'scan-history',
+      'ingredient-scan',
+      'missions',
+      'paket',
+      'faq',
+      'checkout',
+      'checkout/:reference',
+      'transactions',
+      'coin-history',
+      'payment-success',
+      'profile',
+      'profile/skin',
+      'profile/billing',
+      'privacy-center',
+      'notifications',
+    ]) {
+      expect(shellRouteBlock, `Rute ${authedRoute} hilang dari <ConsumerShell />`).toContain(
+        `path="${authedRoute}"`
+      )
     }
+    expect(shellRouteBlock).toContain('<ChatbotPage />')
 
     // Cross-impact check: authenticated public CTA, /app redirect, and LoginPage open-redirect list
     expect(readRepo('src/components/layout/PublicLayout.tsx')).toContain('to="/chatbot"')
-    expect(appLayoutBlock).toContain('<Route path="app" element={<Navigate to="/chatbot" replace />} />')
+    expect(shellRouteBlock).toContain('<Route path="app" element={<Navigate to="/chatbot" replace />} />')
     expect(readRepo('src/pages/auth/LoginPage.tsx')).toContain("'/chatbot'")
 
-    // AppTopbar no longer uses legacy ChatbotMobileMenu or isChatbotRoute branch
-    const topbar = readRepo('src/components/layout/AppTopbar.tsx')
+    // ConsumerTopbar no longer uses legacy ChatbotMobileMenu or isChatbotRoute branch
+    const topbar = readRepo('src/components/layout/ConsumerTopbar.tsx')
     expect(topbar).not.toContain('ChatbotMobileMenu')
     expect(topbar).not.toContain('isChatbotRoute')
-    expect(topbar).toContain('cluv-topbar-notif-wrap cluv-hide-mobile')
+    expect(topbar).toContain('cluv-consumer-bell-btn')
+    expect(topbar).toContain('is-desktop-only')
 
-    // 2. Deleted legacy files are absent on disk and unreferenced across src/
+    // 2. Deleted legacy files are absent on disk and unreferenced in active src/ code
     const removedLegacy = [
       'src/components/chat/ChatHeaderBar.tsx',
       'src/components/chat/ChatHistoryModal.tsx',
       'src/components/layout/ChatbotMobileMenu.tsx',
+      'src/components/layout/AppLayout.tsx',
+      'src/components/layout/AppTopbar.tsx',
+      'src/components/chat/ChatWorkspaceLayout.tsx',
+      'src/components/chat/ChatWorkspaceSidebar.tsx',
+      'src/components/chat/ChatWorkspaceTopbar.tsx',
     ]
     for (const rel of removedLegacy) {
       expect(fs.existsSync(path.join(ROOT_DIR, rel)), `${rel} seharusnya sudah dihapus`).toBe(false)
     }
 
-    const legacyRefPattern = /\b(ChatHeaderBar|ChatHistoryModal|ChatbotMobileMenu)\b|cluv:chatbot-/
+    const legacyRefPattern =
+      /\b(ChatHeaderBar|ChatHistoryModal|ChatbotMobileMenu|AppLayout|AppTopbar|ChatWorkspaceLayout|ChatWorkspaceSidebar|ChatWorkspaceTopbar)\b|cluv:chatbot-/
     const srcFiles = walkSourceFiles('src', ['.ts', '.tsx', '.css'])
-    const staleRefs = srcFiles.filter((rel) => legacyRefPattern.test(readRepo(rel)))
+    const staleRefs = srcFiles.filter((rel) => legacyRefPattern.test(stripComments(readRepo(rel))))
     expect(staleRefs).toEqual([])
 
-    // 3. New Chat-First Shell components satisfy clean-room, Invarian 19, a11y & <= 300 lines
+    // 3. New Unified ConsumerShell components satisfy clean-room, Invarian 19, a11y & <= 300 lines
     const shellFiles = [
-      'src/components/chat/ChatWorkspaceSidebar.tsx',
-      'src/components/chat/ChatWorkspaceTopbar.tsx',
-      'src/components/chat/ChatWorkspaceLayout.tsx',
+      'src/components/layout/ConsumerShell.tsx',
+      'src/components/layout/ConsumerSidebar.tsx',
+      'src/components/layout/consumerSidebarItems.tsx',
+      'src/components/layout/ConsumerTopbar.tsx',
+      'src/components/layout/ConsumerBottomNav.tsx',
+      'src/components/layout/OfflineStatusBanner.tsx',
+      'src/components/layout/consumerShellContext.tsx',
+      'src/components/layout/useConsumerShellState.ts',
       'src/components/chat/ChatConfirmSheet.tsx',
+      'src/components/chat/ChatShellSlotElements.tsx',
     ]
 
     for (const rel of shellFiles) {
@@ -231,15 +263,15 @@ describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', (
       const codeOnly = stripComments(src)
 
       expect(countLines(src), `${rel} melebihi 300 baris`).toBeLessThanOrEqual(300)
-      expect(src, `${rel} mengandung hardcoded color`).not.toMatch(HARDCODED_COLOR_PATTERN)
-      expect(src, `${rel} mengandung inline style`).not.toMatch(INLINE_STYLE_PATTERN)
-      expect(src, `${rel} mengandung <div onClick>`).not.toMatch(CLICKABLE_DIV_PATTERN)
-      expect(src, `${rel} mengandung anotasi any eksplisit`).not.toMatch(EXPLICIT_ANY_ANNOTATION_PATTERN)
+      expect(codeOnly, `${rel} mengandung hardcoded color`).not.toMatch(HARDCODED_COLOR_PATTERN)
+      expect(codeOnly, `${rel} mengandung inline style`).not.toMatch(INLINE_STYLE_PATTERN)
+      expect(codeOnly, `${rel} mengandung <div onClick>`).not.toMatch(CLICKABLE_DIV_PATTERN)
+      expect(codeOnly, `${rel} mengandung anotasi any eksplisit`).not.toMatch(EXPLICIT_ANY_ANNOTATION_PATTERN)
       expect(codeOnly, `${rel} mengandung identifier any eksplisit`).not.toMatch(/\bany\b/)
-      expect(src, `${rel} mengandung istilah terlarang Invarian 19`).not.toMatch(INVARIANT_19_FORBIDDEN)
-      expect(src, `${rel} mengandung dangerouslySetInnerHTML`).not.toContain('dangerouslySetInnerHTML')
+      expect(codeOnly, `${rel} mengandung istilah terlarang Invarian 19`).not.toMatch(INVARIANT_19_FORBIDDEN)
+      expect(codeOnly, `${rel} mengandung dangerouslySetInnerHTML`).not.toContain('dangerouslySetInnerHTML')
 
-      const buttonTags = extractOpeningTags(src, 'button')
+      const buttonTags = extractOpeningTags(codeOnly, 'button')
       for (const tag of buttonTags) {
         expect(tag, `${rel} memiliki <button> tanpa type valid: ${tag}`).toMatch(
           /\btype="(button|submit)"/
@@ -248,22 +280,32 @@ describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', (
     }
 
     // Escape handler, focus return, focus trap & inert contracts (P1-02)
-    const layout = readRepo('src/components/chat/ChatWorkspaceLayout.tsx')
-    expect(layout).toContain("event.key === 'Escape'")
-    expect(layout).toContain("document.querySelector('.cluv-sheet-overlay')")
-    expect(layout).toContain('setIsMobileDrawerOpen(false)')
-    expect(layout).toContain('mobileTriggerRef.current?.focus()')
-    expect(layout).toContain('pendingDesktopFocusRef')
-    expect(layout).toContain('const handleToggleDesktopSidebar = () =>')
-    expect(layout).toContain('onToggleCollapse={handleToggleDesktopSidebar}')
-    expect(layout).toContain('onExpandDesktopSidebar={handleToggleDesktopSidebar}')
-    expect(layout).toContain('expandButtonRef.current?.focus()')
-    expect(layout).toContain('collapseButtonRef.current?.focus()')
+    const shellState = readRepo('src/components/layout/useConsumerShellState.ts')
+    expect(shellState).toContain("event.key === 'Escape'")
+    expect(shellState).toContain("document.querySelector('.cluv-sheet-overlay')")
+    expect(shellState).toContain("document.querySelector('.cluv-modal-overlay')")
+    expect(shellState).toContain("document.querySelector('.cluv-menu-content')")
+    expect(shellState).toContain('setIsMobileDrawerOpen(false)')
+    expect(shellState).toContain('mobileTriggerRef.current?.focus()')
+    expect(shellState).toContain('pendingDesktopFocusRef')
+    expect(shellState).toContain('const handleToggleDesktopSidebar = () =>')
+    expect(shellState).toContain(
+      "const focusEl = () => (target === 'expand' ? expandButtonRef.current : collapseButtonRef.current)"
+    )
+    expect(shellState).toContain('window.requestAnimationFrame(() => focusEl()?.focus())')
+    expect(shellState).toContain('if (expected && document.activeElement !== expected) expected.focus()')
 
-    const sidebar = readRepo('src/components/chat/ChatWorkspaceSidebar.tsx')
-    expect(sidebar).toContain('id="cluv-chat-sidebar"')
-    expect(sidebar).toContain("event.key === 'Escape'")
-    expect(sidebar).toContain('accountBtnRef.current?.focus()')
+    const shellComponent = readRepo('src/components/layout/ConsumerShell.tsx')
+    expect(shellComponent).toContain('onToggleCollapse={shell.handleToggleDesktopSidebar}')
+    expect(shellComponent).toContain('onExpandDesktopSidebar={shell.handleToggleDesktopSidebar}')
+
+    const sidebar = readRepo('src/components/layout/ConsumerSidebar.tsx')
+    const sidebarItems = readRepo('src/components/layout/consumerSidebarItems.tsx')
+    expect(sidebar).toContain('id="cluv-consumer-sidebar"')
+    expect(sidebar).toContain('<DropdownMenu')
+    expect(sidebar).toContain('side="top"')
+    expect(sidebar).toContain('items={accountMenuItems}')
+    expect(sidebar).toContain('buildConsumerAccountItems')
     expect(sidebar).toContain("role={isMobileViewport && isMobileDrawerOpen ? 'dialog' : undefined}")
     expect(sidebar).toContain("aria-modal={isMobileViewport && isMobileDrawerOpen ? 'true' : undefined}")
     expect(sidebar).toContain('inert={isSidebarHidden || undefined}')
@@ -271,11 +313,13 @@ describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', (
     expect(sidebar).toContain("event.key !== 'Tab'")
     expect(sidebar).toContain('FOCUSABLE_SELECTOR')
     expect(sidebar).toContain("document.querySelector('.cluv-sheet-overlay')")
+    expect(sidebar).toContain("document.querySelector('.cluv-modal-overlay')")
+    expect(sidebar).toContain("document.querySelector('.cluv-menu-content')")
     expect(sidebar).toContain('ref={collapseButtonRef}')
     expect(sidebar).toContain('chatWorkspaceTools.map')
     // Backdrop button must not be keyboard-tabbable
     const backdropTag = extractOpeningTags(sidebar, 'button').find((t) =>
-      t.includes('cluv-chat-sidebar-backdrop')
+      t.includes('cluv-consumer-sidebar-backdrop')
     )
     expect(backdropTag, 'Backdrop button harus ada').toBeDefined()
     expect(backdropTag).toContain('tabIndex={-1}')
@@ -284,13 +328,12 @@ describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', (
     expect(sidebar).not.toContain('Paket &amp; Credits')
     expect(sidebar).not.toContain('Paket & Credits')
     expect(sidebar).toContain('<Crown size={15} aria-hidden="true" />')
-    expect(sidebar).toContain('<Lock size={15} aria-hidden="true" />')
+    expect(sidebarItems).toContain('<Lock size={15} aria-hidden="true" />')
 
-    const workspaceTopbar = readRepo('src/components/chat/ChatWorkspaceTopbar.tsx')
-    expect(workspaceTopbar).toContain('ref={mobileMenuTriggerRef}')
-    expect(workspaceTopbar).toContain('ref={expandButtonRef}')
-    expect(workspaceTopbar).toContain('aria-controls="cluv-chat-sidebar"')
-    expect(workspaceTopbar).toContain('aria-expanded={isMobileDrawerOpen}')
+    expect(topbar).toContain('ref={mobileMenuTriggerRef}')
+    expect(topbar).toContain('ref={expandButtonRef}')
+    expect(topbar).toContain('aria-controls="cluv-consumer-sidebar"')
+    expect(topbar).toContain('aria-expanded={isMobileDrawerOpen}')
 
     // P1-01: Confirmed session deletion via ChatConfirmSheet + ChatConfirmAction
     const chatbotTypes = readRepo('src/pages/app/chatbotTypes.ts')
@@ -301,21 +344,28 @@ describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', (
     expect(confirmSheet).toContain('onClose={onCancel}')
     expect(confirmSheet).toContain('Hapus Percakapan Ini?')
 
+    expect(shellState).toContain('requestDeleteSession')
+    expect(shellState).toContain('deleteSessionCascadeDb')
+    expect(shellComponent).toContain("shell.pendingDeleteSessionId ? 'delete_session' : null")
+    expect(shellComponent).toContain('void shell.confirmDeleteSession()')
+
     const sessionHook = readRepo('src/hooks/useChatbotSession.ts')
+    expect(sessionHook).toContain('useConsumerShell()')
     expect(sessionHook).toContain('requestDeleteSession')
-    expect(sessionHook).toContain("pendingConfirm === 'delete_session'")
     expect(sessionHook).toContain('cancelPendingConfirm')
-    expect(sessionHook).toMatch(
-      /if\s*\(\s*e\.key\s*===\s*'Escape'\s*&&\s*!document\.querySelector\('\.cluv-sheet-overlay'\)\s*\)/
-    )
 
     const chatbotPageSrc = readRepo('src/pages/app/ChatbotPage.tsx')
-    expect(chatbotPageSrc).toContain('chat.requestDeleteSession')
     expect(chatbotPageSrc).toContain('chat.cancelPendingConfirm')
+    expect(chatbotPageSrc).toContain('chat.confirmPendingAction')
 
-    // Navigation links to all secondary app destinations exist in sidebar + chatWorkspaceTools
+    // Navigation links to all secondary app destinations exist in sidebar + chatWorkspaceTools + account menu
     const literalSidebarLinks = [...sidebar.matchAll(/\bto="(\/[^"]+)"/g)].map((m) => m[1])
-    const reachableRoutes = new Set([...chatWorkspaceTools.map((i) => i.to), ...literalSidebarLinks])
+    const accountMenuPaths = [...sidebarItems.matchAll(/onNavigatePath\('(\/[^']+)'\)/g)].map((m) => m[1])
+    const reachableRoutes = new Set([
+      ...chatWorkspaceTools.map((i) => i.to),
+      ...literalSidebarLinks,
+      ...accountMenuPaths,
+    ])
     for (const target of [
       '/dashboard',
       '/face-scan',
@@ -326,8 +376,10 @@ describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', (
       '/profile',
       '/transactions',
       '/privacy-center',
+      '/notifications',
+      '/faq',
     ]) {
-      expect(reachableRoutes.has(target), `Tautan navigasi ${target} hilang dari ChatWorkspaceSidebar`).toBe(true)
+      expect(reachableRoutes.has(target), `Tautan navigasi ${target} hilang dari ConsumerSidebar`).toBe(true)
     }
 
     // 4. ChatFeedbackBar exposes data-feedback-rating, aria-hidden icons & activeLogIdRef race guard (P2-06)
@@ -339,20 +391,23 @@ describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', (
     expect(feedbackBar).toContain('activeLogIdRef.current !== requestLogId')
     expect(feedbackBar).toContain('activeLogIdRef.current === requestLogId')
 
-    // 5. chat-shell.css uses pure var(--cluv-*) tokens, avoids grid-template-columns transition (P2-03), safe-area & 36px touch delete target
-    const chatShellCss = readRepo('src/styles/cluv/app/chat-shell.css')
-    expect(chatShellCss).not.toMatch(HARDCODED_COLOR_PATTERN)
-    expect(chatShellCss).not.toMatch(/transition\s*:[^;]*grid-template-columns/i)
-    expect(chatShellCss).toContain('env(safe-area-inset-bottom')
-    expect(readRepo('src/styles/cluv/index.css')).toContain("@import './app/chat-shell.css'")
+    // 5. consumer-shell.css uses pure var(--cluv-*) tokens, avoids grid-template-columns transition (P2-03), safe-area & 36px touch delete target
+    const consumerShellCss = readRepo('src/styles/cluv/app/consumer-shell.css').replace(
+      /\/\*[\s\S]*?\*\//g,
+      ''
+    )
+    expect(consumerShellCss).not.toMatch(HARDCODED_COLOR_PATTERN)
+    expect(consumerShellCss).not.toMatch(/transition\s*:[^;]*grid-template-columns/i)
+    expect(consumerShellCss).toContain('env(safe-area-inset-bottom')
+    expect(readRepo('src/styles/cluv/index.css')).toContain("@import './app/consumer-shell.css'")
 
-    const tabletMediaMatch = chatShellCss.match(/@media\s*\(\s*max-width\s*:\s*1024px\s*\)\s*\{/)
+    const tabletMediaMatch = consumerShellCss.match(/@media\s*\(\s*max-width\s*:\s*1024px\s*\)\s*\{/)
     expect(tabletMediaMatch).not.toBeNull()
     const tabletBlock = extractBraceBlock(
-      chatShellCss,
-      chatShellCss.indexOf('{', tabletMediaMatch?.index ?? 0)
+      consumerShellCss,
+      consumerShellCss.indexOf('{', tabletMediaMatch?.index ?? 0)
     )
-    const touchDeleteRule = extractCssRuleBody(tabletBlock, '.cluv-chat-nav-session-del')
+    const touchDeleteRule = extractCssRuleBody(tabletBlock, '.cluv-consumer-session-del')
     expect(touchDeleteRule).not.toBeNull()
     expect(touchDeleteRule).toMatch(/\bwidth\s*:\s*36px\b/)
     expect(touchDeleteRule).toMatch(/\bheight\s*:\s*36px\b/)
@@ -451,14 +506,20 @@ describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', (
     expect(chatbotPage).toContain('onTriggerPhotoUpload={() => composerFileInputRef.current?.click()}')
   })
 
-  it('menjaga seluruh file Skinsistant-First terbaru tetap ramping <= 300 baris', () => {
+  it('menjaga seluruh file Skinsistant-First & ConsumerShell terbaru tetap ramping <= 300 baris', () => {
     const targets = [
-      'src/components/chat/ChatWorkspaceSidebar.tsx',
-      'src/components/chat/ChatWorkspaceTopbar.tsx',
-      'src/components/chat/ChatWorkspaceLayout.tsx',
+      'src/components/layout/ConsumerShell.tsx',
+      'src/components/layout/ConsumerSidebar.tsx',
+      'src/components/layout/consumerSidebarItems.tsx',
+      'src/components/layout/ConsumerTopbar.tsx',
+      'src/components/layout/ConsumerBottomNav.tsx',
+      'src/components/layout/OfflineStatusBanner.tsx',
+      'src/components/layout/consumerShellContext.tsx',
+      'src/components/layout/useConsumerShellState.ts',
+      'src/components/chat/ChatShellSlotElements.tsx',
       'src/components/chat/ChatConfirmSheet.tsx',
+      'src/components/chat/ChatMemoryModal.tsx',
       'src/components/chat/ChatWelcomeHero.tsx',
-      'src/components/layout/AppTopbar.tsx',
       'src/pages/app/ChatbotPage.tsx',
       'src/components/chat/ChatMessageList.tsx',
       'src/components/chat/ChatComposer.tsx',

@@ -3,6 +3,7 @@
 
 import { useAuthStore } from '@/store/authStore'
 import { useUniversalQuotaUsage } from '@/hooks/useUniversalQuotaUsage'
+import { PageHeader } from '@/components/ui'
 import { BillingPlanCard } from '@/components/profile/BillingPlanCard'
 import { BillingInfoGuides } from '@/components/profile/BillingInfoGuides'
 
@@ -19,12 +20,11 @@ export default function ProfileBillingPage() {
 
   return (
     <div className="cluv-canvas-focused cluv-animate-fade">
-      <div className="cluv-hide-mobile cluv-mb-6">
-        <h1 className="cluv-title-page">Paket Akses &amp; Kuota AI</h1>
-        <p className="cluv-caption cluv-text-muted">
-          Pantau status paket, kuota Universal AI bulanan, dan riwayat tagihan akunmu.
-        </p>
-      </div>
+      <PageHeader
+        hideTitleOnMobile
+        title="Paket Akses & Kuota AI"
+        subtitle="Pantau status paket, kuota Universal AI bulanan, dan riwayat tagihan akunmu."
+      />
 
       <div className="cluv-flex-col cluv-gap-4">
         <BillingPlanCard

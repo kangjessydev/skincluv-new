@@ -39,6 +39,10 @@ export function getTimeOfDayGreeting(hour: number): string {
   return 'malam'
 }
 
+/**
+ * @deprecated Tidak lagi dipanggil di UI `/dashboard` (Fase B — bubble cuaca palsu dihapus).
+ * Dipertahankan sementara demi kompatibilitas `tests/dashboardMcid.test.ts`.
+ */
 export function getEnvironmentalWeather(hour: number): EnvironmentalWeather {
   if (hour >= 4 && hour < 11) {
     return {

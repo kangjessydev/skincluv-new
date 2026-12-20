@@ -3,7 +3,8 @@
 
 import { History } from 'lucide-react'
 import CoinConfirmModal from '@/components/ui/CoinConfirmModal'
-import { Alert, BottomSheet, Button } from '@/components/ui'
+import { Alert, BottomSheet, Button, PageHeader } from '@/components/ui'
+import { useConsumerShellSlot } from '@/components/layout/consumerShellContext'
 import { useIngredientScanFlow } from '@/hooks/useIngredientScanFlow'
 import { IngredientUploadStage } from '@/components/ingredient-scan/IngredientUploadStage'
 import { IngredientScanningHud } from '@/components/ingredient-scan/IngredientScanningHud'
@@ -22,6 +23,8 @@ export type {
 export default function IngredientScanPage() {
   const flow = useIngredientScanFlow()
 
+  useConsumerShellSlot({ isImmersive: flow.stage === 'scanning' })
+
   return (
     <div className="cluv-canvas-grid cluv-animate-fade">
       {flow.pendingCoinConfirm && (
@@ -37,19 +40,16 @@ export default function IngredientScanPage() {
 
       <div ref={flow.topResultRef} />
 
-      <div className="cluv-hide-mobile cluv-flex-row cluv-justify-between cluv-items-center cluv-flex-wrap cluv-gap-3 cluv-mb-4">
-        <div>
-          <h1 className="cluv-title-section cluv-m-0 cluv-flex-row cluv-items-center cluv-gap-2">
-            Analisis Komposisi
-          </h1>
-          <p className="cluv-subtitle cluv-mt-1 cluv-m-0">
-            Analisis profil komposisi &amp; kecocokan bahan untuk kulitmu
-          </p>
-        </div>
-        <Button variant="outline" size="sm" iconLeft={<History size={15} />} to="/scan-history">
-          Riwayat Scan
-        </Button>
-      </div>
+      <PageHeader
+        hideTitleOnMobile
+        title="Analisis Komposisi"
+        subtitle="Analisis profil komposisi & kecocokan bahan untuk kulitmu"
+        actions={
+          <Button variant="outline" size="sm" iconLeft={<History size={15} />} to="/scan-history">
+            Riwayat Scan
+          </Button>
+        }
+      />
 
       {flow.errorMsg && (
         <Alert variant="danger" className="cluv-mb-4">

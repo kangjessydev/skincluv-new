@@ -155,7 +155,7 @@ export function IngredientUploadStage({
             iconLeft={<Sparkles size={18} />}
             onClick={onStartFlow}
           >
-            Analisa Sekarang
+            Analisis Sekarang
           </Button>
 
           <div className="cluv-scan-trust-strip">

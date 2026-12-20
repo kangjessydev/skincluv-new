@@ -1,9 +1,7 @@
 // src/components/checkout/CheckoutOrderReview.tsx
 // Mode 1 Checkout UI: live DB tier price review, accessible radio group & zero secret exposure.
 
-import { Link } from 'react-router-dom'
 import {
-  ArrowLeft,
   ChevronRight,
   CreditCard,
   Crown,
@@ -14,7 +12,7 @@ import {
   Sparkles,
   Store,
 } from 'lucide-react'
-import { Alert, Badge, Button, Skeleton } from '@/components/ui'
+import { Alert, Badge, Button, PageHeader, Skeleton } from '@/components/ui'
 import { PAYMENT_CHANNELS } from '@/utils/tripayHelpers'
 
 export interface CheckoutOrderReviewProps {
@@ -64,22 +62,13 @@ export function CheckoutOrderReview({
 
   return (
     <div className="cluv-canvas-focused cluv-animate-fade">
-      <div className="cluv-hide-mobile cluv-mb-4">
-        <Link
-          to="/paket"
-          className="cluv-link is-muted cluv-flex-row cluv-items-center cluv-gap-2"
-        >
-          <ArrowLeft size={16} />
-          <span>Pilihan Paket</span>
-        </Link>
-      </div>
-
-      <div className="cluv-hide-mobile cluv-mb-6">
-        <h1 className="cluv-title-page">Checkout &amp; Review Pesanan</h1>
-        <p className="cluv-caption cluv-text-muted">
-          Periksa rincian pesanan dan pilih metode pembayaran favoritmu.
-        </p>
-      </div>
+      <PageHeader
+        hideTitleOnMobile
+        backTo="/paket"
+        backLabel="Pilihan Paket"
+        title="Checkout & Review Pesanan"
+        subtitle="Periksa rincian pesanan dan pilih metode pembayaran favoritmu."
+      />
 
       <div className="cluv-flex-col cluv-gap-4">
         <div className="cluv-card">

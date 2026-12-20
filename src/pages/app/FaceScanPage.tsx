@@ -3,8 +3,9 @@
 
 import { useMemo } from 'react'
 import { AlertCircle, AlertTriangle, History } from 'lucide-react'
-import { Alert, BottomSheet, Button } from '@/components/ui'
+import { Alert, BottomSheet, Button, PageHeader } from '@/components/ui'
 import CoinConfirmModal from '@/components/ui/CoinConfirmModal'
+import { useConsumerShellSlot } from '@/components/layout/consumerShellContext'
 import { useFaceScanFlow } from '@/hooks/useFaceScanFlow'
 import { deriveSkinPassport } from '@/utils/faceScanHelpers'
 import { FaceUploadStage } from '@/components/face-scan/FaceUploadStage'
@@ -23,6 +24,8 @@ export default function FaceScanPage() {
     [flow.activeSkinProfile]
   )
 
+  useConsumerShellSlot({ isImmersive: flow.stage === 'scanning' })
+
   return (
     <div className="cluv-canvas-grid cluv-animate-fade">
       {flow.pendingCoinConfirm && (
@@ -38,17 +41,16 @@ export default function FaceScanPage() {
 
       <div ref={flow.topResultRef} />
 
-      <div className="cluv-hide-mobile cluv-flex-row cluv-justify-between cluv-items-center cluv-flex-wrap cluv-gap-3 cluv-mb-4">
-        <div>
-          <h1 className="cluv-title-section cluv-m-0">Skin Assessment</h1>
-          <p className="cluv-subtitle cluv-mt-1 cluv-m-0">
-            Ketahui kondisi kulitmu &amp; cari cara perawatannya
-          </p>
-        </div>
-        <Button variant="outline" size="sm" iconLeft={<History size={15} />} to="/scan-history">
-          Riwayat Scan
-        </Button>
-      </div>
+      <PageHeader
+        hideTitleOnMobile
+        title="Skin Assessment"
+        subtitle="Ketahui kondisi kulitmu & cari cara perawatannya"
+        actions={
+          <Button variant="outline" size="sm" iconLeft={<History size={15} />} to="/scan-history">
+            Riwayat Scan
+          </Button>
+        }
+      />
 
       {flow.errorMsg && (
         <div className="cluv-mb-4">

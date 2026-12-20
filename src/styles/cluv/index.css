@@ -42,5 +42,5 @@
 
 /* 3. App Surface Shell */
 @import './app/shell.css';
-@import './app/chat-shell.css';
+@import './app/consumer-shell.css';
 

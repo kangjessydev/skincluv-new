@@ -3,7 +3,7 @@
 
 import { useMemo, useState } from 'react'
 import { CircleHelp, Mail, MessageCircle, Sparkles } from 'lucide-react'
-import { Button } from '@/components/ui'
+import { Badge, Button, PageHeader } from '@/components/ui'
 import { useFaqPricingContext } from '@/hooks/useFaqPricingContext'
 import {
   buildAppFaqItems,
@@ -67,17 +67,16 @@ export default function AppFaqPage() {
 
   return (
     <div className="cluv-canvas-grid cluv-animate-fade">
-      <header className="cluv-hide-mobile cluv-mb-6">
-        <div className="cluv-badge is-teal is-sm cluv-mb-2">
-          <CircleHelp size={13} />
-          <span>PUSAT BANTUAN SAHABAT</span>
-        </div>
-        <h1 className="cluv-title-section cluv-m-0">Bantuan &amp; Tanya Jawab</h1>
-        <p className="cluv-subtitle cluv-mt-1">
-          Temukan jawaban langsung seputar paket prabayar, kuota analisis AI, verifikasi Tripay, dan
-          keamanan datamu.
-        </p>
-      </header>
+      <PageHeader
+        hideTitleOnMobile
+        title="Bantuan & Tanya Jawab"
+        subtitle="Temukan jawaban langsung seputar paket prabayar, kuota analisis AI, verifikasi Tripay, dan keamanan datamu."
+        badge={
+          <Badge variant="teal" size="sm" icon={<CircleHelp size={13} />}>
+            PUSAT BANTUAN SAHABAT
+          </Badge>
+        }
+      />
 
       <FaqFilterBar
         faqItems={faqItems}

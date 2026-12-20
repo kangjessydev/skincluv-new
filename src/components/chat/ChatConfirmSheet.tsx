@@ -1,5 +1,5 @@
 // src/components/chat/ChatConfirmSheet.tsx
-// Accessible confirmation bottom sheet for UU PDP memory wipe and session reset.
+// Accessible 3-zone confirmation BottomSheet (sticky footer) for UU PDP memory wipe & session actions.
 
 import { BottomSheet, Button } from '@/components/ui'
 import type { ChatConfirmAction } from '@/pages/app/chatbotTypes'
@@ -36,16 +36,23 @@ export default function ChatConfirmSheet({
   const copy = pendingConfirm ? CONFIRM_COPY[pendingConfirm] : CONFIRM_COPY.reset_session
 
   return (
-    <BottomSheet isOpen={Boolean(pendingConfirm)} onClose={onCancel} title={copy.title}>
+    <BottomSheet
+      isOpen={Boolean(pendingConfirm)}
+      onClose={onCancel}
+      title={copy.title}
+      expandable={false}
+      footer={
+        <div className="cluv-chat-confirm-actions">
+          <Button variant="outline" size="sm" onClick={onCancel} disabled={isProcessingConfirm}>
+            Batal
+          </Button>
+          <Button variant="danger" size="sm" onClick={onConfirm} loading={isProcessingConfirm}>
+            Hapus Permanen
+          </Button>
+        </div>
+      }
+    >
       <p className="cluv-chat-confirm-desc">{copy.description}</p>
-      <div className="cluv-chat-confirm-actions">
-        <Button variant="outline" size="sm" onClick={onCancel} disabled={isProcessingConfirm}>
-          Batal
-        </Button>
-        <Button variant="danger" size="sm" onClick={onConfirm} loading={isProcessingConfirm}>
-          Hapus Permanen
-        </Button>
-      </div>
     </BottomSheet>
   )
 }

@@ -65,7 +65,7 @@
   justify-content: center;
   color: var(--color-text-muted, #64748b);
   cursor: pointer;
-  transition: all 0.15s;
+  transition: background-color 150ms ease, color 150ms ease;
 }
 
 .coin-modal-close:hover {
@@ -124,13 +124,21 @@
   display: flex;
   align-items: center;
   gap: 0.875rem;
+  width: 100%;
   padding: 0.875rem 1rem;
   border-radius: 12px;
-  border: 1.5px solid #e2e8f0;
-  background: #ffffff;
+  border: 1.5px solid var(--cluv-border);
+  background: var(--cluv-surface);
+  font-family: inherit;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
   text-align: left;
+  box-sizing: border-box;
+}
+
+.option-card:focus-visible {
+  outline: 2px solid var(--cluv-teal);
+  outline-offset: 2px;
 }
 
 .option-card:hover {

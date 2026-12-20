@@ -22,7 +22,7 @@ import {
   groupByWibMonth,
 } from '@/utils/ledgerFormatters'
 import { copyTextSafely, type InvoiceRecord } from '@/utils/tripayHelpers'
-import { Alert, Badge, Button, Toast, type ToastVariant } from '@/components/ui'
+import { Alert, Badge, Button, PageHeader, Toast, type ToastVariant } from '@/components/ui'
 import { InvoiceDetailSheet } from '@/components/ledger/InvoiceDetailSheet'
 import { LedgerFilterControls } from '@/components/ledger/LedgerFilterControls'
 
@@ -107,12 +107,11 @@ export default function TransactionHistoryPage() {
 
   return (
     <div className="cluv-canvas-focused cluv-animate-fade">
-      <div className="cluv-hide-mobile cluv-flex-col cluv-gap-1 cluv-mb-4">
-        <h1 className="cluv-title-page">Riwayat Tagihan</h1>
-        <p className="cluv-caption cluv-text-muted">
-          Daftar tagihan &amp; status pembayaran paket akses kamu.
-        </p>
-      </div>
+      <PageHeader
+        hideTitleOnMobile
+        title="Riwayat Tagihan"
+        subtitle="Daftar tagihan & status pembayaran paket akses kamu."
+      />
 
       <LedgerFilterControls
         options={filterOptions}

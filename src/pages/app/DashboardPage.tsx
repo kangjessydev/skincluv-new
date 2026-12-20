@@ -1,39 +1,28 @@
 // src/pages/app/DashboardPage.tsx
-// Thin Cluv Dashboard orchestrator: WIB circadian alignment, real DB missions & Invariants 9/13/14/19/23.
+// Ringkasan Kulit yang tenang & fokus (ADR 003 Fase B) — kontrak useDashboardData tetap utuh.
 
 import { useState } from 'react'
+import { AlertTriangle, Clock } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
 import { useDashboardData } from '@/hooks/useDashboardData'
 import { getDaysRemaining, hasPaidAiQuota } from '@/utils/subscriptionHelpers'
 import { getWibHour } from '@/utils/wibTime'
-import {
-  getEnvironmentalWeather,
-  getTimeOfDayGreeting,
-  isNightHour,
-  readDismissedAppBanner,
-} from '@/utils/dashboardHelpers'
-import { DashboardBanners } from '@/components/dashboard/DashboardBanners'
-import { DashboardDesktopHero } from '@/components/dashboard/DashboardDesktopHero'
-import { DashboardMobileHero } from '@/components/dashboard/DashboardMobileHero'
-import { SkinTrendCard } from '@/components/dashboard/SkinTrendCard'
-import { DailyMissionsCard } from '@/components/dashboard/DailyMissionsCard'
-import { SkinComparisonCard } from '@/components/dashboard/SkinComparisonCard'
-import { CircadianCoachCard } from '@/components/dashboard/CircadianCoachCard'
-import { ServiceMenuSheet } from '@/components/dashboard/ServiceMenuSheet'
+import { getTimeOfDayGreeting, isNightHour } from '@/utils/dashboardHelpers'
+import { Alert, Button, PageHeader } from '@/components/ui'
+import { DashboardSkinHero } from '@/components/dashboard/DashboardSkinHero'
+import { DashboardAnalyticsCard } from '@/components/dashboard/DashboardAnalyticsCard'
+import { DashboardProductCard } from '@/components/dashboard/DashboardProductCard'
+import { DashboardRoutineStrip } from '@/components/dashboard/DashboardRoutineStrip'
 import '@/styles/cluv/app/dashboard.css'
 
 export default function DashboardPage() {
   const { profile, subscription, coinBalance } = useAuthStore()
   const { data, loading, error, refetch } = useDashboardData()
+  const [showExpiryBanner, setShowExpiryBanner] = useState(true)
 
   const wibHour = getWibHour()
   const isNight = isNightHour(wibHour)
   const timeOfDay = getTimeOfDayGreeting(wibHour)
-  const weather = getEnvironmentalWeather(wibHour)
-
-  const [showExpiryBanner, setShowExpiryBanner] = useState(true)
-  const [showAppBanner, setShowAppBanner] = useState(() => !readDismissedAppBanner())
-  const [isMoreSheetOpen, setIsMoreSheetOpen] = useState(false)
 
   const skinAssessment = data?.skin_assessment
   const productSummary = data?.product_summary ?? {
@@ -46,17 +35,7 @@ export default function DashboardPage() {
   // face_trend: 7 titik scan wajah non-repeat dari RPC; dibalik ke ASC agar chart kiri -> kanan
   const faceTrend = [...(data?.face_trend ?? [])].reverse()
 
-  const userName = profile?.full_name || 'Pengguna'
-  const firstName = userName.split(' ')[0]
-  const userInitials = profile?.full_name
-    ? profile.full_name
-        .split(' ')
-        .map((n) => n[0])
-        .join('')
-        .substring(0, 2)
-        .toUpperCase()
-    : 'SC'
-
+  const firstName = (profile?.full_name || 'Pengguna').split(' ')[0]
   const todayFormatted = new Date().toLocaleDateString('id-ID', {
     timeZone: 'Asia/Jakarta',
     weekday: 'long',
@@ -64,7 +43,6 @@ export default function DashboardPage() {
     month: 'long',
     year: 'numeric',
   })
-
   const lastScanDate = skinAssessment?.latest_scanned_at
     ? new Date(skinAssessment.latest_scanned_at).toLocaleDateString('id-ID', {
         timeZone: 'Asia/Jakarta',
@@ -77,72 +55,78 @@ export default function DashboardPage() {
 
   const hasPaidTier = hasPaidAiQuota(subscription)
   const daysRemaining = getDaysRemaining(subscription)
+  const showExpiryAlert = showExpiryBanner && hasPaidTier && daysRemaining > 0 && daysRemaining <= 3
+  const formattedExpiry = subscription?.expires_at
+    ? new Date(subscription.expires_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
+    : 'segera'
   const availableCredits = (coinBalance?.balance ?? 0).toLocaleString('id-ID')
 
   return (
-    <div className="cluv-canvas-grid cluv-dashboard-view cluv-animate-fade">
-      <DashboardBanners
-        hasActivePaidPass={hasPaidTier}
-        daysRemaining={daysRemaining}
-        expiresAt={subscription?.expires_at}
-        showExpiryBanner={showExpiryBanner}
-        onDismissExpiryBanner={() => setShowExpiryBanner(false)}
-        showAppBanner={showAppBanner}
-        onDismissAppBanner={() => setShowAppBanner(false)}
-        dashboardError={error}
-        onRetryDashboard={() => void refetch()}
+    <div className="cluv-canvas-grid cluv-dash-view cluv-animate-fade">
+      <PageHeader
+        hideTitleOnMobile
+        title="Ringkasan Kulit"
+        subtitle={todayFormatted}
       />
 
-      <DashboardDesktopHero
-        timeOfDay={timeOfDay}
+      {error && (
+        <Alert
+          variant="danger"
+          icon={<AlertTriangle size={18} aria-hidden="true" />}
+          title="Gagal Memuat Ringkasan Kulit"
+          action={
+            <Button variant="outline" size="sm" onClick={() => void refetch()}>
+              Coba Lagi
+            </Button>
+          }
+        >
+          {error}
+        </Alert>
+      )}
+
+      {showExpiryAlert && (
+        <Alert
+          variant="warning"
+          icon={daysRemaining === 1 ? <AlertTriangle size={18} aria-hidden="true" /> : <Clock size={18} aria-hidden="true" />}
+          title="Masa Aktif Paket Segera Berakhir"
+          action={
+            <Button variant="primary" size="sm" to="/paket">
+              Perpanjang
+            </Button>
+          }
+          onClose={() => setShowExpiryBanner(false)}
+        >
+          Paket Akses kamu tersisa <strong>{daysRemaining} hari</strong> ({formattedExpiry}).
+        </Alert>
+      )}
+
+      <DashboardSkinHero
         firstName={firstName}
-        todayFormatted={todayFormatted}
-        weather={weather}
-        isNight={isNight}
+        timeOfDay={timeOfDay}
         loading={loading}
         skinAssessment={skinAssessment}
         lastScanDate={lastScanDate}
-        productSummary={productSummary}
-      />
-
-      <DashboardMobileHero
-        firstName={firstName}
-        userInitials={userInitials}
-        hasPaidTier={hasPaidTier}
         availableCredits={availableCredits}
-        loading={loading}
-        skinAssessment={skinAssessment}
-        isNight={isNight}
-        weather={weather}
-        dailyMissions={missions.active_list}
-        onOpenMoreSheet={() => setIsMoreSheetOpen(true)}
+        hasPaidTier={hasPaidTier}
       />
 
       <div className="cluv-bento-grid is-hero">
-        <SkinTrendCard
+        <DashboardAnalyticsCard
           loading={loading}
           faceTrend={faceTrend}
           scanCounts={scanCounts}
-          productSummary={productSummary}
-        />
-
-        <DailyMissionsCard loading={loading} missions={missions.active_list} />
-      </div>
-
-      <div className="cluv-bento-grid is-hero">
-        <SkinComparisonCard
-          loading={loading}
-          faceTrend={faceTrend}
           skinAssessment={skinAssessment}
         />
 
-        <CircadianCoachCard isNight={isNight} />
+        <DashboardProductCard loading={loading} productSummary={productSummary} />
       </div>
 
-      <ServiceMenuSheet
-        isOpen={isMoreSheetOpen}
-        onClose={() => setIsMoreSheetOpen(false)}
-        dailyMissions={missions.active_list}
+      <DashboardRoutineStrip
+        loading={loading}
+        isNight={isNight}
+        completedCount={missions.completed}
+        totalCount={missions.total}
+        missions={missions.active_list}
       />
     </div>
   )

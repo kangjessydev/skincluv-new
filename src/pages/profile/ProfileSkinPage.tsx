@@ -11,6 +11,7 @@ import {
   splitSkinConcerns,
   type CanonicalSkinType,
 } from '@/utils/skinProfileOptions'
+import { PageHeader } from '@/components/ui'
 import { SkinPassportPreview } from '@/components/profile/SkinPassportPreview'
 import { SkinPreferenceForm } from '@/components/profile/SkinPreferenceForm'
 
@@ -237,13 +238,11 @@ export default function ProfileSkinPage() {
 
   return (
     <div className="cluv-canvas-grid cluv-animate-fade">
-      <div className="cluv-hide-mobile cluv-mb-6">
-        <h1 className="cluv-title-section cluv-m-0">Profil &amp; Preferensi Kulit</h1>
-        <p className="cluv-subtitle cluv-mt-1 cluv-m-0">
-          Konfigurasikan tipe kulit dan bahan yang ingin kamu hindari untuk mempersonalisasi
-          rekomendasi Skinsistant AI.
-        </p>
-      </div>
+      <PageHeader
+        hideTitleOnMobile
+        title="Profil & Preferensi Kulit"
+        subtitle="Konfigurasikan tipe kulit dan bahan yang ingin kamu hindari untuk mempersonalisasi rekomendasi Skinsistant AI."
+      />
 
       <div className="cluv-skin-config-layout">
         <SkinPassportPreview

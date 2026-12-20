@@ -13,6 +13,7 @@ export interface PageHeaderProps {
   backTo?: string
   backLabel?: string
   onBack?: () => void
+  hideTitleOnMobile?: boolean
   className?: string
 }
 
@@ -24,10 +25,18 @@ export function PageHeader({
   backTo,
   backLabel = 'Kembali',
   onBack,
+  hideTitleOnMobile = false,
   className = '',
 }: PageHeaderProps) {
+  const hasSecondary = Boolean(subtitle || actions || backTo || onBack)
+  const hideClass = hideTitleOnMobile
+    ? hasSecondary
+      ? 'is-hide-title-mobile'
+      : 'is-hide-title-mobile is-title-only'
+    : ''
+
   return (
-    <header className={`cluv-page-header ${className}`.trim()}>
+    <header className={`cluv-page-header ${hideClass} ${className}`.trim()}>
       {backTo ? (
         <Link to={backTo} className="cluv-page-header-back">
           <ArrowLeft size={16} aria-hidden="true" />

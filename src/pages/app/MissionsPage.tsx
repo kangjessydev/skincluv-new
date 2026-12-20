@@ -6,7 +6,7 @@ import { useMissionsData } from '@/hooks/useMissionsData'
 import { MissionsWalletCard } from '@/components/missions/MissionsWalletCard'
 import { DailyCheckinCard } from '@/components/missions/DailyCheckinCard'
 import { MissionTaskCard } from '@/components/missions/MissionTaskCard'
-import { Alert, Button, Card, EmptyState, Toast } from '@/components/ui'
+import { Alert, Button, Card, EmptyState, PageHeader, Toast } from '@/components/ui'
 
 export default function MissionsPage() {
   const {
@@ -31,13 +31,11 @@ export default function MissionsPage() {
 
   return (
     <div className="cluv-canvas-grid cluv-animate-fade">
-      <div className="cluv-mb-4">
-        <h1 className="cluv-title-page">Misi &amp; Hadiah Credits</h1>
-        <p className="cluv-caption cluv-text-muted">
-          Selesaikan aktivitas harian dan tantangan mingguan untuk mengumpulkan AI Credits gratis di
-          Skincluv!
-        </p>
-      </div>
+      <PageHeader
+        hideTitleOnMobile
+        title="Misi & Hadiah Credits"
+        subtitle="Selesaikan aktivitas harian dan tantangan mingguan untuk mengumpulkan AI Credits gratis di Skincluv!"
+      />
 
       {error && (
         <div className="cluv-mb-4">

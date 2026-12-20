@@ -2,6 +2,7 @@
 // Thin page composer for Skin Journey & Scan History (Invariants 9, 13, 19).
 
 import { ScanFace } from 'lucide-react'
+import { Badge, PageHeader } from '@/components/ui'
 import { useScanHistory } from '@/hooks/useScanHistory'
 import { ScanHistoryFilterBar } from '@/components/scans/ScanHistoryFilterBar'
 import { ScanHistoryCardsGrid } from '@/components/scans/ScanHistoryCardsGrid'
@@ -13,16 +14,16 @@ export default function ScanHistoryPage() {
 
   return (
     <div className="cluv-canvas-grid cluv-animate-fade">
-      <header className="cluv-mb-4">
-        <div className="cluv-badge is-teal is-sm cluv-mb-2">
-          <ScanFace size={13} />
-          <span>SKIN JOURNEY</span>
-        </div>
-        <h1 className="cluv-title-section cluv-m-0">Skin Journey &amp; Riwayat Analisis</h1>
-        <p className="cluv-subtitle cluv-mt-1">
-          Pantau perkembangan kondisi kulit dan riwayat analisis formula skincare secara berkala.
-        </p>
-      </header>
+      <PageHeader
+        hideTitleOnMobile
+        title="Skin Journey & Riwayat Analisis"
+        subtitle="Pantau perkembangan kondisi kulit dan riwayat analisis formula skincare secara berkala."
+        badge={
+          <Badge variant="teal" size="sm" icon={<ScanFace size={13} />}>
+            SKIN JOURNEY
+          </Badge>
+        }
+      />
 
       <ScanHistoryFilterBar
         activeTab={history.activeTab}

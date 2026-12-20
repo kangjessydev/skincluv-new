@@ -1,9 +1,9 @@
 // src/pages/app/NotificationsPage.tsx
-// Halaman Notifikasi Pengguna — Focused Canvas, UI Cluv Resmi, & Safe Internal Redirect.
+// Halaman Notifikasi Pengguna — Focused Canvas, PageHeader, native <button> & Safe Redirect.
 
 import { useNavigate } from 'react-router-dom'
 import { Bell, CheckCheck } from 'lucide-react'
-import { Alert, Badge, Button, EmptyState } from '@/components/ui'
+import { Alert, Badge, Button, EmptyState, PageHeader } from '@/components/ui'
 import { useNotifications, type NotificationItem } from '@/hooks/useNotifications'
 import { isSafeInternalPath } from '@/hooks/notificationBuilders'
 
@@ -27,45 +27,30 @@ export default function NotificationsPage() {
 
   return (
     <div className="cluv-canvas-focused cluv-animate-fade">
-      {/* Desktop Header */}
-      <div className="cluv-hide-mobile cluv-mb-5">
-        <div className="cluv-flex-between cluv-items-center cluv-gap-3">
-          <div>
-            <h1 className="cluv-title-page cluv-m-0">Notifikasi</h1>
-            <p className="cluv-caption cluv-text-muted cluv-mt-1 cluv-mb-0">
-              Pembaruan status transaksi, pengingat misi harian, dan wawasan AI terkini.
-            </p>
-          </div>
-          {unreadCount > 0 && (
+      <PageHeader
+        hideTitleOnMobile
+        title="Notifikasi"
+        subtitle="Pembaruan status transaksi, pengingat misi harian, dan wawasan AI terkini."
+        badge={
+          unreadCount > 0 ? (
+            <Badge variant="teal" size="sm" className="cluv-tabular-nums">
+              {unreadCount} Baru
+            </Badge>
+          ) : undefined
+        }
+        actions={
+          unreadCount > 0 ? (
             <Button
               variant="outline"
               size="sm"
-              iconLeft={<CheckCheck size={14} />}
+              iconLeft={<CheckCheck size={14} aria-hidden="true" />}
               onClick={markAllAsRead}
             >
               Tandai Semua Dibaca
             </Button>
-          )}
-        </div>
-      </div>
-
-      {/* Mobile Top Sub-Header Bar */}
-      <div className="cluv-hide-desktop cluv-flex-between cluv-items-center cluv-mb-3 cluv-mt-1">
-        <div className="cluv-flex-row cluv-items-center cluv-gap-2">
-          <span className="cluv-font-bold cluv-text-dark cluv-caption">Pusat Pesan</span>
-          {unreadCount > 0 && (
-            <Badge variant="teal" size="sm" className="cluv-tabular-nums">
-              {unreadCount} Baru
-            </Badge>
-          )}
-        </div>
-        {unreadCount > 0 && (
-          <button type="button" className="cluv-notif-mark-btn" onClick={markAllAsRead}>
-            <CheckCheck size={13} />
-            <span>Tandai Dibaca</span>
-          </button>
-        )}
-      </div>
+          ) : undefined
+        }
+      />
 
       {error && notifications.length > 0 && (
         <Alert
@@ -85,7 +70,7 @@ export default function NotificationsPage() {
       {loading ? (
         <div className="cluv-card cluv-text-center cluv-py-8 cluv-flex-col cluv-items-center cluv-gap-2">
           <div className="cluv-spinner" />
-          <span className="cluv-caption cluv-text-muted">Memuat notifikasi terbaru...</span>
+          <span className="cluv-caption cluv-text-muted">Memuat notifikasi terbaru…</span>
         </div>
       ) : error && notifications.length === 0 ? (
         <Alert
@@ -115,21 +100,14 @@ export default function NotificationsPage() {
             const IconComponent = item.icon
 
             return (
-              <div
+              <button
                 key={item.id}
-                role="button"
-                tabIndex={0}
+                type="button"
                 className={`cluv-notif-item ${isUnread ? 'is-unread' : ''}`}
                 onClick={() => handleItemClick(item)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    handleItemClick(item)
-                  }
-                }}
               >
                 <div className={`cluv-notif-icon-wrap ${item.color}`}>
-                  <IconComponent size={18} strokeWidth={2.2} />
+                  <IconComponent size={18} strokeWidth={2.2} aria-hidden="true" />
                 </div>
 
                 <div className="cluv-notif-content">
@@ -140,18 +118,20 @@ export default function NotificationsPage() {
                           {item.badgeText}
                         </Badge>
                       )}
-                      <h4 className="cluv-notif-title">{item.title}</h4>
+                      <span className="cluv-notif-title">{item.title}</span>
                     </div>
 
                     <div className="cluv-notif-meta-wrap">
                       <span className="cluv-notif-time cluv-tabular-nums">{item.timeAgo}</span>
-                      {isUnread && <span className="cluv-notif-dot" title="Belum dibaca" />}
+                      {isUnread && (
+                        <span className="cluv-notif-dot" aria-label="Belum dibaca" />
+                      )}
                     </div>
                   </div>
 
-                  <p className="cluv-notif-body">{item.body}</p>
+                  <span className="cluv-notif-body">{item.body}</span>
                 </div>
-              </div>
+              </button>
             )
           })}
         </div>

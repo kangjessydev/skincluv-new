@@ -13,7 +13,7 @@ import {
   permanentlyDeleteAccount,
   toggleAiMemoryConsent,
 } from '@/lib/privacyActions'
-import { Badge, Toast, type ToastVariant } from '@/components/ui'
+import { Badge, PageHeader, Toast, type ToastVariant } from '@/components/ui'
 import { PrivacyActionCards } from '@/components/privacy/PrivacyActionCards'
 import { PrivacyConfirmSheets } from '@/components/privacy/PrivacyConfirmSheets'
 import { PrivacySummarySheet } from '@/components/privacy/PrivacySummarySheet'
@@ -181,16 +181,16 @@ export default function PrivacyCenterPage() {
 
   return (
     <div className="cluv-canvas-focused cluv-animate-fade">
-      <div className="cluv-hide-mobile cluv-mb-6">
-        <Badge variant="teal" icon={<ShieldCheck size={14} />} className="cluv-mb-2">
-          PUSAT KENDALI PRIVASI (UU PDP NO. 27/2022)
-        </Badge>
-        <h1 className="cluv-title-page cluv-mt-1 cluv-mb-1">Pengelolaan Data &amp; Hak Privasi</h1>
-        <p className="cluv-caption cluv-text-muted">
-          Anda memegang kendali penuh atas data pribadi, memori AI, citra pemindaian wajah, dan
-          keberadaan akun Anda pada platform Skincluv.
-        </p>
-      </div>
+      <PageHeader
+        hideTitleOnMobile
+        title="Pengelolaan Data & Hak Privasi"
+        subtitle="Anda memegang kendali penuh atas data pribadi, memori AI, citra pemindaian wajah, dan keberadaan akun Anda pada platform Skincluv."
+        badge={
+          <Badge variant="teal" icon={<ShieldCheck size={14} />}>
+            PUSAT KENDALI PRIVASI (UU PDP NO. 27/2022)
+          </Badge>
+        }
+      />
 
       <PrivacyActionCards
         memoryEnabled={memoryEnabled}

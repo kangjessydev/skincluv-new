@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Check, Filter, FlaskConical, ScanFace, Search, X } from 'lucide-react'
-import { BottomSheet, Button } from '@/components/ui'
+import { BottomSheet, Button, Tabs, type TabItem } from '@/components/ui'
 import type {
   FaceHistoryFilter,
   IngredientHistoryFilter,
@@ -84,34 +84,32 @@ export function ScanHistoryFilterBar({
     if (closePopover) setShowFilterDropdown(false)
   }
 
+  const tabItems: TabItem<ScanHistoryTab>[] = [
+    {
+      value: 'face',
+      label: 'Wajah',
+      icon: <ScanFace size={16} aria-hidden="true" />,
+      count: faceCounts.total,
+    },
+    {
+      value: 'ingredient',
+      label: 'Komposisi',
+      icon: <FlaskConical size={16} aria-hidden="true" />,
+      count: ingCounts.total,
+    },
+  ]
+
   return (
     <>
-      <div
-        className="cluv-tabs is-responsive cluv-mb-4"
-        role="tablist"
-        aria-label="Kategori Riwayat Scan"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'face'}
-          className={`cluv-tab-btn cluv-tabular-nums ${activeTab === 'face' ? 'is-active' : ''}`}
-          onClick={() => onSwitchTab('face')}
-        >
-          <ScanFace size={16} />
-          <span>Wajah ({faceCounts.total})</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'ingredient'}
-          className={`cluv-tab-btn cluv-tabular-nums ${activeTab === 'ingredient' ? 'is-active' : ''}`}
-          onClick={() => onSwitchTab('ingredient')}
-        >
-          <FlaskConical size={16} />
-          <span>Komposisi ({ingCounts.total})</span>
-        </button>
-      </div>
+      <Tabs
+        items={tabItems}
+        value={activeTab}
+        onValueChange={onSwitchTab}
+        variant="segmented"
+        fullWidth
+        ariaLabel="Kategori Riwayat Scan"
+        className="cluv-mb-4"
+      />
 
       <div className="cluv-flex-row cluv-items-center cluv-gap-2 cluv-mb-3">
         <div className="cluv-input-wrap has-leading-icon has-trailing-icon cluv-flex-1">

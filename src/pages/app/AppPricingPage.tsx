@@ -7,7 +7,7 @@ import { useAuthStore } from '@/store/authStore'
 import { getDaysRemaining, isActiveGlow, isActivePremium } from '@/utils/subscriptionHelpers'
 import { useSubscriptionTiers, formatTierDisplayName } from '@/hooks/useSubscriptionTiers'
 import { PricingTierCard } from '@/components/billing/PricingTierCard'
-import { Alert, Button, SkeletonCard } from '@/components/ui'
+import { Alert, Badge, Button, PageHeader, SkeletonCard } from '@/components/ui'
 
 function formatSubscriptionExpiry(expiresAt?: string | null): string | null {
   if (!expiresAt) return null
@@ -50,17 +50,16 @@ export default function AppPricingPage() {
 
   return (
     <div className="cluv-canvas-grid cluv-animate-fade">
-      <header className="cluv-mb-5">
-        <div className="cluv-badge is-teal is-sm cluv-mb-2">
-          <Crown size={13} />
-          <span>AKSES PRABAYAR</span>
-        </div>
-        <h1 className="cluv-title-section cluv-m-0">Kelola Paket &amp; Akses</h1>
-        <p className="cluv-subtitle cluv-mt-1">
-          Pilih paket akses 30 hari sesuai kebutuhan perawatan kulitmu. 100% prabayar, sekali bayar
-          tanpa auto-debit.
-        </p>
-      </header>
+      <PageHeader
+        hideTitleOnMobile
+        title="Kelola Paket & Akses"
+        subtitle="Pilih paket akses 30 hari sesuai kebutuhan perawatan kulitmu. 100% prabayar, sekali bayar tanpa auto-debit."
+        badge={
+          <Badge variant="teal" size="sm" icon={<Crown size={13} />}>
+            AKSES PRABAYAR
+          </Badge>
+        }
+      />
 
       <div className="cluv-card is-compact cluv-mb-6">
         <div className="cluv-flex-responsive cluv-gap-3">

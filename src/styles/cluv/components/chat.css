@@ -463,18 +463,33 @@
 
 @media (max-width: 640px) {
   .cluv-chat-welcome {
-    margin: 12px auto 0;
-    padding: 20px 16px;
+    margin: 6px auto 0;
+    padding: 14px 12px;
+  }
+  .cluv-chat-welcome-avatar {
+    width: 46px;
+    height: 46px;
+    margin: 0 auto 10px;
+  }
+  .cluv-chat-welcome h2 {
+    font-size: 1.15rem;
+    margin: 0 0 6px 0;
+  }
+  .cluv-chat-welcome p {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    margin: 0 0 12px 0;
   }
   .cluv-chat-quick-grid {
     grid-template-columns: 1fr;
-    gap: 8px;
+    gap: 6px;
+    margin-bottom: 10px;
   }
   .cluv-chat-quick-card {
     flex-direction: row;
     align-items: center;
-    gap: 12px;
-    padding: 12px;
+    gap: 10px;
+    padding: 10px 12px;
   }
   .cluv-chat-chips-grid {
     grid-template-columns: 1fr;

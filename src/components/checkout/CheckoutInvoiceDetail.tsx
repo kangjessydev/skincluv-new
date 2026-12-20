@@ -3,8 +3,8 @@
 
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, CheckCircle2, Clock, ExternalLink, RefreshCw } from 'lucide-react'
-import { Alert, Badge, Button } from '@/components/ui'
+import { CheckCircle2, Clock, ExternalLink, RefreshCw } from 'lucide-react'
+import { Alert, Badge, Button, PageHeader } from '@/components/ui'
 import {
   formatInvoiceCountdown,
   isSafeTripayUrl,
@@ -69,19 +69,12 @@ export function CheckoutInvoiceDetail({
 
   return (
     <div className="cluv-canvas-focused cluv-animate-fade">
-      <div className="cluv-hide-mobile cluv-mb-4">
-        <Link
-          to="/transactions"
-          className="cluv-link is-muted cluv-flex-row cluv-items-center cluv-gap-2"
-        >
-          <ArrowLeft size={16} />
-          <span>Riwayat Tagihan</span>
-        </Link>
-      </div>
-
-      <div className="cluv-hide-mobile cluv-mb-6">
-        <h1 className="cluv-title-page">Detail Tagihan Pembayaran</h1>
-      </div>
+      <PageHeader
+        hideTitleOnMobile
+        backTo="/transactions"
+        backLabel="Riwayat Tagihan"
+        title="Detail Tagihan Pembayaran"
+      />
 
       <div className="cluv-card">
         <div className="cluv-flex-between cluv-items-center cluv-flex-wrap cluv-gap-2 cluv-pb-4 cluv-border-b cluv-mb-5">

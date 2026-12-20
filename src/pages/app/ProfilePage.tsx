@@ -8,7 +8,7 @@ import { supabase } from '@/lib/supabase'
 import { useUniversalQuotaUsage } from '@/hooks/useUniversalQuotaUsage'
 import { getSkinTypeLabel } from '@/utils/skinProfileOptions'
 import type { Profile } from '@/types/database'
-import { Alert } from '@/components/ui'
+import { Alert, PageHeader } from '@/components/ui'
 import { ProfileIdentityCard } from '@/components/profile/ProfileIdentityCard'
 import { ProfileNavigationHub } from '@/components/profile/ProfileNavigationHub'
 import { ProfileAccountEditSheet } from '@/components/profile/ProfileAccountEditSheet'
@@ -89,12 +89,11 @@ export default function ProfilePage() {
 
   return (
     <div className="cluv-canvas-grid cluv-animate-fade">
-      <div className="cluv-mb-4 cluv-hide-mobile">
-        <h1 className="cluv-title-section cluv-m-0">Profil &amp; Pengaturan</h1>
-        <p className="cluv-subtitle cluv-mt-1 cluv-m-0">
-          Pusat kendali akun, keanggotaan, preferensi kulit, dan privasi datamu.
-        </p>
-      </div>
+      <PageHeader
+        hideTitleOnMobile
+        title="Profil & Pengaturan"
+        subtitle="Pusat kendali akun, keanggotaan, preferensi kulit, dan privasi datamu."
+      />
 
       {accountNotice && (
         <Alert

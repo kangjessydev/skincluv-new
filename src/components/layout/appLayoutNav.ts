@@ -80,6 +80,18 @@ export function isSubpagePath(pathname: string): boolean {
   return SUBPAGE_PREFIXES.some((prefix) => pathname.startsWith(prefix))
 }
 
+/**
+ * Mobile-First Navigation Rule (ADR 003):
+ * Tampilkan ConsumerBottomNav 5-tab ramah jempol di layar jelajah & alat utama.
+ * Sembunyikan HANYA pada /chatbot, /chatbot/:sessionId, subpages, dan mode isImmersive.
+ */
+export function shouldShowMobileBottomNav(pathname: string, isImmersive = false): boolean {
+  if (isImmersive) return false
+  if (pathname === '/chatbot' || pathname.startsWith('/chatbot/')) return false
+  if (isSubpagePath(pathname)) return false
+  return true
+}
+
 export function getPageContextTitle(pathname: string): string {
   if (pathname === '/dashboard') return 'Ringkasan Kulit'
   if (pathname.startsWith('/face-scan')) return 'Skin Assessment'

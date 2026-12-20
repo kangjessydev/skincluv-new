@@ -15,7 +15,7 @@ import {
 } from '@/utils/coinLedgerHelpers'
 import { formatWibShortDate, groupByWibMonth } from '@/utils/ledgerFormatters'
 import { copyTextSafely } from '@/utils/tripayHelpers'
-import { Alert, Button, Toast, type ToastVariant } from '@/components/ui'
+import { Alert, Button, PageHeader, Toast, type ToastVariant } from '@/components/ui'
 import { CoinDetailSheet } from '@/components/ledger/CoinDetailSheet'
 import { LedgerFilterControls } from '@/components/ledger/LedgerFilterControls'
 
@@ -79,12 +79,11 @@ export default function CoinHistoryPage() {
 
   return (
     <div className="cluv-canvas-focused cluv-animate-fade">
-      <div className="cluv-hide-mobile cluv-mb-5">
-        <h1 className="cluv-title-page">Riwayat Mutasi AI Credits</h1>
-        <p className="cluv-caption cluv-text-muted">
-          Rincian perolehan dan penggunaan AI Credits Skincluv kamu.
-        </p>
-      </div>
+      <PageHeader
+        hideTitleOnMobile
+        title="Riwayat Mutasi AI Credits"
+        subtitle="Rincian perolehan dan penggunaan AI Credits Skincluv kamu."
+      />
 
       {/* Bento Wallet Card */}
       <div className="cluv-bento-wallet is-compact cluv-w-full cluv-mb-5">
