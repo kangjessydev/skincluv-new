@@ -6,9 +6,12 @@ import { useState, useEffect, useRef } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { Lock, Eye, EyeOff, CheckCircle2, AlertCircle, Loader2, ArrowRight } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { getDefaultAuthenticatedPath, isAdminOnlySurface } from '@/utils/appSurface'
 
 export default function ResetPasswordPage() {
   const navigate = useNavigate()
+  const defaultAuthedPath = getDefaultAuthenticatedPath()
+  const isAdminSurface = isAdminOnlySurface()
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -87,7 +90,7 @@ export default function ResetPasswordPage() {
 
       setSuccess(true)
       redirectTimerRef.current = setTimeout(() => {
-        navigate('/dashboard', { replace: true })
+        navigate(defaultAuthedPath, { replace: true })
       }, 2000)
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Gagal memperbarui kata sandi. Coba lagi.')
@@ -136,8 +139,8 @@ export default function ResetPasswordPage() {
           <p className="cluv-body cluv-mb-4">
             Kata sandi akun Anda telah diperbarui dengan aman. Mengalihkan Anda ke ruang konsultasi...
           </p>
-          <Link to="/dashboard" className="cluv-btn is-primary is-block is-md">
-            <span>Masuk ke Dashboard</span>
+          <Link to={defaultAuthedPath} className="cluv-btn is-primary is-block is-md">
+            <span>{isAdminSurface ? 'Masuk ke Control Center' : 'Masuk ke Dashboard'}</span>
             <ArrowRight size={16} />
           </Link>
         </div>

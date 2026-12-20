@@ -13,6 +13,7 @@ import {
   CAPTCHA_REQUIRED_MSG,
   isCaptchaAuthError,
   isTurnstileEnabled,
+  isTurnstileUiError,
   TURNSTILE_ACTIONS,
 } from '@/utils/turnstile'
 
@@ -24,6 +25,7 @@ export default function ForgotPasswordPage() {
   const [cooldown, setCooldown] = useState(0)
   const [captchaToken, setCaptchaToken] = useState<string | null>(null)
   const turnstileRef = useRef<TurnstileWidgetHandle>(null)
+  const submittingRef = useRef(false)
   const turnstileEnabled = isTurnstileEnabled()
 
   useEffect(() => {
@@ -36,6 +38,7 @@ export default function ForgotPasswordPage() {
 
   const handleResetRequest = async (e: React.FormEvent | React.MouseEvent) => {
     e.preventDefault()
+    if (submittingRef.current) return
     if (!email) {
       setError('Harap masukkan alamat email Anda.')
       return
@@ -45,6 +48,7 @@ export default function ForgotPasswordPage() {
       return
     }
 
+    submittingRef.current = true
     setIsLoading(true)
     setError(null)
 
@@ -77,6 +81,7 @@ export default function ForgotPasswordPage() {
         turnstileRef.current?.reset()
         setCaptchaToken(null)
       }
+      submittingRef.current = false
       setIsLoading(false)
     }
   }
@@ -173,8 +178,13 @@ export default function ForgotPasswordPage() {
           <TurnstileWidget
             ref={turnstileRef}
             action={TURNSTILE_ACTIONS.FORGOT_PASSWORD}
-            onTokenChange={setCaptchaToken}
-            onWidgetError={setError}
+            onTokenChange={(tok) => {
+              setCaptchaToken(tok)
+              if (tok) setError((prev) => (isTurnstileUiError(prev) ? null : prev))
+            }}
+            onWidgetError={(msg) =>
+              setError((prev) => (msg === null ? (isTurnstileUiError(prev) ? null : prev) : msg))
+            }
           />
 
           <button

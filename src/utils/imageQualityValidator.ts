@@ -211,6 +211,8 @@ export async function validateImageQuality(
   })
 }
 
+const MAX_FALLBACK_RAW_BYTES = 2 * 1024 * 1024
+
 function readFileAsBase64(file: File): Promise<string> {
   return new Promise((resolve) => {
     const reader = new FileReader()
@@ -266,7 +268,8 @@ export function compressImageForAI(
         const ctx = canvas.getContext('2d')
 
         if (!ctx) {
-          void readFileAsBase64(file).then(resolve)
+          if (file.size <= MAX_FALLBACK_RAW_BYTES) void readFileAsBase64(file).then(resolve)
+          else resolve('')
           return
         }
 
@@ -275,7 +278,8 @@ export function compressImageForAI(
         resolve(dataUrl.split(',')[1])
       } catch (err) {
         console.warn('[compressImageForAI] Compression fallback:', err)
-        void readFileAsBase64(file).then(resolve)
+        if (file.size <= MAX_FALLBACK_RAW_BYTES) void readFileAsBase64(file).then(resolve)
+        else resolve('')
       } finally {
         revokeObjectUrl()
       }
@@ -283,7 +287,7 @@ export function compressImageForAI(
 
     img.onerror = () => {
       revokeObjectUrl()
-      void readFileAsBase64(file).then(resolve)
+      resolve('')
     }
 
     img.src = objectUrl

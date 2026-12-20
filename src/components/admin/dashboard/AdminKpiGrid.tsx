@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { CreditCard, Package, Server, TrendingUp, Users, type LucideIcon } from 'lucide-react'
+import { BookMarked, BookOpen, CreditCard, Package, Server, TrendingUp, Users, type LucideIcon } from 'lucide-react'
 import type { AdminPermissions } from '@/utils/adminPermissions'
 import { formatIdrCurrency } from '@/utils/ledgerFormatters'
 import type {
@@ -120,6 +120,31 @@ export function AdminKpiGrid({
       meta: errors.products ?? 'Produk terdaftar di matching engine AI',
     })
   }
+
+  if (cards.length === 0 && permissions.canSeeAiBrain) {
+    cards.push(
+      {
+        id: 'knowledge-ingredients',
+        to: '/admin/knowledge/ingredients',
+        icon: BookOpen,
+        iconVariant: 'is-teal',
+        value: 'Kurasi',
+        label: 'Kamus Bahan AI',
+        meta: 'Aturan interaksi & profil bahan deterministik',
+      },
+      {
+        id: 'knowledge-handbook',
+        to: '/admin/knowledge/handbook',
+        icon: BookMarked,
+        iconVariant: 'is-purple',
+        value: 'Panduan',
+        label: 'Panduan Fitur & Formula',
+        meta: 'Ontologi internal & referensi formula Skincluv',
+      }
+    )
+  }
+
+  if (cards.length === 0) return null
 
   return (
     <div className="cluv-stat-grid cols-4">

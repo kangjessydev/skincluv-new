@@ -107,10 +107,11 @@ function buildPublicFaqData(ctx: FaqPricingContext): FaqCategory[] {
           question: 'Apa bedanya Paket GLOW dan Paket PRO?',
           answer: (
             <p className="cluv-tabular-nums">
-              <strong>{glowLabel}</strong> memberikan {ctx.glowQuotaText} yang pas untuk evaluasi rutin dan pemula
-              perawatan kulit. Sementara <strong>{proLabel}</strong> menghadirkan {ctx.proQuotaText}, pencarian web
-              edukasi skincare langsung di <strong>Skinsistant AI</strong>, serta konteks riwayat percakapan lebih
-              panjang lintas sesi. Cek detail tarif aktif di <Link to="/paket">Paket Akses</Link>.
+              Pencarian web edukasi skincare di <strong>Skinsistant AI</strong> kini tersedia untuk semua
+              pengguna. <strong>{glowLabel}</strong> memberikan {ctx.glowQuotaText} yang pas untuk evaluasi
+              rutin dan pemula perawatan kulit, sementara <strong>{proLabel}</strong> menghadirkan{' '}
+              {ctx.proQuotaText}, panduan layering rutinitas lebih mendalam, serta konteks riwayat percakapan
+              lebih panjang lintas sesi. Cek detail tarif aktif di <Link to="/paket">Paket Akses</Link>.
             </p>
           ),
         },

@@ -2,20 +2,20 @@
 // Halaman Pendaftaran Akun Skincluv (100% Cluv Micro-Framework)
 
 import { useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Mail, Lock, User, Eye, EyeOff, Loader2, AlertCircle, CheckCircle2, ShieldCheck } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { resolveCheckoutPlanParam } from '@/utils/tripayHelpers'
 import { TurnstileWidget, type TurnstileWidgetHandle } from '@/components/auth/TurnstileWidget'
 import {
-  buildAuthCaptchaOption,
-  CAPTCHA_FAILED_MSG,
-  CAPTCHA_REQUIRED_MSG,
-  isCaptchaAuthError,
-  isTurnstileEnabled,
-  TURNSTILE_ACTIONS,
+  buildAuthCaptchaOption, CAPTCHA_FAILED_MSG, CAPTCHA_REQUIRED_MSG,
+  isCaptchaAuthError, isTurnstileEnabled, isTurnstileUiError, TURNSTILE_ACTIONS,
 } from '@/utils/turnstile'
 
 export default function RegisterPage() {
+  const [searchParams] = useSearchParams()
+  const selectedPlan = resolveCheckoutPlanParam(searchParams.get('plan'))
+  const postAuthNext = selectedPlan ? `/checkout?plan=${selectedPlan.tierSlug}` : null
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -26,12 +26,13 @@ export default function RegisterPage() {
   const [registered, setRegistered] = useState(false)
   const [captchaToken, setCaptchaToken] = useState<string | null>(null)
   const turnstileRef = useRef<TurnstileWidgetHandle>(null)
+  const submittingRef = useRef(false)
   const turnstileEnabled = isTurnstileEnabled()
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (submittingRef.current) return
     setError(null)
-
     if (password.length < 8) {
       setError('Password minimal 8 karakter.')
       return
@@ -40,29 +41,25 @@ export default function RegisterPage() {
       setError(CAPTCHA_REQUIRED_MSG)
       return
     }
-
+    submittingRef.current = true
     setIsLoading(true)
-
     try {
+      const emailRedirectTo = postAuthNext
+        ? `${window.location.origin}/auth/callback?type=signup&next=${encodeURIComponent(postAuthNext)}`
+        : `${window.location.origin}/auth/callback?type=signup`
       const { error } = await supabase.auth.signUp({
         email,
         password,
         options: {
           data: { full_name: fullName },
-          emailRedirectTo: `${window.location.origin}/auth/callback?type=signup`,
+          emailRedirectTo,
           ...buildAuthCaptchaOption(captchaToken),
         },
       })
-
       if (error) {
         const lowerMsg = error.message?.toLowerCase() || ''
-        if (
-          lowerMsg.includes('already registered') ||
-          lowerMsg.includes('already exists') ||
-          lowerMsg.includes('already been registered')
-        ) {
-          // Anti-user-enumeration: perlakukan email duplikat seperti respons generik
-          setRegistered(true)
+        if (lowerMsg.includes('already registered') || lowerMsg.includes('already exists') || lowerMsg.includes('already been registered')) {
+          setRegistered(true) // Anti-user-enumeration
         } else if (isCaptchaAuthError(error.message)) {
           setError(CAPTCHA_FAILED_MSG)
         } else if (lowerMsg.includes('rate limit') || lowerMsg.includes('too many')) {
@@ -80,6 +77,7 @@ export default function RegisterPage() {
         turnstileRef.current?.reset()
         setCaptchaToken(null)
       }
+      submittingRef.current = false
       setIsLoading(false)
     }
   }
@@ -89,12 +87,10 @@ export default function RegisterPage() {
     setError(null)
     try {
       const origin = window.location.origin
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: `${origin}/auth/callback`,
-        },
-      })
+      const redirectTo = postAuthNext
+        ? `${origin}/auth/callback?next=${encodeURIComponent(postAuthNext)}`
+        : `${origin}/auth/callback`
+      const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } })
       if (error) {
         setError(`Gagal daftar via Google: ${error.message}`)
         setGoogleLoading(false)
@@ -115,7 +111,7 @@ export default function RegisterPage() {
         <p className="cluv-body cluv-mb-5">
           Jika email <strong>{email}</strong> belum terdaftar di sistem kami, tautan konfirmasi telah dikirimkan. Silakan periksa kotak masuk atau folder spam Anda, atau langsung masuk jika Anda sudah memiliki akun.
         </p>
-        <Link to="/login" className="cluv-btn is-primary is-block is-md">
+        <Link to="/login" state={postAuthNext ? { from: postAuthNext } : undefined} className="cluv-btn is-primary is-block is-md">
           Masuk Sekarang
         </Link>
       </div>
@@ -247,8 +243,13 @@ export default function RegisterPage() {
         <TurnstileWidget
           ref={turnstileRef}
           action={TURNSTILE_ACTIONS.SIGNUP}
-          onTokenChange={setCaptchaToken}
-          onWidgetError={setError}
+          onTokenChange={(tok) => {
+            setCaptchaToken(tok)
+            if (tok) setError((prev) => (isTurnstileUiError(prev) ? null : prev))
+          }}
+          onWidgetError={(msg) =>
+            setError((prev) => (msg === null ? (isTurnstileUiError(prev) ? null : prev) : msg))
+          }
         />
 
         <button
@@ -263,7 +264,7 @@ export default function RegisterPage() {
       {/* LOGIN LINK */}
       <p className="cluv-caption cluv-text-center cluv-mt-4">
         Sudah punya akun?{' '}
-        <Link to="/login" className="cluv-link">
+        <Link to="/login" state={postAuthNext ? { from: postAuthNext } : undefined} className="cluv-link">
           Masuk di sini
         </Link>
       </p>

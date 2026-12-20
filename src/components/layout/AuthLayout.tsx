@@ -3,8 +3,10 @@
 
 import { Outlet, Link } from 'react-router-dom'
 import { Sparkles, Heart } from 'lucide-react'
+import { isAdminOnlySurface } from '@/utils/appSurface'
 
 export default function AuthLayout() {
+  const brandHref = isAdminOnlySurface() ? '/admin' : '/'
   return (
     <div className="cluv-page cluv-surface-public cluv-auth-shell">
       <div className="cluv-auth-split">
@@ -20,7 +22,7 @@ export default function AuthLayout() {
           <div className="cluv-auth-showcase-content">
             {/* Top Brand Logo */}
             <div>
-              <Link to="/" className="cluv-auth-brand-logo" title="Kembali ke Beranda Skincluv">
+              <Link to={brandHref} className="cluv-auth-brand-logo" title="Kembali ke Beranda Skincluv">
                 <span className="cluv-auth-brand-icon">
                   <Sparkles size={18} />
                 </span>
@@ -67,7 +69,7 @@ export default function AuthLayout() {
             />
             <div className="cluv-auth-mobile-canopy-overlay" />
             <div className="cluv-auth-mobile-canopy-content">
-              <Link to="/" className="cluv-auth-brand-logo" title="Skincluv Beranda">
+              <Link to={brandHref} className="cluv-auth-brand-logo" title="Skincluv Beranda">
                 <span className="cluv-auth-brand-icon">
                   <Sparkles size={18} />
                 </span>

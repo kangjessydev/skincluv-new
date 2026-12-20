@@ -39,7 +39,7 @@ export interface TurnstileWidgetHandle {
 interface TurnstileWidgetProps {
   action: TurnstileAction
   onTokenChange: (token: string | null) => void
-  onWidgetError?: (message: string) => void
+  onWidgetError?: (message: string | null) => void
 }
 
 let scriptPromise: Promise<TurnstileApi> | null = null
@@ -140,17 +140,32 @@ export const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidget
             callback: (token) => {
               if (cancelled) return
               setLoadError(null)
+              callbacksRef.current.onWidgetError?.(null)
               callbacksRef.current.onTokenChange(token)
             },
             'expired-callback': () => {
               if (cancelled) return
               callbacksRef.current.onTokenChange(null)
-              setLoadError('Verifikasi kedaluwarsa. Selesaikan ulang verifikasi di atas.')
+              setLoadError('Verifikasi kedaluwarsa. Memuat ulang tantangan keamanan...')
+              if (mountedWidgetId) {
+                try {
+                  api.reset(mountedWidgetId)
+                } catch {
+                  // Abaikan error reset saat widget sedang dilepas
+                }
+              }
             },
             'timeout-callback': () => {
               if (cancelled) return
               callbacksRef.current.onTokenChange(null)
-              setLoadError('Waktu verifikasi habis. Silakan muat ulang verifikasi.')
+              setLoadError('Waktu verifikasi habis. Memuat ulang tantangan keamanan...')
+              if (mountedWidgetId) {
+                try {
+                  api.reset(mountedWidgetId)
+                } catch {
+                  // Abaikan error reset saat widget sedang dilepas
+                }
+              }
             },
             'error-callback': () => {
               if (cancelled) return

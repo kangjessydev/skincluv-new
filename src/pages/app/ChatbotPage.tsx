@@ -101,22 +101,26 @@ export default function ChatbotPage() {
       return
     }
 
-    if (isFreeTierOutOfCredits) {
+    const hasQuota = hasPaidAiQuota(subscription)
+    if (!hasQuota && currentCoins < chatbotCost) {
+      chat.setMessages((prev) => [...prev, buildErrorBotMessage('INSUFFICIENT_CREDITS', chatbotCost)])
+      return
+    }
+    let useCoinsUpfront = false
+    if (!hasQuota) {
       const confirmed = await stream.askCoinConfirmation(chatbotCost, 'Konsultasi Skinsistant AI')
       if (!confirmed) return
+      useCoinsUpfront = true
     }
 
     const activeSid = await chat.ensureActiveSessionForSend()
     if (!activeSid) return
-
     const bubbleText = formatPhotoChatBubbleText(query, Boolean(activePhoto))
-    chat.setMessages((prev) => [...prev, buildLocalMessage('user', bubbleText)])
+    const localUserMsg = buildLocalMessage('user', bubbleText)
+    chat.setMessages((prev) => [...prev, localUserMsg])
     setInputText('')
     if (activePhoto) imageAttachment.clearAttachment()
     setIsSending(true)
-
-    await chat.persistMessages([{ session_id: activeSid, role: 'user', content: bubbleText }])
-    await chat.touchSessionActivity(activeSid, query)
 
     try {
       const maxHistory = isActivePremium(subscription) ? 20 : 14
@@ -124,34 +128,37 @@ export default function ChatbotPage() {
         role: m.sender === 'user' ? ('user' as const) : ('assistant' as const),
         content: m.text,
       }))
-
       const result = await stream.sendChatStream({
         messages: [...historyFormatted, { role: 'user', content: query }],
-        input_context: activePhoto
-          ? { image_base64: activePhoto.base64, image_mime_type: activePhoto.mimeType }
-          : undefined,
+        input_context: activePhoto ? { image_base64: activePhoto.base64, image_mime_type: activePhoto.mimeType } : undefined,
         session_id: activeSid,
         message_count: chat.messages.length + 1,
+        use_coins: useCoinsUpfront,
       })
 
       if (result.kind === 'done') {
         const { replyText, metadata } = extractBotReplyPayload(result.payload)
         chat.setMessages((prev) => [...prev, buildLocalMessage('bot', replyText, { metadata })])
         await chat.persistMessages([
+          { session_id: activeSid, role: 'user', content: bubbleText },
           { session_id: activeSid, role: 'assistant', content: replyText, metadata },
         ])
+        await chat.touchSessionActivity(activeSid, query)
         chat.scheduleMemoryRefresh()
       } else if (result.kind === 'aborted') {
         const trimmedPartial = result.partialText.trim()
+        const rows = [{ session_id: activeSid, role: 'user', content: bubbleText }]
         if (trimmedPartial) {
           const stoppedText = `${trimmedPartial}\n\n*(Respons dihentikan oleh pengguna)*`
           chat.setMessages((prev) => [...prev, buildLocalMessage('bot', stoppedText)])
-          await chat.persistMessages([
-            { session_id: activeSid, role: 'assistant', content: stoppedText },
-          ])
+          rows.push({ session_id: activeSid, role: 'assistant', content: stoppedText })
         }
+        await chat.persistMessages(rows)
+        await chat.touchSessionActivity(activeSid, query)
       } else if (result.kind === 'cancelled') {
-        // User cancelled CoinConfirmModal; stay silent without error bubble.
+        chat.setMessages((prev) => prev.filter((m) => m.id !== localUserMsg.id))
+        setInputText(rawQuery)
+        if (activePhoto) imageAttachment.restoreAttachment(activePhoto)
       } else {
         chat.setMessages((prev) => [...prev, buildErrorBotMessage(result.error, chatbotCost)])
       }

@@ -41,3 +41,12 @@ export function isCaptchaAuthError(message: string | undefined | null): boolean 
   if (typeof message !== 'string' || !message.trim()) return false
   return /captcha|turnstile/i.test(message)
 }
+
+export function isTurnstileUiError(message: string | null | undefined): boolean {
+  if (typeof message !== 'string' || !message.trim()) return false
+  return (
+    message === CAPTCHA_REQUIRED_MSG ||
+    message === CAPTCHA_FAILED_MSG ||
+    /verifikasi keamanan|verifikasi kedaluwarsa|waktu verifikasi habis/i.test(message)
+  )
+}

@@ -40,7 +40,7 @@ export default function IngredientScanPage() {
       <div className="cluv-hide-mobile cluv-flex-row cluv-justify-between cluv-items-center cluv-flex-wrap cluv-gap-3 cluv-mb-4">
         <div>
           <h1 className="cluv-title-section cluv-m-0 cluv-flex-row cluv-items-center cluv-gap-2">
-            Ingredient Scanner
+            Analisis Komposisi
           </h1>
           <p className="cluv-subtitle cluv-mt-1 cluv-m-0">
             Analisis profil komposisi &amp; kecocokan bahan untuk kulitmu

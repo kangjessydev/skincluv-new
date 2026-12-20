@@ -40,7 +40,7 @@ export default function FaceScanPage() {
 
       <div className="cluv-hide-mobile cluv-flex-row cluv-justify-between cluv-items-center cluv-flex-wrap cluv-gap-3 cluv-mb-4">
         <div>
-          <h1 className="cluv-title-section cluv-m-0">Face Scanner</h1>
+          <h1 className="cluv-title-section cluv-m-0">Skin Assessment</h1>
           <p className="cluv-subtitle cluv-mt-1 cluv-m-0">
             Ketahui kondisi kulitmu &amp; cari cara perawatannya
           </p>

@@ -25,7 +25,7 @@ const MEDICAL_REPLACEMENTS: Array<[RegExp, string]> = [
 ]
 
 const INGREDIENT_ALIASES: Array<[string, string[]]> = [
-  ['retinoid', ['retinoid', 'retinol', 'retinal', 'retinaldehyde', 'tretinoin', 'adapalene', 'bakuchiol']],
+  ['retinoid', ['retinoid', 'retinol', 'retinal', 'retinaldehyde', 'tretinoin', 'adapalene']],
   ['aha', ['aha', 'glycolic', 'lactic', 'mandelic', 'alpha hydroxy']],
   ['bha', ['bha', 'salicylic', 'beta hydroxy']],
   ['vitamin c', ['vitamin c', 'vit c', 'ascorbic', 'l-ascorbic', 'ascorbyl']],
@@ -253,7 +253,7 @@ export async function resolveProductComparisonArtifact(params: {
       resource_id: 'catalog-compare',
       resource_version: 1,
       payload: {
-        title: 'Perbandingan Produk Katalog BPOM',
+        title: 'Perbandingan Produk Katalog Terkurasi',
         ...(skinType ? { skin_type: sanitizeNonTherapeuticText(skinType, 40) } : {}),
         products,
       },

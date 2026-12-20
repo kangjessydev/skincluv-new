@@ -12,7 +12,7 @@ interface InChatProductComparisonCardProps {
 const LISTING_BADGE: Record<ProductComparisonItem['listing_type'], { cls: string; label: string }> = {
   endorse: { cls: 'is-purple', label: 'Disponsori' },
   affiliate: { cls: 'is-gold', label: 'Partner Affiliate' },
-  organic: { cls: 'is-teal', label: 'Katalog BPOM' },
+  organic: { cls: 'is-teal', label: 'Katalog Terkurasi' },
 }
 
 export default function InChatProductComparisonCard({ payload }: InChatProductComparisonCardProps) {

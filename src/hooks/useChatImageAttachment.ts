@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { compressImageForAI } from '@/utils/imageQualityValidator'
 
 export type ChatImageMimeType = 'image/jpeg' | 'image/png' | 'image/webp'
@@ -25,9 +25,20 @@ export function useChatImageAttachment() {
   const [attachment, setAttachment] = useState<ChatImageAttachment | null>(null)
   const [isCompressing, setIsCompressing] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const reqSeqRef = useRef(0)
 
   const clearAttachment = useCallback(() => {
+    reqSeqRef.current += 1
+    setIsCompressing(false)
     setAttachment(null)
+    setError(null)
+  }, [])
+
+  const restoreAttachment = useCallback((prev: ChatImageAttachment | null) => {
+    if (!prev) return
+    reqSeqRef.current += 1
+    setIsCompressing(false)
+    setAttachment(prev)
     setError(null)
   }, [])
 
@@ -42,9 +53,11 @@ export function useChatImageAttachment() {
       return
     }
 
+    const seq = ++reqSeqRef.current
     setIsCompressing(true)
     try {
       const rawBase64 = await compressImageForAI(file, 1400, 0.82)
+      if (seq !== reqSeqRef.current) return
       const cleaned = rawBase64.replace(/^data:image\/[^;]+;base64,/i, '').trim()
       if (!cleaned) {
         setError('Gagal membaca file gambar. Coba pilih foto lain.')
@@ -58,9 +71,10 @@ export function useChatImageAttachment() {
         fileName: file.name || 'foto-kemasan.jpg',
       })
     } catch {
+      if (seq !== reqSeqRef.current) return
       setError('Gagal memproses foto kemasan. Silakan coba lagi.')
     } finally {
-      setIsCompressing(false)
+      if (seq === reqSeqRef.current) setIsCompressing(false)
     }
   }, [])
 
@@ -70,5 +84,6 @@ export function useChatImageAttachment() {
     error,
     selectFile,
     clearAttachment,
+    restoreAttachment,
   }
 }

@@ -17,6 +17,7 @@ import { useAdminDashboardSummary } from '@/hooks/useAdminDashboardSummary'
 import { AdminKpiGrid } from '@/components/admin/dashboard/AdminKpiGrid'
 import { buildAdminOverviewSections } from '@/components/admin/dashboard/adminOverviewSections'
 import { AdminOverviewSection } from '@/components/admin/dashboard/AdminOverviewSection'
+import { ADVANCED_ADMIN_NAV_ITEMS, filterAdminNavByPermissions } from '@/components/admin/adminNavConfig'
 import type { ServiceDisplayStatus } from '@/components/admin/health/types'
 
 function getServiceBadgeClass(status: ServiceDisplayStatus): string {
@@ -32,13 +33,17 @@ export default function AdminDashboardPage() {
 
   const permissions = useMemo(() => getAdminPermissions(userRoles, isAdmin), [userRoles, isAdmin])
   const sections = useMemo(() => buildAdminOverviewSections(permissions), [permissions])
+  const visibleAdvancedCount = useMemo(
+    () => filterAdminNavByPermissions(ADVANCED_ADMIN_NAV_ITEMS, permissions).length,
+    [permissions]
+  )
   const summary = useAdminDashboardSummary(permissions)
 
   const quickActions = useMemo(() => {
     const items: Array<{ to: string; label: string; badge: string; show: boolean }> = [
       { to: '/admin/users', label: 'Manajemen Pengguna & Credits', badge: 'CRM', show: permissions.canSeeUsers },
       { to: '/admin/transactions', label: 'Tagihan Tripay & Pass Manual', badge: 'Kas', show: permissions.canSeeBusiness },
-      { to: '/admin/products', label: 'Katalog Produk BPOM & Affiliate', badge: 'Katalog', show: permissions.canSeeConfig },
+      { to: '/admin/products', label: 'Katalog Produk Terkurasi & Affiliate', badge: 'Katalog', show: permissions.canSeeConfig },
       { to: '/admin/models', label: 'Model Gemini & Secret Vault', badge: 'AI', show: permissions.canSeeConfig },
       { to: '/admin/prompts', label: 'Prompt & Fitur Skinsistant', badge: 'Prompt', show: permissions.canSeeConfig },
     ]
@@ -186,16 +191,22 @@ export default function AdminDashboardPage() {
 
           <div className="cluv-bento-footer">
             <span className="cluv-caption cluv-text-muted">
-              {showAllModules ? 'Menampilkan seluruh katalog modul' : '11 modul lanjutan disembunyikan'}
+              {visibleAdvancedCount === 0
+                ? 'Seluruh modul akses Anda sudah tampil di atas'
+                : showAllModules
+                  ? 'Menampilkan seluruh katalog modul'
+                  : `${visibleAdvancedCount} modul lanjutan disembunyikan`}
             </span>
-            <button
-              type="button"
-              onClick={() => setShowAllModules((prev) => !prev)}
-              className="cluv-btn is-outline is-sm"
-            >
-              <span>{showAllModules ? 'Tutup Modul Lanjutan' : 'Tampilkan Semua Modul Lanjutan'}</span>
-              {showAllModules ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-            </button>
+            {(visibleAdvancedCount > 0 || sections.length > 1) && (
+              <button
+                type="button"
+                onClick={() => setShowAllModules((prev) => !prev)}
+                className="cluv-btn is-outline is-sm"
+              >
+                <span>{showAllModules ? 'Tutup Modul Lanjutan' : 'Tampilkan Semua Modul Lanjutan'}</span>
+                {showAllModules ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              </button>
+            )}
           </div>
         </section>
       </div>

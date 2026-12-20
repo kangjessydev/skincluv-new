@@ -28,8 +28,8 @@ export default defineConfig(() => {
       manifest: {
         name: 'Skincluv',
         short_name: 'Skincluv',
-        description: 'Asisten kesehatan kulit berbasis AI',
-        theme_color: '#006591',
+        description: 'Asisten perawatan dan analisis kulit mandiri berbasis AI',
+        theme_color: '#1f9d97',
         background_color: '#F8FAFC',
         display: 'standalone',
         orientation: 'portrait',
@@ -46,6 +46,8 @@ export default defineConfig(() => {
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        globIgnores: ['**/wasm/**', '**/models/**'],
+        navigateFallbackDenylist: [/^\/admin(?:\/|$)/, /^\/auth\/callback(?:\/|$)/],
         cleanupOutdatedCaches: true,
       },
     }),

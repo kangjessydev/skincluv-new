@@ -86,24 +86,45 @@ export function jsonAiError(req: Request, dto: AIErrorDTO, status: number): Resp
   return jsonResponse(req, dto, status)
 }
 
-function sanitizeImageInput(raw: string): {
+export function detectBase64ImageMime(
+  base64: string,
+  mimeHint?: unknown
+): 'image/jpeg' | 'image/png' | 'image/webp' {
+  if (base64.startsWith('iVBORw')) return 'image/png'
+  if (base64.startsWith('UklGR')) return 'image/webp'
+  if (base64.startsWith('/9j/')) return 'image/jpeg'
+  if (typeof mimeHint === 'string') {
+    const normalized = mimeHint.trim().toLowerCase()
+    if (normalized === 'image/png' || normalized === 'image/webp' || normalized === 'image/jpeg') {
+      return normalized
+    }
+    if (normalized === 'image/jpg') return 'image/jpeg'
+  }
+  return 'image/jpeg'
+}
+
+export function sanitizeImageInput(raw: string, mimeHint?: unknown): {
   base64: string
   mimeType: 'image/jpeg' | 'image/png' | 'image/webp'
 } | null {
   let trimmed = raw.trim()
-  let mimeType: 'image/jpeg' | 'image/png' | 'image/webp' = 'image/jpeg'
+  let dataUrlMime: string | undefined
 
   const dataUrlMatch = trimmed.match(/^data:(image\/(?:jpeg|jpg|png|webp));base64,/i)
   if (dataUrlMatch) {
-    const normalized = dataUrlMatch[1].toLowerCase()
-    mimeType = normalized === 'image/jpg' ? 'image/jpeg' : (normalized as 'image/jpeg' | 'image/png' | 'image/webp')
+    dataUrlMime = dataUrlMatch[1].toLowerCase()
     trimmed = trimmed.slice(dataUrlMatch[0].length).trim()
   }
 
-  if (!trimmed || trimmed.length > MAX_IMAGE_BASE64_CHARS) {
+  if (
+    !trimmed ||
+    trimmed.length < 16 ||
+    trimmed.length > MAX_IMAGE_BASE64_CHARS ||
+    !/^[A-Za-z0-9+/=\s]+$/.test(trimmed)
+  ) {
     return null
   }
-  return { base64: trimmed, mimeType }
+  return { base64: trimmed, mimeType: detectBase64ImageMime(trimmed, dataUrlMime ?? mimeHint) }
 }
 
 export async function parseAndValidateRequest(
@@ -154,7 +175,7 @@ export async function parseAndValidateRequest(
   const sanitizedCtx: SanitizedInputContext = {}
 
   if (typeof rawCtx.image_base64 === 'string' && rawCtx.image_base64.trim().length > 0) {
-    const img = sanitizeImageInput(rawCtx.image_base64)
+    const img = sanitizeImageInput(rawCtx.image_base64, rawCtx.image_mime_type)
     if (!img) {
       return { ok: false, response: jsonError(req, 'Ukuran gambar melebihi batas aman atau format tidak valid.', 400) }
     }

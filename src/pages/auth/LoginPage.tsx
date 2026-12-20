@@ -14,6 +14,7 @@ import {
   CAPTCHA_REQUIRED_MSG,
   isCaptchaAuthError,
   isTurnstileEnabled,
+  isTurnstileUiError,
   TURNSTILE_ACTIONS,
 } from '@/utils/turnstile'
 
@@ -39,6 +40,7 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const [captchaToken, setCaptchaToken] = useState<string | null>(null)
   const turnstileRef = useRef<TurnstileWidgetHandle>(null)
+  const submittingRef = useRef(false)
   const turnstileEnabled = isTurnstileEnabled()
 
   const handleGoogleLogin = async () => {
@@ -53,7 +55,7 @@ export default function LoginPage() {
         !from.startsWith('//') &&
         !from.includes('\\') &&
         !from.includes('://') &&
-        !['/', '/dashboard', '/auth/callback', '/login', '/register', '/forgot-password'].includes(from.split(/[?#]/)[0])
+        !['/', '/dashboard', '/admin', '/auth/callback', '/login', '/register', '/forgot-password'].includes(from.split(/[?#]/)[0])
       const redirectTarget = isSafeNext
         ? `${origin}/auth/callback?next=${encodeURIComponent(from)}`
         : `${origin}/auth/callback`
@@ -76,6 +78,7 @@ export default function LoginPage() {
 
   const handlePasswordLogin = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (submittingRef.current) return
     if (!email || !password) {
       setError('Harap isi email dan password terlebih dahulu.')
       return
@@ -85,6 +88,7 @@ export default function LoginPage() {
       return
     }
 
+    submittingRef.current = true
     setError(null)
     setIsLoading(true)
 
@@ -106,7 +110,7 @@ export default function LoginPage() {
           )
         }
       } else {
-        navigate(from === '/' ? '/dashboard' : from, { replace: true })
+        navigate(from === '/' ? defaultAuthedPath : from, { replace: true })
       }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Gagal masuk ke akun.')
@@ -115,6 +119,7 @@ export default function LoginPage() {
         turnstileRef.current?.reset()
         setCaptchaToken(null)
       }
+      submittingRef.current = false
       setIsLoading(false)
     }
   }
@@ -230,8 +235,13 @@ export default function LoginPage() {
         <TurnstileWidget
           ref={turnstileRef}
           action={TURNSTILE_ACTIONS.LOGIN}
-          onTokenChange={setCaptchaToken}
-          onWidgetError={setError}
+          onTokenChange={(tok) => {
+            setCaptchaToken(tok)
+            if (tok) setError((prev) => (isTurnstileUiError(prev) ? null : prev))
+          }}
+          onWidgetError={(msg) =>
+            setError((prev) => (msg === null ? (isTurnstileUiError(prev) ? null : prev) : msg))
+          }
         />
 
         <button
