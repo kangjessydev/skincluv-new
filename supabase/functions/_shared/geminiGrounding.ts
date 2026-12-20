@@ -95,3 +95,103 @@ export function extractGeminiGrounding(rawMetadata: unknown): ExtractedGrounding
     sources: mergeGroundingSources([], candidateSources, 6),
   }
 }
+
+/**
+ * Normalizes internal message parts for Gemini REST Protobuf schema.
+ * Strips non-schema `type` keys that trigger HTTP 400 INVALID_ARGUMENT.
+ */
+export function toGeminiPart(part: unknown): Record<string, unknown> {
+  if (typeof part === 'string') return { text: part }
+  if (part && typeof part === 'object') {
+    const rec = part as Record<string, unknown>
+    if ('inlineData' in rec && rec.inlineData) return { inlineData: rec.inlineData }
+    if (typeof rec.text === 'string') return { text: rec.text }
+    const { type: _omit, ...rest } = rec
+    return rest
+  }
+  return { text: String(part ?? '') }
+}
+
+const GROUNDING_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'] as const
+const GROUNDING_TIMEOUT_MS = 8_000
+const GROUNDING_SYSTEM_INSTRUCTION =
+  'Kamu adalah asisten riset literatur skincare & dermatologi. Rangkum fakta objektif dan regulasi kosmetik secara ringkas (maksimal 5 poin) berdasarkan hasil Google Search. Jangan mengarang.'
+
+/**
+ * Executes an isolated, strictly PII-free Google Search Grounding sub-call.
+ * Only deterministic searchQuery text is sent — never user names, memories, or scan data (Invariant 5).
+ */
+export async function fetchGoogleSearchGrounding(params: {
+  apiKey: string
+  searchQuery: string
+  signal?: AbortSignal
+}): Promise<{ queries: string[]; sources: GroundingSource[]; summary: string }> {
+  const cleanQuery = params.searchQuery.trim()
+  if (!params.apiKey || !cleanQuery) {
+    return { queries: [], sources: [], summary: '' }
+  }
+
+  for (const modelName of GROUNDING_MODELS) {
+    if (params.signal?.aborted) {
+      return { queries: [], sources: [], summary: '' }
+    }
+
+    const controller = new AbortController()
+    const onExternalAbort = () => controller.abort()
+    params.signal?.addEventListener('abort', onExternalAbort)
+    const timeoutId = setTimeout(() => controller.abort(), GROUNDING_TIMEOUT_MS)
+
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': params.apiKey,
+          },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: GROUNDING_SYSTEM_INSTRUCTION }] },
+            contents: [{ role: 'user', parts: [{ text: cleanQuery }] }],
+            tools: [{ googleSearch: {} }],
+            generationConfig: {
+              temperature: 0.1,
+              maxOutputTokens: 320,
+              thinkingConfig: { thinkingLevel: 'minimal' },
+            },
+          }),
+          signal: controller.signal,
+        }
+      )
+
+      if (!res.ok) {
+        console.warn(`[geminiGrounding] ${modelName} returned ${res.status}, trying fallback if available.`)
+        continue
+      }
+
+      const data = await res.json()
+      const candidate = data?.candidates?.[0]
+      const parts: Array<Record<string, unknown>> = Array.isArray(candidate?.content?.parts)
+        ? candidate.content.parts
+        : []
+      const summary = parts
+        .filter((p) => typeof p?.text === 'string' && p?.thought !== true)
+        .map((p) => String(p.text))
+        .join('')
+        .trim()
+        .slice(0, 900)
+      const extracted = extractGeminiGrounding(candidate?.groundingMetadata)
+      return { queries: extracted.queries, sources: extracted.sources, summary }
+    } catch (err) {
+      if (params.signal?.aborted) {
+        return { queries: [], sources: [], summary: '' }
+      }
+      console.warn(`[geminiGrounding] ${modelName} error:`, err)
+    } finally {
+      clearTimeout(timeoutId)
+      params.signal?.removeEventListener('abort', onExternalAbort)
+    }
+  }
+
+  return { queries: [], sources: [], summary: '' }
+}

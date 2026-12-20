@@ -121,14 +121,15 @@ Deno.serve(async (req: Request) => {
           console.warn(`[tripay-webhook] Failed to sync ${status} for ${merchantRef}:`, syncErr)
         }
       } else if (status === 'REFUND') {
-        const { error: refundErr } = await supabase
-          .from('tripay_invoices')
-          .update({ status: 'REFUND', updated_at: nowIso })
-          .eq('merchant_ref', merchantRef)
-          .eq('status', 'PAID')
-        if (refundErr) {
-          console.warn(`[tripay-webhook] Failed to sync REFUND for ${merchantRef}:`, refundErr)
+        const { data: refundRes, error: refundErr } = await supabase.rpc(
+          'revoke_refunded_tripay_subscription',
+          { p_merchant_ref: merchantRef }
+        )
+        if (refundErr || !refundRes?.success) {
+          console.error(`[tripay-webhook] Failed to process REFUND for ${merchantRef}:`, refundErr || refundRes)
+          return jsonResponse({ success: false, message: 'Failed to process refund' }, 500)
         }
+        console.log(`[tripay-webhook] Refund result for ${merchantRef}: ${refundRes.code} (revoked=${refundRes.revoked_subscriptions ?? 0})`)
       }
       return jsonResponse({ success: true, message: 'Status acknowledged' }, 200)
     }

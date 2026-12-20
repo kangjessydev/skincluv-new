@@ -104,7 +104,7 @@ export function createChatbotSseResponse(params: ChatbotStreamParams): Response 
       }
 
       try {
-        const assembled = await assemblePromptAndMessages({ ...params, modelProvider: model.provider, onStage: emitStage })
+        const assembled = await assemblePromptAndMessages({ ...params, modelProvider: model.provider, signal: upstreamController.signal, onStage: emitStage })
 
         const estimatedInputChars =
           assembled.systemPrompt.length +

@@ -3,6 +3,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { handleCors } from '../_shared/cors.ts'
+import { mergeGroundingSources } from '../_shared/geminiGrounding.ts'
 import {
   checkAndRecordRateLimit,
   deductUsage,
@@ -167,6 +168,8 @@ Deno.serve(async (req: Request) => {
       userMetadataName: user.user_metadata?.full_name,
       featureSlug: feature_slug,
       prompt,
+      modelProvider: model.provider,
+      apiKey,
       trimmedMessages,
       inputContext: input_context,
       sessionId: session_id,
@@ -237,7 +240,7 @@ Deno.serve(async (req: Request) => {
         action: attachmentRes.detectedActions[0] || null,
         actions: attachmentRes.detectedActions,
         metadata: { schema_version: 1, attachments: attachmentRes.detectedAttachments },
-        sources: assembled.searchSources,
+        sources: mergeGroundingSources(assembled.searchSources, aiRun.aiResult.groundingSources ?? [], 6),
         deduct_mode: creditRefunded ? null : deductMode,
         credit_refunded: creditRefunded,
         tokens_used: aiRun.aiResult.tokensUsed,

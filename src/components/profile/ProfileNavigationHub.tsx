@@ -12,6 +12,7 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import { Badge, Button } from '@/components/ui'
+import { AdminPortalLink } from '@/components/layout/AdminPortalLink'
 
 interface ProfileNavigationHubProps {
   skinTypeLabel: string
@@ -86,7 +87,7 @@ export function ProfileNavigationHub({
           </Link>
 
           {canAccessAdmin && (
-            <Link to="/admin" className="cluv-menu-row">
+            <AdminPortalLink className="cluv-menu-row">
               <div className="cluv-menu-row-main">
                 <div className="cluv-menu-row-icon is-rose">
                   <ShieldCheck size={18} />
@@ -96,7 +97,7 @@ export function ProfileNavigationHub({
               <div className="cluv-menu-row-trailing">
                 <ChevronRight size={18} className="cluv-menu-row-chevron" />
               </div>
-            </Link>
+            </AdminPortalLink>
           )}
 
           <button
@@ -225,7 +226,7 @@ export function ProfileNavigationHub({
             </Link>
 
             {canAccessAdmin && (
-              <Link to="/admin" className="cluv-card-strip is-neutral is-interactive">
+              <AdminPortalLink className="cluv-card-strip is-neutral is-interactive">
                 <div className="cluv-card-strip-main">
                   <div className="cluv-card-icon-wrap is-sm is-rose">
                     <ShieldCheck size={16} />
@@ -236,7 +237,7 @@ export function ProfileNavigationHub({
                   </div>
                 </div>
                 <ArrowRight size={16} className="cluv-text-muted" />
-              </Link>
+              </AdminPortalLink>
             )}
           </div>
         </div>

@@ -13,6 +13,7 @@ export interface ModelParameters {
   temperature?: number
   max_tokens?: number
   thinking_budget?: number
+  thinking_level?: string
   top_p?: number
   seed?: number
   response_mime_type?: string

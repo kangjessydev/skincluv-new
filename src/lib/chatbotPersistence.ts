@@ -3,6 +3,7 @@
 
 import { supabase } from '@/lib/supabase'
 import {
+  sanitizeChatActions,
   sanitizeChatSources,
   toDbMetadataJson,
   type ChatMessageMetadata,
@@ -88,7 +89,13 @@ export async function loadSessionMessages(sessionId: string): Promise<Message[]>
         hour: '2-digit',
         minute: '2-digit',
       }),
-      metadata: meta ? { ...meta, sources: sanitizeChatSources(meta.sources) } : undefined,
+      metadata: meta
+        ? {
+            ...meta,
+            sources: sanitizeChatSources(meta.sources),
+            actions: sanitizeChatActions(meta.actions),
+          }
+        : undefined,
     }
   })
 }

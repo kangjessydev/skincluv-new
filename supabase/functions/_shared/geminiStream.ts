@@ -1,8 +1,8 @@
 // _shared/geminiStream.ts
 // Google Gemini SSE streaming adapter (:streamGenerateContent?alt=sse) & shared SSE block reader.
 
-import { buildGeminiThinkingConfig, GEMINI_ACTIVE_FALLBACKS } from './aiPricing.ts'
-import { extractGeminiGrounding, mergeGroundingSources, type GroundingSource } from './geminiGrounding.ts'
+import { buildGeminiThinkingConfig, getGeminiFallbackChain } from './aiPricing.ts'
+import { extractGeminiGrounding, mergeGroundingSources, toGeminiPart, type GroundingSource } from './geminiGrounding.ts'
 import { AiProviderError, type AiResponse, type AiStreamRequestOptions } from './aiTypes.ts'
 
 const MIN_ATTEMPT_TIME_MS = 500
@@ -65,17 +65,6 @@ export async function* iterateSseDataLines(
   }
 }
 
-function toGeminiPart(part: unknown): Record<string, unknown> {
-  if (typeof part === 'string') return { text: part }
-  if (part && typeof part === 'object') {
-    const rec = part as Record<string, unknown>
-    if ('inlineData' in rec && rec.inlineData) return { inlineData: rec.inlineData }
-    if (typeof rec.text === 'string') return { text: rec.text }
-    return rec
-  }
-  return { text: String(part ?? '') }
-}
-
 function buildGeminiBody(opts: AiStreamRequestOptions, currentModel: string): Record<string, unknown> {
   const contents = opts.messages.map((m) => {
     let parts: unknown[] = []
@@ -94,7 +83,11 @@ function buildGeminiBody(opts: AiStreamRequestOptions, currentModel: string): Re
     maxOutputTokens: opts.parameters?.max_tokens ?? 2500,
   }
 
-  const thinkingConfig = buildGeminiThinkingConfig(currentModel, opts.parameters?.thinking_budget)
+  const thinkingConfig = buildGeminiThinkingConfig(
+    currentModel,
+    opts.parameters?.thinking_budget,
+    opts.parameters?.thinking_level
+  )
   if (thinkingConfig) {
     generationConfig.thinkingConfig = thinkingConfig
   }
@@ -109,7 +102,7 @@ function buildGeminiBody(opts: AiStreamRequestOptions, currentModel: string): Re
 
 export async function callGeminiStream(opts: AiStreamRequestOptions): Promise<AiResponse> {
   const { apiKey, modelName, onDelta, signal } = opts
-  const candidateModels = [modelName, ...GEMINI_ACTIVE_FALLBACKS.filter((f) => f !== modelName)]
+  const candidateModels = getGeminiFallbackChain(modelName, opts.parameters)
   const startTime = performance.now()
 
   let lastStatus = 0

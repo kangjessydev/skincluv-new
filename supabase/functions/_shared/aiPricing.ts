@@ -20,14 +20,67 @@ export const GEMINI_ACTIVE_FALLBACKS = [
   'gemini-4-hydrogen',
 ] as const
 
+export const GEMINI_LIGHTWEIGHT_FALLBACKS = [
+  'gemini-3.1-flash-lite',
+  'gemini-3.5-flash-lite',
+] as const
+
+/**
+ * Selects a cost-safe fallback chain so 0-credit gatekeepers (face_validation)
+ * and lightweight background extractors never escalate to reasoning-tier models.
+ */
+export function getGeminiFallbackChain(
+  modelName: string,
+  parameters?: Record<string, unknown>
+): string[] {
+  const isLightweight =
+    modelName === 'gemini-3.1-flash-lite' ||
+    (Number(parameters?.thinking_budget) === 0 &&
+      Number(parameters?.max_tokens ?? 2500) <= 500)
+  const pool = isLightweight ? GEMINI_LIGHTWEIGHT_FALLBACKS : GEMINI_ACTIVE_FALLBACKS
+  return [modelName, ...pool.filter((f) => f !== modelName)]
+}
+
 /**
  * Builds the REST `thinkingConfig` object matching each Gemini model family's supported parameter contract.
  * Gemini 4 and Gemini 3.8 reject `thinkingLevel: 'minimal'` (HTTP 400); lowest valid level is `'low'`.
+ * Gemini 2.0 rejects `thinkingConfig` altogether.
  */
 export function buildGeminiThinkingConfig(
   modelName: string,
-  thinkingBudget: unknown
+  thinkingBudget: unknown,
+  thinkingLevel?: unknown
 ): Record<string, unknown> | undefined {
+  if (modelName.startsWith('gemini-2.0')) {
+    return undefined
+  }
+
+  const supportsMinimal =
+    modelName.startsWith('gemini-3.5-flash-lite') ||
+    modelName.startsWith('gemini-3.1-flash-lite') ||
+    modelName.startsWith('gemini-3.6-flash') ||
+    modelName.startsWith('gemini-3-flash')
+
+  if (typeof thinkingLevel === 'string' && thinkingLevel.trim() !== '') {
+    const lvl = thinkingLevel.trim().toLowerCase()
+    if (lvl === 'minimal' || lvl === 'low' || lvl === 'medium' || lvl === 'high' || lvl === 'xhigh') {
+      if (modelName.startsWith('gemini-2.5')) {
+        const budgetMap: Record<string, number> = {
+          minimal: 0,
+          low: 1024,
+          medium: 4096,
+          high: 8192,
+          xhigh: 8192,
+        }
+        return { thinkingBudget: budgetMap[lvl] }
+      }
+      let resolved = lvl
+      if (resolved === 'minimal' && !supportsMinimal) resolved = 'low'
+      if (resolved === 'xhigh' && !modelName.startsWith('gemini-4')) resolved = 'high'
+      return { thinkingLevel: resolved }
+    }
+  }
+
   if (
     thinkingBudget === undefined ||
     thinkingBudget === null ||
@@ -36,17 +89,11 @@ export function buildGeminiThinkingConfig(
     return undefined
   }
   const budgetNum = Number(thinkingBudget)
-  if (!Number.isFinite(budgetNum)) return undefined
+  if (!Number.isFinite(budgetNum) || budgetNum < 0) return undefined
 
   if (modelName.startsWith('gemini-2.5')) {
     return { thinkingBudget: budgetNum }
   }
-
-  const supportsMinimal =
-    modelName.startsWith('gemini-3.5-flash-lite') ||
-    modelName.startsWith('gemini-3.1-flash-lite') ||
-    modelName.startsWith('gemini-3.6-flash') ||
-    modelName.startsWith('gemini-3-flash')
 
   if (budgetNum === 0) {
     return { thinkingLevel: supportsMinimal ? 'minimal' : 'low' }
@@ -118,6 +165,10 @@ export function estimateCostUsd(
 ): number {
   const rate = MODEL_TOKEN_RATES[modelName]
   if (rate) {
+    if (inputTokens === 0 && outputTokens === 0 && (totalTokensFallback ?? 0) > 0) {
+      const blendedRate = BLENDED_FALLBACK_PER_1K[modelName] ?? 0.0005
+      return ((totalTokensFallback ?? 0) / 1000) * blendedRate
+    }
     return (inputTokens / 1000) * rate.inputPer1k + (outputTokens / 1000) * rate.outputPer1k
   }
   const blendedRate = BLENDED_FALLBACK_PER_1K[modelName] ?? 0.0005

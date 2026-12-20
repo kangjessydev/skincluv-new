@@ -3,7 +3,6 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuthStore } from '@/store/authStore'
 import AppLayout from '@/components/layout/AppLayout'
 import PublicLayout from '@/components/layout/PublicLayout'
-import AdminRoute from '@/components/admin/AdminRoute'
 import LandingPage from '@/pages/LandingPage'
 import DashboardPage from '@/pages/app/DashboardPage'
 
@@ -34,7 +33,9 @@ const AboutPage = lazy(() => import('@/pages/public/AboutPage'))
 const FaqPage = lazy(() => import('@/pages/public/FaqPage'))
 const DownloadPage = lazy(() => import('@/pages/public/DownloadPage'))
 const NotFoundPage = lazy(() => import('@/pages/public/NotFoundPage'))
-const DesignSystemPage = lazy(() => import('@/pages/DesignSystemPage'))
+const DesignSystemPage = import.meta.env.DEV
+  ? lazy(() => import('@/pages/DesignSystemPage'))
+  : null
 
 export default function ConsumerSubRouter() {
   const user = useAuthStore((state) => state.user)
@@ -61,17 +62,12 @@ export default function ConsumerSubRouter() {
         <Route path="unduh" element={<Navigate to="/download" replace />} />
       </Route>
 
-      {/* Cluv Framework Living Design System Documentation Portal */}
-      {import.meta.env.DEV ? (
+      {/* Cluv Framework Living Design System Documentation Portal (dev-only) */}
+      {import.meta.env.DEV && DesignSystemPage && (
         <>
           <Route path="design-system" element={<DesignSystemPage />} />
           <Route path="docs" element={<Navigate to="/design-system" replace />} />
         </>
-      ) : (
-        <Route element={<AdminRoute roleGroup="config" unauthorizedRedirectTo="/dashboard" />}>
-          <Route path="design-system" element={<DesignSystemPage />} />
-          <Route path="docs" element={<Navigate to="/design-system" replace />} />
-        </Route>
       )}
 
       {/* Protected app routes */}

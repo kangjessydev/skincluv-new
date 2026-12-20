@@ -95,7 +95,8 @@ export default function ChatMessageList({
       )}
 
       {messages.map((msg) => {
-        const { cleanText, actions } = parseMessageAction(msg.text)
+        const { cleanText, actions: parsedActions } = parseMessageAction(msg.text)
+        const actions = Array.from(new Set([...parsedActions, ...(msg.metadata?.actions ?? [])]))
         const safeSources = (msg.metadata?.sources ?? []).filter(
           (s) => toSafeExternalHref(s.url) !== null
         )

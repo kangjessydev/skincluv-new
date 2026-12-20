@@ -18,15 +18,36 @@ function isRpcSuccess(data: unknown): boolean {
   )
 }
 
-async function cleanupUserFaceStorage(userId: string): Promise<void> {
+export async function cleanupUserFaceStorage(
+  userId: string
+): Promise<{ ok: boolean; error?: string }> {
   try {
-    const { data } = await supabase.storage.from('face-images').list(userId, { limit: 100 })
-    if (data && data.length > 0) {
-      const paths = data.map((file) => `${userId}/${file.name}`)
-      await supabase.storage.from('face-images').remove(paths)
+    let page = 0
+    while (page < 50) {
+      const { data, error: listError } = await supabase.storage
+        .from('face-images')
+        .list(userId, { limit: 100, offset: 0 })
+      if (listError) {
+        return { ok: false, error: 'Gagal membaca daftar foto biometrik di penyimpanan.' }
+      }
+      if (!data || data.length === 0) return { ok: true }
+
+      const paths = data
+        .map((file) => file.name)
+        .filter((name) => Boolean(name) && name !== '.emptyFolderPlaceholder')
+        .map((name) => `${userId}/${name}`)
+      if (paths.length === 0) return { ok: true }
+
+      const { error: removeError } = await supabase.storage.from('face-images').remove(paths)
+      if (removeError) {
+        return { ok: false, error: 'Gagal menghapus foto biometrik dari penyimpanan.' }
+      }
+      if (data.length < 100) return { ok: true }
+      page += 1
     }
+    return { ok: false, error: 'Batas penghapusan foto biometrik terlampaui. Hubungi dukungan.' }
   } catch {
-    // Pembersihan bucket bersifat best-effort (non-blocking)
+    return { ok: false, error: 'Terjadi gangguan saat membersihkan foto biometrik.' }
   }
 }
 
@@ -176,7 +197,8 @@ export async function toggleAiMemoryConsent(
 export async function deleteFaceScansOnly(
   userId: string
 ): Promise<{ ok: boolean; error?: string }> {
-  await cleanupUserFaceStorage(userId)
+  const storageRes = await cleanupUserFaceStorage(userId)
+  if (!storageRes.ok) return storageRes
   const { data, error } = await supabase.rpc('delete_user_face_scans_only', { p_user_id: userId })
   if (error || !isRpcSuccess(data)) {
     return { ok: false, error: 'Terjadi kesalahan saat menghapus data scan wajah.' }
@@ -199,7 +221,8 @@ export async function deleteIngredientScansOnly(
 export async function permanentlyDeleteAccount(
   userId: string
 ): Promise<{ ok: boolean; error?: string }> {
-  await cleanupUserFaceStorage(userId)
+  const storageRes = await cleanupUserFaceStorage(userId)
+  if (!storageRes.ok) return storageRes
   const { data, error } = await supabase.rpc('delete_user_account', {
     p_user_id: userId,
     p_confirmation: 'DELETE MY ACCOUNT',

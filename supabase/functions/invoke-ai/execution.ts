@@ -87,10 +87,8 @@ export async function runAiWithTelemetryAndRollback(params: {
   try {
     aiResult = await callAiProvider({
       provider: model.provider as 'google' | 'anthropic' | 'openai' | 'groq',
-      modelName: model.model_name,
-      apiKey,
-      systemPrompt: assembled.systemPrompt,
-      messages: assembled.finalMessages as any[],
+      modelName: model.model_name, apiKey, systemPrompt: assembled.systemPrompt,
+      messages: assembled.finalMessages as any[], enableGoogleSearch: assembled.useNativeGoogleSearch,
       parameters: effectiveParameters,
     })
   } catch (err) {

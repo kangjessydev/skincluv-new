@@ -23,6 +23,7 @@ export interface ChatMessageMetadata {
   schema_version?: number
   attachments?: ChatAttachmentDescriptor[]
   sources?: ChatSource[]
+  actions?: ChatAction[]
 }
 
 export interface Message {
@@ -120,6 +121,15 @@ export function toSafeExternalHref(rawUrl: unknown): string | null {
   }
 }
 
+export function sanitizeChatActions(raw: unknown): ChatAction[] {
+  if (!Array.isArray(raw)) return []
+  const valid = new Set<ChatAction>()
+  for (const item of raw) {
+    if (item === 'FACE_SCAN' || item === 'INGREDIENT_SCAN') valid.add(item)
+  }
+  return Array.from(valid)
+}
+
 export function sanitizeChatSources(raw: unknown): ChatSource[] {
   if (!Array.isArray(raw)) return []
   const valid: ChatSource[] = []
@@ -176,12 +186,18 @@ export function extractBotReplyPayload(res: Record<string, unknown>): {
       : 'Maaf, saya tidak dapat memproses tanggapan saat ini.'
   const rawMeta = asPlainRecord(res.metadata) ?? asPlainRecord(dataObj?.metadata) ?? {}
   const validatedSources = sanitizeChatSources(res.sources)
+  const rawActions =
+    res.actions ??
+    dataObj?.actions ??
+    (res.action ? [res.action] : dataObj?.action ? [dataObj.action] : [])
+  const validatedActions = sanitizeChatActions(rawActions)
   const metadata: ChatMessageMetadata = {
     schema_version: typeof rawMeta.schema_version === 'number' ? rawMeta.schema_version : 1,
     attachments: Array.isArray(rawMeta.attachments)
       ? (rawMeta.attachments as ChatMessageMetadata['attachments'])
       : [],
     ...(validatedSources.length > 0 ? { sources: validatedSources } : {}),
+    ...(validatedActions.length > 0 ? { actions: validatedActions } : {}),
   }
   return { replyText, metadata }
 }

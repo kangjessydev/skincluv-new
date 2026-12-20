@@ -1,7 +1,8 @@
 // _shared/geminiProvider.ts
 // Google Gemini adapter with multi-tier failover, jittered backoff, and header auth.
 
-import { buildGeminiThinkingConfig, GEMINI_ACTIVE_FALLBACKS } from './aiPricing.ts'
+import { buildGeminiThinkingConfig, getGeminiFallbackChain } from './aiPricing.ts'
+import { extractGeminiGrounding, toGeminiPart } from './geminiGrounding.ts'
 import { AiProviderError, type AiRequestOptions, type AiResponse } from './aiTypes.ts'
 
 const MIN_ATTEMPT_TIME_MS = 500
@@ -11,19 +12,14 @@ const MAX_DELAY_MS = 2000
 export async function callGemini(opts: AiRequestOptions): Promise<AiResponse> {
   const { apiKey, systemPrompt, messages, parameters } = opts
 
-  const candidateModels = [opts.modelName]
-  for (const fallback of GEMINI_ACTIVE_FALLBACKS) {
-    if (!candidateModels.includes(fallback)) {
-      candidateModels.push(fallback)
-    }
-  }
+  const candidateModels = getGeminiFallbackChain(opts.modelName, parameters)
 
   const contents = messages.map((m) => {
     let parts: unknown[] = []
     if (Array.isArray(m.content)) {
-      parts = m.content.map((part) => (typeof part === 'string' ? { text: part } : part))
+      parts = m.content.map(toGeminiPart)
     } else if (typeof m.content === 'object' && m.content !== null) {
-      parts = [m.content]
+      parts = [toGeminiPart(m.content)]
     } else {
       parts = [{ text: String(m.content ?? '') }]
     }
@@ -61,7 +57,11 @@ export async function callGemini(opts: AiRequestOptions): Promise<AiResponse> {
       generationConfig.responseSchema = responseSchema
     }
 
-    const thinkingConfig = buildGeminiThinkingConfig(currentModel, parameters?.thinking_budget)
+    const thinkingConfig = buildGeminiThinkingConfig(
+      currentModel,
+      parameters?.thinking_budget,
+      parameters?.thinking_level
+    )
     if (thinkingConfig) {
       generationConfig.thinkingConfig = thinkingConfig
     }
@@ -70,6 +70,7 @@ export async function callGemini(opts: AiRequestOptions): Promise<AiResponse> {
       systemInstruction: { parts: [{ text: systemPrompt }] },
       contents,
       generationConfig,
+      ...(opts.enableGoogleSearch ? { tools: [{ googleSearch: {} }] } : {}),
     }
 
     for (let modelAttempt = 0; modelAttempt < 2; modelAttempt++) {
@@ -159,11 +160,13 @@ export async function callGemini(opts: AiRequestOptions): Promise<AiResponse> {
           })
         }
 
-        const parts: any[] = data.candidates?.[0]?.content?.parts ?? []
+        const candidate = data.candidates?.[0]
+        const parts: any[] = candidate?.content?.parts ?? []
         const content = parts
-          .filter((p: any) => typeof p.text === 'string')
+          .filter((p: any) => typeof p?.text === 'string' && p?.thought !== true)
           .map((p: any) => p.text)
           .join('')
+        const grounding = extractGeminiGrounding(candidate?.groundingMetadata)
 
         if (!content) {
           throw new AiProviderError('Gemini returned empty content', {
@@ -183,7 +186,12 @@ export async function callGemini(opts: AiRequestOptions): Promise<AiResponse> {
         const tokensUsed = data.usageMetadata?.totalTokenCount ?? (inputTokens + outputTokens)
         console.log(`[callGemini] [TELEMETRY] model=${currentModel} (fallback=${currentModel !== opts.modelName}) inTokens=${inputTokens} outTokens=${outputTokens} (candidates=${candidatesTokens} thoughts=${thoughtsTokens}) total=${tokensUsed}`)
 
-        return { content, tokensUsed, inputTokens, outputTokens, thoughtsTokens, modelUsed: currentModel, rawResponse: data }
+        return {
+          content, tokensUsed, inputTokens, outputTokens, thoughtsTokens, modelUsed: currentModel,
+          ...(grounding.sources.length > 0 ? { groundingSources: grounding.sources } : {}),
+          ...(grounding.queries.length > 0 ? { groundingQueries: grounding.queries } : {}),
+          rawResponse: data,
+        }
       } catch (err: any) {
         clearTimeout(timeoutId)
         if (err instanceof AiProviderError && !err.details.isTransient) {

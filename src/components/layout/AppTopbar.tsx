@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import type { NotificationItem } from '@/hooks/useNotifications'
 import { getPageContextTitle } from './appLayoutNav'
+import { AdminPortalLink } from './AdminPortalLink'
 
 interface AppTopbarProps {
   pathname: string
@@ -73,7 +74,6 @@ export default function AppTopbar({
 
   const isHomeRoute = pathname === '/dashboard' || pathname === '/'
   const capsuleTarget = pathname.startsWith('/missions') ? '/paket' : '/missions'
-
   return (
     <header className="cluv-topbar">
       <div className="cluv-topbar-left">
@@ -274,9 +274,9 @@ export default function AppTopbar({
                 <Receipt size={15} /><span>Riwayat Tagihan</span>
               </Link>
               {canAccessAdmin && (
-                <Link to="/admin" className="cluv-dropdown-item is-admin" role="menuitem" onClick={() => setIsUserDropdownOpen(false)}>
+                <AdminPortalLink className="cluv-dropdown-item is-admin" role="menuitem" onClick={() => setIsUserDropdownOpen(false)}>
                   <ShieldCheck size={15} /><span>Admin Control Center</span>
-                </Link>
+                </AdminPortalLink>
               )}
               <div className="cluv-dropdown-sep" />
               <button

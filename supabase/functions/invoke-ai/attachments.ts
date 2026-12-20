@@ -37,13 +37,11 @@ export class ControlTagStreamFilter {
         }
         const discardCount = Math.max(0, this.pending.length - ARTIFACT_CLOSE_TAIL)
         this.artifactLen += discardCount
-        if (this.artifactLen > MAX_ARTIFACT_BLOCK_CHARS) {
-          this.insideArtifact = false
-          this.artifactLen = 0
-          this.pending = ''
-          break
-        }
         if (discardCount > 0) this.pending = this.pending.slice(-ARTIFACT_CLOSE_TAIL)
+        // Stay insideArtifact=true even if block exceeds MAX_ARTIFACT_BLOCK_CHARS so raw JSON never leaks.
+        if (this.artifactLen > MAX_ARTIFACT_BLOCK_CHARS) {
+          this.artifactLen = MAX_ARTIFACT_BLOCK_CHARS + 1
+        }
         break
       }
 
@@ -136,13 +134,14 @@ export async function resolveChatbotAttachments(params: {
     return { cleanFinalContent: '', detectedActions, detectedAttachments }
   }
 
-  if (finalContent.includes('[ACTION:FACE_SCAN]')) detectedActions.push('FACE_SCAN')
-  if (finalContent.includes('[ACTION:INGREDIENT_SCAN]')) detectedActions.push('INGREDIENT_SCAN')
+  const upperContent = finalContent.toUpperCase()
+  if (upperContent.includes('[ACTION:FACE_SCAN]')) detectedActions.push('FACE_SCAN')
+  if (upperContent.includes('[ACTION:INGREDIENT_SCAN]')) detectedActions.push('INGREDIENT_SCAN')
 
-  const wantsHistoricalFace = finalContent.includes('[INTENT:SHOW_HISTORICAL_FACE_SCAN]')
-  const wantsLatestFace = finalContent.includes('[INTENT:SHOW_LATEST_FACE_SCAN]')
-  const wantsHistoricalIng = finalContent.includes('[INTENT:SHOW_HISTORICAL_INGREDIENT_SCAN]')
-  const wantsLatestIng = finalContent.includes('[INTENT:SHOW_LATEST_INGREDIENT_SCAN]')
+  const wantsHistoricalFace = upperContent.includes('[INTENT:SHOW_HISTORICAL_FACE_SCAN]')
+  const wantsLatestFace = upperContent.includes('[INTENT:SHOW_LATEST_FACE_SCAN]')
+  const wantsHistoricalIng = upperContent.includes('[INTENT:SHOW_HISTORICAL_INGREDIENT_SCAN]')
+  const wantsLatestIng = upperContent.includes('[INTENT:SHOW_LATEST_INGREDIENT_SCAN]')
 
   // [BE-E11] On-demand fallback covers BOTH latest and historical intents
   if ((wantsHistoricalFace || wantsLatestFace || wantsHistoricalIng || wantsLatestIng) && !scanCtx) {

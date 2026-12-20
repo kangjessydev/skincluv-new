@@ -88,11 +88,14 @@ export function useAuthInit() {
             'Pengguna Skincluv'
 
           if (!profileData) {
-            const { data: newProf } = await supabase
+            const { data: newProf, error: upsertErr } = await supabase
               .from('profiles')
               .upsert({ id: userId, full_name: metaName })
               .select()
               .maybeSingle()
+            if (upsertErr) {
+              console.warn('[useAuthInit] Failed self-healing profile upsert:', upsertErr)
+            }
             profileData = newProf
           } else if (!profileData.full_name && metaName) {
             const { data: updatedProf } = await supabase

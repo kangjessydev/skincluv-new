@@ -83,6 +83,7 @@ describe('Skinsistant 2.0 Grounding, Citations & Packaging Upload Contracts', ()
 
     expect(timeline).not.toContain("stage.step !== 'web_search'")
     expect(promptBuilder).not.toContain("featureSlug === 'chatbot' && isPro")
-    expect(promptBuilder).toContain('useNativeGoogleSearch = true')
+    expect(promptBuilder).toContain('fetchGoogleSearchGrounding')
+    expect(promptBuilder).toContain('useNativeGoogleSearch = false')
   })
 })

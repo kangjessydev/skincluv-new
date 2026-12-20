@@ -1,6 +1,6 @@
 # Project Map: Skincluv
 
-_Terakhir diverifikasi: 2026-12-15 (Fase 1–7 Batch 7A + Suite Tes Vitest `tests/`)_  
+_Terakhir diverifikasi: 2026-12-20 (Batch A Audit Fixes, Migration 101 & Suite Tes Vitest `12` file)_  
 Rujukan arsitektur terkait: [`docs/contract/database-schema.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/contract/database-schema.md) · [`docs/contract/api-specs.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/contract/api-specs.md) · [`docs/architecture/FE_BE_PARITY_MATRIX.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/architecture/FE_BE_PARITY_MATRIX.md)
 
 ---
@@ -10,7 +10,7 @@ Rujukan arsitektur terkait: [`docs/contract/database-schema.md`](file:///home/ka
 | Path | Fungsi Utama |
 |---|---|
 | `src/` | Kode sumber aplikasi frontend React 19 + TypeScript (modular `<= 300` baris per berkas produksi di luar tipe & dev page). |
-| `src/components/` | `17` submodul fitur UI (`billing`, `chat`, `checkout`, `dashboard`, `face-scan`, `faq`, `ingredient-scan`, `landing`, `layout`, `ledger`, `legal`, `missions`, `privacy`, `profile`, `scans`, `ui`, dan `admin/*` yang terpecah ke `17` submodul operasional). |
+| `src/components/` | `17` submodul fitur UI (`billing`, `chat`, `checkout`, `dashboard`, `face-scan`, `faq`, `ingredient-scan`, `landing`, `layout` termasuk `AdminPortalLink.tsx`, `ledger`, `legal`, `missions`, `privacy`, `profile`, `scans`, `ui`, dan `admin/*` yang terpecah ke `17` submodul operasional). |
 | `src/pages/public/` & `LandingPage.tsx` | Halaman publik non-login: Landing (`LandingPage.tsx`), `AboutPage`, `ContactPage`, `DownloadPage`, `FaqPage`, serta `4` halaman legal TSX statis (`TermsPage`, `PrivacyPolicyPage`, `RefundPolicyPage`, `MedicalDisclaimerPage`) + `NotFoundPage`. |
 | `src/pages/app/` & `src/pages/profile/` | `18` halaman terproteksi pengguna (`16` di `app/` + `2` di `profile/`): `DashboardPage`, `FaceScanPage`, `IngredientScanPage`, `ChatbotPage`, `MissionsPage`, `ScanHistoryPage`, `CoinHistoryPage`, `TransactionHistoryPage`, `NotificationsPage`, `PrivacyCenterPage`, `AppFaqPage`, `AppPricingPage`, `PricingPage`, `CheckoutPage`, `PaymentSuccessPage`, `ProfilePage`, `ProfileSkinPage`, `ProfileBillingPage`. |
 | `src/pages/admin/` | `17` halaman Konsol Admin granular RBAC (`business`, `users`, `config`, `ai_hub`, `governance`) beserta stylesheet terisolasi `src/styles/admin-*.css`. |
@@ -21,10 +21,10 @@ Rujukan arsitektur terkait: [`docs/contract/database-schema.md`](file:///home/ka
 | `src/styles/cluv/` | **Cluv Micro-Framework**: tokens CSS (`tokens.css`), layout kanvas (`layout.css`), surface & komponen (`components/*.css`), utilities, dan animasi. |
 | `src/types/` | Kontrak tipe TypeScript database (`database.types.ts`, `database.ts`). |
 | `src/utils/` | Utilitas murni: `appSurface.ts`, `turnstile.ts`, `wibTime.ts`, `ledgerFormatters.ts`, `adminPermissions.ts`, `subscriptionHelpers.ts`, `tripayHelpers.ts`, `faceLandmarkDetector.ts`, `imageQualityValidator.ts`, `skinProfileOptions.ts`, `downloadJson.ts`, `dashboardHelpers.ts`, `missionHelpers.ts`, `faceScanHelpers.ts`, `ingredientScanHelpers.ts`, `scanHistoryHelpers.ts`. |
-| `supabase/migrations/` | `100` skrip migrasi PostgreSQL (`001` s.d. `100`), termasuk hardening RBAC, RLS, idempotency, constraint, audit trigger, storage privat `face-images`, upgrade model Gemini Des 2026, & UU PDP. |
+| `supabase/migrations/` | `101` skrip migrasi PostgreSQL (`001` s.d. `101`), termasuk hardening RBAC, RLS, idempotency, constraint, audit trigger, storage privat `face-images`, upgrade model Gemini Des 2026, consent fail-closed `get_chatbot_scans_by_period`, revokasi refund Tripay atomik (`101`), & UU PDP. |
 | `supabase/functions/` | `6` Deno Edge Functions aktif pada `supabase/config.toml` (`invoke-ai` 17 modul termasuk `skincareArtifacts.ts`, `tripay-invoice`, `tripay-webhook`, `tripay-check-status`, `admin-set-api-key`, `admin-system-health`) + `_shared/` (CORS allowlist, adapter streaming & pricing AI, Google Search Grounding parser, Tavily cache). |
 | `docs/` | Laporan audit, handoff terstruktur, ADR keputusan arsitektural, kontrak DB/API, & runbook deploy. |
-| `tests/` & `vitest.config.ts` | Suite tes otomatis `Vitest` (`adminPermissions`, `appSurfaceAndAdminNav`, `turnstileAuth`, `wibAndMissions`, `dashboardMcid`, `billingAndTripay`, `scansAndBenchmark`, `aiModelsAndPricing`, `skinsistantGrounding`, `skincareArtifacts`, `repoInvariants`) yang mengunci RBAC, isolasi surface, Turnstile & CSP, WIB, MCID, Tripay, scan guard, tarif/model AI, grounding/artifacts chat, & invarian statis repo. |
+| `tests/` & `vitest.config.ts` | Suite tes otomatis `Vitest` (`adminPermissions`, `appSurfaceAndAdminNav`, `batchASecurityAndAi`, `turnstileAuth`, `wibAndMissions`, `dashboardMcid`, `billingAndTripay`, `scansAndBenchmark`, `aiModelsAndPricing`, `skinsistantGrounding`, `skincareArtifacts`, `repoInvariants`) yang mengunci RBAC, isolasi surface, keamanan/AI Batch A, Turnstile & CSP, WIB, MCID, Tripay, scan guard, tarif/model AI, grounding/artifacts chat, & invarian statis repo. |
 | `.agents/` | Instruksi peran (`role-*`), `strict-qa-reviewer`, `skincluv-frontend`, dan aturan protokol tim. |
 
 ---

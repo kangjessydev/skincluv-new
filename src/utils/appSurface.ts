@@ -55,3 +55,14 @@ export function getMainAppDashboardHref(
   }
   return { href: '/dashboard', isExternal: false }
 }
+
+export function getAdminPortalHref(
+  surface: AppSurfaceMode = getCurrentAppSurface(),
+  envAdminUrl: string | undefined = import.meta.env.VITE_ADMIN_APP_URL
+): { href: string; isExternal: boolean } {
+  if (surface === 'app') {
+    const origin = getSafeHttpOrigin(envAdminUrl) ?? 'https://admin.skincluv.com'
+    return { href: `${origin}/admin`, isExternal: true }
+  }
+  return { href: '/admin', isExternal: false }
+}

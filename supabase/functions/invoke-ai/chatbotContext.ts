@@ -114,18 +114,18 @@ export async function buildChatbotPromptContext(params: {
     })
     try {
       const period = requestedDatePeriod
-      const [scanContextRes, periodScansRes] = await Promise.all([
-        supabaseUser.rpc('get_chatbot_user_context'),
-        period
-          ? supabaseUser.rpc('get_chatbot_scans_by_period', {
+      const scanContextRes = await supabaseUser.rpc('get_chatbot_user_context')
+      const scanContext = scanContextRes.data
+      const periodScansRes =
+        period && scanContext?.master_consented === true
+          ? await supabaseUser.rpc('get_chatbot_scans_by_period', {
               p_start_date: period.start,
               p_end_date: period.end,
               p_tz_offset_minutes: -420,
             })
-          : Promise.resolve({ data: null, error: null }),
-      ])
-
-      const scanContext = scanContextRes.data
+          : { data: null, error: null }
+      const faceAllowed = scanContext?.face_consented !== false
+      const productAllowed = scanContext?.product_consented !== false
       onStage?.({
         step: 'scan_history',
         status: 'done',
@@ -141,7 +141,7 @@ export async function buildChatbotPromptContext(params: {
           const conditionFlags: string[] = []
           const ingredientCategories: string[] = []
 
-          if (Array.isArray(scanContext.timeline_index) && scanContext.timeline_index.length > 0) {
+          if (faceAllowed && Array.isArray(scanContext.timeline_index) && scanContext.timeline_index.length > 0) {
             scanDataContent += `[LINIMASA REKAM JEJAK SCAN (5 SCAN TERAKHIR)]\n`
             scanContext.timeline_index.forEach((t: any, i: number) => {
               const hourTag = t.capture_hour != null ? ` (Jam ${t.capture_hour}:00 WIB)` : ''
@@ -155,7 +155,7 @@ export async function buildChatbotPromptContext(params: {
             historicalScanContext = periodScansRes.data
             if (historicalScanContext.has_matches) {
               scanDataContent += `[DATA OBSERVASI REKAM JEJAK HISTORIS (${period.start} s/d ${period.end})]\n`
-              if (Array.isArray(historicalScanContext.face_scans) && historicalScanContext.face_scans.length > 0) {
+              if (faceAllowed && Array.isArray(historicalScanContext.face_scans) && historicalScanContext.face_scans.length > 0) {
                 const hfs = historicalScanContext.face_scans[0]
                 scanDataContent += `- Face Scan: Tanggal ${hfs.local_date} (Jam ${hfs.capture_hour}:00 WIB)\n`
                 scanDataContent += `- Skor: ${hfs.overall_score ?? '-'}/100 | Tipe: ${hfs.skin_type ?? '-'}\n`
@@ -163,7 +163,7 @@ export async function buildChatbotPromptContext(params: {
                 if (hfs.skin_concerns?.length > 0) scanDataContent += `- Keluhan: ${hfs.skin_concerns.join(', ')}\n`
                 if (hfs.is_repeat) scanDataContent += `- Catatan: Foto ini berstatus duplikat identik (is_repeat = true).\n`
               }
-              if (Array.isArray(historicalScanContext.ingredient_scans) && historicalScanContext.ingredient_scans.length > 0) {
+              if (productAllowed && Array.isArray(historicalScanContext.ingredient_scans) && historicalScanContext.ingredient_scans.length > 0) {
                 const his = historicalScanContext.ingredient_scans[0]
                 scanDataContent += `- Produk: ${his.product_name} (${his.brand || '-'}) — Safety: ${his.safety_score}/100 [Tanggal: ${his.local_date}]\n`
               }
@@ -194,7 +194,7 @@ export async function buildChatbotPromptContext(params: {
             }
           }
 
-          if (rel.isFaceRelevant && scanContext.face_scan) {
+          if (faceAllowed && rel.isFaceRelevant && scanContext.face_scan) {
             const fs = scanContext.face_scan
             const ageDays = Math.floor((fs.age_hours ?? 0) / 24)
             const ageText = ageDays > 0 ? `${ageDays} hari lalu` : `${fs.age_hours ?? 0} jam lalu`
@@ -223,7 +223,7 @@ export async function buildChatbotPromptContext(params: {
             if (combinedFaceText.includes('flek') || combinedFaceText.includes('melasma') || combinedFaceText.includes('pih')) conditionFlags.push('hyperpigmentation_active')
           }
 
-          if (rel.isProductRelevant && Array.isArray(scanContext.ingredient_scans) && scanContext.ingredient_scans.length > 0) {
+          if (productAllowed && rel.isProductRelevant && Array.isArray(scanContext.ingredient_scans) && scanContext.ingredient_scans.length > 0) {
             scanDataContent += `[DATA REKAM JEJAK SCAN PRODUK TERAKHIR]\n`
             scanContext.ingredient_scans.slice(0, 3).forEach((prod: any, idx: number) => {
               const prodName = String(prod.product_name || 'Produk').slice(0, 35)

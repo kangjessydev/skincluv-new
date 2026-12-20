@@ -166,4 +166,22 @@ describe('Repository Static Invariants & Regression Guards', () => {
       expect(frameAncestors).toContain("'none'")
     }
   })
+
+  it('menjaga CORS admin.skincluv.com, isolasi ConsumerSubRouter dari AdminRoute/DesignSystemPage, dan Migration 101', () => {
+    const corsFile = readRepoFile('supabase/functions/_shared/cors.ts')
+    expect(corsFile).toContain("'https://admin.skincluv.com'")
+
+    const consumerRouter = readRepoFile('src/routes/ConsumerSubRouter.tsx')
+    expect(consumerRouter).not.toMatch(/import\s+AdminRoute\b/)
+    expect(consumerRouter).toContain('import.meta.env.DEV && DesignSystemPage')
+
+    const mig101 = readRepoFile(
+      'supabase/migrations/20240001000101_batch_a_security_consent_and_ai_tuning.sql'
+    )
+    expect(mig101).toContain('chatbot_scan_master_consent')
+    expect(mig101).toContain('profiles_insert_own')
+    expect(mig101).toContain('DROP POLICY IF EXISTS "profiles_admin_update"')
+    expect(mig101).toContain('FOR SELECT TO authenticated')
+    expect(mig101).toContain('revoke_refunded_tripay_subscription')
+  })
 })

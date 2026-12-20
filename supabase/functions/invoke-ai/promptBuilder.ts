@@ -2,6 +2,7 @@
 // Context assembly: DB skin profile, consented memory, chatbot RAG, clinical rules, multimodal/OCR formatting, & PRO web search.
 
 import { interpolatePrompt } from '../_shared/aiProviders.ts'
+import { fetchGoogleSearchGrounding } from '../_shared/geminiGrounding.ts'
 import {
   buildSearchQuery,
   fetchSearchResults,
@@ -45,6 +46,8 @@ export async function assemblePromptAndMessages(params: {
   featureSlug: FeatureSlug
   prompt: PromptRecord
   modelProvider?: string
+  apiKey?: string
+  signal?: AbortSignal
   trimmedMessages: IncomingMessage[]
   inputContext: SanitizedInputContext
   sessionId?: string
@@ -52,25 +55,12 @@ export async function assemblePromptAndMessages(params: {
   onStage?: StageEmitter
 }): Promise<AssembledPromptContext> {
   const {
-    supabaseService,
-    supabaseUser,
-    userId,
-    userMetadataName,
-    featureSlug,
-    prompt,
-    modelProvider,
-    trimmedMessages,
-    inputContext,
-    sessionId,
-    onStage,
+    supabaseService, supabaseUser, userId, userMetadataName, featureSlug,
+    prompt, modelProvider, apiKey, signal, trimmedMessages, inputContext, sessionId, onStage,
   } = params
 
   if (featureSlug === 'chatbot') {
-    onStage?.({
-      step: 'context',
-      status: 'running',
-      label: 'Membaca profil kulit & memori sesi...',
-    })
+    onStage?.({ step: 'context', status: 'running', label: 'Membaca profil kulit & memori sesi...' })
   }
 
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
@@ -112,10 +102,7 @@ export async function assemblePromptAndMessages(params: {
     onStage?.({
       step: 'context',
       status: 'done',
-      label:
-        hasMemoryConsent && memories.length > 0
-          ? `Profil kulit & ${memories.length} catatan memori dimuat`
-          : 'Profil kulit siap digunakan',
+      label: hasMemoryConsent && memories.length > 0 ? `Profil kulit & ${memories.length} catatan memori dimuat` : 'Profil kulit siap digunakan',
     })
   }
 
@@ -167,21 +154,13 @@ export async function assemblePromptAndMessages(params: {
   }
 
   if (featureSlug === 'chatbot') {
-    onStage?.({
-      step: 'clinical_rules',
-      status: 'running',
-      label: 'Memvalidasi matriks interaksi bahan & regulasi BPOM...',
-    })
+    onStage?.({ step: 'clinical_rules', status: 'running', label: 'Memvalidasi matriks interaksi bahan & regulasi BPOM...' })
   }
   const { promptAddition: clinicalPrompt, verifiedInteractions, interactionsLoaded } =
     await buildClinicalRulesContext(supabaseService, featureSlug)
   systemPrompt += clinicalPrompt
   if (featureSlug === 'chatbot') {
-    onStage?.({
-      step: 'clinical_rules',
-      status: 'done',
-      label: 'Aturan interaksi bahan & BPOM tervalidasi',
-    })
+    onStage?.({ step: 'clinical_rules', status: 'done', label: 'Aturan interaksi bahan & BPOM tervalidasi' })
   }
 
   const finalMessages = trimmedMessages.map((m, idx) => {
@@ -232,18 +211,28 @@ export async function assemblePromptAndMessages(params: {
     if (msgText.trim() && needsWebSearch(msgText)) {
       const searchQuery = buildSearchQuery(msgText, trimmedMessages)
       const provider = (modelProvider ?? 'google').toLowerCase()
-      if (provider === 'google') {
-        useNativeGoogleSearch = true
+      if (provider === 'google' && apiKey) {
+        useNativeGoogleSearch = false
         searchQueryHint = searchQuery
-        systemPrompt +=
-          `\n\n[ATURAN GOOGLE SEARCH GROUNDING (INVARIAN 5)]: Gunakan tool Google Search untuk memverifikasi klaim bahan aktif, produk BPOM, atau literatur skincare terbaru. ` +
-          `Query pencarian WAJIB netral hanya seputar skincare/dermatologi (contoh: "${searchQuery}") dan DILARANG memasukkan nama pengguna, email, kota, atau informasi pribadi.`
-        onStage?.({
-          step: 'web_search',
-          status: 'running',
-          label: 'Mencari referensi skincare di Google Search...',
-          detail: searchQuery,
-        })
+        onStage?.({ step: 'web_search', status: 'running', label: 'Mencari referensi skincare di Google Search...', detail: searchQuery })
+        try {
+          const grounding = await fetchGoogleSearchGrounding({ apiKey, searchQuery, signal })
+          searchSources = grounding.sources
+          if (searchSources.length > 0 || grounding.summary) {
+            const summaryPart = grounding.summary ? `${grounding.summary}\n\n` : ''
+            const sourcePart = searchSources.length > 0 ? `${formatSourcesForPrompt(searchSources)}\n\nWAJIB kutip [1], [2], atau [3] saat menggunakan sumber.` : ''
+            systemPrompt += `\n\n[OVERRIDE — REFERENSI WEB TERVERIFIKASI AKTIF (GOOGLE SEARCH)]:\n${summaryPart}${sourcePart}`
+          }
+          onStage?.({
+            step: 'web_search',
+            status: 'done',
+            label: searchSources.length > 0 ? `Menemukan ${searchSources.length} referensi web terverifikasi` : 'Referensi web selesai diperiksa',
+            detail: grounding.queries[0] || searchQuery,
+          })
+        } catch (searchErr) {
+          console.warn('[invoke-ai] Isolated Google Search grounding skipped:', searchErr)
+          onStage?.({ step: 'web_search', status: 'skipped', label: 'Pencarian web dilewati karena kendala sementara' })
+        }
       } else {
         onStage?.({
           step: 'web_search',

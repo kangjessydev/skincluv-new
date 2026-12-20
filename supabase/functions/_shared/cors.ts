@@ -7,6 +7,7 @@ const BUILTIN_ALLOWED_ORIGINS = [
   'https://skincluv.com',
   'https://www.skincluv.com',
   'https://app.skincluv.com',
+  'https://admin.skincluv.com',
   'http://localhost:5173',
   'http://127.0.0.1:5173',
   'http://localhost:4173',

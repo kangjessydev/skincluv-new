@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  getAdminPortalHref,
   getDefaultAuthenticatedPath,
   getMainAppDashboardHref,
   getSafeHttpOrigin,
@@ -41,6 +42,19 @@ describe('App Surface Isolation & Streamlined Admin Navigation', () => {
     })
     expect(getMainAppDashboardHref('app')).toEqual({
       href: '/dashboard',
+      isExternal: false,
+    })
+
+    expect(getAdminPortalHref('app')).toEqual({
+      href: 'https://admin.skincluv.com/admin',
+      isExternal: true,
+    })
+    expect(getAdminPortalHref('app', 'javascript:alert(1)')).toEqual({
+      href: 'https://admin.skincluv.com/admin',
+      isExternal: true,
+    })
+    expect(getAdminPortalHref('all')).toEqual({
+      href: '/admin',
       isExternal: false,
     })
   })
