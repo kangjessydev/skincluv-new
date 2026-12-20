@@ -246,7 +246,6 @@ export interface AiRequestLog {
   latency_ms: number | null
   cost_usd: number | null
   status: AiRequestStatus
-  user_feedback: -1 | 0 | 1 | null
   created_at: string
 }
 
@@ -264,7 +263,6 @@ export interface ChatMessage {
   session_id: string
   user_id?: string | null
   role: 'user' | 'assistant'
-  sender?: 'user' | 'assistant'
   content: string
   metadata?: Json
   created_at: string

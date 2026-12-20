@@ -767,42 +767,6 @@
   left: auto;
 }
 
-.cluv-filter-dropdown-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 8px 12px;
-  border-radius: var(--cluv-radius-md, 10px);
-  font-family: inherit;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--cluv-current-text, #1a2d42);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  box-sizing: border-box;
-  text-align: left;
-}
-
-.cluv-filter-dropdown-item:hover,
-.cluv-filter-dropdown-item:active {
-  background: var(--cluv-current-card-bg-subtle, var(--cluv-neutral-50, #f8fafc));
-}
-
-.cluv-filter-dropdown-item.is-active {
-  background: var(--cluv-teal-soft, #e6f6f5);
-  color: var(--cluv-teal-dark, #127a75);
-  font-weight: 700;
-}
-
-.cluv-filter-dropdown-item.is-active .cluv-tab-badge {
-  background: var(--cluv-teal-line, #bceae7);
-  color: var(--cluv-teal-dark, #127a75);
-  font-weight: 800;
-}
-
 /* Feed Search Bar & Filter Header */
 .cluv-feed-filter-bar {
   display: flex;
@@ -1977,11 +1941,6 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-}
-
-.cluv-filter-dropdown-menu.is-align-right {
-  right: 0;
-  left: auto;
 }
 
 .cluv-simple-mission-title {
@@ -3825,6 +3784,7 @@
   width: 100%;
   padding: 9px 12px;
   border-radius: 10px;
+  font-family: inherit;
   border: none;
   background: transparent;
   color: var(--cluv-current-text, #1e293b);
@@ -3833,10 +3793,12 @@
   cursor: pointer;
   text-align: left;
   transition: all 0.15s ease;
+  box-sizing: border-box;
   user-select: none;
 }
 
-.cluv-filter-dropdown-item:hover {
+.cluv-filter-dropdown-item:hover,
+.cluv-filter-dropdown-item:active {
   background: var(--cluv-neutral-100, #f1f5f9);
   color: var(--cluv-teal-dark, #127a75);
 }
@@ -3845,6 +3807,12 @@
   background: var(--cluv-teal-soft, #e6f7f6);
   color: var(--cluv-teal-dark, #127a75);
   font-weight: 700;
+}
+
+.cluv-filter-dropdown-item.is-active .cluv-tab-badge {
+  background: var(--cluv-teal-line, #bceae7);
+  color: var(--cluv-teal-dark, #127a75);
+  font-weight: 800;
 }
 
 /* FAQ Answer Typography Hierarchy */

@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { getCorsHeaders, handleCors } from '../_shared/cors.ts'
+import { handleCors } from '../_shared/cors.ts'
+import { jsonError, jsonResponse } from '../_shared/http.ts'
 import { AiProviderError, callAiProvider, estimateCostUsd } from '../_shared/aiProviders.ts'
 
 const ALLOWED_SECRET_NAMES = new Set([
@@ -14,17 +15,6 @@ const ALLOWED_SECRET_NAMES = new Set([
 ])
 
 const ALLOWED_TEST_PROVIDERS = new Set(['google', 'anthropic', 'groq'])
-
-function jsonResponse(req: Request, body: unknown, status: number): Response {
-  return new Response(JSON.stringify(body), {
-    headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-    status,
-  })
-}
-
-function jsonError(req: Request, message: string, status: number): Response {
-  return jsonResponse(req, { success: false, error: message }, status)
-}
 
 Deno.serve(async (req: Request) => {
   const corsResponse = handleCors(req)

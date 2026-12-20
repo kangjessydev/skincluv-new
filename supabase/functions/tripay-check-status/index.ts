@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { getCorsHeaders, handleCors } from '../_shared/cors.ts'
+import { handleCors } from '../_shared/cors.ts'
+import { jsonError, jsonResponse } from '../_shared/http.ts'
 
 const REF_REGEX = /^[A-Za-z0-9_-]{3,80}$/
 const TRIPAY_TIMEOUT_MS = 15_000
@@ -33,17 +34,6 @@ function projectTripayDetail(data: Record<string, unknown> | null): SafeTripayDe
     total_fee: typeof data.total_fee === 'number' ? data.total_fee : undefined,
     instructions: data.instructions,
   }
-}
-
-function jsonResponse(req: Request, body: unknown, status: number): Response {
-  return new Response(JSON.stringify(body), {
-    headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-    status,
-  })
-}
-
-function jsonError(req: Request, message: string, status: number): Response {
-  return jsonResponse(req, { success: false, error: message }, status)
 }
 
 Deno.serve(async (req: Request) => {

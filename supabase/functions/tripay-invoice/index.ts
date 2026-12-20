@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { getCorsHeaders, handleCors, resolveSafeWebOrigin } from '../_shared/cors.ts'
+import { handleCors, resolveSafeWebOrigin } from '../_shared/cors.ts'
+import { jsonError, jsonResponse } from '../_shared/http.ts'
 
 const TRIPAY_TIMEOUT_MS = 15_000
 
@@ -21,17 +22,6 @@ async function generateTripaySignature(
   return Array.from(new Uint8Array(sigBuffer))
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('')
-}
-
-function jsonResponse(req: Request, body: unknown, status: number): Response {
-  return new Response(JSON.stringify(body), {
-    headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-    status,
-  })
-}
-
-function jsonError(req: Request, message: string, status: number, code?: string): Response {
-  return jsonResponse(req, { success: false, error: message, ...(code ? { code } : {}) }, status)
 }
 
 Deno.serve(async (req: Request) => {

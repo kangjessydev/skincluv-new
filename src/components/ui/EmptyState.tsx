@@ -3,7 +3,7 @@
 // Digunakan saat data kosong, bukan sebagai error state
 
 import { type ElementType } from 'react'
-import { ScanFace, PackageSearch, MessageSquare, History } from 'lucide-react'
+import { ScanFace, PackageSearch } from 'lucide-react'
 import '@/styles/ui-components.css'
 
 interface EmptyStateProps {
@@ -79,39 +79,6 @@ export function EmptyFaceScan({ onScan }: { onScan: () => void }) {
       title="Belum ada analisis kulit"
       description="Lakukan Analisis Kulit AI pertamamu untuk melihat kondisi kulit secara mendalam."
       action={{ label: 'Mulai Analisis Kulit', onClick: onScan }}
-    />
-  )
-}
-
-export function EmptyIngredientScan({ onScan }: { onScan: () => void }) {
-  return (
-    <EmptyState
-      icon={PackageSearch}
-      title="Belum ada scan produk"
-      description="Scan komposisi produk skincare kamu untuk cek keamanan bahannya."
-      action={{ label: 'Scan Produk Sekarang', onClick: onScan }}
-    />
-  )
-}
-
-export function EmptyChatHistory({ onChat }: { onChat: () => void }) {
-  return (
-    <EmptyState
-      icon={MessageSquare}
-      title="Mulai percakapan"
-      description="Tanya Skinsistant AI tentang kulitmu, rekomendasi rutinitas, atau produk."
-      action={{ label: 'Mulai Konsultasi', onClick: onChat }}
-    />
-  )
-}
-
-export function EmptyScanHistory({ onScan }: { onScan: () => void }) {
-  return (
-    <EmptyState
-      icon={History}
-      title="Riwayat masih kosong"
-      description="Riwayat analisis kulitmu akan muncul di sini setelah kamu melakukan scan pertama."
-      action={{ label: 'Lakukan Analisis Pertama', onClick: onScan }}
     />
   )
 }

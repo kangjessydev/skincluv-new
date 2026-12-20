@@ -64,15 +64,6 @@ export function setCachedIngredientScan(id: string, value: IngredientScan | null
   ingredientScanCache.set(id, { value, cachedAt: Date.now() })
 }
 
-export function invalidateIngredientScanCache(id?: string): void {
-  if (id) {
-    ingredientScanCache.delete(id)
-  } else {
-    ingredientScanCache.clear()
-  }
-  notifyInvalidation()
-}
-
 export function clearAllChatAttachmentCaches(): void {
   faceScanCache.clear()
   ingredientScanCache.clear()

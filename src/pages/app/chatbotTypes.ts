@@ -2,7 +2,7 @@
 // Shared types, deterministic greeting shortcuts, action tag parser, and safe external URL validator.
 
 import type { ChatAttachmentDescriptor } from '@/components/chat/ChatAttachmentSlot'
-import type { Json } from '@/types/database.types'
+import type { Json } from '@/types/database'
 
 export interface ClinicalMemory {
   id: string

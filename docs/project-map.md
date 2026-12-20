@@ -1,6 +1,6 @@
 # Project Map: Skincluv
 
-_Terakhir diverifikasi: 2026-12-20 (Batch B Audit Fixes, Migration 102 & Suite Tes Vitest `13` file)_  
+_Terakhir diverifikasi: 2026-12-20 (Batch C Dead CSS Purge, Cascade Dedup, Shared `_shared/http.ts` & TS Hygiene)_  
 Rujukan arsitektur terkait: [`docs/contract/database-schema.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/contract/database-schema.md) · [`docs/contract/api-specs.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/contract/api-specs.md) · [`docs/architecture/FE_BE_PARITY_MATRIX.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/architecture/FE_BE_PARITY_MATRIX.md)
 
 ---
@@ -22,7 +22,7 @@ Rujukan arsitektur terkait: [`docs/contract/database-schema.md`](file:///home/ka
 | `src/types/` | Kontrak tipe TypeScript database (`database.types.ts`, `database.ts`). |
 | `src/utils/` | Utilitas murni: `appSurface.ts`, `turnstile.ts`, `wibTime.ts`, `ledgerFormatters.ts`, `adminPermissions.ts`, `subscriptionHelpers.ts`, `tripayHelpers.ts`, `faceLandmarkDetector.ts`, `imageQualityValidator.ts`, `skinProfileOptions.ts`, `downloadJson.ts`, `dashboardHelpers.ts`, `missionHelpers.ts`, `faceScanHelpers.ts`, `ingredientScanHelpers.ts`, `scanHistoryHelpers.ts`. |
 | `supabase/migrations/` | `102` skrip migrasi PostgreSQL (`001` s.d. `102`), termasuk hardening RBAC, RLS, idempotency, constraint, audit trigger, storage privat `face-images`, upgrade model Gemini Des 2026, consent fail-closed & revokasi refund Tripay (`101`), konsistensi streak (`102`), & UU PDP. |
-| `supabase/functions/` | `6` Deno Edge Functions aktif pada `supabase/config.toml` (`invoke-ai` 17 modul termasuk `skincareArtifacts.ts`, `tripay-invoice`, `tripay-webhook`, `tripay-check-status`, `admin-set-api-key`, `admin-system-health`) + `_shared/` (CORS allowlist, adapter streaming & pricing AI, Google Search Grounding parser, Tavily cache). |
+| `supabase/functions/` | `6` Deno Edge Functions aktif pada `supabase/config.toml` (`invoke-ai` 17 modul termasuk `skincareArtifacts.ts`, `tripay-invoice`, `tripay-webhook`, `tripay-check-status`, `admin-set-api-key`, `admin-system-health`) + `_shared/` (CORS allowlist, `http.ts` JSON helpers, adapter streaming & pricing AI, Google Search Grounding parser, Tavily cache). |
 | `docs/` | Laporan audit, handoff terstruktur, ADR keputusan arsitektural, kontrak DB/API, & runbook deploy. |
 | `tests/` & `vitest.config.ts` | Suite tes otomatis `Vitest` (`adminPermissions`, `appSurfaceAndAdminNav`, `batchASecurityAndAi`, `batchBUxPwaAndClaims`, `turnstileAuth`, `wibAndMissions`, `dashboardMcid`, `billingAndTripay`, `scansAndBenchmark`, `aiModelsAndPricing`, `skinsistantGrounding`, `skincareArtifacts`, `repoInvariants`). |
 | `.agents/` | Instruksi peran (`role-*`), `strict-qa-reviewer`, `skincluv-frontend`, dan aturan protokol tim. |

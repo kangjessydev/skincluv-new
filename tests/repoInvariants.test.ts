@@ -184,4 +184,32 @@ describe('Repository Static Invariants & Regression Guards', () => {
     expect(mig101).toContain('FOR SELECT TO authenticated')
     expect(mig101).toContain('revoke_refunded_tripay_subscription')
   })
+
+  it('menjaga kebersihan Batch C: file yatim CSS/komponen terhapus, dashboard.css bebas duplikat cards.css, dan _shared/http.ts dipakai bersama', () => {
+    for (const removed of [
+      'src/styles/auth.css',
+      'src/components/ui/SkinRegionCropper.tsx',
+      'src/styles/public/index.css',
+    ]) {
+      expect(fs.existsSync(path.join(ROOT_DIR, removed))).toBe(false)
+    }
+
+    const indexCss = readRepoFile('src/index.css')
+    expect(indexCss).not.toContain('./styles/public/index.css')
+    expect(countLines(indexCss)).toBeLessThan(200)
+
+    const dashboardCss = readRepoFile('src/styles/cluv/app/dashboard.css')
+    expect(dashboardCss).not.toContain('.cluv-avatar-ring')
+    expect(dashboardCss).not.toContain('.cluv-credit-capsule')
+
+    for (const fnFile of [
+      'supabase/functions/admin-set-api-key/index.ts',
+      'supabase/functions/admin-system-health/index.ts',
+      'supabase/functions/tripay-check-status/index.ts',
+      'supabase/functions/tripay-invoice/index.ts',
+      'supabase/functions/invoke-ai/validation.ts',
+    ]) {
+      expect(readRepoFile(fnFile)).toContain('../_shared/http.ts')
+    }
+  })
 })

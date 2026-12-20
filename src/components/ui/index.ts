@@ -8,13 +8,7 @@ export { Button } from './Button'
 export { Alert } from './Alert'
 export type { AlertVariant, AlertProps } from './Alert'
 export { Skeleton, SkeletonText, SkeletonCard } from './SkeletonLoader'
-export {
-  EmptyState,
-  EmptyFaceScan,
-  EmptyIngredientScan,
-  EmptyChatHistory,
-  EmptyScanHistory,
-} from './EmptyState'
+export { EmptyState, EmptyFaceScan } from './EmptyState'
 export { ScoreRing } from './ScoreRing'
 export type { ScoreRingProps, ScoreRingVariant } from './ScoreRing'
 export { default as BottomSheet } from './BottomSheet'

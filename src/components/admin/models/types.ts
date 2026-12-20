@@ -1,4 +1,4 @@
-import type { Json } from '@/types/database.types'
+import type { Json } from '@/types/database'
 
 export type SupportedModelProvider = 'google' | 'anthropic' | 'groq'
 export type ModelProviderValue = SupportedModelProvider | 'openai' | string

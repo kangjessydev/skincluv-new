@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-import { getCorsHeaders, handleCors } from '../_shared/cors.ts'
+import { handleCors } from '../_shared/cors.ts'
+import { jsonError, jsonResponse } from '../_shared/http.ts'
 import { fetchTelemetry24h, probeSupabaseDb, probeSupabaseStorage } from './infraProbes.ts'
 import { probeGoogleGemini, probeTavilySearch, probeTripayGateway } from './externalProbes.ts'
 import type { HealthServiceId, ServiceProbeResult } from './types.ts'
@@ -11,17 +12,6 @@ const ALLOWED_SERVICE_IDS = new Set<HealthServiceId>([
   'tavily_search',
   'tripay_gateway',
 ])
-
-function jsonResponse(req: Request, body: unknown, status: number): Response {
-  return new Response(JSON.stringify(body), {
-    headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-    status,
-  })
-}
-
-function jsonError(req: Request, message: string, status: number): Response {
-  return jsonResponse(req, { success: false, error: message }, status)
-}
 
 Deno.serve(async (req: Request) => {
   const corsResponse = handleCors(req)

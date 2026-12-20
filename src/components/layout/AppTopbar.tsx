@@ -221,7 +221,7 @@ export default function AppTopbar({
                         role="button"
                         tabIndex={0}
                       >
-                        <div className={`cluv-card-icon-wrap ${item.color} is-sm shrink-0`}><IconComp size={15} /></div>
+                        <div className={`cluv-card-icon-wrap ${item.color} is-sm cluv-flex-shrink-0`}><IconComp size={15} /></div>
                         <div className="cluv-notif-dropdown-item-body">
                           <div className="cluv-flex-row cluv-items-center cluv-justify-between cluv-gap-1">
                             <span className="cluv-notif-dropdown-item-title">{item.title}</span>

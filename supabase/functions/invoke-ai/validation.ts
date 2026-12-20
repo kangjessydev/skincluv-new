@@ -1,7 +1,8 @@
 // invoke-ai/validation.ts
 // Strict payload validation, response helpers, hashing, and background scheduling.
 
-import { getCorsHeaders } from '../_shared/cors.ts'
+import { jsonError, jsonResponse } from '../_shared/http.ts'
+export { jsonError, jsonResponse }
 import {
   ALLOWED_FEATURE_SLUGS,
   type AIErrorDTO,
@@ -69,17 +70,6 @@ export function isRejectedVisualScan(featureSlug: FeatureSlug, rawContent: strin
     return parsed.is_valid_face === false
   }
   return parsed.is_valid_skincare === false || parsed.is_readable === false
-}
-
-export function jsonResponse(req: Request, body: unknown, status: number): Response {
-  return new Response(JSON.stringify(body), {
-    headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-    status,
-  })
-}
-
-export function jsonError(req: Request, message: string, status: number, code?: string): Response {
-  return jsonResponse(req, { success: false, error: message, ...(code ? { code } : {}) }, status)
 }
 
 export function jsonAiError(req: Request, dto: AIErrorDTO, status: number): Response {
