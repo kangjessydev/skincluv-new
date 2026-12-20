@@ -57,7 +57,7 @@ export async function assemblePromptAndMessages(params: {
 }): Promise<AssembledPromptContext> {
   const {
     supabaseService, supabaseUser, userId, userMetadataName, featureSlug,
-    prompt, modelProvider, apiKey, signal, trimmedMessages, inputContext, sessionId, onStage,
+    prompt, modelProvider, apiKey, signal, trimmedMessages, inputContext, sessionId, isPro, onStage,
   } = params
 
   if (featureSlug === 'chatbot') {

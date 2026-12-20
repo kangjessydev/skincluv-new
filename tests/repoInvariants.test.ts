@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -211,5 +212,72 @@ describe('Repository Static Invariants & Regression Guards', () => {
     ]) {
       expect(readRepoFile(fnFile)).toContain('../_shared/http.ts')
     }
+  })
+
+  it('mencegah undefined identifier di seluruh Edge Functions Deno (oxlint no-undef)', () => {
+    const allowedGlobals = new Set([
+      'Deno',
+      'EdgeRuntime',
+      'DOMException',
+      'console',
+      'fetch',
+      'Request',
+      'Response',
+      'Headers',
+      'URL',
+      'URLSearchParams',
+      'TextEncoder',
+      'TextDecoder',
+      'ReadableStream',
+      'AbortController',
+      'AbortSignal',
+      'crypto',
+      'setTimeout',
+      'clearTimeout',
+      'performance',
+      'atob',
+      'btoa',
+      'FormData',
+      'Blob',
+      'File',
+    ])
+
+    const res = spawnSync(
+      'npx',
+      ['oxlint', '-D', 'no-undef', '--format', 'json', 'supabase/functions/'],
+      {
+        cwd: ROOT_DIR,
+        encoding: 'utf8',
+        shell: process.platform === 'win32',
+      }
+    )
+
+    expect(res.error).toBeUndefined()
+    expect(res.stdout.trim().length).toBeGreaterThan(0)
+
+    const parsed = JSON.parse(res.stdout) as {
+      diagnostics?: Array<{
+        message?: string
+        filename?: string
+        labels?: Array<{ span?: { line?: number } }>
+      }>
+      number_of_files?: number
+    }
+
+    expect(Array.isArray(parsed.diagnostics)).toBe(true)
+    expect(parsed.number_of_files ?? 0).toBeGreaterThanOrEqual(edgeFiles.length)
+
+    const unknowns: string[] = []
+    for (const diag of parsed.diagnostics ?? []) {
+      const match = diag.message?.match(/'([^']+)' is not defined/)
+      if (!match) continue
+      const ident = match[1]
+      if (allowedGlobals.has(ident)) continue
+      const line = diag.labels?.[0]?.span?.line
+      const location = line !== undefined ? `${diag.filename}:${line}` : (diag.filename ?? 'unknown')
+      unknowns.push(`${location} -> ${ident}`)
+    }
+
+    expect(unknowns).toEqual([])
   })
 })
