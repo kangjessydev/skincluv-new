@@ -9,6 +9,11 @@ import { validateContactPayload, verifyTurnstileSiteverifyPayload } from './vali
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000
 const MAX_MESSAGES_PER_WINDOW = 3
 const SITEVERIFY_TIMEOUT_MS = 10_000
+const DEFAULT_ALLOWED_TURNSTILE_HOSTNAMES = [
+  'skincluv.com',
+  'www.skincluv.com',
+  'app.skincluv.com',
+]
 
 async function verifyTurnstileToken(params: {
   secret: string
@@ -53,25 +58,38 @@ Deno.serve(async (req: Request) => {
       return jsonError(req, 'Payload JSON tidak valid.', 400)
     }
 
-    const validated = validateContactPayload(rawBody)
-    if (!validated.ok) return jsonError(req, validated.error, 400)
-    const { name, email, category, message, captchaToken } = validated.data
-
     const turnstileSecret = (
       Deno.env.get('TURNSTILE_SECRET') ||
       Deno.env.get('SUPABASE_AUTH_CAPTCHA_SECRET') ||
       ''
     ).trim()
+    const allowUnprotectedDev = Deno.env.get('ALLOW_UNPROTECTED_CONTACT_DEV') === 'true'
+
+    if (!turnstileSecret && !allowUnprotectedDev) {
+      return jsonError(
+        req,
+        'Layanan verifikasi keamanan belum dikonfigurasi.',
+        503,
+        'CAPTCHA_NOT_CONFIGURED'
+      )
+    }
+
+    const validated = validateContactPayload(rawBody, {
+      requireCaptcha: Boolean(turnstileSecret) || !allowUnprotectedDev,
+    })
+    if (!validated.ok) return jsonError(req, validated.error, 400)
+    const { name, email, category, message, captchaToken } = validated.data
 
     if (turnstileSecret) {
       if (!captchaToken) {
         return jsonError(req, 'Verifikasi keamanan (CAPTCHA) diperlukan.', 403, 'CAPTCHA_REQUIRED')
       }
+      const envHostnames = (Deno.env.get('TURNSTILE_HOSTNAMES') ?? '')
+        .split(',')
+        .map((h) => h.trim().toLowerCase())
+        .filter(Boolean)
       const allowedHostnames = new Set(
-        (Deno.env.get('TURNSTILE_HOSTNAMES') ?? '')
-          .split(',')
-          .map((h) => h.trim().toLowerCase())
-          .filter(Boolean)
+        envHostnames.length > 0 ? envHostnames : DEFAULT_ALLOWED_TURNSTILE_HOSTNAMES
       )
       const clientIp =
         req.headers.get('cf-connecting-ip')?.trim() ||

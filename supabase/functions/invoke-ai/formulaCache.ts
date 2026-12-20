@@ -51,8 +51,9 @@ function buildDangerCombos(
     const lowerA = ingA.toLowerCase()
     const lowerB = ingB.toLowerCase()
     if (!lowerA || !lowerB) continue
-    const hasMatch = lowerIngredientNames.some((n) => n.includes(lowerA) || n.includes(lowerB))
-    if (!hasMatch) continue
+    const hasA = lowerIngredientNames.some((n) => n.includes(lowerA))
+    const hasB = lowerIngredientNames.some((n) => n.includes(lowerB))
+    if (!hasA || !hasB) continue
     const key = [lowerA, lowerB].sort().join('|')
     if (seen.has(key)) continue
     seen.add(key)
@@ -84,7 +85,7 @@ export async function resolveFormulaSemanticCacheHit(params: {
   }
 
   const parsedNames = parseIngredientNamesFromText(inputContext.ingredient_text)
-  if (parsedNames.length < 2) return {}
+  if (parsedNames.length < 2 || parsedNames.length > 30) return {}
   const formulaHash = computeFormulaHash(parsedNames)
   if (!formulaHash) return {}
 
@@ -97,33 +98,22 @@ export async function resolveFormulaSemanticCacheHit(params: {
       .eq('is_verified', true)
       .maybeSingle()
 
-    if (
-      cacheErr ||
-      !cached ||
-      !Array.isArray(cached.ingredients_breakdown) ||
-      cached.ingredients_breakdown.length < 2
-    ) {
+    if (cacheErr || !cached || !Array.isArray(cached.ingredients_breakdown) || cached.ingredients_breakdown.length < 2) {
       return {}
     }
 
-    const [skinProfileRes, userProfileRes, memoriesRes, interactionsRes] = await Promise.all([
-      supabaseService
-        .from('skin_profiles')
-        .select('skin_type, skin_concerns')
-        .eq('user_id', userId)
-        .eq('is_active', true)
-        .maybeSingle(),
-      supabaseService
-        .from('profiles')
-        .select('chatbot_memory_consent')
-        .eq('id', userId)
-        .maybeSingle(),
-      supabaseService
-        .from('user_clinical_memories')
-        .select('memory_type, entity, clinical_fact')
-        .eq('user_id', userId)
-        .eq('is_active', true)
-        .limit(8),
+    const expectedSet = new Set(parsedNames.map((n) => n.toLowerCase().trim()).filter(Boolean))
+    const cachedSet = new Set(
+      cached.ingredients_breakdown
+        .map((r: unknown) => (r && typeof r === 'object' ? String((r as Record<string, unknown>).name ?? '').toLowerCase().trim() : ''))
+        .filter(Boolean)
+    )
+    if (expectedSet.size !== cachedSet.size || expectedSet.size < 2) return {}
+    for (const name of expectedSet) if (!cachedSet.has(name)) return {}
+
+    const [skinProfileRes, userProfileRes, interactionsRes] = await Promise.all([
+      supabaseService.from('skin_profiles').select('skin_type, skin_concerns').eq('user_id', userId).eq('is_active', true).maybeSingle(),
+      supabaseService.from('profiles').select('chatbot_memory_consent').eq('id', userId).maybeSingle(),
       supabaseService
         .from('ingredient_interactions')
         .select('ingredient_a, ingredient_b, severity, risk_title, risk_description, clinical_action, bpom_warning')
@@ -132,11 +122,19 @@ export async function resolveFormulaSemanticCacheHit(params: {
     ])
 
     const skinType = typeof skinProfileRes?.data?.skin_type === 'string' ? skinProfileRes.data.skin_type : null
-    const skinConcerns = Array.isArray(skinProfileRes?.data?.skin_concerns)
-      ? (skinProfileRes.data.skin_concerns as string[])
-      : []
+    const skinConcerns = Array.isArray(skinProfileRes?.data?.skin_concerns) ? (skinProfileRes.data.skin_concerns as string[]) : []
     const hasMemoryConsent = userProfileRes?.data?.chatbot_memory_consent === true
-    const memories = (memoriesRes?.data ?? []) as ClinicalMemoryRow[]
+    let memories: ClinicalMemoryRow[] = []
+    if (hasMemoryConsent) {
+      const { data: memData, error: memErr } = await supabaseService
+        .from('user_clinical_memories')
+        .select('memory_type, entity, clinical_fact')
+        .eq('user_id', userId)
+        .eq('is_active', true)
+        .limit(8)
+      if (memErr) console.warn('[invoke-ai] Formula cache memory lookup warning:', memErr)
+      else memories = (memData ?? []) as ClinicalMemoryRow[]
+    }
     const interactionsLoaded = !interactionsRes?.error
     const verifiedInteractions = interactionsLoaded
       ? ((interactionsRes?.data ?? []) as VerifiedInteractionRow[])
@@ -180,10 +178,14 @@ export async function resolveFormulaSemanticCacheHit(params: {
     const ingredientCategories: string[] = []
     collectIngredientCategories(lowerNames.join(' '), ingredientCategories)
     if (conditionFlags.length > 0 && ingredientCategories.length > 0) {
-      const { data: matchedRules } = await supabaseService.rpc('match_clinical_condition_rules', {
+      const { data: matchedRules, error: rulesErr } = await supabaseService.rpc('match_clinical_condition_rules', {
         p_condition_flags: conditionFlags,
         p_ingredient_categories: Array.from(new Set(ingredientCategories)),
       })
+      if (rulesErr) {
+        console.warn('[invoke-ai] Formula cache condition rules RPC error, failing closed:', rulesErr)
+        return {}
+      }
       if (Array.isArray(matchedRules)) {
         for (const rule of matchedRules.slice(0, 4)) {
           personalContraindications.push({

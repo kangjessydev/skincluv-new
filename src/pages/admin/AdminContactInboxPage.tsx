@@ -109,6 +109,7 @@ export default function AdminContactInboxPage() {
             <Search size={16} className="cluv-input-icon is-leading" />
             <input
               type="search"
+              aria-label="Cari nama, email, atau isi pesan"
               className="cluv-input"
               placeholder="Cari nama, email, atau isi pesan..."
               value={inbox.searchQuery}

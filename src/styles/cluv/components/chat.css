@@ -300,14 +300,16 @@
 
 /* 6. Welcome Hero */
 .cluv-chat-welcome {
-  max-width: 540px;
-  margin: 32px auto 0;
+  max-width: 680px;
+  width: 100%;
+  margin: 24px auto 0;
   text-align: center;
   background: var(--cluv-surface);
   border: 1px solid var(--cluv-border);
   border-radius: var(--cluv-radius-xl);
-  padding: 32px 24px;
+  padding: 28px 24px;
   box-shadow: var(--cluv-shadow-sm);
+  box-sizing: border-box;
 }
 
 .cluv-chat-welcome-avatar {
@@ -334,12 +336,97 @@
   font-size: 0.875rem;
   color: var(--cluv-neutral-500);
   line-height: 1.6;
-  margin: 0 0 24px 0;
+  margin: 0 0 20px 0;
+}
+
+.cluv-chat-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.cluv-chat-quick-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  background: var(--cluv-neutral-50);
+  border: 1px solid var(--cluv-border);
+  border-radius: var(--cluv-radius-lg);
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cluv-chat-quick-card:hover:not(:disabled) {
+  background: var(--cluv-surface);
+  border-color: var(--cluv-teal-line);
+  transform: translateY(-2px);
+  box-shadow: var(--cluv-shadow-sm);
+}
+
+.cluv-chat-quick-card:focus-visible {
+  outline: 2px solid var(--cluv-teal);
+  outline-offset: 2px;
+}
+
+.cluv-chat-quick-card:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cluv-chat-quick-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--cluv-radius-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid var(--cluv-teal-line);
+  background: var(--cluv-teal-soft);
+  color: var(--cluv-teal-dark);
+}
+
+.cluv-chat-quick-icon.is-purple {
+  background: var(--cluv-purple-soft);
+  border-color: var(--cluv-purple-line);
+  color: var(--cluv-purple);
+}
+
+.cluv-chat-quick-icon.is-gold {
+  background: var(--cluv-gold-soft);
+  border-color: var(--cluv-gold-line);
+  color: var(--cluv-gold);
+}
+
+.cluv-chat-quick-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cluv-chat-quick-title {
+  font-size: 0.875rem;
+  font-weight: 800;
+  color: var(--cluv-neutral-900);
+  line-height: 1.3;
+}
+
+.cluv-chat-quick-desc {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--cluv-neutral-500);
+  line-height: 1.4;
 }
 
 .cluv-chat-chips-grid {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -347,7 +434,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 11px 16px;
+  padding: 11px 14px;
   background: var(--cluv-surface);
   border: 1px solid var(--cluv-border);
   border-radius: var(--cluv-radius-md);
@@ -356,7 +443,8 @@
   color: var(--cluv-neutral-800);
   cursor: pointer;
   text-align: left;
-  transition: all 0.2s ease;
+  line-height: 1.35;
+  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
   font-family: inherit;
 }
 
@@ -366,6 +454,42 @@
   color: var(--cluv-teal-dark);
   transform: translateY(-1px);
   box-shadow: var(--cluv-shadow-sm);
+}
+
+.cluv-chat-chip:focus-visible {
+  outline: 2px solid var(--cluv-teal);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .cluv-chat-welcome {
+    margin: 12px auto 0;
+    padding: 20px 16px;
+  }
+  .cluv-chat-quick-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .cluv-chat-quick-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+  }
+  .cluv-chat-chips-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cluv-chat-quick-card,
+  .cluv-chat-chip {
+    transition: none;
+  }
+  .cluv-chat-quick-card:hover:not(:disabled),
+  .cluv-chat-chip:hover {
+    transform: none;
+  }
 }
 
 /* 7. Chat Rows & Bubbles */
@@ -1452,6 +1576,7 @@
 }
 
 .cluv-chat-feedback-btn {
+  position: relative;
   width: 24px;
   height: 24px;
   padding: 0;
@@ -1464,6 +1589,17 @@
   justify-content: center;
   cursor: pointer;
   transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.cluv-chat-feedback-btn::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
+.cluv-chat-feedback-btn:focus-visible {
+  outline: 2px solid var(--cluv-teal);
+  outline-offset: 2px;
 }
 
 .cluv-chat-feedback-btn:hover:not(:disabled) {

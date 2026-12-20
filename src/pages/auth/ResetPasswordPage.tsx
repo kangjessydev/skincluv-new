@@ -140,7 +140,7 @@ export default function ResetPasswordPage() {
             Kata sandi akun Anda telah diperbarui dengan aman. Mengalihkan Anda ke ruang konsultasi...
           </p>
           <Link to={defaultAuthedPath} className="cluv-btn is-primary is-block is-md">
-            <span>{isAdminSurface ? 'Masuk ke Control Center' : 'Masuk ke Dashboard'}</span>
+            <span>{isAdminSurface ? 'Masuk ke Control Center' : 'Buka Skinsistant AI'}</span>
             <ArrowRight size={16} />
           </Link>
         </div>

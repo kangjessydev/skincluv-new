@@ -1,6 +1,6 @@
 # Kontrak Skema Database Skincluv (Single Source of Truth)
 
-_Terakhir disinkronkan: 2026-12-15 | Cakupan Migrasi: `20240001000001` s.d. `20240001000099`_  
+_Terakhir disinkronkan: 2026-12-20 | Cakupan Migrasi: `20240001000001` s.d. `20240001000103`_  
 _Rujukan Wajib: [AGENTS.md](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/AGENTS.md) (23 Invarian & Anti-Schema Drift) · [docs/conventions.md](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/conventions.md)_
 
 > **Aturan Mutlak:** Seluruh perubahan tabel, kolom, view, RLS, atau payload JSONB RPC **WAJIB** memperbarui dokumen ini, [src/types/database.types.ts](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/src/types/database.types.ts), dan [src/types/database.ts](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/src/types/database.ts) dalam fase yang sama.
@@ -12,10 +12,10 @@ _Rujukan Wajib: [AGENTS.md](file:///home/kangjessy/orca/workspaces/skincluv/suns
 ### A. Identitas, Profil, Privasi & RBAC
 | Tabel | Kunci Utama & Relasi Inti | Kebijakan RLS Aktif | Catatan Penting |
 |---|---|---|---|
-| `profiles` | `id` → `auth.users(id) CASCADE` | `SELECT`, `UPDATE` own (`auth.uid() = id`); Admin `SELECT`, `UPDATE` (`is_admin()`) | Menyimpan `chatbot_memory_consent` & hierarki `chatbot_*_consent` (`045`, `057`). Tidak punya kolom `skin_type`. |
+| `profiles` | `id` → `auth.users(id) CASCADE` | `SELECT`, `INSERT` (`profiles_insert_own`, `101`), `UPDATE` own (`auth.uid() = id`); Admin `SELECT` (`is_admin()`). `profiles_admin_update` dicabut (`101`) | Menyimpan `chatbot_memory_consent` & hierarki `chatbot_*_consent` (`045`, `057`). Tidak punya kolom `skin_type`. |
 | `skin_profiles` | `user_id` → `profiles(id) CASCADE` | `SELECT`, `INSERT`, `UPDATE` own (`auth.uid() = user_id`) | 1 baris aktif per user (`skin_profiles_active_unique`). Menyimpan `skin_type` & `skin_concerns`. |
 | `user_roles` | `user_id` → `auth.users(id) CASCADE`, `granted_by` → `auth.users(id) SET NULL` | `SELECT` own; Admin `SELECT` (`is_admin()`). Write via RPC saja | Role valid: `admin`, `super_admin`, `tech_lead`, `business_lead`, `support_agent`, `clinical_reviewer`. |
-| `contact_messages` | `user_id` → `auth.users(id) SET NULL` | `INSERT` anon/authenticated; Admin `ALL` (`is_admin()`) | Form kontak publik `/contact` (`087`). |
+| `contact_messages` | `user_id` → `auth.users(id) SET NULL` | **INSERT anon langsung ditutup (`103`)** (publik via Edge Function `submit-contact` + `service_role`); Staff CRM `SELECT`/`UPDATE` (`has_users_crm_role()`); Super Admin `DELETE` (`is_super_admin()`) | Form kontak publik `/contact` (`087`). Kolom `admin_notes`/`updated_at` serta index `(status, created_at DESC)` & `(lower(email), created_at DESC)` ditambahkan di `103`. |
 
 ### B. Pemindaian AI, Chatbot & Knowledge Base
 | Tabel | Kunci Utama & Relasi Inti | Kebijakan RLS Aktif | Catatan Penting |
@@ -40,7 +40,7 @@ _Rujukan Wajib: [AGENTS.md](file:///home/kangjessy/orca/workspaces/skincluv/suns
 |---|---|---|---|
 | `ai_features` | `slug` `UNIQUE` | Authenticated `SELECT`; Business `UPDATE` (`has_business_role()`, `097`) | **Invarian 1, 2, 23:** `chk_universal_ai_active`, `chk_face_validation_zero_cost` (`081`), `chk_ai_features_paid_positive_cost` (`097`), trigger proteksi delete (`084`) & audit (`097`). |
 | `prompt_versions` | `(feature_id, version)` `UNIQUE` | AI Hub `SELECT` (`has_ai_hub_role()`); Tech `INSERT`/`UPDATE` (`has_tech_config_role()`, `097`) | Trigger `trg_enforce_single_active_prompt_version` (`090`) & audit admin (`097`). |
-| `model_configs` | `feature_id` → `ai_features(id) CASCADE` | AI Hub `SELECT` (`has_ai_hub_role()`); Tech `INSERT`/`UPDATE` (`has_tech_config_role()`, `097`) | `chk_model_configs_active_supported_provider` (`google`/`anthropic`/`groq` saat aktif, `097`), trigger `trg_enforce_single_active_model_config` (`090`) & audit (`097`). |
+| `model_configs` | `feature_id` → `ai_features(id) CASCADE` | AI Hub `SELECT` (`has_ai_hub_role()`); Tech `INSERT`/`UPDATE` (`has_tech_config_role()`, `097`) | `chk_model_configs_active_supported_provider` (`google`/`anthropic`/`groq` saat aktif, `097`), trigger `trg_enforce_single_active_model_config` (`090`) & audit (`097`). `100` meng-upgrade model aktif ke `gemini-3.1-flash-lite` (`face_validation`) & `gemini-3.5-flash-lite` (`ingredient_scan`, `chatbot`, `face_analysis`); `101` menyetel `thinking_level: "high"` (tanpa `thinking_budget`) pada `face_analysis` & `max_tokens: 2048` pada `chatbot`. |
 | `search_providers` | `name` `UNIQUE` | RLS aktif tanpa policy publik (`service_role` only) | Konfigurasi Tavily/Brave (`048`). |
 | `ai_request_logs` | `user_id` → `profiles(id) CASCADE`, `feature_id`, `prompt_version_id`, `model_config_id`, `provider_id` | `SELECT` own; Super Admin `SELECT` (`is_super_admin()`, `098`). **Zero client `UPDATE` (`093`)** | Sumber biaya akrual (`cost_usd`, `input_tokens`, `output_tokens`, `tokens_used`). Staf membaca ringkasan ter-sanitasi via `admin_get_ai_request_logs()` agar prompt/output UU PDP tidak bocor. |
 | `ai_feedback` | `(log_id, user_id)` `UNIQUE` | `ALL` own; Super Admin `SELECT` (`is_super_admin()`, `098`) | Ledger feedback terpisah dari `ai_request_logs` (`081`). |
@@ -62,7 +62,7 @@ _Rujukan Wajib: [AGENTS.md](file:///home/kangjessy/orca/workspaces/skincluv/suns
 | `user_missions` | `(user_id, mission_id)` `UNIQUE` | `SELECT` own. Write via RPC only | Progres & reset periode WIB (`093`). |
 | `mission_progress_events` | `(user_id, action, reference_id)` `UNIQUE` | `service_role` `ALL` | Idempotency misi anti-replay (`054`). |
 | `tripay_invoices` | `merchant_ref` `UNIQUE`, `user_id` → `profiles(id) SET NULL`, `settled_by` → `profiles(id) SET NULL` | `SELECT` own; Business `SELECT` (`has_business_role()`, `097`) | **Invarian 20:** `user_id` nullable `ON DELETE SET NULL` (`079`); `settled_by` `ON DELETE SET NULL` (`093`); status CHECK `UNPAID|PAID|FAILED|REFUND|EXPIRED`. |
-| `tripay_callback_logs` | `id` | Admin `ALL` | Log forensik webhook Tripay (`062`). |
+| `tripay_callback_logs` | `id` | Business `SELECT` only (`has_business_role()`, `101`) | Log forensik webhook Tripay (`062`; read-only pasca `101`). |
 | `admin_audit_logs` | `actor_id` → `auth.users(id) SET NULL` | Super Admin `SELECT` (`is_super_admin()`, `097`); write via `record_admin_audit_log()` / `trg_audit_admin_table_mutation` (`097`) | Audit trail mutasi role, adjust credits, manual settlement, serta 14 tabel konfigurasi/finansial/knowledge admin (`080`, `093`, `097`). |
 
 ### E. Tabel Legacy / Arsip
@@ -79,10 +79,11 @@ _Rujukan Wajib: [AGENTS.md](file:///home/kangjessy/orca/workspaces/skincluv/suns
 
 ---
 
-## 3. Stored Procedures / RPC (45 Non-Trigger RPC)
+## 3. Stored Procedures / RPC (46 Non-Trigger RPC)
 
 ### A. Server-Only (`service_role` ONLY — dicabut dari `PUBLIC`, `anon`, `authenticated`)
 - `process_tripay_payment(p_merchant_ref text, p_tripay_reference text, p_amount_received integer)` → `jsonb` (`093`)
+- `revoke_refunded_tripay_subscription(p_merchant_ref text)` → `jsonb` (`101`; `pg_advisory_xact_lock`, transisi idempoten `PAID -> REFUND`, mencabut `subscriptions` aktif terkait bila `user_id IS NOT NULL`)
 - `deduct_quota(p_user_id uuid, p_feature_id uuid, p_subscription_id uuid)` → `boolean` (`093`)
 - `deduct_coins(p_user_id uuid, p_amount integer, p_reference_id uuid)` → `boolean` (`094`; row-lock balance first, rejects duplicate `ai_usage` ref with `23505 DUPLICATE_OPERATION_REF`, enforced by partial unique index `uq_coin_transactions_user_ref_ai_usage`)
 - `rollback_deduction(p_user_id uuid, p_feature_id uuid, p_subscription_id uuid, p_mode text, p_coin_amount integer, p_coin_ref uuid)` → `void` (`094`; requires authentic `ai_usage` deduction before refunding `coin`)
@@ -98,12 +99,12 @@ _Rujukan Wajib: [AGENTS.md](file:///home/kangjessy/orca/workspaces/skincluv/suns
 ### B. Authenticated / User RPC (`auth.uid()` isolation)
 - `get_user_dashboard_summary()` → `jsonb` (`095`; `v_active_missions` menyertakan `slug`/`action` + reset harian/mingguan WIB; kontrak 1:1 dengan [`useDashboardData.ts`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/src/hooks/useDashboardData.ts))
 - `get_chatbot_user_context()` → `jsonb` (`067`)
-- `get_chatbot_scans_by_period(p_start_date date, p_end_date date, p_tz_offset_minutes integer)` → `jsonb` (`069`)
+- `get_chatbot_scans_by_period(p_start_date date, p_end_date date, p_tz_offset_minutes integer)` → `jsonb` (`069`, `101` fail-closed `chatbot_scan_master_consent IS TRUE` serta `chatbot_face_scan_consent`/`chatbot_product_scan_consent`)
 - `get_face_scan_chat_context(p_scan_id uuid)` → `jsonb` (`093` fail-closed master & face consent)
 - `match_clinical_condition_rules(p_condition_flags text[], p_ingredient_categories text[])` → `jsonb` (`059`)
 - `set_chatbot_scan_consent(p_master boolean, p_face boolean, p_product boolean)` → `jsonb` (`057`)
-- `claim_mission(p_mission_slug text)` → `jsonb` (`093` WIB & AI Credits)
-- `track_daily_login()` → `jsonb` (`093` WIB)
+- `claim_mission(p_mission_slug text)` → `jsonb` (`093` WIB & AI Credits; `102` self-heal baris legacy `ALREADY_CLAIMED` non-daily/non-weekly)
+- `track_daily_login()` → `jsonb` (`093` WIB; `102` mempertahankan milestone streak dengan `is_completed = true`)
 - `track_profile_completion()` → `jsonb` (`093` baca `skin_profiles.skin_type`)
 - `record_ai_feedback(p_log_id uuid, p_feedback smallint)` → `boolean` (`081`)
 - `delete_user_face_scans_only(p_user_id uuid)` → `jsonb` (`079`)

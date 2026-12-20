@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { Sparkles, ArrowRight, LogIn, LayoutDashboard, Menu, X, ChevronDown } from 'lucide-react'
+import { Sparkles, ArrowRight, LogIn, MessageCircle, Menu, X, ChevronDown } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
 import '@/styles/public-layout.css'
 
@@ -83,9 +83,9 @@ export default function PublicLayout() {
           {/* Primary CTA & Quiet Sign-in */}
           <div className="public-nav-cta">
             {user ? (
-              <Link to="/dashboard" className="nav-btn-primary">
-                <LayoutDashboard size={15} />
-                <span>Dashboard</span>
+              <Link to="/chatbot" className="nav-btn-primary">
+                <MessageCircle size={15} />
+                <span>Skinsistant AI</span>
               </Link>
             ) : (
               <>
@@ -191,9 +191,9 @@ export default function PublicLayout() {
           {/* Mobile Drawer Action Buttons (Opsi 1: Horizontal Row Masuk + Mulai Cerita) */}
           <div className="mobile-drawer-cta-group">
             {user ? (
-              <Link to="/dashboard" className="btn-mobile-primary" onClick={closeMenu}>
-                <LayoutDashboard size={16} />
-                <span>Buka Dashboard</span>
+              <Link to="/chatbot" className="btn-mobile-primary" onClick={closeMenu}>
+                <MessageCircle size={16} />
+                <span>Buka Skinsistant</span>
               </Link>
             ) : (
               <>

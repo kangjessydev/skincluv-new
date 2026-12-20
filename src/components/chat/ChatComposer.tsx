@@ -1,12 +1,13 @@
 // src/components/chat/ChatComposer.tsx
 // Sticky chat composer with zero-credit banner, packaging photo upload, auto-resizing textarea & PerBPOM disclaimer.
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 import {
   Coins,
   Crown,
   Loader2,
   Paperclip,
+  ScanFace,
   Send,
   ShieldAlert,
   Square,
@@ -18,6 +19,7 @@ interface ChatComposerProps {
   inputText: string
   isSending: boolean
   isFreeTierOutOfCredits: boolean
+  fileInputRef?: RefObject<HTMLInputElement | null>
   attachment?: { previewUrl: string; fileName: string } | null
   isCompressingAttachment?: boolean
   attachmentError?: string | null
@@ -33,6 +35,7 @@ export default function ChatComposer({
   inputText,
   isSending,
   isFreeTierOutOfCredits,
+  fileInputRef,
   attachment = null,
   isCompressingAttachment = false,
   attachmentError = null,
@@ -44,7 +47,8 @@ export default function ChatComposer({
   onNavigate,
 }: ChatComposerProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
-  const fileInputRef = useRef<HTMLInputElement>(null)
+  const internalFileInputRef = useRef<HTMLInputElement>(null)
+  const activeFileInputRef = fileInputRef ?? internalFileInputRef
 
   useEffect(() => {
     if (!textareaRef.current) return
@@ -135,9 +139,10 @@ export default function ChatComposer({
         className="cluv-chat-input-wrap"
       >
         <input
-          ref={fileInputRef}
+          ref={activeFileInputRef}
           type="file"
           accept="image/jpeg,image/png,image/webp"
+          aria-label="Pilih foto kemasan skincare"
           className="cluv-sr-only"
           onChange={(e) => {
             const file = e.target.files?.[0]
@@ -148,7 +153,7 @@ export default function ChatComposer({
         <button
           type="button"
           className="cluv-chat-attach-btn"
-          onClick={() => fileInputRef.current?.click()}
+          onClick={() => activeFileInputRef.current?.click()}
           disabled={isSending || isCompressingAttachment || !onSelectImage}
           title="Lampirkan foto kemasan / komposisi skincare"
           aria-label="Lampirkan foto kemasan skincare"
@@ -158,6 +163,16 @@ export default function ChatComposer({
           ) : (
             <Paperclip size={18} />
           )}
+        </button>
+        <button
+          type="button"
+          className="cluv-chat-attach-btn"
+          onClick={() => onNavigate('/face-scan')}
+          disabled={isSending}
+          title="Mulai Skin Assessment AI"
+          aria-label="Buka Skin Assessment AI"
+        >
+          <ScanFace size={18} />
         </button>
 
         <textarea
@@ -171,7 +186,7 @@ export default function ChatComposer({
               ? 'Credits Anda 0. Kerjakan misi atau aktifkan paket akses...'
               : attachment
                 ? 'Tambahkan pertanyaan tentang produk ini (opsional)...'
-                : 'Tanyakan skincare atau lampirkan foto kemasan...'
+                : 'Tanyakan skincare, cek bentrok bahan, atau lampirkan foto kemasan...'
           }
           disabled={isSending}
           aria-label="Ketik pesan untuk Skinsistant"

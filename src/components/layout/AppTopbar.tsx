@@ -5,11 +5,12 @@ import { useState, useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent }
 import { Link, useNavigate } from 'react-router-dom'
 import {
   Sparkles, ShieldCheck, Bell, Zap, Receipt, LogOut,
-  User, ArrowLeft, History, Brain, Plus, MoreVertical, CheckCheck,
+  User, ArrowLeft, History, CheckCheck,
 } from 'lucide-react'
 import type { NotificationItem } from '@/hooks/useNotifications'
 import { getPageContextTitle } from './appLayoutNav'
 import { AdminPortalLink } from './AdminPortalLink'
+import ChatbotMobileMenu from './ChatbotMobileMenu'
 
 interface AppTopbarProps {
   pathname: string
@@ -40,22 +41,18 @@ export default function AppTopbar({
   const navigate = useNavigate()
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false)
   const [isNotifDropdownOpen, setIsNotifDropdownOpen] = useState(false)
-  const [isMobileMoreOpen, setIsMobileMoreOpen] = useState(false)
   const userDropdownRef = useRef<HTMLDivElement>(null)
   const notifDropdownRef = useRef<HTMLDivElement>(null)
-  const mobileMoreRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (userDropdownRef.current && !userDropdownRef.current.contains(event.target as Node)) setIsUserDropdownOpen(false)
       if (notifDropdownRef.current && !notifDropdownRef.current.contains(event.target as Node)) setIsNotifDropdownOpen(false)
-      if (mobileMoreRef.current && !mobileMoreRef.current.contains(event.target as Node)) setIsMobileMoreOpen(false)
     }
     const handleKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key === 'Escape') {
         setIsUserDropdownOpen(false)
         setIsNotifDropdownOpen(false)
-        setIsMobileMoreOpen(false)
       }
     }
     document.addEventListener('mousedown', handleClickOutside)
@@ -69,16 +66,16 @@ export default function AppTopbar({
   useEffect(() => {
     setIsUserDropdownOpen(false)
     setIsNotifDropdownOpen(false)
-    setIsMobileMoreOpen(false)
   }, [pathname])
 
-  const isHomeRoute = pathname === '/dashboard' || pathname === '/'
+  const isChatbotRoute = pathname.startsWith('/chatbot')
+  const isHomeRoute = pathname === '/dashboard' || pathname === '/' || isChatbotRoute
   const capsuleTarget = pathname.startsWith('/missions') ? '/paket' : '/missions'
   return (
     <header className="cluv-topbar">
       <div className="cluv-topbar-left">
         {isHomeRoute ? (
-          <Link to="/dashboard" className="cluv-topbar-mobile-brand" title="Skincluv Beranda">
+          <Link to="/chatbot" className="cluv-topbar-mobile-brand" title="Skincluv Skinsistant AI">
             <span className="cluv-topbar-mobile-brand-icon"><Sparkles size={18} strokeWidth={2.5} /></span>
             <span className="cluv-topbar-mobile-brand-text">skincluv<span>.</span></span>
           </Link>
@@ -100,7 +97,9 @@ export default function AppTopbar({
           <span className="cluv-credits-label">Credits</span>
         </button>
 
-        {isHomeRoute ? (
+        {isChatbotRoute ? (
+          <ChatbotMobileMenu />
+        ) : isHomeRoute ? (
           <button type="button" onClick={() => navigate('/notifications')} className="cluv-topbar-bell-btn cluv-hide-desktop" aria-label="Notifikasi" title="Pusat Notifikasi">
             <Bell size={18} />
             {unreadCount > 0 && <span className="cluv-topbar-bell-badge cluv-tabular-nums">{unreadCount > 9 ? '9+' : unreadCount}</span>}
@@ -121,48 +120,6 @@ export default function AppTopbar({
             <span className="cluv-credit-capsule-val"><Zap size={12} /><span>{coinBalance.toLocaleString('id-ID')}</span></span>
             <span className="cluv-credit-capsule-divider" />
             <span className="cluv-credit-capsule-add">+</span>
-          </div>
-        ) : pathname.startsWith('/chatbot') ? (
-          <div className="cluv-flex-row cluv-items-center cluv-gap-2 cluv-hide-desktop">
-            <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('cluv:chatbot-new'))} className="cluv-topbar-action-btn is-primary" aria-label="Chat Baru" title="Chat Baru">
-              <Plus size={18} strokeWidth={2.4} />
-            </button>
-            <div className="cluv-topbar-more-wrap" ref={mobileMoreRef}>
-              <button
-                type="button"
-                onClick={() => setIsMobileMoreOpen((prev) => !prev)}
-                className="cluv-topbar-action-btn"
-                aria-label="Menu Percakapan"
-                title="Menu Percakapan"
-                aria-expanded={isMobileMoreOpen}
-              >
-                <MoreVertical size={18} />
-              </button>
-              {isMobileMoreOpen && (
-                <div className="cluv-topbar-more-dropdown" role="menu">
-                  <button
-                    type="button"
-                    className="cluv-topbar-more-item"
-                    onClick={() => {
-                      setIsMobileMoreOpen(false)
-                      window.dispatchEvent(new CustomEvent('cluv:chatbot-history'))
-                    }}
-                  >
-                    <History size={16} className="cluv-text-muted" /><span>Riwayat Sesi Chat</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="cluv-topbar-more-item"
-                    onClick={() => {
-                      setIsMobileMoreOpen(false)
-                      window.dispatchEvent(new CustomEvent('cluv:chatbot-memory'))
-                    }}
-                  >
-                    <Brain size={16} className="cluv-text-muted" /><span>Memori Percakapan</span>
-                  </button>
-                </div>
-              )}
-            </div>
           </div>
         ) : null}
 

@@ -74,7 +74,7 @@ export default function ConsumerSubRouter() {
       <Route element={user ? <AppLayout /> : <Navigate to="/login" replace />}>
         <Route path="dashboard" element={<DashboardPage />} />
         <Route path="beranda-2" element={<Navigate to="/dashboard" replace />} />
-        <Route path="app" element={<Navigate to="/dashboard" replace />} />
+        <Route path="app" element={<Navigate to="/chatbot" replace />} />
         <Route path="face-scan" element={<FaceScanPage />} />
         <Route path="scan-history" element={<ScanHistoryPage />} />
         <Route path="ingredient-scan" element={<IngredientScanPage />} />

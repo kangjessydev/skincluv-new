@@ -24,24 +24,29 @@ describe('App Surface Isolation & Streamlined Admin Navigation', () => {
     expect(resolveAppSurface(undefined, 'localhost')).toBe('all')
   })
 
-  it('mengarahkan rute terautentikasi dan tautan lintas-origin dengan sanitasi URL ketat', () => {
+  it('mengarahkan rute terautentikasi dan tautan lintas-origin dengan sanitasi URL ketat (Skinsistant-First)', () => {
     expect(getDefaultAuthenticatedPath('admin')).toBe('/admin')
-    expect(getDefaultAuthenticatedPath('app')).toBe('/dashboard')
-    expect(getDefaultAuthenticatedPath('all')).toBe('/dashboard')
+    expect(getDefaultAuthenticatedPath('app')).toBe('/chatbot')
+    expect(getDefaultAuthenticatedPath('all')).toBe('/chatbot')
 
-    expect(getSafeHttpOrigin('https://skincluv.com/dashboard')).toBe('https://skincluv.com')
+    expect(getSafeHttpOrigin('https://skincluv.com/chatbot')).toBe('https://skincluv.com')
     expect(getSafeHttpOrigin('javascript:alert(1)')).toBeNull()
+    expect(getSafeHttpOrigin('data:text/html,<script>alert(1)</script>')).toBeNull()
 
     expect(getMainAppDashboardHref('admin', 'https://skincluv.com')).toEqual({
-      href: 'https://skincluv.com/dashboard',
+      href: 'https://skincluv.com/chatbot',
       isExternal: true,
     })
     expect(getMainAppDashboardHref('admin', 'javascript:alert(1)')).toEqual({
-      href: 'https://skincluv.com/dashboard',
+      href: 'https://skincluv.com/chatbot',
       isExternal: true,
     })
     expect(getMainAppDashboardHref('app')).toEqual({
-      href: '/dashboard',
+      href: '/chatbot',
+      isExternal: false,
+    })
+    expect(getMainAppDashboardHref('all')).toEqual({
+      href: '/chatbot',
       isExternal: false,
     })
 

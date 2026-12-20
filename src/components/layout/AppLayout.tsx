@@ -62,7 +62,7 @@ export default function AppLayout() {
       <div className="cluv-shell-grid">
         <aside className="cluv-sidebar">
           <div className="cluv-sidebar-brand-row">
-            <Link to="/dashboard" className="cluv-sidebar-brand-link">
+            <Link to="/chatbot" className="cluv-sidebar-brand-link">
               <span className="cluv-sidebar-brand-icon">
                 <Sparkles size={20} strokeWidth={2.5} />
               </span>
@@ -74,7 +74,7 @@ export default function AppLayout() {
 
           <div className="cluv-sidebar-nav-scroll">
             <p className="cluv-sidebar-section-title">Menu Utama</p>
-            {navMainItems.map(({ to, icon: Icon, label }) => {
+            {navMainItems.map(({ to, icon: Icon, label, badge }) => {
               const isActive =
                 to === '/dashboard'
                   ? location.pathname === '/dashboard'
@@ -88,6 +88,7 @@ export default function AppLayout() {
                 >
                   <Icon size={19} strokeWidth={isActive ? 2.5 : 2} />
                   <span>{label}</span>
+                  {badge && <span className="cluv-sidebar-badge">{badge}</span>}
                 </NavLink>
               )
             })}

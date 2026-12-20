@@ -18,6 +18,7 @@ export default function ChatFeedbackBar({ logId, initialFeedback = 0 }: ChatFeed
 
   useEffect(() => {
     setRating(initialFeedback)
+    setErrorMsg(null)
   }, [initialFeedback, logId])
 
   const handleVote = async (target: 1 | -1) => {

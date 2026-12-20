@@ -245,11 +245,11 @@ export async function submitAiFeedbackRpc(
   logId: string,
   feedback: AiFeedbackRating
 ): Promise<boolean> {
-  const { error } = await supabase.rpc('record_ai_feedback', {
+  const { data, error } = await supabase.rpc('record_ai_feedback', {
     p_log_id: logId,
     p_feedback: feedback,
   })
-  return !error
+  return !error && data === true
 }
 
 export async function touchSessionDb(

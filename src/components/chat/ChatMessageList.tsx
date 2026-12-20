@@ -18,9 +18,9 @@ import FormattedMarkdown from '@/components/ui/FormattedMarkdown'
 import ChatAttachmentSlot from '@/components/chat/ChatAttachmentSlot'
 import ChatFeedbackBar from '@/components/chat/ChatFeedbackBar'
 import ChatThinkingTimeline from '@/components/chat/ChatThinkingTimeline'
+import ChatWelcomeHero from '@/components/chat/ChatWelcomeHero'
 import type { FaceScan, IngredientScan } from '@/types/database'
 import {
-  SUGGESTION_CHIPS,
   parseMessageAction,
   toSafeExternalHref,
   type ChatStageItem,
@@ -41,6 +41,7 @@ interface ChatMessageListProps {
   onNavigate: (path: string) => void
   onOpenFaceScan: (scan: FaceScan) => void
   onOpenIngredientScan: (scan: IngredientScan) => void
+  onTriggerPhotoUpload?: () => void
 }
 
 export default function ChatMessageList({
@@ -57,35 +58,19 @@ export default function ChatMessageList({
   onNavigate,
   onOpenFaceScan,
   onOpenIngredientScan,
+  onTriggerPhotoUpload,
 }: ChatMessageListProps) {
   const [expandedSourcesMsgId, setExpandedSourcesMsgId] = useState<string | null>(null)
 
   return (
     <div className="cluv-chat-scroll">
       {messages.length === 0 && !isLoadingMessages && (
-        <div className="cluv-chat-welcome">
-          <div className="cluv-chat-welcome-avatar">
-            <Sparkles size={28} />
-          </div>
-          <h2>Halo, {userName}!</h2>
-          <p>
-            Saya <b>Skinsistant AI</b>, asisten konsultasi kulit pribadi Anda. Tanyakan apa saja
-            mengenai perawatan kulit, rutinitas skincare, atau analisis komposisi produk.
-          </p>
-          <div className="cluv-chat-chips-grid">
-            {SUGGESTION_CHIPS.map((chip) => (
-              <button
-                key={chip}
-                type="button"
-                className="cluv-chat-chip"
-                onClick={() => onSuggestionClick(chip)}
-              >
-                <Sparkles size={14} className="cluv-text-teal" />
-                <span>{chip}</span>
-              </button>
-            ))}
-          </div>
-        </div>
+        <ChatWelcomeHero
+          userName={userName}
+          onSuggestionClick={onSuggestionClick}
+          onNavigate={onNavigate}
+          onTriggerPhotoUpload={onTriggerPhotoUpload}
+        />
       )}
 
       {isLoadingMessages && (

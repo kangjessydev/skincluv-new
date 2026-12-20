@@ -1,6 +1,6 @@
 # Project Map: Skincluv
 
-_Terakhir diverifikasi: 2026-12-20 (Batch D-2 Analytics Producers, Formula Semantic Cache Hit & AI Feedback)_  
+_Terakhir diverifikasi: 2026-12-20 (Skinsistant-First Navigation & Welcome Hero Pivot)_  
 Rujukan arsitektur terkait: [`docs/contract/database-schema.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/contract/database-schema.md) · [`docs/contract/api-specs.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/contract/api-specs.md) · [`docs/architecture/FE_BE_PARITY_MATRIX.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/docs/architecture/FE_BE_PARITY_MATRIX.md)
 
 ---
@@ -10,7 +10,7 @@ Rujukan arsitektur terkait: [`docs/contract/database-schema.md`](file:///home/ka
 | Path | Fungsi Utama |
 |---|---|
 | `src/` | Kode sumber aplikasi frontend React 19 + TypeScript (modular `<= 300` baris per berkas produksi di luar tipe & dev page). |
-| `src/components/` | `17` submodul fitur UI (`billing`, `chat`, `checkout`, `dashboard`, `face-scan`, `faq`, `ingredient-scan`, `landing`, `layout` termasuk `AdminPortalLink.tsx`, `ledger`, `legal`, `missions`, `privacy`, `profile`, `scans`, `ui`, dan `admin/*` yang terpecah ke `17` submodul operasional). |
+| `src/components/` | `17` submodul fitur UI (`billing`, `chat` termasuk `ChatWelcomeHero.tsx`, `checkout`, `dashboard`, `face-scan`, `faq`, `ingredient-scan`, `landing`, `layout` termasuk `AdminPortalLink.tsx` & `ChatbotMobileMenu.tsx`, `ledger`, `legal`, `missions`, `privacy`, `profile`, `scans`, `ui`, dan `admin/*` yang terpecah ke `17` submodul operasional). |
 | `src/pages/public/` & `LandingPage.tsx` | Halaman publik non-login: Landing (`LandingPage.tsx`), `AboutPage`, `ContactPage`, `DownloadPage`, `FaqPage`, serta `4` halaman legal TSX statis (`TermsPage`, `PrivacyPolicyPage`, `RefundPolicyPage`, `MedicalDisclaimerPage`) + `NotFoundPage`. |
 | `src/pages/app/` & `src/pages/profile/` | `18` halaman terproteksi pengguna (`16` di `app/` + `2` di `profile/`): `DashboardPage`, `FaceScanPage`, `IngredientScanPage`, `ChatbotPage`, `MissionsPage`, `ScanHistoryPage`, `CoinHistoryPage`, `TransactionHistoryPage`, `NotificationsPage`, `PrivacyCenterPage`, `AppFaqPage`, `AppPricingPage`, `PricingPage`, `CheckoutPage`, `PaymentSuccessPage`, `ProfilePage`, `ProfileSkinPage`, `ProfileBillingPage`. |
 | `src/pages/admin/` | `18` halaman Konsol Admin granular RBAC (`business`, `users` termasuk `AdminContactInboxPage`, `config`, `ai_hub`, `governance`) beserta stylesheet terisolasi `src/styles/admin-*.css`. |
@@ -83,10 +83,10 @@ sequenceDiagram
 | Fitur / Domain | UI Utama | API / Edge / RPC | Tabel DB Inti | Status |
 |---|---|---|---|---|
 | **Autentikasi & PKCE** | `LoginPage`, `RegisterPage`, `ResetPasswordPage`, `AuthCallbackPage` | Supabase Auth PKCE/OTP | `auth.users`, `profiles`, `user_roles` | 🟢 **Tersambung & Terverifikasi Statis** |
-| **Dashboard Ringkasan** | `DashboardPage` + `dashboard/*` | RPC `get_user_dashboard_summary` | `face_scans`, `ingredient_scans`, `user_missions`, `active_subscriptions` | 🟢 **Tersambung & Kontrak §5.2 Terkunci** |
+| **Dashboard Ringkasan** | `DashboardPage` + `dashboard/*` (`/dashboard`, label *Ringkasan Kulit*) | RPC `get_user_dashboard_summary` | `face_scans`, `ingredient_scans`, `user_missions`, `active_subscriptions` | 🟢 **Tersambung & Kontrak §5.2 Terkunci** |
 | **Skin Assessment** | `FaceScanPage` + `face-scan/*` | `invoke-ai` (`face_validation`, `face_analysis`) | `face_scans`, `coin_balances`, `quota_usage` | 🟢 **Tersambung & Idempoten** |
 | **Analisis Komposisi** | `IngredientScanPage` + `ingredient-scan/*` | `invoke-ai` (`ingredient_scan`) | `ingredient_scans`, `skincare_ingredients`, `skincare_product_formulas`, `products` | 🟢 **Tersambung & Deterministik** |
-| **Skinsistant AI** | `ChatbotPage` + `chat/*` (`useChatStream`) | `invoke-ai` (SSE `stream: true`), `get_face_scan_chat_context`, `match_clinical_condition_rules` | `chat_sessions`, `chat_messages`, `user_clinical_memories`, `chat_session_summaries`, `skincluv_handbook` | 🟢 **Tersambung + Live SSE** |
+| **Skinsistant AI** | `ChatbotPage` + `chat/*` (`ChatWelcomeHero`, `ChatbotMobileMenu`, `useChatStream`) — default pasca-login `/chatbot` | `invoke-ai` (SSE `stream: true`), `get_face_scan_chat_context`, `match_clinical_condition_rules` | `chat_sessions`, `chat_messages`, `user_clinical_memories`, `chat_session_summaries`, `skincluv_handbook` | 🟢 **Tersambung + Live SSE + Welcome Hero** |
 | **Misi Glow & Check-in** | `MissionsPage` + `missions/*` | RPC `track_daily_login`, `claim_mission` | `missions`, `user_missions`, `coin_transactions`, `mission_progress_events` | 🟢 **Tersambung (WIB Asia/Jakarta)** |
 | **Riwayat Scan & Buku Besar** | `ScanHistoryPage`, `TransactionHistoryPage`, `CoinHistoryPage` | Supabase Query (`is_repeat=false`) + `PUBLIC_INVOICE_SELECT` | `face_scans`, `ingredient_scans`, `tripay_invoices`, `coin_transactions` | 🟢 **Tersambung** |
 | **Paket Akses & Checkout** | `AppPricingPage`, `PricingPage`, `CheckoutPage`, `PaymentSuccessPage` | `tripay-invoice`, `tripay-check-status`, `tripay-webhook` | `subscription_tiers`, `subscriptions`, `active_subscriptions`, `tripay_invoices` | 🟢 **Tersambung** |

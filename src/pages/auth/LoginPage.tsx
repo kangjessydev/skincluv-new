@@ -55,7 +55,7 @@ export default function LoginPage() {
         !from.startsWith('//') &&
         !from.includes('\\') &&
         !from.includes('://') &&
-        !['/', '/dashboard', '/admin', '/auth/callback', '/login', '/register', '/forgot-password'].includes(from.split(/[?#]/)[0])
+        !['/', '/dashboard', '/chatbot', '/admin', '/auth/callback', '/login', '/register', '/forgot-password'].includes(from.split(/[?#]/)[0])
       const redirectTarget = isSafeNext
         ? `${origin}/auth/callback?next=${encodeURIComponent(from)}`
         : `${origin}/auth/callback`

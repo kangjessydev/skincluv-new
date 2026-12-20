@@ -77,10 +77,10 @@ export function formatPhotoChatBubbleText(query: string, hasPhoto: boolean): str
 }
 
 export const SUGGESTION_CHIPS = [
-  'Rekomendasi ingredient',
-  'Tips atasi kemerahan',
-  'Susun skincare routine',
-  'Bahan aman untuk kulit sensitif',
+  'Bolehkah Retinol dipakai bareng AHA/BHA?',
+  'Susunkan rutinitas skincare pagi & malam sesuai profil kulitku',
+  'Bandingkan serum untuk kulitku dari katalog produk',
+  'Cari referensi terbaru soal Niacinamide vs Azelaic Acid',
 ]
 
 const TRIVIAL_GREETING_RESPONSES: Record<string, string> = {

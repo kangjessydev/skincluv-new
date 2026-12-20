@@ -48,6 +48,7 @@ export default function ChatbotPage() {
   const [activeFaceModalScan, setActiveFaceModalScan] = useState<FaceScan | null>(null)
   const [activeIngredientModalScan, setActiveIngredientModalScan] = useState<IngredientScan | null>(null)
   const messagesEndRef = useRef<HTMLDivElement>(null)
+  const composerFileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     const promptQuery = searchParams.get('q')
@@ -253,12 +254,14 @@ export default function ChatbotPage() {
         onNavigate={(path) => navigate(path)}
         onOpenFaceScan={(scan) => setActiveFaceModalScan(scan)}
         onOpenIngredientScan={(scan) => setActiveIngredientModalScan(scan)}
+        onTriggerPhotoUpload={() => composerFileInputRef.current?.click()}
       />
 
       <ChatComposer
         inputText={inputText}
         isSending={isSending}
         isFreeTierOutOfCredits={isFreeTierOutOfCredits}
+        fileInputRef={composerFileInputRef}
         attachment={imageAttachment.attachment}
         isCompressingAttachment={imageAttachment.isCompressing}
         attachmentError={imageAttachment.error}

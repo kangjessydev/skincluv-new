@@ -23,24 +23,24 @@ export interface AppNavItem {
 }
 
 export const navMainItems: AppNavItem[] = [
-  { to: '/dashboard', icon: Home, label: 'Beranda' },
-  { to: '/face-scan', icon: ScanFace, label: 'Scan Wajah' },
-  { to: '/ingredient-scan', icon: FlaskConical, label: 'Scan Komposisi' },
-  { to: '/scan-history', icon: CalendarDays, label: 'Riwayat Scan' },
+  { to: '/chatbot', icon: MessageCircle, label: 'Skinsistant AI', badge: 'AI' },
+  { to: '/dashboard', icon: Home, label: 'Ringkasan Kulit' },
+  { to: '/face-scan', icon: ScanFace, label: 'Skin Assessment' },
+  { to: '/ingredient-scan', icon: FlaskConical, label: 'Analisis Komposisi' },
 ]
 
 export const navOtherItems: AppNavItem[] = [
-  { to: '/chatbot', icon: MessageCircle, label: 'Skinsistant AI', badge: 'AI' },
+  { to: '/scan-history', icon: CalendarDays, label: 'Riwayat Scan' },
   { to: '/missions', icon: HeartPulse, label: 'Misi Glow' },
   { to: '/paket', icon: ShieldCheck, label: 'Paket Akses' },
   { to: '/faq', icon: CircleHelp, label: 'Bantuan & FAQ' },
 ]
 
 export const mobileBottomNavItems: AppNavItem[] = [
-  { to: '/dashboard', icon: Home, label: 'Beranda' },
+  { to: '/dashboard', icon: Home, label: 'Ringkasan' },
   { to: '/ingredient-scan', icon: FlaskConical, label: 'Komposisi' },
-  { to: '/face-scan', icon: ScanFace, label: 'Scan Wajah', isCenterFab: true },
-  { to: '/chatbot', icon: MessageCircle, label: 'Skinsistant' },
+  { to: '/chatbot', icon: MessageCircle, label: 'Skinsistant', isCenterFab: true },
+  { to: '/face-scan', icon: ScanFace, label: 'Wajah AI' },
   { to: '/profile', icon: User, label: 'Profil' },
 ]
 
@@ -60,9 +60,9 @@ export function isSubpagePath(pathname: string): boolean {
 }
 
 export function getPageContextTitle(pathname: string): string {
-  if (pathname === '/dashboard') return 'Beranda'
-  if (pathname.startsWith('/face-scan')) return 'Face Scanner'
-  if (pathname.startsWith('/ingredient-scan')) return 'Ingredient Scanner'
+  if (pathname === '/dashboard') return 'Ringkasan Kulit'
+  if (pathname.startsWith('/face-scan')) return 'Skin Assessment'
+  if (pathname.startsWith('/ingredient-scan')) return 'Analisis Komposisi'
   if (pathname.startsWith('/scan-history')) return 'Riwayat Scan'
   if (pathname.startsWith('/chatbot')) return 'Skinsistant AI'
   if (pathname.startsWith('/missions')) return 'Misi Glow'
@@ -77,5 +77,5 @@ export function getPageContextTitle(pathname: string): string {
   if (pathname.startsWith('/privacy-center')) return 'Pusat Privasi & Data'
   if (pathname.startsWith('/notifications')) return 'Notifikasi'
   if (pathname.startsWith('/faq')) return 'Pusat Bantuan'
-  return 'Beranda'
+  return 'Skinsistant AI'
 }

@@ -29,7 +29,7 @@ export function isAdminOnlySurface(): boolean {
 export function getDefaultAuthenticatedPath(
   surface: AppSurfaceMode = getCurrentAppSurface()
 ): string {
-  return surface === 'admin' ? '/admin' : '/dashboard'
+  return surface === 'admin' ? '/admin' : '/chatbot'
 }
 
 export function getSafeHttpOrigin(raw?: string): string | null {
@@ -51,9 +51,9 @@ export function getMainAppDashboardHref(
 ): { href: string; isExternal: boolean } {
   if (surface === 'admin') {
     const origin = getSafeHttpOrigin(envMainUrl) ?? 'https://skincluv.com'
-    return { href: `${origin}/dashboard`, isExternal: true }
+    return { href: `${origin}/chatbot`, isExternal: true }
   }
-  return { href: '/dashboard', isExternal: false }
+  return { href: '/chatbot', isExternal: false }
 }
 
 export function getAdminPortalHref(
