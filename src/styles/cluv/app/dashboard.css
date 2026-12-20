@@ -201,7 +201,7 @@
   display: flex;
   align-items: flex-end;
   overflow: visible;
-  transition: all 0.2s ease;
+  transition: background-color var(--cluv-duration-normal, 220ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), border-color var(--cluv-duration-normal, 220ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), color var(--cluv-duration-normal, 220ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--cluv-duration-normal, 220ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), transform var(--cluv-duration-normal, 220ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), opacity var(--cluv-duration-normal, 220ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .cluv-bar-pillar {
@@ -286,7 +286,7 @@
   border: 1.5px solid var(--cluv-neutral-200, #e2e8f0);
   background: var(--cluv-current-card-bg, #ffffff);
   cursor: pointer;
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), border-color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), transform var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), opacity var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
   text-decoration: none;
   color: inherit;
   width: 100%;
@@ -324,7 +324,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: all 0.15s ease;
+  transition: background-color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), border-color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), transform var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), opacity var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
   background: transparent;
   color: #ffffff;
 }

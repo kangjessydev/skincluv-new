@@ -371,7 +371,7 @@
   font-weight: 600;
   text-align: left;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), border-color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), transform var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), opacity var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .cluv-doc-toc-link:hover {
@@ -412,7 +412,7 @@
   font-weight: 600;
   text-align: left;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), border-color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), transform var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), opacity var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .cluv-drawer-toc-link:hover {
@@ -452,7 +452,7 @@
   font-size: 0.875rem;
   font-weight: 800;
   cursor: pointer;
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color var(--cluv-duration-normal, 220ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), border-color var(--cluv-duration-normal, 220ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), color var(--cluv-duration-normal, 220ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--cluv-duration-normal, 220ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), transform var(--cluv-duration-normal, 220ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), opacity var(--cluv-duration-normal, 220ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -563,7 +563,7 @@
   background: var(--cluv-neutral-100, #f1f5f9);
   color: var(--cluv-neutral-700);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), border-color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), transform var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), opacity var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .cluv-drawer-close:hover {

@@ -83,7 +83,7 @@
   font-weight: 600;
   color: var(--cluv-neutral-600, #475569);
   text-decoration: none;
-  transition: all 0.15s ease;
+  transition: background-color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), border-color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), transform var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), opacity var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
   cursor: pointer;
   border: none;
   background: transparent;
@@ -144,7 +144,7 @@
   background: transparent;
   border: none;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), border-color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), transform var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), opacity var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .cluv-docs-viewport-btn:hover {
@@ -266,7 +266,7 @@
   background: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.12);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), border-color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), transform var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), opacity var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .cluv-docs-copy-btn:hover {
@@ -444,7 +444,7 @@
   font-weight: 700;
   box-sizing: border-box;
   margin: 0 auto;
-  transition: all 0.2s ease;
+  transition: background-color var(--cluv-duration-normal, 220ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), border-color var(--cluv-duration-normal, 220ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), color var(--cluv-duration-normal, 220ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--cluv-duration-normal, 220ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), transform var(--cluv-duration-normal, 220ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), opacity var(--cluv-duration-normal, 220ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
   position: relative;
 }
 
@@ -488,5 +488,58 @@
   padding: 14px 10px;
   color: #ffffff;
   font-weight: bold;
+}
+
+/* =============================================================================
+ * Dev-Only Showcase Preview Helpers (PrimitivesShowcaseSection)
+ * ============================================================================= */
+.cluv-showcase-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.cluv-showcase-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.cluv-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 14px;
+}
+
+.cluv-showcase-card-title {
+  margin: 0 0 6px;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  color: var(--cluv-current-text);
+}
+
+.cluv-showcase-card-desc {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--cluv-current-text-muted);
+}
+
+.cluv-showcase-mobile-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cluv-showcase-mobile-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cluv-showcase-num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
 }
 

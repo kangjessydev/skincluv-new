@@ -30,6 +30,7 @@ import {
   Bot,
 } from 'lucide-react'
 import { Alert, Badge, Button, EmptyState } from '@/components/ui'
+import { PrimitivesShowcaseSection } from '@/components/design-system/PrimitivesShowcaseSection'
 import '@/styles/cluv/docs.css'
 
 type ViewportMode = 'desktop' | 'tablet' | 'mobile'
@@ -70,6 +71,7 @@ const NAV_SECTIONS: NavSection[] = [
   { id: 'checklist', title: 'Inset Checklist Routine', group: 'Components' },
   { id: 'trust-strip', title: 'Trust Strip & Reassurance', group: 'Components' },
   { id: 'loading-states', title: 'Loading & Empty States', group: 'Components' },
+  { id: 'primitives-v2', title: 'Primitif & Motion (Fase A)', group: 'Components' },
 
   // 5. Navigation & Forms
   { id: 'tabs', title: 'Segmented Tabs', group: 'Navigation & Forms' },
@@ -2097,6 +2099,12 @@ export default function DesignSystemPage() {
                   </div>
                 </div>
               </div>
+            </article>
+          )}
+
+          {activePage === 'primitives-v2' && (
+            <article>
+              <PrimitivesShowcaseSection />
             </article>
           )}
 

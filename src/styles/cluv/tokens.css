@@ -56,6 +56,19 @@
   /* Semantic System Tokens */
   --cluv-border: var(--cluv-neutral-200);
   --cluv-surface: #ffffff;
+  --cluv-rose-dark: #be123c;
+  --cluv-overlay-scrim: rgba(15, 23, 42, 0.5);
+  --cluv-overlay-scrim-soft: rgba(15, 23, 42, 0.32);
+
+  /* Motion Duration & Easing Tokens (GPU-Only, ADR 003) */
+  --cluv-duration-instant: 100ms;
+  --cluv-duration-exit: 150ms;
+  --cluv-duration-fast: 160ms;
+  --cluv-duration-normal: 220ms;
+  --cluv-duration-page: 260ms;
+  --cluv-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --cluv-ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --cluv-ease-spring-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Font Stacks */
   --cluv-font-public: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -67,6 +80,7 @@
   --cluv-shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
   --cluv-shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
   --cluv-shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+  --cluv-shadow-elevated: 0 20px 40px -15px rgba(15, 23, 42, 0.22);
   --cluv-shadow-glow: 0 4px 14px rgba(31, 157, 151, 0.28);
   --cluv-shadow-glow-hover: 0 6px 20px rgba(31, 157, 151, 0.38);
 

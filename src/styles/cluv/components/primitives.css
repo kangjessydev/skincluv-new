@@ -1,0 +1,605 @@
+/* src/styles/cluv/components/primitives.css
+   =============================================================================
+   Skincluv Phase A Reusable UI Primitives (100% pure var(--cluv-*) tokens)
+   =============================================================================
+   Zero hardcoded color literals or blanket transitions.
+   Covers: Card modifiers, PageHeader, ConfirmDialog, Tabs (GPU indicator),
+   DropdownMenu, DataTable (desktop table + mobile card list), Field helpers.
+*/
+
+/* =============================================================================
+ * 1. CARD ATOM MODIFIERS (replaces legacy .skincluv-card)
+ * ============================================================================= */
+.cluv-card.is-sm {
+  padding: 16px;
+}
+
+.cluv-card.is-md {
+  padding: 24px;
+}
+
+.cluv-card.is-lg {
+  padding: 32px;
+}
+
+.cluv-card.is-tinted {
+  background: var(--cluv-teal-soft);
+  border-color: var(--cluv-teal-line);
+  box-shadow: none;
+}
+
+.cluv-card.is-flat {
+  background: var(--cluv-neutral-50);
+  border-color: var(--cluv-border);
+  box-shadow: none;
+}
+
+.cluv-card.is-interactive:focus-visible {
+  outline: 2px solid var(--cluv-teal);
+  outline-offset: 2px;
+}
+
+/* =============================================================================
+ * 2. PAGE HEADER (.cluv-page-header)
+ * ============================================================================= */
+.cluv-page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.cluv-page-header-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 4px;
+  margin-left: -4px;
+  color: var(--cluv-current-text-muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-radius: var(--cluv-radius-sm);
+  transition: color var(--cluv-duration-fast) var(--cluv-ease-out);
+}
+
+.cluv-page-header-back:hover {
+  color: var(--cluv-teal-dark);
+}
+
+.cluv-page-header-back:focus-visible {
+  outline: 2px solid var(--cluv-teal);
+  outline-offset: 2px;
+}
+
+.cluv-page-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.cluv-page-header-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.cluv-page-header-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cluv-page-header-title {
+  margin: 0;
+  font-family: inherit;
+  font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--cluv-current-text);
+  text-wrap: balance;
+}
+
+.cluv-page-header-subtitle {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--cluv-current-text-muted);
+}
+
+.cluv-page-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .cluv-page-header-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cluv-page-header-actions {
+    width: 100%;
+  }
+}
+
+/* =============================================================================
+ * 3. CONFIRM DIALOG (.cluv-confirm-*)
+ * ============================================================================= */
+.cluv-confirm-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cluv-confirm-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.cluv-confirm-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--cluv-radius-md);
+  background: var(--cluv-teal-soft);
+  color: var(--cluv-teal-dark);
+  border: 1px solid var(--cluv-teal-line);
+  flex-shrink: 0;
+}
+
+.cluv-confirm-icon.is-danger {
+  background: var(--cluv-rose-soft);
+  color: var(--cluv-rose);
+  border-color: var(--cluv-rose-line);
+}
+
+.cluv-confirm-icon.is-warning {
+  background: var(--cluv-gold-soft);
+  color: var(--cluv-gold);
+  border-color: var(--cluv-gold-line);
+}
+
+.cluv-confirm-desc {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--cluv-current-text-muted);
+}
+
+.cluv-confirm-title-wrap {
+  min-width: 0;
+  flex: 1;
+}
+
+.cluv-modal-title-block {
+  min-width: 0;
+  flex: 1;
+}
+
+.cluv-modal-desc {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--cluv-current-text-muted);
+}
+
+.cluv-modal-close-icon {
+  flex-shrink: 0;
+}
+
+/* =============================================================================
+ * 4. RADIX TABS WITH GPU SLIDING INDICATOR (.cluv-tabs-*)
+ * ============================================================================= */
+.cluv-tabs-root {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.cluv-tabs-list {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: var(--cluv-neutral-100);
+  border: 1px solid var(--cluv-border);
+  border-radius: var(--cluv-radius-md);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  box-sizing: border-box;
+  isolation: isolate;
+}
+
+.cluv-tabs-list::-webkit-scrollbar {
+  display: none;
+}
+
+.cluv-tabs-list.is-full {
+  display: flex;
+  width: 100%;
+}
+
+.cluv-tabs-list.is-full .cluv-tabs-trigger {
+  flex: 1;
+}
+
+.cluv-tabs-indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: 100px;
+  border-radius: var(--cluv-radius-sm);
+  background: var(--cluv-surface);
+  box-shadow: var(--cluv-shadow-sm);
+  transform-origin: left center;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: transform var(--cluv-duration-normal) var(--cluv-ease-out),
+              opacity var(--cluv-duration-fast) var(--cluv-ease-out);
+  will-change: transform;
+}
+
+.cluv-tabs-indicator.is-ready {
+  opacity: 1;
+}
+
+.cluv-tabs-trigger {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--cluv-current-text-muted);
+  background: transparent;
+  border: none;
+  border-radius: var(--cluv-radius-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  transition: color var(--cluv-duration-fast) var(--cluv-ease-out),
+              transform var(--cluv-duration-instant) var(--cluv-ease-out);
+}
+
+.cluv-tabs-trigger:hover {
+  color: var(--cluv-current-text);
+}
+
+.cluv-tabs-trigger:active {
+  transform: scale(0.97);
+}
+
+.cluv-tabs-trigger:focus-visible {
+  outline: 2px solid var(--cluv-teal);
+  outline-offset: -2px;
+}
+
+.cluv-tabs-trigger[data-state='active'] {
+  color: var(--cluv-teal-dark);
+  font-weight: 700;
+}
+
+.cluv-tabs-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: var(--cluv-radius-pill);
+  background: var(--cluv-neutral-200);
+  color: var(--cluv-neutral-700);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cluv-tabs-trigger[data-state='active'] .cluv-tabs-count {
+  background: var(--cluv-teal-soft);
+  color: var(--cluv-teal-dark);
+}
+
+.cluv-tabs-panel {
+  min-width: 0;
+  outline: none;
+}
+
+.cluv-tabs-panel:focus-visible {
+  outline: 2px solid var(--cluv-teal);
+  outline-offset: 2px;
+  border-radius: var(--cluv-radius-sm);
+}
+
+.cluv-tabs-list.is-underline {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--cluv-border);
+  border-radius: 0;
+  padding: 0;
+  gap: 8px;
+}
+
+.cluv-tabs-list.is-underline .cluv-tabs-indicator {
+  top: auto;
+  bottom: 0;
+  height: 2px;
+  border-radius: var(--cluv-radius-pill);
+  background: var(--cluv-teal);
+  box-shadow: none;
+}
+
+/* =============================================================================
+ * 5. DROPDOWN MENU (.cluv-menu-*) — Isolated from legacy shell .cluv-dropdown-*
+ * ============================================================================= */
+.cluv-menu-content {
+  z-index: 10050;
+  min-width: 200px;
+  padding: 6px;
+  background: var(--cluv-surface);
+  border: 1px solid var(--cluv-border);
+  border-radius: var(--cluv-radius-md);
+  box-shadow: var(--cluv-shadow-lg);
+  box-sizing: border-box;
+  outline: none;
+}
+
+.cluv-menu-label {
+  padding: 6px 10px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cluv-neutral-500);
+}
+
+.cluv-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: var(--cluv-radius-sm);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--cluv-current-text);
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  transition: background-color var(--cluv-duration-fast) var(--cluv-ease-out),
+              color var(--cluv-duration-fast) var(--cluv-ease-out);
+}
+
+.cluv-menu-item[data-highlighted] {
+  background: var(--cluv-neutral-100);
+  color: var(--cluv-teal-dark);
+}
+
+.cluv-menu-item.is-danger {
+  color: var(--cluv-rose);
+}
+
+.cluv-menu-item.is-danger[data-highlighted] {
+  background: var(--cluv-rose-soft);
+  color: var(--cluv-rose-dark);
+}
+
+.cluv-menu-item[data-disabled] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.cluv-menu-separator {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--cluv-border);
+}
+
+/* =============================================================================
+ * 6. DATA TABLE (.cluv-table-*) — Desktop Table + Mobile Card List
+ * ============================================================================= */
+.cluv-table-wrap {
+  width: 100%;
+  background: var(--cluv-current-card-bg);
+  border: 1px solid var(--cluv-border);
+  border-radius: var(--cluv-current-radius-card);
+  overflow-x: auto;
+  box-sizing: border-box;
+}
+
+.cluv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: inherit;
+  font-size: 0.875rem;
+  color: var(--cluv-current-text);
+}
+
+.cluv-table thead th {
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--cluv-neutral-600);
+  background: var(--cluv-neutral-50);
+  border-bottom: 1px solid var(--cluv-border);
+  white-space: nowrap;
+}
+
+.cluv-table tbody td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--cluv-neutral-100);
+  vertical-align: middle;
+}
+
+.cluv-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.cluv-table tbody tr {
+  transition: background-color var(--cluv-duration-fast) var(--cluv-ease-out);
+}
+
+.cluv-table tbody tr:hover {
+  background: var(--cluv-neutral-50);
+}
+
+.cluv-table tbody tr.is-clickable {
+  cursor: pointer;
+}
+
+.cluv-table .is-align-right {
+  text-align: right;
+}
+
+.cluv-table .is-align-center {
+  text-align: center;
+}
+
+.cluv-table .is-numeric {
+  font-variant-numeric: tabular-nums;
+}
+
+.cluv-table-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+  border-radius: var(--cluv-radius-sm);
+}
+
+.cluv-table-sort-btn:hover {
+  color: var(--cluv-teal-dark);
+}
+
+.cluv-table-sort-btn:focus-visible {
+  outline: 2px solid var(--cluv-teal);
+  outline-offset: 2px;
+}
+
+.cluv-table-mobile-list {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.cluv-table-mobile-card {
+  background: var(--cluv-current-card-bg);
+  border: 1px solid var(--cluv-border);
+  border-radius: var(--cluv-current-radius-card);
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.cluv-table-mobile-card.is-clickable {
+  cursor: pointer;
+  transition: border-color var(--cluv-duration-fast) var(--cluv-ease-out),
+              transform var(--cluv-duration-instant) var(--cluv-ease-out);
+}
+
+.cluv-table-mobile-card.is-clickable:active {
+  transform: scale(0.99);
+}
+
+.cluv-table-empty {
+  padding: 32px 20px;
+  text-align: center;
+  color: var(--cluv-current-text-muted);
+  font-size: 0.9375rem;
+}
+
+.cluv-table-loading-row td {
+  padding: 12px 16px;
+}
+
+.cluv-table-skeleton-bar {
+  height: 14px;
+  border-radius: var(--cluv-radius-sm);
+  background: var(--cluv-neutral-100);
+}
+
+@media (max-width: 768px) {
+  .cluv-table-wrap.has-mobile-cards {
+    display: none;
+  }
+
+  .cluv-table-mobile-list.has-mobile-cards {
+    display: flex;
+  }
+}
+
+/* =============================================================================
+ * 7. FIELD & FORM INPUT HELPERS (.cluv-field-*, .cluv-textarea)
+ * ============================================================================= */
+.cluv-field-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cluv-field-required {
+  color: var(--cluv-rose);
+  margin-left: 3px;
+}
+
+.cluv-textarea {
+  min-height: 96px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.cluv-input:focus-visible,
+.cluv-select:focus-visible,
+.cluv-textarea:focus-visible {
+  outline: 2px solid var(--cluv-teal);
+  outline-offset: 0;
+}
+
+.cluv-input:disabled,
+.cluv-select:disabled,
+.cluv-textarea:disabled {
+  background: var(--cluv-neutral-100);
+  color: var(--cluv-neutral-500);
+  cursor: not-allowed;
+}

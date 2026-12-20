@@ -82,7 +82,7 @@
   cursor: pointer;
   padding: 6px 12px;
   border-radius: var(--cluv-radius-md);
-  transition: all 0.2s ease;
+  transition: background-color var(--cluv-duration-normal, 220ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), border-color var(--cluv-duration-normal, 220ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), color var(--cluv-duration-normal, 220ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--cluv-duration-normal, 220ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), transform var(--cluv-duration-normal, 220ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), opacity var(--cluv-duration-normal, 220ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
   font-family: inherit;
 }
 
@@ -171,7 +171,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
+  transition: background-color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), border-color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), transform var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), opacity var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .cluv-chat-drawer-close:hover {
@@ -875,7 +875,7 @@
   border: none;
   cursor: pointer;
   color: #ffffff;
-  transition: all 0.18s ease;
+  transition: background-color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), border-color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), transform var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), opacity var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
   text-decoration: none;
 }
 
@@ -1105,7 +1105,7 @@
   border: 1px solid var(--cluv-border);
   border-radius: var(--cluv-radius-md);
   padding: 12px;
-  transition: all 0.15s ease;
+  transition: background-color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), border-color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), color var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), transform var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1)), opacity var(--cluv-duration-fast, 160ms) var(--cluv-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
 .cluv-chat-memory-card:hover {

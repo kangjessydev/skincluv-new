@@ -1,6 +1,6 @@
 {
   "version": "0.4.1",
-  "updatedAt": "2026-12-15T04:34:49.259Z",
+  "updatedAt": "2026-12-20T08:24:43.208Z",
   "files": {
     "planned-roles.md": "b1e963de7ffda10012f17c7ae3a76a4396f6eadb3be9d469d25bfdc41824a6c2",
     "references/anti-ai-slop-ui.md": "fd596f191fedf7033141535b5e8fddfbac3035392cbcef1b45d1fb359b8c441f",
@@ -30,6 +30,7 @@
     "skills/role-security/SKILL.md": "1b73e631acb5ec0c00b0c01cfc4c3feecb5db2e7b8b603b22f077c873eb1b0d2",
     "skills/role-simplifier/SKILL.md": "435703a32aefcd2c37c315204cbf04cc0874635d389e0b5750511a3a320bea99",
     "skills/role-tester/SKILL.md": "8742a562b10ffe68fe81ad5efbb63565334de65e962dd02e77a54707d09377e4",
+    "skills/role-uiux/SKILL.md": "bb17dd9834fc774548dc40faba0af8db5d6fc11a149ff86c1b628309bf88701c",
     "templates/brief.md": "2d710d42e12f9e4f461549f0b7fffb02aafeac0766e19bd8fe8c2c0bd2715b7d",
     "templates/conventions.md": "ff9df4ae5864c63bc71cc26b5eff365918709f8fdbb770c459fa14890f8da0a3",
     "templates/glossary.md": "73c573f69e9f07845643d9f8734ff3d5fbe16b77b9224694c0979382f8a494c5",
