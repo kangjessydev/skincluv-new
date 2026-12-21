@@ -5,6 +5,7 @@
 
 .ap-toolbar-card {
   display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
@@ -191,6 +192,12 @@
   .ap-toolbar-card {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .ap-search-wrap {
+    flex: none;
+    width: 100%;
+    min-width: 0;
   }
 
   .ap-checkbox-col {

@@ -182,8 +182,17 @@ describe('Batch D-1 WebP Assets, Server-Verified Contact Form & Admin CS Inbox',
     expect(mig103).toContain('DROP POLICY IF EXISTS "contact_messages_admin_all"')
     expect(mig103).toContain('public.has_users_crm_role()')
 
-    const modal = readRepo('src/components/admin/inbox/ContactMessageDetailModal.tsx')
-    expect(modal).toContain('role="dialog"')
-    expect(modal).toContain('aria-modal="true"')
+    const stripComments = (src: string) =>
+      src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
+    const modalPrimitive = stripComments(readRepo('src/components/ui/Modal.tsx'))
+    expect(modalPrimitive).toContain('@radix-ui/react-dialog')
+    expect(modalPrimitive).toContain('Dialog.Content')
+
+    const modal = stripComments(readRepo('src/components/admin/inbox/ContactMessageDetailModal.tsx'))
+    const usesUiModal =
+      /import\s*\{[^}]*\bModal\b[^}]*\}\s*from\s*['"]@\/components\/ui['"]/.test(modal) &&
+      /<Modal(?:\s|>)/.test(modal)
+    const hasLiteralAria = modal.includes('role="dialog"') && modal.includes('aria-modal="true"')
+    expect(usesUiModal || hasLiteralAria).toBe(true)
   })
 })

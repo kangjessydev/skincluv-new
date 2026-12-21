@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { BookMarked, BookOpen, CreditCard, Package, Server, TrendingUp, Users, type LucideIcon } from 'lucide-react'
+import { BookOpen, CreditCard, Package, Server, TrendingUp, Users, type LucideIcon } from 'lucide-react'
 import type { AdminPermissions } from '@/utils/adminPermissions'
 import { formatIdrCurrency } from '@/utils/ledgerFormatters'
 import type {
@@ -21,7 +21,7 @@ interface AdminKpiGridProps {
 
 interface KpiCardDescriptor {
   id: string
-  to: string
+  to?: string
   label: string
   icon: LucideIcon
   iconVariant: 'is-teal' | 'is-gold' | 'is-purple' | 'is-blue'
@@ -53,7 +53,7 @@ export function AdminKpiGrid({
         ? errors.users
         : usersSummary
           ? `${usersSummary.activeSubscribers.toLocaleString('id-ID')} berlangganan aktif`
-          : 'Memuat direktori pelanggan',
+          : 'Memuat daftar pengguna…',
     })
   }
 
@@ -61,7 +61,7 @@ export function AdminKpiGrid({
     cards.push(
       {
         id: 'revenue',
-        to: '/admin/transactions',
+        to: '/admin/transactions?tab=tagihan',
         label: 'Omzet Bulan Ini',
         icon: CreditCard,
         iconVariant: 'is-gold',
@@ -69,13 +69,13 @@ export function AdminKpiGrid({
         meta: errors.finance
           ? errors.finance
           : financeSummary
-            ? `${financeSummary.paidInvoicesCount} tagihan lunas (${financeSummary.periodLabel})`
-            : 'Menghitung tagihan MTD',
+            ? `${financeSummary.paidInvoicesCount} tagihan lunas · ${financeSummary.periodLabel.replace(/[()]/g, '')}`
+            : 'Menghitung tagihan bulan ini…',
       },
       {
         id: 'ai-cost',
-        to: '/admin/financials',
-        label: 'Estimasi Biaya AI',
+        to: '/admin/transactions?tab=biaya-ai',
+        label: 'Biaya AI Bulan Ini',
         icon: TrendingUp,
         iconVariant: 'is-purple',
         value: financeSummary ? formatIdrCurrency(financeSummary.aiCostIdr) : '—',
@@ -83,7 +83,7 @@ export function AdminKpiGrid({
           ? errors.finance
           : financeSummary
             ? `${financeSummary.totalAiCalls.toLocaleString('id-ID')} panggilan ($${financeSummary.aiCostUsd.toFixed(3)})`
-            : 'Menghitung konsumsi token',
+            : 'Menghitung pemakaian AI…',
       }
     )
   }
@@ -95,8 +95,7 @@ export function AdminKpiGrid({
       healthSummary.operationalCount === healthSummary.totalServices
     cards.push({
       id: 'health',
-      to: '/admin/system-health',
-      label: 'Kesehatan Sistem',
+      label: 'Status Layanan',
       icon: Server,
       iconVariant: 'is-blue',
       value: healthSummary
@@ -105,43 +104,38 @@ export function AdminKpiGrid({
       meta: errors.health
         ? errors.health
         : healthSummary
-          ? `Rata-rata latensi 24j: ${healthSummary.avgLatencyMs} ms`
-          : 'Menjalankan probe layanan',
-      metaClass: healthSummary ? (healthAllOk ? 'is-positive' : 'is-alert') : undefined,
+          ? `Rata-rata respons 24 jam: ${healthSummary.avgLatencyMs} ms`
+          : 'Mengecek layanan utama…',
+      metaClass: healthSummary
+        ? healthSummary.downCount > 0
+          ? 'is-alert'
+          : healthAllOk
+            ? 'is-positive'
+            : undefined
+        : undefined,
     })
   } else if (permissions.canSeeConfig) {
     cards.push({
       id: 'products',
-      to: '/admin/products',
+      to: '/admin/products?tab=produk',
       label: 'Katalog Produk',
       icon: Package,
       iconVariant: 'is-blue',
       value: activeProductsCount !== null ? `${activeProductsCount.toLocaleString('id-ID')} Aktif` : '—',
-      meta: errors.products ?? 'Produk terdaftar di matching engine AI',
+      meta: errors.products ?? 'Produk aktif untuk rekomendasi',
     })
   }
 
   if (cards.length === 0 && permissions.canSeeAiBrain) {
-    cards.push(
-      {
-        id: 'knowledge-ingredients',
-        to: '/admin/knowledge/ingredients',
-        icon: BookOpen,
-        iconVariant: 'is-teal',
-        value: 'Kurasi',
-        label: 'Kamus Bahan AI',
-        meta: 'Aturan interaksi & profil bahan deterministik',
-      },
-      {
-        id: 'knowledge-handbook',
-        to: '/admin/knowledge/handbook',
-        icon: BookMarked,
-        iconVariant: 'is-purple',
-        value: 'Panduan',
-        label: 'Panduan Fitur & Formula',
-        meta: 'Ontologi internal & referensi formula Skincluv',
-      }
-    )
+    cards.push({
+      id: 'knowledge-ingredients',
+      to: '/admin/products?tab=bahan',
+      icon: BookOpen,
+      iconVariant: 'is-teal',
+      value: 'Kurasi',
+      label: 'Kamus Bahan AI',
+      meta: 'Aturan interaksi & profil bahan skincare',
+    })
   }
 
   if (cards.length === 0) return null
@@ -150,8 +144,8 @@ export function AdminKpiGrid({
     <div className="cluv-stat-grid cols-4">
       {cards.map((card) => {
         const IconComponent = card.icon
-        return (
-          <Link key={card.id} to={card.to} className="cluv-stat-card is-interactive admin-kpi-link">
+        const inner = (
+          <>
             <div className="cluv-stat-header">
               <span className="cluv-stat-label">{card.label}</span>
               <span className={`cluv-stat-icon ${card.iconVariant}`} aria-hidden="true">
@@ -164,7 +158,16 @@ export function AdminKpiGrid({
               <div className="cluv-stat-val cluv-tabular-nums">{card.value}</div>
             )}
             <div className={`cluv-stat-meta ${card.metaClass ?? ''}`.trim()}>{card.meta}</div>
+          </>
+        )
+        return card.to ? (
+          <Link key={card.id} to={card.to} className="cluv-stat-card is-interactive admin-kpi-link">
+            {inner}
           </Link>
+        ) : (
+          <div key={card.id} className="cluv-stat-card">
+            {inner}
+          </div>
         )
       })}
     </div>

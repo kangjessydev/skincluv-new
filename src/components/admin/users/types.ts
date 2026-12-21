@@ -109,7 +109,7 @@ export const ROLE_OPTIONS: RoleOptionConfig[] = [
   {
     value: 'support_agent',
     title: 'Customer Support (CS)',
-    description: 'Bantuan CS: ringkasan akun bebas biometrik & koreksi AI Credits (Invarian 16).',
+    description: 'Bantuan CS: ringkasan akun tanpa foto wajah & penyesuaian AI Credits.',
   },
   {
     value: 'clinical_reviewer',

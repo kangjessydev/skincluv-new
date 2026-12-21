@@ -76,11 +76,11 @@ export function FeatureCreditsTable({
 
                         {f.slug === 'face_validation' ? (
                           <span className="cluv-badge is-teal is-sm">
-                            0 AI Credits (Invarian 2: Gatekeeper Gratis)
+                            0 AI Credits (Validasi Wajah Gratis)
                           </span>
                         ) : f.slug === 'universal_ai' ? (
                           <span className="cluv-badge is-gold is-sm">
-                            Invarian 1: Universal Quota Anchor
+                            Jangkar Kuota Paket (Terkunci)
                           </span>
                         ) : (
                           <span className="admin-pricing-cost-unit">AI Credits / panggil</span>

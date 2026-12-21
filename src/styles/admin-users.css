@@ -7,7 +7,7 @@
 .admin-user-search-wrap {
   position: relative;
   flex: 1;
-  min-width: 280px;
+  min-width: min(100%, 240px);
 }
 
 .admin-user-search-input {
@@ -15,12 +15,14 @@
   padding: 8px 34px 8px 36px;
   background: var(--cluv-neutral-50);
   border: 1.5px solid var(--cluv-border);
-  border-radius: var(--cluv-radius-md, 8px);
+  border-radius: var(--cluv-radius-md);
   font-size: 13px;
   color: var(--cluv-neutral-900);
   outline: none;
   box-sizing: border-box;
-  transition: all 0.15s ease;
+  transition: border-color 150ms var(--cluv-ease-out),
+              background-color 150ms var(--cluv-ease-out),
+              box-shadow 150ms var(--cluv-ease-out);
 }
 
 .admin-user-search-input:focus {
@@ -109,7 +111,7 @@
 .admin-amount-quick-btn {
   width: 38px;
   height: 38px;
-  border-radius: var(--cluv-radius-md, 8px);
+  border-radius: var(--cluv-radius-md);
   font-size: 13px;
   font-weight: 800;
   cursor: pointer;
@@ -117,7 +119,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
+  transition: background-color 150ms var(--cluv-ease-out),
+              color 150ms var(--cluv-ease-out),
+              border-color 150ms var(--cluv-ease-out);
 }
 
 .admin-amount-quick-btn.is-pos {
@@ -168,10 +172,11 @@
   gap: 12px;
   padding: 12px 14px;
   border: 1.5px solid var(--cluv-border);
-  border-radius: var(--cluv-radius-md, 8px);
+  border-radius: var(--cluv-radius-md);
   background: var(--cluv-surface);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 150ms var(--cluv-ease-out),
+              border-color 150ms var(--cluv-ease-out);
 }
 
 .admin-role-option-card:hover {

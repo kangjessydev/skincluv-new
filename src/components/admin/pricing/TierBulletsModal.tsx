@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { Plus, Trash2, X } from 'lucide-react'
-import { Alert } from '@/components/ui'
+import { Plus, Trash2 } from 'lucide-react'
+import { Alert, Button, Field, Input, Modal } from '@/components/ui'
 import type { AdminTier } from './types'
 
 interface TierBulletsModalProps {
@@ -21,7 +21,6 @@ export function TierBulletsModal({
   onClose,
   onSave,
 }: TierBulletsModalProps) {
-  const titleId = useId()
   const inputId = useId()
   const nextUidRef = useRef(0)
 
@@ -41,8 +40,6 @@ export function TierBulletsModal({
     )
   }, [tier])
 
-  if (!tier) return null
-
   const handleAddBullet = () => {
     const clean = newBulletText.trim()
     if (!clean) return
@@ -55,6 +52,7 @@ export function TierBulletsModal({
   }
 
   const handleConfirmSave = async () => {
+    if (!tier) return
     setModalError(null)
     const res = await onSave(
       tier,
@@ -66,76 +64,63 @@ export function TierBulletsModal({
   }
 
   return (
-    <div
-      className="cluv-modal-overlay"
-      onClick={() => {
+    <Modal
+      open={Boolean(tier)}
+      onClose={() => {
         if (!isSaving) onClose()
       }}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className="cluv-modal-box admin-pricing-modal-box"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="cluv-modal-header">
-          <div>
-            <h3 id={titleId} className="cluv-modal-title">
-              Poin Keuntungan: {tier.name}
-            </h3>
-            <p className="admin-pricing-modal-subtitle">
-              Daftar bullet point ini tampil pada card Paket Akses di antarmuka pengguna.
-            </p>
-          </div>
-          <button
-            type="button"
-            className="cluv-modal-close"
-            onClick={onClose}
-            disabled={isSaving}
-            aria-label="Tutup dialog poin keuntungan"
+      closeOnOutsideClick={!isSaving}
+      title={tier ? `Poin Keuntungan: ${tier.name}` : 'Poin Keuntungan Paket'}
+      description="Daftar poin ini tampil pada kartu Paket Akses di halaman pengguna."
+      footer={
+        <>
+          <Button variant="outline" size="sm" onClick={onClose} disabled={isSaving}>
+            Batal
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
+            loading={isSaving}
+            onClick={() => void handleConfirmSave()}
           >
-            <X size={18} />
-          </button>
+            Simpan Perubahan
+          </Button>
+        </>
+      }
+    >
+      <div className="cluv-flex-col cluv-gap-4">
+        {modalError && (
+          <Alert variant="danger" compact>
+            {modalError}
+          </Alert>
+        )}
+
+        <div className="admin-bullet-list">
+          {rows.length === 0 ? (
+            <p className="admin-pricing-empty-hint">
+              Belum ada poin keuntungan. Tambahkan poin baru di bawah.
+            </p>
+          ) : (
+            rows.map((row) => (
+              <div key={row.uid} className="admin-bullet-item">
+                <span>{row.text}</span>
+                <button
+                  type="button"
+                  onClick={() => handleRemoveBullet(row.uid)}
+                  className="admin-bullet-del-btn"
+                  aria-label={`Hapus poin: ${row.text}`}
+                  title="Hapus poin ini"
+                >
+                  <Trash2 size={15} aria-hidden="true" />
+                </button>
+              </div>
+            ))
+          )}
         </div>
 
-        <div className="cluv-modal-body admin-pricing-bullet-body">
-          {modalError && (
-            <div className="cluv-mb-4">
-              <Alert variant="danger" compact>
-                {modalError}
-              </Alert>
-            </div>
-          )}
-
-          <div className="admin-bullet-list">
-            {rows.length === 0 ? (
-              <p className="admin-pricing-empty-hint">
-                Belum ada poin keuntungan. Tambahkan poin baru di bawah.
-              </p>
-            ) : (
-              rows.map((row) => (
-                <div key={row.uid} className="admin-bullet-item">
-                  <span>{row.text}</span>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveBullet(row.uid)}
-                    className="admin-bullet-del-btn"
-                    aria-label={`Hapus poin: ${row.text}`}
-                    title="Hapus poin ini"
-                  >
-                    <Trash2 size={15} aria-hidden="true" />
-                  </button>
-                </div>
-              ))
-            )}
-          </div>
-
-          <label htmlFor={inputId} className="admin-field-label">
-            Tambah Poin Keuntungan Baru
-          </label>
+        <Field id={inputId} label="Tambah Poin Keuntungan Baru">
           <div className="admin-bullet-input-wrap">
-            <input
+            <Input
               id={inputId}
               type="text"
               value={newBulletText}
@@ -146,40 +131,21 @@ export function TierBulletsModal({
                   handleAddBullet()
                 }
               }}
-              placeholder="Contoh: Akses penuh Skinsistant AI 24 jam..."
+              placeholder="Contoh: Akses penuh Skinsistant AI 24 jam…"
               className="admin-pricing-input is-flex-1"
             />
-            <button
-              type="button"
+            <Button
+              variant="primary"
+              size="sm"
               onClick={handleAddBullet}
               disabled={!newBulletText.trim()}
-              className="cluv-btn is-primary is-sm"
+              iconLeft={<Plus size={15} aria-hidden="true" />}
             >
-              <Plus size={15} aria-hidden="true" />
-              <span>Tambah</span>
-            </button>
+              Tambah
+            </Button>
           </div>
-        </div>
-
-        <div className="cluv-modal-footer">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isSaving}
-            className="cluv-btn is-outline is-sm"
-          >
-            Batal
-          </button>
-          <button
-            type="button"
-            onClick={() => void handleConfirmSave()}
-            disabled={isSaving}
-            className="cluv-btn is-primary is-sm"
-          >
-            {isSaving ? 'Menyimpan...' : 'Simpan Perubahan'}
-          </button>
-        </div>
+        </Field>
       </div>
-    </div>
+    </Modal>
   )
 }

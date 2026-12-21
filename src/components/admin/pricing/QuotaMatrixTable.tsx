@@ -46,7 +46,7 @@ export function QuotaMatrixTable({
           {isUniversalRow && (
             <div className="cluv-mt-1">
               <span className="cluv-badge is-teal is-sm">
-                Kuota Utama Aktif (Runtime Engine — Invarian 1)
+                Kuota Utama Aktif (Sumber Hitungan Bulanan)
               </span>
             </div>
           )}
@@ -105,9 +105,8 @@ export function QuotaMatrixTable({
             Matriks Kuota Bulanan (Batas Panggilan AI / Bulan)
           </h2>
           <p className="admin-pricing-card-desc">
-            Runtime subscriber aktif membaca kuota jangkar <strong>universal_ai</strong> (Invarian
-            1). Ketik nilai lalu tekan Enter atau keluar kolom (blur) untuk menyimpan ke{' '}
-            <code>quota_configs</code>.
+            Kuota langganan aktif dihitung terpusat lewat <strong>universal_ai</strong>. Ketik nilai
+            lalu tekan Enter atau keluar kolom untuk menyimpan.
           </p>
         </div>
       </div>
@@ -158,9 +157,9 @@ export function QuotaMatrixTable({
           {showLegacyRows && (
             <>
               <p className="admin-matrix-legacy-note">
-                Catatan Arsitektur (Invarian 1): Pemotongan kuota subscriber berbayar dilakukan secara
-                terpusat pada <code>universal_ai</code>. Baris di bawah hanya disimpan untuk arsip
-                dan kompatibilitas skema historis.
+                Catatan Sistem: Pemotongan kuota langganan dilakukan terpusat melalui{' '}
+                <code>universal_ai</code>. Baris di bawah hanya disimpan untuk arsip dan
+                kompatibilitas riwayat.
               </p>
               <div className="admin-table-container">
                 <table className="admin-table">

@@ -1,193 +1,85 @@
-import {
-  AlertCircle,
-  CheckCircle2,
-  Package,
-  Plus,
-  RefreshCw,
-  Search,
-  Sparkles,
-  X,
-} from 'lucide-react'
-import { useAdminProducts } from '@/hooks/useAdminProducts'
-import { ProductsTable } from '@/components/admin/products/ProductsTable'
-import { ProductEditorModal } from '@/components/admin/products/ProductEditorModal'
-import type {
-  ProductListingFilter,
-  ProductStatusFilter,
-} from '@/components/admin/products/types'
-import '@/styles/admin-products.css'
+import { useMemo } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { BookOpen, Package } from 'lucide-react'
+import { PageHeader, Tabs, TabsPanel, type TabItem } from '@/components/ui'
+import { useAuthStore } from '@/store/authStore'
+import { getAdminPermissions } from '@/utils/adminPermissions'
+import { resolveAllowedAdminTab } from '@/components/admin/adminNavConfig'
+import { AdminProductsPanel } from '@/components/admin/products/AdminProductsPanel'
+import { AdminKnowledgeBasePanel } from '@/components/admin/knowledge-base/AdminKnowledgeBasePanel'
+
+type ProductsTab = 'produk' | 'bahan'
 
 export default function AdminProductsPage() {
-  const state = useAdminProducts()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const { userRoles, isAdmin } = useAuthStore()
+  const permissions = useMemo(() => getAdminPermissions(userRoles, isAdmin), [userRoles, isAdmin])
+
+  const tabItems = useMemo(() => {
+    const items: TabItem<ProductsTab>[] = []
+    if (permissions.canSeeConfig) {
+      items.push({
+        value: 'produk',
+        label: 'Produk',
+        icon: <Package size={15} aria-hidden="true" />,
+      })
+    }
+    if (permissions.canSeeAiBrain) {
+      items.push({
+        value: 'bahan',
+        label: 'Bahan AI',
+        icon: <BookOpen size={15} aria-hidden="true" />,
+      })
+    }
+    return items
+  }, [permissions.canSeeConfig, permissions.canSeeAiBrain])
+
+  const allowedTabs = useMemo(() => tabItems.map((item) => item.value), [tabItems])
+  const fallbackTab: ProductsTab = allowedTabs[0] ?? 'bahan'
+  const activeTab = resolveAllowedAdminTab(searchParams.get('tab'), allowedTabs, fallbackTab)
+
+  const handleTabChange = (nextTab: ProductsTab) => {
+    if (!allowedTabs.includes(nextTab)) return
+    const next = new URLSearchParams(searchParams)
+    next.set('tab', nextTab)
+    setSearchParams(next, { replace: true })
+  }
+
+  if (tabItems.length === 0) return null
 
   return (
     <div className="admin-page-container cluv-animate-fade">
-      <div className="admin-page-header">
-        <div className="admin-page-header-title">
-          <div className="admin-header-title-row">
-            <div className="admin-header-icon-wrap is-teal">
-              <Package size={22} />
-            </div>
-            <h1 className="admin-page-title">Produk Rekomendasi Skincare</h1>
-          </div>
-          <p className="admin-page-subtitle">
-            Katalog produk untuk pencocokan bahan aktif pada fitur Skin Assessment dan Skinsistant AI.
-          </p>
-        </div>
+      <PageHeader
+        title="Katalog Produk"
+        subtitle="Kelola daftar produk rekomendasi skincare dan kamus bahan aktif sesuai peran akses Anda."
+      />
 
-        <div className="admin-page-header-actions">
-          <button
-            type="button"
-            onClick={() => void state.loadProducts()}
-            disabled={state.isLoading}
-            className="cluv-btn is-outline is-sm"
-          >
-            <RefreshCw size={14} className={state.isLoading ? 'cluv-animate-spin' : ''} />
-            <span>Segarkan</span>
-          </button>
-
-          <button type="button" onClick={state.openCreateModal} className="cluv-btn is-primary is-sm">
-            <Plus size={16} />
-            <span>Produk Baru</span>
-          </button>
-        </div>
-      </div>
-
-      {state.feedback && (
-        <div
-          className={`cluv-alert ${state.feedback.type === 'success' ? 'is-success' : 'is-danger'} cluv-mb-4`}
-          role="status"
+      {tabItems.length === 1 ? (
+        activeTab === 'produk' && permissions.canSeeConfig ? (
+          <AdminProductsPanel />
+        ) : permissions.canSeeAiBrain ? (
+          <AdminKnowledgeBasePanel />
+        ) : null
+      ) : (
+        <Tabs
+          items={tabItems}
+          value={activeTab}
+          onValueChange={handleTabChange}
+          variant="segmented"
+          ariaLabel="Bagian Katalog Produk dan Bahan"
         >
-          <div className="cluv-alert-icon">
-            {state.feedback.type === 'success' ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
-          </div>
-          <div className="cluv-alert-content">
-            <p className="cluv-alert-message">{state.feedback.message}</p>
-          </div>
-        </div>
-      )}
-
-      <div className="cluv-stat-grid cols-4 cluv-mb-5">
-        <div className="cluv-stat-card">
-          <div className="cluv-stat-icon-wrap is-teal">
-            <Package size={20} />
-          </div>
-          <div>
-            <div className="cluv-stat-label">Total Katalog</div>
-            <div className="cluv-stat-value cluv-tabular-nums">
-              {state.metrics.total.toLocaleString('id-ID')}
-            </div>
-            <div className="cluv-stat-subtext">Produk tersimpan di database</div>
-          </div>
-        </div>
-
-        <div className="cluv-stat-card">
-          <div className="cluv-stat-icon-wrap is-blue">
-            <CheckCircle2 size={20} />
-          </div>
-          <div>
-            <div className="cluv-stat-label">Produk Aktif</div>
-            <div className="cluv-stat-value cluv-tabular-nums">
-              {state.metrics.active.toLocaleString('id-ID')}
-            </div>
-            <div className="cluv-stat-subtext">Masuk matching engine AI</div>
-          </div>
-        </div>
-
-        <div className="cluv-stat-card">
-          <div className="cluv-stat-icon-wrap is-neutral">
-            <AlertCircle size={20} />
-          </div>
-          <div>
-            <div className="cluv-stat-label">Nonaktif</div>
-            <div className="cluv-stat-value cluv-tabular-nums">
-              {state.metrics.inactive.toLocaleString('id-ID')}
-            </div>
-            <div className="cluv-stat-subtext">Tersembunyi dari rekomendasi</div>
-          </div>
-        </div>
-
-        <div className="cluv-stat-card">
-          <div className="cluv-stat-icon-wrap is-gold">
-            <Sparkles size={20} />
-          </div>
-          <div>
-            <div className="cluv-stat-label">Affiliate &amp; Endorse</div>
-            <div className="cluv-stat-value cluv-tabular-nums">
-              {state.metrics.sponsored.toLocaleString('id-ID')}
-            </div>
-            <div className="cluv-stat-subtext">Mitra komersial terdaftar</div>
-          </div>
-        </div>
-      </div>
-
-      <div className="cluv-card ap-toolbar-card">
-        <div className="ap-search-wrap">
-          <Search size={16} className="ap-search-icon" />
-          <input
-            type="text"
-            aria-label="Cari produk rekomendasi"
-            placeholder="Cari nama produk, brand, kategori, tipe kulit, atau bahan..."
-            value={state.searchQuery}
-            onChange={(e) => state.setSearchQuery(e.target.value)}
-            className="ap-search-input"
-          />
-          {state.searchQuery && (
-            <button
-              type="button"
-              onClick={() => state.setSearchQuery('')}
-              className="cluv-link is-muted ap-clear-btn"
-              aria-label="Bersihkan pencarian produk"
-            >
-              <X size={14} />
-            </button>
+          {permissions.canSeeConfig && (
+            <TabsPanel value="produk">
+              {activeTab === 'produk' && <AdminProductsPanel />}
+            </TabsPanel>
           )}
-        </div>
-
-        <select
-          aria-label="Filter status produk"
-          value={state.statusFilter}
-          onChange={(e) => state.setStatusFilter(e.target.value as ProductStatusFilter)}
-          className="admin-select admin-select-compact"
-        >
-          <option value="all">Semua Status</option>
-          <option value="active">Aktif Saja</option>
-          <option value="inactive">Nonaktif Saja</option>
-        </select>
-
-        <select
-          aria-label="Filter tipe listing"
-          value={state.listingFilter}
-          onChange={(e) => state.setListingFilter(e.target.value as ProductListingFilter)}
-          className="admin-select admin-select-compact"
-        >
-          <option value="all">Semua Listing</option>
-          <option value="organic">Organic</option>
-          <option value="affiliate">Affiliate</option>
-          <option value="endorse">Endorse</option>
-        </select>
-      </div>
-
-      <ProductsTable
-        products={state.filteredProducts}
-        totalCount={state.products.length}
-        searchQuery={state.searchQuery}
-        isLoading={state.isLoading}
-        togglingId={state.togglingId}
-        onEdit={state.openEditModal}
-        onToggleActive={(product) => void state.handleToggleActive(product)}
-      />
-
-      <ProductEditorModal
-        isOpen={state.isModalOpen}
-        form={state.form}
-        formError={state.formError}
-        isSaving={state.isSaving}
-        onChange={state.setForm}
-        onToggleSkinFit={state.toggleSkinFitTag}
-        onSubmit={(e) => void state.handleSave(e)}
-        onClose={state.closeModal}
-      />
+          {permissions.canSeeAiBrain && (
+            <TabsPanel value="bahan">
+              {activeTab === 'bahan' && <AdminKnowledgeBasePanel />}
+            </TabsPanel>
+          )}
+        </Tabs>
+      )}
     </div>
   )
 }

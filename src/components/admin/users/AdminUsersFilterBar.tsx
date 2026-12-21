@@ -29,8 +29,8 @@ export function AdminUsersFilterBar({
           <Search size={16} className="admin-user-search-icon" />
           <input
             type="text"
-            aria-label="Cari nama pengguna, username, atau UID"
-            placeholder="Cari nama pengguna, username, atau UID..."
+            aria-label="Cari nama, username, atau UID"
+            placeholder="Cari nama, username, UID…"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             className="admin-user-search-input"

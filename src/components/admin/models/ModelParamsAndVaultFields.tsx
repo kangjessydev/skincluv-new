@@ -71,7 +71,7 @@ export function ModelParamsAndVaultFields({
             className="admin-select admin-models-thinking-select"
           >
             <option value="">
-              Default Gemini (Reasoning Penuh — Rekomendasi Face Analysis / Invarian 3)
+              Default Gemini (Reasoning Penuh — Rekomendasi Face Analysis)
             </option>
             <option value="0">0 — Matikan Reasoning (Ultra Cepat — OCR / Gatekeeper)</option>
             <option value="512">512 Tokens (Reasoning Singkat)</option>
@@ -80,10 +80,10 @@ export function ModelParamsAndVaultFields({
           </select>
           <span className="admin-models-thinking-help">
             {isThinkingLocked
-              ? `Fitur ${featureSlug} terkunci ke thinking_budget = 0 sesuai Invarian 2/3 demi latensi < 10 detik.`
+              ? `Fitur ${featureSlug} terkunci ke thinking_budget = 0 agar respons tetap cepat (< 10 detik).`
               : featureSlug === 'face_analysis'
-                ? 'Invarian 3: biarkan Default Gemini agar penalaran analisis wajah AI tidak terpotong.'
-                : 'Tersimpan ke model_configs.parameters tanpa menghapus seed/top_p/schema.'}
+                ? 'Biarkan Default Gemini agar analisis wajah AI berjalan optimal.'
+                : 'Tersimpan ke konfigurasi model tanpa menghapus preset seed, top_p, atau skema.'}
           </span>
         </div>
       )}

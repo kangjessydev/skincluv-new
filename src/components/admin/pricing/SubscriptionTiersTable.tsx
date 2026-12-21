@@ -24,9 +24,9 @@ export function SubscriptionTiersTable({
             Daftar Paket Akses &amp; Pengaturan Promo
           </h2>
           <p className="admin-pricing-card-desc">
-            Kolom <strong>Harga Tagih</strong> adalah nominal riil yang ditagihkan Tripay (Invarian
-            18). Kolom <strong>Harga Normal Coret</strong> digunakan untuk menghitung persentase
-            hemat visual di antarmuka pengguna. Tekan Enter atau keluar kolom (blur) untuk menyimpan.
+            Kolom <strong>Harga Tagih</strong> adalah nominal aktual yang ditagihkan Tripay. Kolom{' '}
+            <strong>Harga Normal Coret</strong> hanya dipakai untuk menampilkan persentase hemat di
+            halaman harga. Tekan Enter atau keluar kolom untuk menyimpan.
           </p>
         </div>
       </div>

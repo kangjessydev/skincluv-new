@@ -36,7 +36,9 @@
   color: var(--cluv-neutral-900);
   outline: none;
   box-sizing: border-box;
-  transition: all 0.15s ease;
+  transition: border-color 150ms var(--cluv-ease-out),
+              background-color 150ms var(--cluv-ease-out),
+              box-shadow 150ms var(--cluv-ease-out);
 }
 
 .admin-tx-search-input:focus {
@@ -317,7 +319,8 @@
   border: 1.5px solid var(--cluv-border);
   background: var(--cluv-surface);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: border-color 150ms var(--cluv-ease-out),
+              background-color 150ms var(--cluv-ease-out);
 }
 
 .admin-plan-option-card.is-selected {

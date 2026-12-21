@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
-import { RefreshCw, Users } from 'lucide-react'
-import { Alert } from '@/components/ui'
+import { useMemo, useState } from 'react'
+import { RefreshCw } from 'lucide-react'
+import { Alert, Badge, Button, PageHeader } from '@/components/ui'
 import { useAuthStore } from '@/store/authStore'
 import { getAdminPermissions } from '@/utils/adminPermissions'
 import { useAdminUsers } from '@/hooks/useAdminUsers'
@@ -53,30 +53,6 @@ export default function AdminUsersPage() {
   const [roleModalUser, setRoleModalUser] = useState<AdminUserItem | null>(null)
   const [isChangingRole, setIsChangingRole] = useState(false)
 
-  useEffect(() => {
-    if (!adjustCreditsUser && !roleModalUser && !csSummaryUser) return
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      if (adjustCreditsUser && !isAdjustingCredits) {
-        setAdjustCreditsUser(null)
-      } else if (roleModalUser && !isChangingRole) {
-        setRoleModalUser(null)
-      } else if (csSummaryUser && !isLoadingCsSummary) {
-        closeCsSummary()
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [
-    adjustCreditsUser,
-    isAdjustingCredits,
-    roleModalUser,
-    isChangingRole,
-    csSummaryUser,
-    isLoadingCsSummary,
-    closeCsSummary,
-  ])
-
   const handleAdjustSubmit = async (
     targetUser: AdminUserItem,
     amount: number,
@@ -102,31 +78,22 @@ export default function AdminUsersPage() {
 
   return (
     <div className="admin-page-container">
-      <div className="admin-page-header">
-        <div className="admin-page-header-title">
-          <div className="cluv-flex cluv-items-center cluv-gap-2 cluv-mb-1">
-            <span className="cluv-badge is-teal is-sm">
-              <Users size={12} /> CRM &amp; Pelanggan
-            </span>
-          </div>
-          <h1 className="cluv-title-section cluv-m-0">Manajemen Pengguna (CRM)</h1>
-          <p className="admin-page-subtitle">
-            Pantau profil pengguna, hak akses role sistem, saldo AI Credits, dan riwayat tagihan aman CS (Invarian 16 &amp; UU PDP).
-          </p>
-        </div>
-
-        <div className="admin-page-header-actions">
-          <button
-            type="button"
-            className="cluv-btn is-outline is-sm"
+      <PageHeader
+        title="Pengguna"
+        subtitle="Kelola profil, peran tim, saldo AI Credits, dan ringkasan tagihan tanpa membuka foto wajah pengguna."
+        badge={<Badge className="is-teal is-sm cluv-tabular-nums">{totalCount} Akun</Badge>}
+        actions={
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => void loadUsers(true)}
-            disabled={isLoading}
+            loading={isLoading}
+            iconLeft={!isLoading ? <RefreshCw size={14} aria-hidden="true" /> : undefined}
           >
-            <RefreshCw size={14} className={isLoading ? 'cluv-animate-spin' : ''} />
-            <span>Segarkan Data</span>
-          </button>
-        </div>
-      </div>
+            Segarkan
+          </Button>
+        }
+      />
 
       {feedback && (
         <Alert
@@ -166,7 +133,9 @@ export default function AdminUsersPage() {
       <AdjustCreditsModal
         user={adjustCreditsUser}
         isSubmitting={isAdjustingCredits}
-        onClose={() => setAdjustCreditsUser(null)}
+        onClose={() => {
+          if (!isAdjustingCredits) setAdjustCreditsUser(null)
+        }}
         onSubmit={handleAdjustSubmit}
       />
 
@@ -174,7 +143,9 @@ export default function AdminUsersPage() {
         user={roleModalUser}
         canAssignSuperAdmin={canAssignSuperAdmin}
         isSubmitting={isChangingRole}
-        onClose={() => setRoleModalUser(null)}
+        onClose={() => {
+          if (!isChangingRole) setRoleModalUser(null)
+        }}
         onSubmit={handleRoleSubmit}
       />
 

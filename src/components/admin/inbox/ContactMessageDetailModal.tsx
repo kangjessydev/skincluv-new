@@ -1,8 +1,6 @@
-// src/components/admin/inbox/ContactMessageDetailModal.tsx
-// Accessible CS Inbox detail modal for reviewing a ticket, updating status, and saving internal notes.
-
-import { useEffect, useState } from 'react'
-import { Loader2, Mail, Save, X } from 'lucide-react'
+import { useEffect, useId, useState } from 'react'
+import { Mail, Save } from 'lucide-react'
+import { Badge, Button, Field, Modal, Select, Textarea } from '@/components/ui'
 import {
   CONTACT_CATEGORY_LABELS,
   CONTACT_STATUS_META,
@@ -26,6 +24,9 @@ export function ContactMessageDetailModal({
 }: ContactMessageDetailModalProps) {
   const [status, setStatus] = useState<ContactStatus>('open')
   const [adminNotes, setAdminNotes] = useState('')
+  const formId = useId()
+  const statusId = useId()
+  const notesId = useId()
 
   useEffect(() => {
     if (!message) return
@@ -33,135 +34,93 @@ export function ContactMessageDetailModal({
     setAdminNotes(message.admin_notes ?? '')
   }, [message])
 
-  useEffect(() => {
-    if (!message) return
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isSaving) onClose()
-    }
-    window.addEventListener('keydown', handleKey)
-    return () => window.removeEventListener('keydown', handleKey)
-  }, [message, isSaving, onClose])
-
-  if (!message) return null
-
-  const statusMeta = CONTACT_STATUS_META[message.status]
-  const categoryLabel = CONTACT_CATEGORY_LABELS[message.category] ?? message.category
+  const statusMeta = message ? CONTACT_STATUS_META[message.status] : null
+  const categoryLabel = message ? CONTACT_CATEGORY_LABELS[message.category] ?? message.category : ''
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!message) return
     const ok = await onSave(message.id, status, adminNotes)
     if (ok) onClose()
   }
 
   return (
-    <div
-      className="cluv-modal-overlay"
-      onClick={() => {
+    <Modal
+      open={Boolean(message)}
+      onClose={() => {
         if (!isSaving) onClose()
       }}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="inbox-modal-title"
-        className="cluv-modal-box is-md"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="cluv-modal-header">
-          <div>
-            <h2 id="inbox-modal-title" className="cluv-modal-title">
-              Detail Pesan Pelanggan
-            </h2>
-            <p className="cluv-caption cluv-text-muted cluv-m-0 cluv-tabular-nums">
-              Diterima {formatInboxWibDate(message.created_at)} WIB
-            </p>
-          </div>
-          <button
-            type="button"
-            className="cluv-modal-close"
-            onClick={onClose}
-            disabled={isSaving}
-            aria-label="Tutup dialog"
+      closeOnOutsideClick={!isSaving}
+      size="lg"
+      title="Detail Pesan Pelanggan"
+      description={message ? `Diterima ${formatInboxWibDate(message.created_at)} WIB` : undefined}
+      footer={
+        <>
+          <Button variant="outline" size="sm" onClick={onClose} disabled={isSaving}>
+            Tutup
+          </Button>
+          <Button
+            type="submit"
+            form={formId}
+            variant="primary"
+            size="sm"
+            loading={isSaving}
+            iconLeft={!isSaving ? <Save size={14} aria-hidden="true" /> : undefined}
           >
-            <X size={18} />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit}>
-          <div className="cluv-modal-body cluv-flex-col cluv-gap-4">
-            <div className="cluv-flex-between cluv-flex-wrap cluv-gap-2">
-              <div>
-                <div className="cluv-font-bold cluv-text-dark">{message.name}</div>
-                <a
-                  href={`mailto:${encodeURIComponent(message.email)}`}
-                  className="cluv-link cluv-caption cluv-flex-row cluv-items-center cluv-gap-1"
-                >
-                  <Mail size={13} />
-                  <span>{message.email}</span>
-                </a>
-              </div>
-              <div className="cluv-flex-row cluv-gap-2 cluv-flex-wrap">
-                <span className="cluv-badge is-sm is-slate">{categoryLabel}</span>
-                <span className={`cluv-badge is-sm ${statusMeta.badgeClass}`}>
-                  {statusMeta.label}
-                </span>
-              </div>
-            </div>
-
-            <div className="cluv-card-note">
-              <p className="cluv-body cluv-m-0">{message.message}</p>
-            </div>
-
-            <div className="cluv-field">
-              <label htmlFor="inbox-status-select" className="cluv-label">
-                Status Penanganan
-              </label>
-              <select
-                id="inbox-status-select"
-                className="cluv-select"
-                value={status}
-                onChange={(e) => setStatus(e.target.value as ContactStatus)}
-                disabled={isSaving}
+            Simpan Perubahan
+          </Button>
+        </>
+      }
+    >
+      {message && statusMeta && (
+        <form id={formId} onSubmit={handleSubmit} className="cluv-flex-col cluv-gap-4">
+          <div className="cluv-flex-between cluv-flex-wrap cluv-gap-2">
+            <div>
+              <div className="cluv-font-bold cluv-text-dark">{message.name}</div>
+              <a
+                href={`mailto:${encodeURIComponent(message.email)}`}
+                className="cluv-link cluv-caption cluv-flex-row cluv-items-center cluv-gap-1"
               >
-                <option value="open">Menunggu (Open)</option>
-                <option value="in_progress">Sedang Diproses</option>
-                <option value="resolved">Selesai</option>
-              </select>
+                <Mail size={13} aria-hidden="true" />
+                <span>{message.email}</span>
+              </a>
             </div>
-
-            <div className="cluv-field">
-              <label htmlFor="inbox-admin-notes" className="cluv-label">
-                Catatan Internal CS (opsional)
-              </label>
-              <textarea
-                id="inbox-admin-notes"
-                rows={3}
-                maxLength={2000}
-                className="cluv-textarea"
-                placeholder="Catat ringkasan verifikasi tagihan atau tindak lanjut email..."
-                value={adminNotes}
-                onChange={(e) => setAdminNotes(e.target.value)}
-                disabled={isSaving}
-              />
+            <div className="cluv-flex-row cluv-gap-2 cluv-flex-wrap">
+              <Badge className="is-sm is-slate">{categoryLabel}</Badge>
+              <Badge className={`is-sm ${statusMeta.badgeClass}`}>{statusMeta.label}</Badge>
             </div>
           </div>
 
-          <div className="cluv-modal-footer">
-            <button
-              type="button"
-              className="cluv-btn is-outline is-sm"
-              onClick={onClose}
+          <div className="cluv-card-note">
+            <p className="cluv-body cluv-m-0">{message.message}</p>
+          </div>
+
+          <Field id={statusId} label="Status Penanganan">
+            <Select
+              id={statusId}
+              value={status}
+              onChange={(e) => setStatus(e.target.value as ContactStatus)}
               disabled={isSaving}
             >
-              Tutup
-            </button>
-            <button type="submit" className="cluv-btn is-primary is-sm" disabled={isSaving}>
-              {isSaving ? <Loader2 size={14} className="cluv-animate-spin" /> : <Save size={14} />}
-              <span>Simpan Perubahan</span>
-            </button>
-          </div>
+              <option value="open">Menunggu</option>
+              <option value="in_progress">Sedang Diproses</option>
+              <option value="resolved">Selesai</option>
+            </Select>
+          </Field>
+
+          <Field id={notesId} label="Catatan Internal CS (opsional)">
+            <Textarea
+              id={notesId}
+              rows={3}
+              maxLength={2000}
+              placeholder="Catat ringkasan verifikasi tagihan atau tindak lanjut email…"
+              value={adminNotes}
+              onChange={(e) => setAdminNotes(e.target.value)}
+              disabled={isSaving}
+            />
+          </Field>
         </form>
-      </div>
-    </div>
+      )}
+    </Modal>
   )
 }

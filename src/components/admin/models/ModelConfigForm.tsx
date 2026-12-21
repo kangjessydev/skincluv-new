@@ -101,7 +101,7 @@ export function ModelConfigForm({
           <h2 className="admin-models-card-title">Tambah / Perbarui Konfigurasi Model</h2>
           <p className="admin-models-card-desc">
             Konfigurasi baru menonaktifkan konfigurasi lama pada fitur yang sama sambil menjaga
-            preset parameter (`seed`, `top_p`, skema JSON).
+            preset parameter (seed, top_p, skema JSON).
           </p>
         </div>
       </div>
@@ -184,7 +184,7 @@ export function ModelConfigForm({
 
           <div>
             <label htmlFor={secretNameId} className="admin-field-label">
-              Nama Rujukan Secret Vault <span className="admin-models-req-mark">*</span>
+              Nama Kunci API <span className="admin-models-req-mark">*</span>
             </label>
             <input
               id={secretNameId}

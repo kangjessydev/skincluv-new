@@ -92,7 +92,20 @@ describe('Repository Static Invariants & Regression Guards', () => {
     expect(mig098).toContain('SET search_path = public, pg_temp')
   })
 
-  it('mengunci atribut dialog aksesibilitas (role="dialog" & aria-modal="true") pada 8 modal admin Handoff 027', () => {
+  it('mengunci aksesibilitas dialog pada 8 modal admin Handoff 027 (Radix Modal/ConfirmDialog atau ARIA literal)', () => {
+    const stripComments = (src: string) =>
+      src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
+
+    const modalPrimitive = stripComments(readRepoFile('src/components/ui/Modal.tsx'))
+    expect(modalPrimitive).toContain('@radix-ui/react-dialog')
+    expect(modalPrimitive).toContain('Dialog.Root')
+    expect(modalPrimitive).toContain('Dialog.Content')
+
+    const confirmPrimitive = stripComments(readRepoFile('src/components/ui/ConfirmDialog.tsx'))
+    expect(confirmPrimitive).toContain('@radix-ui/react-alert-dialog')
+    expect(confirmPrimitive).toContain('AlertDialog.Root')
+    expect(confirmPrimitive).toContain('AlertDialog.Content')
+
     const adminModals = [
       'src/components/admin/financials/DeleteDepositModal.tsx',
       'src/components/admin/financials/DepositFormModal.tsx',
@@ -104,9 +117,18 @@ describe('Repository Static Invariants & Regression Guards', () => {
       'src/components/admin/users/CsCustomerSummaryModal.tsx',
     ]
 
+    const importsModalPrimitive = (src: string) =>
+      /import\s*\{[^}]*\bModal\b[^}]*\}\s*from\s*['"]@\/components\/ui['"]/.test(src) &&
+      /<Modal(?:\s|>)/.test(src)
+
+    const importsConfirmPrimitive = (src: string) =>
+      /import\s*\{[^}]*\bConfirmDialog\b[^}]*\}\s*from\s*['"]@\/components\/ui['"]/.test(src) &&
+      /<ConfirmDialog(?:\s|>)/.test(src)
+
     const missingAria = adminModals.filter((relPath) => {
-      const text = readRepoFile(relPath)
-      return !text.includes('role="dialog"') || !text.includes('aria-modal="true"')
+      const text = stripComments(readRepoFile(relPath))
+      const hasLiteralAria = text.includes('role="dialog"') && text.includes('aria-modal="true"')
+      return !hasLiteralAria && !importsModalPrimitive(text) && !importsConfirmPrimitive(text)
     })
 
     expect(missingAria).toEqual([])

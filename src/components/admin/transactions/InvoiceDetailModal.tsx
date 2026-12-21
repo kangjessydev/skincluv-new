@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react'
-import { ArrowUpRight, Check, Copy, CreditCard, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ArrowUpRight, Check, Copy, CreditCard } from 'lucide-react'
+import { Button, Modal } from '@/components/ui'
 import { formatIdrCurrency, formatWibBriefDate } from '@/utils/ledgerFormatters'
 import { isSafeTripayUrl } from '@/utils/tripayHelpers'
 import { InvoiceResolutionBox } from './InvoiceResolutionBox'
@@ -41,7 +42,6 @@ export function InvoiceDetailModal({
 }: InvoiceDetailModalProps) {
   const [copiedText, setCopiedText] = useState(false)
   const copyTimerRef = useRef<number | null>(null)
-  const titleId = useId()
 
   useEffect(() => {
     setCopiedText(false)
@@ -55,16 +55,15 @@ export function InvoiceDetailModal({
     }
   }, [])
 
-  if (!invoice) return null
-
-  const badgeMeta = getInvoiceStatusBadgeMeta(invoice.status)
+  const badgeMeta = invoice ? getInvoiceStatusBadgeMeta(invoice.status) : null
   const settleMeta =
-    invoice.status === 'PAID' && invoice.settlement_type
+    invoice && invoice.status === 'PAID' && invoice.settlement_type
       ? getSettlementLabelMeta(invoice.settlement_type)
       : null
   const isBusy = isSyncingTripay || isSubmittingSettle
-  const isDeletedUser = invoice.user_id === null
-  const safeCheckoutUrl = isSafeTripayUrl(invoice.checkout_url) ? invoice.checkout_url : null
+  const isDeletedUser = invoice ? invoice.user_id === null : false
+  const safeCheckoutUrl =
+    invoice && isSafeTripayUrl(invoice.checkout_url) ? invoice.checkout_url : null
 
   const handleCopy = async (text: string) => {
     try {
@@ -80,38 +79,27 @@ export function InvoiceDetailModal({
   }
 
   return (
-    <div
-      className="cluv-modal-overlay"
-      onClick={() => {
+    <Modal
+      open={Boolean(invoice)}
+      onClose={() => {
         if (!isBusy) onClose()
       }}
+      closeOnOutsideClick={!isBusy}
+      size="lg"
+      title={
+        <span className="admin-modal-header-title">
+          <CreditCard size={18} className="cluv-text-teal" aria-hidden="true" />
+          <span>Detail Tagihan Transaksi</span>
+        </span>
+      }
+      footer={
+        <Button variant="secondary" size="sm" onClick={onClose} disabled={isBusy}>
+          Tutup
+        </Button>
+      }
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className="cluv-modal-box is-lg admin-modal-box-lg"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="cluv-modal-header">
-          <div className="admin-modal-header-title">
-            <CreditCard size={18} className="cluv-text-teal" />
-            <h3 id={titleId} className="cluv-modal-title">
-              Detail Tagihan Transaksi
-            </h3>
-          </div>
-          <button
-            type="button"
-            className="cluv-modal-close"
-            onClick={onClose}
-            disabled={isBusy}
-            aria-label="Tutup dialog rincian tagihan"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        <div className="cluv-modal-body">
+      {invoice && badgeMeta && (
+        <div className="cluv-flex-col cluv-gap-4">
           <div className="admin-modal-hero-box">
             <div className="admin-modal-hero-top">
               <span className="admin-meta-label">Status Invoice</span>
@@ -160,7 +148,11 @@ export function InvoiceDetailModal({
                   title="Salin Merchant Ref"
                   aria-label="Salin Merchant Ref"
                 >
-                  {copiedText ? <Check size={13} className="cluv-text-teal" /> : <Copy size={13} />}
+                  {copiedText ? (
+                    <Check size={13} className="cluv-text-teal" aria-hidden="true" />
+                  ) : (
+                    <Copy size={13} aria-hidden="true" />
+                  )}
                 </button>
               </div>
             </div>
@@ -173,9 +165,7 @@ export function InvoiceDetailModal({
             <div className="admin-detail-item">
               <span className="admin-meta-label">Nama Pelanggan:</span>
               <span className="admin-user-name">
-                {isDeletedUser
-                  ? 'Akun Dihapus (UU PDP)'
-                  : invoice.customerProfile?.full_name || '-'}
+                {isDeletedUser ? 'Akun Dihapus (UU PDP)' : invoice.customerProfile?.full_name || '-'}
               </span>
             </div>
 
@@ -212,29 +202,20 @@ export function InvoiceDetailModal({
           </div>
 
           {safeCheckoutUrl && invoice.status === 'UNPAID' && (
-            <a
+            <Button
               href={safeCheckoutUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="cluv-btn is-outline is-sm is-block"
+              variant="outline"
+              size="sm"
+              block
+              iconLeft={<ArrowUpRight size={14} aria-hidden="true" />}
             >
-              <ArrowUpRight size={14} />
-              <span>Buka Halaman Checkout Tripay</span>
-            </a>
+              Buka Halaman Checkout Tripay
+            </Button>
           )}
         </div>
-
-        <div className="cluv-modal-footer">
-          <button
-            type="button"
-            className="cluv-btn is-secondary is-sm"
-            onClick={onClose}
-            disabled={isBusy}
-          >
-            Tutup
-          </button>
-        </div>
-      </div>
-    </div>
+      )}
+    </Modal>
   )
 }

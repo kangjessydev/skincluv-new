@@ -107,6 +107,13 @@
 .fin-date-input:focus {
   outline: none;
   border-color: var(--cluv-teal);
+  box-shadow: 0 0 0 3px var(--cluv-teal-soft);
+}
+
+.fin-date-input:focus-visible {
+  outline: 2px solid var(--cluv-teal);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--cluv-teal-soft);
 }
 
 .fin-period-meta {
@@ -154,9 +161,21 @@
 /* KPI Grid */
 .fin-kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   margin-bottom: 20px;
+}
+
+@media (min-width: 1440px) {
+  .fin-kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .fin-kpi-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .fin-kpi-card {
@@ -167,6 +186,8 @@
   display: flex;
   align-items: center;
   gap: 14px;
+  min-width: 0;
+  overflow: hidden;
   box-shadow: var(--cluv-shadow-sm);
 }
 
@@ -211,8 +232,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 2px;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
 }
 
 .fin-kpi-label {
@@ -221,6 +243,7 @@
   color: var(--cluv-neutral-500);
   text-transform: uppercase;
   letter-spacing: 0.03em;
+  min-width: 0;
 }
 
 .fin-delta-pill {
@@ -232,6 +255,8 @@
   padding: 2px 7px;
   border-radius: var(--cluv-radius-pill);
   white-space: nowrap;
+  max-width: 100%;
+  flex-shrink: 0;
 }
 
 .fin-delta-pill.is-positive {

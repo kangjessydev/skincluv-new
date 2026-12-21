@@ -37,7 +37,7 @@ export function InteractionEditorModal({
               {form.id ? 'Edit Matriks Interaksi Bahan' : 'Tambah Aturan Interaksi Bahan'}
             </h2>
             <p className="cluv-modal-subtitle">
-              Ground truth deterministik kombinasi bahan aktif (Invarian 6 — anti-halusinasi LLM).
+              Aturan kombinasi bahan aktif terverifikasi untuk mencegah jawaban AI yang keliru.
             </p>
           </div>
           <button

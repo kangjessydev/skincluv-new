@@ -30,7 +30,9 @@
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all var(--cluv-dur-fast) var(--cluv-ease);
+  transition: background-color var(--cluv-dur-fast) var(--cluv-ease),
+              border-color var(--cluv-dur-fast) var(--cluv-ease),
+              color var(--cluv-dur-fast) var(--cluv-ease);
 }
 
 .akb-tab-btn:hover {

@@ -85,7 +85,7 @@ export async function testModelConnection(params: {
   if (!isSupportedProvider(cleanProvider)) {
     return {
       success: false,
-      error: `Provider "${params.provider}" tidak didukung runtime aktif (Invarian DB). Gunakan Google, Groq, atau Anthropic.`,
+      error: `Provider "${params.provider}" tidak didukung sistem saat ini. Gunakan Google, Groq, atau Anthropic.`,
     }
   }
   if (!isAllowedSecretName(cleanSecretName)) {

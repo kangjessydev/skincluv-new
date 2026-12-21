@@ -31,7 +31,7 @@ export function DualTrackAccountingCard({
             (WAC: {formatIdrCurrency(Math.round(financials.wacRate))}/USD).
           </p>
         </div>
-        <span className="cluv-badge is-sm is-neutral">Sesuai RFC 015 &amp; Invarian 17</span>
+        <span className="cluv-badge is-sm is-neutral">Saldo Kas vs Biaya Terpakai</span>
       </div>
 
       <div className="fin-track-grid">

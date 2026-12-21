@@ -162,7 +162,7 @@ export async function updateFeatureCreditCost(
   if (isLockedInvariantFeature(feature.slug)) {
     return {
       ok: false,
-      errorMessage: `Fitur ${feature.name} (${feature.slug}) adalah invariant sistem terkunci (Invarian 1 & 2).`,
+      errorMessage: `Fitur ${feature.name} (${feature.slug}) dikunci oleh sistem dan tidak dapat diubah.`,
     }
   }
 

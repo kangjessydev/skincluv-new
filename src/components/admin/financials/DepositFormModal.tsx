@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useState, type FormEvent } from 'react'
-import { Wallet, X } from 'lucide-react'
-import { Alert } from '@/components/ui'
+import { Wallet } from 'lucide-react'
+import { Alert, Button, Modal } from '@/components/ui'
 import { toWibDateTimeLocalInput } from './periodHelpers'
 import { DepositFormFields } from './DepositFormFields'
 import type {
@@ -61,7 +61,7 @@ export function DepositFormModal({
   onClose,
   onSubmit,
 }: DepositFormModalProps) {
-  const titleId = useId()
+  const formId = useId()
   const [formError, setFormError] = useState<string | null>(null)
   const [form, setForm] = useState<DepositFormState>(() =>
     buildInitialDepositForm(editingDeposit, providers)
@@ -84,8 +84,6 @@ export function DepositFormModal({
     return idr > 0 && usd > 0 ? Math.round(idr / usd) : null
   }, [form.amount_paid_idr, form.credited_amount_usd])
 
-  if (!isOpen) return null
-
   const handleFormSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setFormError(null)
@@ -96,74 +94,45 @@ export function DepositFormModal({
   }
 
   return (
-    <div
-      className="cluv-modal-overlay"
-      onClick={() => {
+    <Modal
+      open={isOpen}
+      onClose={() => {
         if (!isSaving) onClose()
       }}
+      closeOnOutsideClick={!isSaving}
+      title={
+        <span className="admin-modal-header-title">
+          <Wallet size={18} className="cluv-text-teal" aria-hidden="true" />
+          <span>{editingDeposit ? 'Edit Catatan Deposit Vendor' : 'Catat Deposit Vendor AI'}</span>
+        </span>
+      }
+      footer={
+        <>
+          <Button variant="outline" size="sm" onClick={onClose} disabled={isSaving}>
+            Batal
+          </Button>
+          <Button type="submit" form={formId} variant="primary" size="sm" loading={isSaving}>
+            {editingDeposit ? 'Simpan Perubahan' : 'Simpan Deposit'}
+          </Button>
+        </>
+      }
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className="cluv-modal-box admin-modal-box-md"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="cluv-modal-header">
-          <div className="admin-modal-header-title">
-            <Wallet size={18} className="cluv-text-teal" aria-hidden="true" />
-            <h3 id={titleId} className="cluv-modal-title">
-              {editingDeposit ? 'Edit Catatan Deposit Provider' : 'Catat Deposit Provider AI'}
-            </h3>
-          </div>
-          <button
-            type="button"
-            className="cluv-modal-close"
-            onClick={onClose}
-            disabled={isSaving}
-            aria-label="Tutup dialog catat deposit"
-          >
-            <X size={18} />
-          </button>
-        </div>
+      <form id={formId} onSubmit={handleFormSubmit} className="fin-form-stack">
+        {formError && (
+          <Alert variant="danger" compact>
+            {formError}
+          </Alert>
+        )}
 
-        <form onSubmit={handleFormSubmit}>
-          <div className="cluv-modal-body fin-form-stack">
-            {formError && (
-              <Alert variant="danger" compact>
-                {formError}
-              </Alert>
-            )}
-
-            <DepositFormFields
-              form={form}
-              setForm={setForm}
-              providers={providers}
-              selectedProvider={selectedProvider}
-              wacRate={wacRate}
-              liveRate={liveRate}
-            />
-          </div>
-
-          <div className="cluv-modal-footer">
-            <button
-              type="button"
-              className="cluv-btn is-outline is-sm"
-              onClick={onClose}
-              disabled={isSaving}
-            >
-              Batal
-            </button>
-            <button type="submit" className="cluv-btn is-primary is-sm" disabled={isSaving}>
-              {isSaving
-                ? 'Menyimpan...'
-                : editingDeposit
-                  ? 'Simpan Perubahan'
-                  : 'Simpan Deposit'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <DepositFormFields
+          form={form}
+          setForm={setForm}
+          providers={providers}
+          selectedProvider={selectedProvider}
+          wacRate={wacRate}
+          liveRate={liveRate}
+        />
+      </form>
+    </Modal>
   )
 }

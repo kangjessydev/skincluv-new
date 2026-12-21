@@ -356,6 +356,15 @@
   box-shadow: none;
 }
 
+@media (max-width: 640px) {
+  .cluv-tabs-trigger {
+    min-width: 0;
+    gap: 6px;
+    padding: 8px 10px;
+    font-size: 0.8125rem;
+  }
+}
+
 /* =============================================================================
  * 5. DROPDOWN MENU (.cluv-menu-*) — Isolated from legacy shell .cluv-dropdown-*
  * ============================================================================= */

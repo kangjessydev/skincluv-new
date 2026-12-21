@@ -1,6 +1,6 @@
-import { useEffect, useId, useState } from 'react'
-import { Shield, X } from 'lucide-react'
-import { Alert } from '@/components/ui'
+import { useEffect, useState } from 'react'
+import { Shield } from 'lucide-react'
+import { Alert, Button, Modal } from '@/components/ui'
 import { ROLE_OPTIONS, type AdminUserItem } from './types'
 
 interface ManageRoleModalProps {
@@ -19,7 +19,6 @@ export function ManageRoleModal({
   onSubmit,
 }: ManageRoleModalProps) {
   const [targetRole, setTargetRole] = useState('customer')
-  const titleId = useId()
 
   useEffect(() => {
     if (user) {
@@ -27,46 +26,43 @@ export function ManageRoleModal({
     }
   }, [user])
 
-  if (!user) return null
-
-  const currentRole = user.role || 'customer'
+  const currentRole = user?.role || 'customer'
   const visibleOptions = ROLE_OPTIONS.filter(
     (opt) => !opt.requiresSuperAdmin || canAssignSuperAdmin || currentRole === opt.value
   )
 
   return (
-    <div
-      className="cluv-modal-overlay"
-      onClick={() => {
+    <Modal
+      open={Boolean(user)}
+      onClose={() => {
         if (!isSubmitting) onClose()
       }}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        className="cluv-modal-box admin-modal-box-md"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="cluv-modal-header">
-          <div className="admin-modal-header-title">
-            <Shield size={18} className="cluv-text-teal" />
-            <h3 id={titleId} className="cluv-modal-title">
-              Kelola Hak Akses Role
-            </h3>
-          </div>
-          <button
-            type="button"
-            className="cluv-modal-close"
-            onClick={onClose}
-            disabled={isSubmitting}
-            aria-label="Tutup dialog hak akses"
+      closeOnOutsideClick={!isSubmitting}
+      title={
+        <span className="admin-modal-header-title">
+          <Shield size={18} className="cluv-text-teal" aria-hidden="true" />
+          <span>Kelola Hak Akses Role</span>
+        </span>
+      }
+      footer={
+        <>
+          <Button variant="outline" size="sm" onClick={onClose} disabled={isSubmitting}>
+            Batal
+          </Button>
+          <Button
+            variant="primary"
+            size="sm"
+            loading={isSubmitting}
+            disabled={!user || targetRole === currentRole}
+            onClick={() => user && void onSubmit(user, targetRole)}
           >
-            <X size={18} />
-          </button>
-        </div>
-
-        <div className="cluv-modal-body">
+            Simpan Hak Akses
+          </Button>
+        </>
+      }
+    >
+      {user && (
+        <div className="cluv-flex-col cluv-gap-4">
           <div className="admin-user-target-banner">
             <div className="admin-user-avatar sm" aria-hidden="true">
               {user.full_name?.charAt(0).toUpperCase() || 'U'}
@@ -118,26 +114,7 @@ export function ManageRoleModal({
             </div>
           </div>
         </div>
-
-        <div className="cluv-modal-footer">
-          <button
-            type="button"
-            className="cluv-btn is-outline is-sm"
-            onClick={onClose}
-            disabled={isSubmitting}
-          >
-            Batal
-          </button>
-          <button
-            type="button"
-            className="cluv-btn is-primary is-sm"
-            onClick={() => void onSubmit(user, targetRole)}
-            disabled={isSubmitting || targetRole === currentRole}
-          >
-            {isSubmitting ? 'Menyimpan...' : 'Simpan Hak Akses'}
-          </button>
-        </div>
-      </div>
-    </div>
+      )}
+    </Modal>
   )
 }

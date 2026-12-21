@@ -4,23 +4,19 @@ import AdminRoute from '@/components/admin/AdminRoute'
 
 const AdminLayout = lazy(() => import('@/components/admin/AdminLayout'))
 const AdminDashboardPage = lazy(() => import('@/pages/admin/AdminDashboardPage'))
-const AdminPromptsPage = lazy(() => import('@/pages/admin/AdminPromptsPage'))
-const AdminModelsPage = lazy(() => import('@/pages/admin/AdminModelsPage'))
-const AdminMissionsPage = lazy(() => import('@/pages/admin/AdminMissionsPage'))
-const AdminPricingPage = lazy(() => import('@/pages/admin/AdminPricingPage'))
-const AdminProductsPage = lazy(() => import('@/pages/admin/AdminProductsPage'))
-const AdminLogsPage = lazy(() => import('@/pages/admin/AdminLogsPage'))
-const AdminKnowledgeBasePage = lazy(() => import('@/pages/admin/AdminKnowledgeBasePage'))
-const AdminHandbookPage = lazy(() => import('@/pages/admin/AdminHandbookPage'))
-const AdminProductFormulasPage = lazy(() => import('@/pages/admin/AdminProductFormulasPage'))
-const AdminTrainingDatasetsPage = lazy(() => import('@/pages/admin/AdminTrainingDatasetsPage'))
-const AdminTransactionsPage = lazy(() => import('@/pages/admin/AdminTransactionsPage'))
-const AdminFinancialsPage = lazy(() => import('@/pages/admin/AdminFinancialsPage'))
 const AdminUsersPage = lazy(() => import('@/pages/admin/AdminUsersPage'))
-const AdminContactInboxPage = lazy(() => import('@/pages/admin/AdminContactInboxPage'))
-const AdminMarketIntelligencePage = lazy(() => import('@/pages/admin/AdminMarketIntelligencePage'))
-const AdminAuditLogsPage = lazy(() => import('@/pages/admin/AdminAuditLogsPage'))
-const AdminSystemHealthPage = lazy(() => import('@/pages/admin/AdminSystemHealthPage'))
+const AdminTransactionsPage = lazy(() => import('@/pages/admin/AdminTransactionsPage'))
+const AdminProductsPage = lazy(() => import('@/pages/admin/AdminProductsPage'))
+const AdminSettingsPage = lazy(() => import('@/pages/admin/AdminSettingsPage'))
+
+const PRODUCTS_ALLOWED_ROLES = ['super_admin', 'admin', 'tech_lead', 'clinical_reviewer'] as const
+const SETTINGS_ALLOWED_ROLES = [
+  'super_admin',
+  'admin',
+  'tech_lead',
+  'business_lead',
+  'support_agent',
+] as const
 
 export default function AdminSubRouter() {
   return (
@@ -29,51 +25,59 @@ export default function AdminSubRouter() {
         <Route element={<AdminLayout />}>
           <Route index element={<AdminDashboardPage />} />
 
-          {/* Bisnis & Transaksi */}
-          <Route element={<AdminRoute roleGroup="business" unauthorizedRedirectTo="/admin" />}>
-            <Route path="market-intelligence" element={<AdminMarketIntelligencePage />} />
-            <Route path="transactions" element={<AdminTransactionsPage />} />
-            <Route path="financials" element={<AdminFinancialsPage />} />
-            <Route path="pricing" element={<AdminPricingPage />} />
-          </Route>
-
-          {/* Pengguna & CRM */}
           <Route element={<AdminRoute roleGroup="users" unauthorizedRedirectTo="/admin" />}>
             <Route path="users" element={<AdminUsersPage />} />
-            <Route path="inbox" element={<AdminContactInboxPage />} />
           </Route>
 
-          {/* Konfigurasi Sistem */}
-          <Route element={<AdminRoute roleGroup="config" unauthorizedRedirectTo="/admin" />}>
-            <Route path="prompts" element={<AdminPromptsPage />} />
-            <Route path="models" element={<AdminModelsPage />} />
-            <Route path="missions" element={<AdminMissionsPage />} />
+          <Route element={<AdminRoute roleGroup="business" unauthorizedRedirectTo="/admin" />}>
+            <Route path="transactions" element={<AdminTransactionsPage />} />
+          </Route>
+
+          <Route
+            element={
+              <AdminRoute allowedRoles={PRODUCTS_ALLOWED_ROLES} unauthorizedRedirectTo="/admin" />
+            }
+          >
             <Route path="products" element={<AdminProductsPage />} />
           </Route>
 
-          {/* AI Knowledge Hub */}
-          <Route element={<AdminRoute roleGroup="ai_hub" unauthorizedRedirectTo="/admin" />}>
-            <Route path="knowledge/handbook" element={<AdminHandbookPage />} />
-            <Route path="knowledge/ingredients" element={<AdminKnowledgeBasePage />} />
-            <Route path="knowledge/formulas" element={<AdminProductFormulasPage />} />
-            <Route path="handbook" element={<Navigate to="/admin/knowledge/handbook" replace />} />
-            <Route
-              path="knowledge-base"
-              element={<Navigate to="/admin/knowledge/ingredients" replace />}
-            />
-            <Route
-              path="product-formulas"
-              element={<Navigate to="/admin/knowledge/formulas" replace />}
-            />
-            <Route path="logs" element={<AdminLogsPage />} />
+          <Route
+            element={
+              <AdminRoute allowedRoles={SETTINGS_ALLOWED_ROLES} unauthorizedRedirectTo="/admin" />
+            }
+          >
+            <Route path="settings" element={<AdminSettingsPage />} />
           </Route>
 
-          {/* Tata Kelola & Audit */}
-          <Route element={<AdminRoute roleGroup="governance" unauthorizedRedirectTo="/admin" />}>
-            <Route path="audit-logs" element={<AdminAuditLogsPage />} />
-            <Route path="system-health" element={<AdminSystemHealthPage />} />
-            <Route path="training/datasets" element={<AdminTrainingDatasetsPage />} />
-          </Route>
+          {/* Redirect rute lama ke 5 menu inti */}
+          <Route path="pricing" element={<Navigate to="/admin/transactions?tab=paket" replace />} />
+          <Route
+            path="financials"
+            element={<Navigate to="/admin/transactions?tab=biaya-ai" replace />}
+          />
+          <Route
+            path="knowledge/ingredients"
+            element={<Navigate to="/admin/products?tab=bahan" replace />}
+          />
+          <Route
+            path="knowledge-base"
+            element={<Navigate to="/admin/products?tab=bahan" replace />}
+          />
+          <Route path="models" element={<Navigate to="/admin/settings?tab=model" replace />} />
+          <Route path="prompts" element={<Navigate to="/admin/settings?tab=prompt" replace />} />
+          <Route path="inbox" element={<Navigate to="/admin/settings?tab=pesan-cs" replace />} />
+
+          {/* Rute modul lanjutan yang dipangkas kembali ke Ringkasan */}
+          <Route path="missions" element={<Navigate to="/admin" replace />} />
+          <Route path="knowledge/handbook" element={<Navigate to="/admin" replace />} />
+          <Route path="handbook" element={<Navigate to="/admin" replace />} />
+          <Route path="knowledge/formulas" element={<Navigate to="/admin" replace />} />
+          <Route path="product-formulas" element={<Navigate to="/admin" replace />} />
+          <Route path="logs" element={<Navigate to="/admin" replace />} />
+          <Route path="market-intelligence" element={<Navigate to="/admin" replace />} />
+          <Route path="audit-logs" element={<Navigate to="/admin" replace />} />
+          <Route path="system-health" element={<Navigate to="/admin" replace />} />
+          <Route path="training/datasets" element={<Navigate to="/admin" replace />} />
 
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Route>

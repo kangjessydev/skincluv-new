@@ -163,7 +163,7 @@ export function AdminUsersTable({
                           type="button"
                           className="cluv-btn is-outline is-sm admin-btn-compact"
                           onClick={() => onOpenCsSummary(u)}
-                          title="Ringkasan Bantuan CS (Invarian 16)"
+                          title="Ringkasan Bantuan CS"
                         >
                           <UserCheck size={13} />
                           <span>Detail CS</span>

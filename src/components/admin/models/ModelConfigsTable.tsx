@@ -67,7 +67,7 @@ export function ModelConfigsTable({
               <th>FITUR</th>
               <th>PROVIDER</th>
               <th>MODEL &amp; PARAMETER</th>
-              <th>SECRET VAULT</th>
+              <th>KUNCI API</th>
               <th className="admin-th-center">UJI COBA</th>
               <th className="admin-th-center">STATUS</th>
             </tr>

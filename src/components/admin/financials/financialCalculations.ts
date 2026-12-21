@@ -10,12 +10,13 @@ export function calcDelta(curr: number, prev: number | null): DeltaResult | null
   if (prev === null) return null
   if (prev === 0) {
     if (curr === 0) return { pct: 0, text: '0%', direction: 'flat' }
-    return { pct: 100, text: '+100%', direction: 'up' }
+    if (curr > 0) return { pct: 100, text: '+100%', direction: 'up' }
+    return { pct: -100, text: '-100%', direction: 'down' }
   }
-  const pct = ((curr - prev) / prev) * 100
+  const pct = ((curr - prev) / Math.abs(prev)) * 100
   return {
     pct,
-    text: `${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%`,
+    text: `${pct > 0 ? '+' : ''}${pct.toFixed(1)}%`,
     direction: pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat',
   }
 }

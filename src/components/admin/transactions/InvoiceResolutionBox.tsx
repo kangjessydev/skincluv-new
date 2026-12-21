@@ -65,7 +65,7 @@ export function InvoiceResolutionBox({
         <p className="admin-settlement-sub cluv-m-0">
           Tagihan berstatus {invoice.status} bersifat final dan tidak dapat diaktivasi manual. Bila
           pengguna tetap menyelesaikan pembayaran transfer manual di luar tagihan ini, terbitkan
-          pass baru melalui tombol &ldquo;Aktivasi Pass Manual&rdquo;.
+          paket baru melalui tombol &ldquo;Aktifkan Paket Manual&rdquo;.
         </p>
       </div>
     )
