@@ -1,12 +1,10 @@
-// src/components/layout/ConsumerShell.tsx
-// Unified Mobile-First Consumer Shell (ADR 003) untuk seluruh 17 rute konsumen terautentikasi.
-
 import { useCallback, useMemo, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { clearClientSessionArtifacts, useAuthStore } from '@/store/authStore'
 import { supabase } from '@/lib/supabase'
 import { useNotifications } from '@/hooks/useNotifications'
 import { isActivePremium } from '@/utils/subscriptionHelpers'
+import { cn } from '@/lib/utils'
 import { Toast } from '@/components/ui'
 import ChatConfirmSheet from '@/components/chat/ChatConfirmSheet'
 import { hasStaffRole, shouldShowMobileBottomNav } from './appLayoutNav'
@@ -21,6 +19,7 @@ import { useConsumerShellState } from './useConsumerShellState'
 import ConsumerSidebar from './ConsumerSidebar'
 import ConsumerTopbar from './ConsumerTopbar'
 import ConsumerBottomNav from './ConsumerBottomNav'
+import ScanQuickPickerSheet from './ScanQuickPickerSheet'
 import OfflineStatusBanner from './OfflineStatusBanner'
 
 export default function ConsumerShell() {
@@ -28,6 +27,7 @@ export default function ConsumerShell() {
   const { unreadCount } = useNotifications()
   const shell = useConsumerShellState(user?.id)
   const [slotState, setSlotState] = useState<ConsumerShellSlot>(EMPTY_SHELL_SLOT)
+  const [isScanPickerOpen, setIsScanPickerOpen] = useState(false)
 
   const { navigate, createNewSession } = shell
 
@@ -52,6 +52,7 @@ export default function ConsumerShell() {
     setSlotState((prev) =>
       prev.title === next.title &&
       prev.isImmersive === next.isImmersive &&
+      prev.hideMobileBottomNav === next.hideMobileBottomNav &&
       prev.rightActions === next.rightActions &&
       prev.banner === next.banner
         ? prev
@@ -61,7 +62,11 @@ export default function ConsumerShell() {
 
   const resetSlot = useCallback(() => {
     setSlotState((prev) =>
-      !prev.title && !prev.isImmersive && !prev.rightActions && !prev.banner
+      !prev.title &&
+      !prev.isImmersive &&
+      !prev.hideMobileBottomNav &&
+      !prev.rightActions &&
+      !prev.banner
         ? prev
         : EMPTY_SHELL_SLOT
     )
@@ -97,18 +102,27 @@ export default function ConsumerShell() {
   const canAccessAdmin = hasStaffRole(isAdmin, userRoles)
   const isPro = isActivePremium(subscription)
   const fullUserName = profile?.full_name || 'Pengguna Skincluv'
+  const firstName = (profile?.full_name || 'Pengguna').split(' ')[0]
   const userInitials = profile?.full_name
     ? profile.full_name.split(' ').map((n) => n[0]).join('').substring(0, 2).toUpperCase()
     : 'SC'
   const pathname = shell.location.pathname
-  const hasBottomNav = shouldShowMobileBottomNav(pathname, slotState.isImmersive)
   const isChatRoute = pathname === '/chatbot' || pathname.startsWith('/chatbot/')
+  const hasBottomNav = shouldShowMobileBottomNav(
+    pathname,
+    slotState.isImmersive,
+    slotState.hideMobileBottomNav
+  )
+  const isChatIdle = isChatRoute && !slotState.hideMobileBottomNav
 
   return (
     <ConsumerShellContext.Provider value={shellValue}>
       <ConsumerTopbarSlotContext.Provider value={slotActions}>
         <div
-          className={`cluv-consumer-shell cluv-surface-app${shell.isSidebarCollapsed ? ' is-sidebar-collapsed' : ''}${slotState.isImmersive ? ' is-immersive' : ''}`}
+          className={cn(
+            'flex w-full bg-background text-foreground font-sans',
+            isChatRoute ? 'h-dvh overflow-hidden' : 'min-h-dvh'
+          )}
         >
           <ConsumerSidebar
             sessions={shell.sessions}
@@ -131,14 +145,22 @@ export default function ConsumerShell() {
             onSignOut={() => void handleSignOut()}
           />
 
-          <div className="cluv-consumer-main">
+          <div
+            className={cn(
+              'flex min-w-0 flex-1 flex-col',
+              isChatRoute ? 'h-dvh overflow-hidden' : 'min-h-dvh'
+            )}
+          >
             <OfflineStatusBanner />
             <ConsumerTopbar
               pathname={pathname}
               slotTitle={slotState.title}
               slotRightActions={slotState.rightActions}
+              firstName={firstName}
+              userInitials={userInitials}
+              isPro={isPro}
+              isChatIdle={isChatIdle}
               coinBalance={coinBalance?.balance ?? 0}
-              unreadCount={unreadCount}
               isSidebarCollapsed={shell.isSidebarCollapsed}
               isMobileDrawerOpen={shell.isMobileDrawerOpen}
               mobileMenuTriggerRef={shell.mobileTriggerRef}
@@ -149,13 +171,25 @@ export default function ConsumerShell() {
             />
             {slotState.banner}
             <main
-              className={`cluv-consumer-content${isChatRoute ? ' is-bleed' : ''}${hasBottomNav ? ' has-bottom-nav' : ''}`}
+              className={cn(
+                'flex-1 min-w-0',
+                isChatRoute
+                  ? 'flex min-h-0 flex-col overflow-hidden'
+                  : hasBottomNav && 'pb-20 lg:pb-0'
+              )}
             >
               <Outlet />
             </main>
           </div>
 
-          <ConsumerBottomNav pathname={pathname} isImmersive={slotState.isImmersive} />
+          <ConsumerBottomNav
+            pathname={pathname}
+            isImmersive={slotState.isImmersive}
+            hideFromSlot={slotState.hideMobileBottomNav}
+            onOpenScanPicker={() => setIsScanPickerOpen(true)}
+          />
+
+          <ScanQuickPickerSheet open={isScanPickerOpen} onOpenChange={setIsScanPickerOpen} />
 
           <ChatConfirmSheet
             pendingConfirm={shell.pendingDeleteSessionId ? 'delete_session' : null}

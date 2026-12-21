@@ -1,6 +1,3 @@
-// src/components/chat/ChatMessageList.tsx
-// Scrollable chatbot message list, paywall card, persisted verified web-search sources & attachment cards.
-
 import { useState, type RefObject } from 'react'
 import {
   ArrowRight,
@@ -15,10 +12,12 @@ import {
   Trophy,
 } from 'lucide-react'
 import FormattedMarkdown from '@/components/ui/FormattedMarkdown'
+import { Button, Card } from '@/components/ui/shadcn'
 import ChatAttachmentSlot from '@/components/chat/ChatAttachmentSlot'
 import ChatFeedbackBar from '@/components/chat/ChatFeedbackBar'
 import ChatThinkingTimeline from '@/components/chat/ChatThinkingTimeline'
 import ChatWelcomeHero from '@/components/chat/ChatWelcomeHero'
+import type { DashboardSkinAssessment } from '@/hooks/useDashboardData'
 import type { FaceScan, IngredientScan } from '@/types/database'
 import {
   parseMessageAction,
@@ -36,6 +35,8 @@ interface ChatMessageListProps {
   userName: string
   userInitials: string
   chatbotCost: number
+  skinAssessment?: DashboardSkinAssessment
+  isLoadingSkin?: boolean
   messagesEndRef: RefObject<HTMLDivElement | null>
   onSuggestionClick: (chip: string) => void
   onNavigate: (path: string) => void
@@ -53,6 +54,8 @@ export default function ChatMessageList({
   userName,
   userInitials,
   chatbotCost,
+  skinAssessment,
+  isLoadingSkin = false,
   messagesEndRef,
   onSuggestionClick,
   onNavigate,
@@ -63,147 +66,149 @@ export default function ChatMessageList({
   const [expandedSourcesMsgId, setExpandedSourcesMsgId] = useState<string | null>(null)
 
   return (
-    <div className="cluv-chat-scroll">
-      {messages.length === 0 && !isLoadingMessages && (
-        <ChatWelcomeHero
-          userName={userName}
-          onSuggestionClick={onSuggestionClick}
-          onNavigate={onNavigate}
-          onTriggerPhotoUpload={onTriggerPhotoUpload}
-        />
-      )}
+    <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 overscroll-contain sm:py-6">
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+        {messages.length === 0 && !isLoadingMessages && (
+          <ChatWelcomeHero
+            userName={userName}
+            skinAssessment={skinAssessment}
+            isLoadingSkin={isLoadingSkin}
+            onSuggestionClick={onSuggestionClick}
+            onNavigate={onNavigate}
+            onTriggerPhotoUpload={onTriggerPhotoUpload}
+          />
+        )}
 
-      {isLoadingMessages && (
-        <div className="cluv-chat-loader-row">
-          <Loader2 size={24} className="cluv-animate-spin cluv-text-teal" />
-          <span>Memuat pesan percakapan...</span>
-        </div>
-      )}
+        {isLoadingMessages && (
+          <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted-foreground">
+            <Loader2 className="h-5 w-5 animate-spin text-primary" aria-hidden="true" />
+            <span>Memuat pesan percakapan...</span>
+          </div>
+        )}
 
-      {messages.map((msg) => {
-        const { cleanText, actions: parsedActions } = parseMessageAction(msg.text)
-        const actions = Array.from(new Set([...parsedActions, ...(msg.metadata?.actions ?? [])]))
-        const safeSources = (msg.metadata?.sources ?? []).filter(
-          (s) => toSafeExternalHref(s.url) !== null
-        )
-        const isSourcesExpanded = expandedSourcesMsgId === msg.id
+        {messages.map((msg) => {
+          const { cleanText, actions: parsedActions } = parseMessageAction(msg.text)
+          const actions = Array.from(new Set([...parsedActions, ...(msg.metadata?.actions ?? [])]))
+          const safeSources = (msg.metadata?.sources ?? []).filter(
+            (s) => toSafeExternalHref(s.url) !== null
+          )
+          const isSourcesExpanded = expandedSourcesMsgId === msg.id
+          const isUser = msg.sender === 'user'
 
-        return (
-          <div key={msg.id} className={`cluv-chat-row is-${msg.sender}`}>
-            {msg.sender === 'bot' && (
-              <div className="cluv-chat-avatar is-bot">
-                <Sparkles size={15} />
-              </div>
-            )}
-
-            <div className="cluv-chat-bubble-wrap">
-              {msg.id.startsWith('insufficient-') ? (
-                <div className="cluv-chat-paywall-card">
-                  <div className="cluv-chat-paywall-header">
-                    <div className="cluv-chat-paywall-icon">
-                      <Coins size={16} />
-                    </div>
-                    <div>
-                      <h4>Credits Tidak Mencukupi</h4>
-                      <span className="cluv-chat-paywall-cost">Butuh {chatbotCost} Credit</span>
-                    </div>
-                  </div>
-                  <p className="cluv-chat-paywall-desc">
-                    Saldo Anda saat ini tidak mencukupi untuk konsultasi ini. Selesaikan misi harian
-                    untuk mendapatkan Credits gratis atau aktifkan paket akses bulanan.
-                  </p>
-                  <div className="cluv-chat-paywall-actions">
-                    <button
-                      type="button"
-                      className="cluv-btn is-secondary is-sm"
-                      onClick={() => onNavigate('/missions')}
-                    >
-                      <Trophy size={14} />
-                      <span>Misi Harian (+Gratis)</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="cluv-btn is-primary is-sm"
-                      onClick={() => onNavigate('/paket')}
-                    >
-                      <Crown size={14} />
-                      <span>Tingkatkan Akun</span>
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="cluv-chat-bubble">
-                  {msg.sender === 'bot' ? (
-                    <FormattedMarkdown content={cleanText} userName={userName} />
-                  ) : (
-                    <p>{msg.text}</p>
-                  )}
+          return (
+            <div
+              key={msg.id}
+              className={`flex items-start gap-2.5 sm:gap-3 ${isUser ? 'justify-end' : 'justify-start'}`}
+            >
+              {!isUser && (
+                <div
+                  aria-hidden="true"
+                  className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-primary ring-1 ring-brand-line sm:h-8 sm:w-8"
+                >
+                  <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 </div>
               )}
 
-              {msg.sender === 'bot' && safeSources.length > 0 && (
-                <div className="cluv-chat-sources">
-                  <div className="cluv-chat-source-pills">
-                    {safeSources.slice(0, 4).map((src, i) => {
-                      const validHref = toSafeExternalHref(src.url)
-                      if (!validHref) return null
-                      return (
-                        <a
-                          key={`${msg.id}-pill-${i}`}
-                          href={validHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="cluv-chat-source-pill"
-                        >
-                          <span>[{i + 1}] {src.title}</span>
-                          <ExternalLink size={11} />
-                        </a>
-                      )
-                    })}
+              <div
+                className={`flex min-w-0 flex-col gap-2 ${isUser ? 'max-w-[85%] items-end sm:max-w-[75%]' : 'flex-1 items-start'}`}
+              >
+                {msg.id.startsWith('insufficient-') ? (
+                  <Card className="w-full max-w-md border-gold-line bg-gold-soft/70 p-4">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-card text-gold shadow-2xs">
+                        <Coins className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <div>
+                        <h4 className="text-sm font-bold text-foreground">Credits Tidak Mencukupi</h4>
+                        <span className="text-xs font-semibold text-gold tabular-nums">
+                          Butuh {chatbotCost} Credit
+                        </span>
+                      </div>
+                    </div>
+                    <p className="mt-2.5 text-xs leading-relaxed text-foreground/80">
+                      Saldo saat ini tidak mencukupi untuk konsultasi ini. Selesaikan misi harian
+                      untuk Credits gratis atau aktifkan paket akses bulanan.
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Button size="sm" variant="outline" className="bg-card" onClick={() => onNavigate('/missions')}>
+                        <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Misi Harian</span>
+                      </Button>
+                      <Button size="sm" onClick={() => onNavigate('/paket')}>
+                        <Crown className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Tingkatkan Akun</span>
+                      </Button>
+                    </div>
+                  </Card>
+                ) : isUser ? (
+                  <div className="rounded-2xl rounded-tr-sm bg-primary px-4 py-2.5 text-sm leading-relaxed text-primary-foreground shadow-xs">
+                    <p className="whitespace-pre-wrap break-words text-primary-foreground">{msg.text}</p>
                   </div>
-                  <button
-                    type="button"
-                    className="cluv-chat-sources-toggle"
-                    onClick={() =>
-                      setExpandedSourcesMsgId((prev) => (prev === msg.id ? null : msg.id))
-                    }
-                  >
-                    <ShieldCheck size={13} />
-                    <span>{safeSources.length} Sumber Referensi</span>
-                    <span className="cluv-chat-sources-chevron">
-                      {isSourcesExpanded ? '▲' : '▼'}
-                    </span>
-                  </button>
-                  {isSourcesExpanded && (
-                    <div className="cluv-chat-sources-list">
-                      {safeSources.map((src, i) => {
+                ) : (
+                  <div className="w-full min-w-0 text-[15px] leading-relaxed text-foreground">
+                    <FormattedMarkdown content={cleanText} userName={userName} />
+                  </div>
+                )}
+
+                {!isUser && safeSources.length > 0 && (
+                  <div className="w-full space-y-2 pt-1">
+                    <div className="flex flex-wrap gap-1.5">
+                      {safeSources.slice(0, 4).map((src, i) => {
                         const validHref = toSafeExternalHref(src.url)
                         if (!validHref) return null
                         return (
                           <a
-                            key={`${msg.id}-src-${i}`}
+                            key={`${msg.id}-pill-${i}`}
                             href={validHref}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="cluv-chat-source-item"
+                            className="inline-flex max-w-[240px] items-center gap-1 truncate rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:border-brand-line hover:text-primary"
                           >
-                            <span className="cluv-chat-source-num">[{i + 1}]</span>
-                            <div className="cluv-chat-source-body">
-                              <span className="cluv-chat-source-title">{src.title}</span>
-                              <span className="cluv-chat-source-snippet">{src.snippet}</span>
-                              <span className="cluv-chat-source-url">{validHref}</span>
-                            </div>
+                            <span className="truncate">[{i + 1}] {src.title}</span>
+                            <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
                           </a>
                         )
                       })}
                     </div>
-                  )}
-                </div>
-              )}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandedSourcesMsgId((prev) => (prev === msg.id ? null : msg.id))
+                      }
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline cursor-pointer"
+                    >
+                      <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{safeSources.length} Sumber Referensi</span>
+                      <span aria-hidden="true">{isSourcesExpanded ? '▲' : '▼'}</span>
+                    </button>
+                    {isSourcesExpanded && (
+                      <div className="grid gap-2">
+                        {safeSources.map((src, i) => {
+                          const validHref = toSafeExternalHref(src.url)
+                          if (!validHref) return null
+                          return (
+                            <a
+                              key={`${msg.id}-src-${i}`}
+                              href={validHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-start gap-2 rounded-xl border border-border bg-card p-3 text-xs transition-colors hover:border-brand-line"
+                            >
+                              <span className="font-bold text-primary">[{i + 1}]</span>
+                              <span className="min-w-0 flex-1 space-y-0.5">
+                                <span className="block font-semibold text-foreground">{src.title}</span>
+                                <span className="block text-muted-foreground">{src.snippet}</span>
+                                <span className="block truncate text-[11px] text-primary">{validHref}</span>
+                              </span>
+                            </a>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
 
-              {msg.sender === 'bot' &&
-                msg.metadata?.attachments &&
-                msg.metadata.attachments.length > 0 && (
+                {!isUser && msg.metadata?.attachments && msg.metadata.attachments.length > 0 && (
                   <ChatAttachmentSlot
                     attachments={msg.metadata.attachments}
                     onOpenFaceScan={onOpenFaceScan}
@@ -211,71 +216,72 @@ export default function ChatMessageList({
                   />
                 )}
 
-              {msg.sender === 'bot' && actions.length > 0 && (
-                <div className="cluv-chat-cta-wrapper">
-                  {actions.includes('FACE_SCAN') && (
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('/face-scan')}
-                      className="cluv-chat-cta-btn is-face"
-                    >
-                      <ScanFace size={15} />
-                      <span>Mulai Pemetaan Kondisi Kulit AI</span>
-                      <ArrowRight size={13} />
-                    </button>
-                  )}
-                  {actions.includes('INGREDIENT_SCAN') && (
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('/ingredient-scan')}
-                      className="cluv-chat-cta-btn is-ingredient"
-                    >
-                      <FileText size={15} />
-                      <span>Cek Komposisi Produk</span>
-                      <ArrowRight size={13} />
-                    </button>
+                {!isUser && actions.length > 0 && (
+                  <div className="flex flex-wrap gap-2 pt-0.5">
+                    {actions.includes('FACE_SCAN') && (
+                      <Button size="sm" variant="soft" className="rounded-full" onClick={() => onNavigate('/face-scan')}>
+                        <ScanFace className="h-4 w-4" aria-hidden="true" />
+                        <span>Mulai Pemetaan Kondisi Kulit AI</span>
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Button>
+                    )}
+                    {actions.includes('INGREDIENT_SCAN') && (
+                      <Button size="sm" variant="outline" className="rounded-full bg-card" onClick={() => onNavigate('/ingredient-scan')}>
+                        <FileText className="h-4 w-4" aria-hidden="true" />
+                        <span>Cek Komposisi Produk</span>
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Button>
+                    )}
+                  </div>
+                )}
+
+                <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                  <span className="tabular-nums">{msg.created_at}</span>
+                  {!isUser && msg.metadata?.log_id && (
+                    <ChatFeedbackBar
+                      logId={msg.metadata.log_id}
+                      initialFeedback={msg.metadata.feedback}
+                    />
                   )}
                 </div>
+              </div>
+
+              {isUser && (
+                <div
+                  aria-hidden="true"
+                  className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-[11px] font-bold text-secondary-foreground sm:h-8 sm:w-8"
+                >
+                  {userInitials}
+                </div>
               )}
-
-              <div className="cluv-chat-meta-row">
-                <span className="cluv-chat-timestamp">{msg.created_at}</span>
-                {msg.sender === 'bot' && msg.metadata?.log_id && (
-                  <ChatFeedbackBar
-                    logId={msg.metadata.log_id}
-                    initialFeedback={msg.metadata.feedback}
-                  />
-                )}
-              </div>
             </div>
+          )
+        })}
 
-            {msg.sender === 'user' && (
-              <div className="cluv-chat-avatar is-user">{userInitials}</div>
-            )}
+        {isSending && (
+          <div className="flex items-start gap-2.5 sm:gap-3">
+            <div
+              aria-hidden="true"
+              className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-primary ring-1 ring-brand-line sm:h-8 sm:w-8"
+            >
+              <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            </div>
+            <div className="min-w-0 flex-1 space-y-2.5">
+              <ChatThinkingTimeline stages={liveStages} isLive={true} />
+              {streamingText && (
+                <div className="w-full min-w-0 text-[15px] leading-relaxed text-foreground">
+                  <FormattedMarkdown
+                    content={parseMessageAction(streamingText).cleanText}
+                    userName={userName}
+                  />
+                </div>
+              )}
+            </div>
           </div>
-        )
-      })}
+        )}
 
-      {isSending && (
-        <div className="cluv-chat-row is-bot">
-          <div className="cluv-chat-avatar is-bot">
-            <Sparkles size={15} />
-          </div>
-          <div className="cluv-chat-bubble-wrap">
-            <ChatThinkingTimeline stages={liveStages} isLive={true} />
-            {streamingText && (
-              <div className="cluv-chat-bubble is-streaming">
-                <FormattedMarkdown
-                  content={parseMessageAction(streamingText).cleanText}
-                  userName={userName}
-                />
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      <div ref={messagesEndRef} />
+        <div ref={messagesEndRef} className="h-2 scroll-mb-24" />
+      </div>
     </div>
   )
 }

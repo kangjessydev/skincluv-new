@@ -156,8 +156,16 @@ describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', (
     ])
 
     expect(mobileBottomNavItems).toHaveLength(5)
+    expect(mobileBottomNavItems.map((i) => i.label)).toEqual([
+      'Chat',
+      'Beranda',
+      'Scan',
+      'Riwayat',
+      'Profil',
+    ])
     expect(mobileBottomNavItems[2]).toMatchObject({
-      to: '/chatbot',
+      to: '/face-scan',
+      label: 'Scan',
       isCenterFab: true,
     })
 
@@ -215,12 +223,12 @@ describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', (
     expect(shellRouteBlock).toContain('<Route path="app" element={<Navigate to="/chatbot" replace />} />')
     expect(readRepo('src/pages/auth/LoginPage.tsx')).toContain("'/chatbot'")
 
-    // ConsumerTopbar no longer uses legacy ChatbotMobileMenu or isChatbotRoute branch
+    // ConsumerTopbar no longer uses legacy ChatbotMobileMenu or isChatbotRoute branch (ADR 004 Tailwind rebuild)
     const topbar = readRepo('src/components/layout/ConsumerTopbar.tsx')
     expect(topbar).not.toContain('ChatbotMobileMenu')
     expect(topbar).not.toContain('isChatbotRoute')
-    expect(topbar).toContain('cluv-consumer-bell-btn')
-    expect(topbar).toContain('is-desktop-only')
+    expect(topbar).toContain('to="/paket"')
+    expect(topbar).toContain('aria-label={`Saldo ${formattedCredits} Credits, buka Paket Akses`}')
 
     // 2. Deleted legacy files are absent on disk and unreferenced in active src/ code
     const removedLegacy = [
@@ -281,7 +289,7 @@ describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', (
 
     // Escape handler, focus return, focus trap & inert contracts (P1-02)
     const shellState = readRepo('src/components/layout/useConsumerShellState.ts')
-    expect(shellState).toContain("event.key === 'Escape'")
+    expect(shellState).toContain("if (event.key !== 'Escape' || event.defaultPrevented) return")
     expect(shellState).toContain("document.querySelector('.cluv-sheet-overlay')")
     expect(shellState).toContain("document.querySelector('.cluv-modal-overlay')")
     expect(shellState).toContain("document.querySelector('.cluv-menu-content')")
@@ -304,30 +312,20 @@ describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', (
     expect(sidebar).toContain('id="cluv-consumer-sidebar"')
     expect(sidebar).toContain('<DropdownMenu')
     expect(sidebar).toContain('side="top"')
-    expect(sidebar).toContain('items={accountMenuItems}')
+    expect(sidebar).toContain('accountItems.map')
     expect(sidebar).toContain('buildConsumerAccountItems')
-    expect(sidebar).toContain("role={isMobileViewport && isMobileDrawerOpen ? 'dialog' : undefined}")
-    expect(sidebar).toContain("aria-modal={isMobileViewport && isMobileDrawerOpen ? 'true' : undefined}")
-    expect(sidebar).toContain('inert={isSidebarHidden || undefined}')
-    expect(sidebar).toContain('closeDrawerBtnRef.current?.focus()')
-    expect(sidebar).toContain("event.key !== 'Tab'")
-    expect(sidebar).toContain('FOCUSABLE_SELECTOR')
-    expect(sidebar).toContain("document.querySelector('.cluv-sheet-overlay')")
-    expect(sidebar).toContain("document.querySelector('.cluv-modal-overlay')")
-    expect(sidebar).toContain("document.querySelector('.cluv-menu-content')")
+    // ADR 004: Mobile drawer uses Radix Sheet (native role=dialog, aria-modal, focus trap, Escape & overlay dismiss)
+    expect(sidebar).toContain('<Sheet')
+    expect(sidebar).toContain('<SheetContent')
+    expect(sidebar).toContain('side="left"')
+    expect(sidebar).toContain('<SheetTitle className="sr-only">')
     expect(sidebar).toContain('ref={collapseButtonRef}')
-    expect(sidebar).toContain('chatWorkspaceTools.map')
-    // Backdrop button must not be keyboard-tabbable
-    const backdropTag = extractOpeningTags(sidebar, 'button').find((t) =>
-      t.includes('cluv-consumer-sidebar-backdrop')
-    )
-    expect(backdropTag, 'Backdrop button harus ada').toBeDefined()
-    expect(backdropTag).toContain('tabIndex={-1}')
+    expect(sidebar).toContain('chatWorkspaceTools')
     // Canonical label "Paket Akses" (P2-01) & distinct icons
-    expect(sidebar).toContain('<span>Paket Akses</span>')
+    expect(sidebar).toContain("label: 'Paket Akses'")
     expect(sidebar).not.toContain('Paket &amp; Credits')
     expect(sidebar).not.toContain('Paket & Credits')
-    expect(sidebar).toContain('<Crown size={15} aria-hidden="true" />')
+    expect(sidebar).toContain('icon: Crown')
     expect(sidebarItems).toContain('<Lock size={15} aria-hidden="true" />')
 
     expect(topbar).toContain('ref={mobileMenuTriggerRef}')
@@ -359,7 +357,10 @@ describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', (
     expect(chatbotPageSrc).toContain('chat.confirmPendingAction')
 
     // Navigation links to all secondary app destinations exist in sidebar + chatWorkspaceTools + account menu
-    const literalSidebarLinks = [...sidebar.matchAll(/\bto="(\/[^"]+)"/g)].map((m) => m[1])
+    const literalSidebarLinks = [
+      ...[...sidebar.matchAll(/\bto="(\/[^"]+)"/g)].map((m) => m[1]),
+      ...[...sidebar.matchAll(/\bto:\s*'(\/[^']+)'/g)].map((m) => m[1]),
+    ]
     const accountMenuPaths = [...sidebarItems.matchAll(/onNavigatePath\('(\/[^']+)'\)/g)].map((m) => m[1])
     const reachableRoutes = new Set([
       ...chatWorkspaceTools.map((i) => i.to),
@@ -452,8 +453,8 @@ describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', (
     expect(mobileDisclaimerRule).not.toMatch(/\bdisplay\s*:\s*none\b/i)
 
     // ChatComposer decorative warning icon hidden from AT
-    expect(readRepo('src/components/chat/ChatComposer.tsx')).toContain(
-      '<ShieldAlert size={12} aria-hidden="true" />'
+    expect(readRepo('src/components/chat/ChatComposer.tsx')).toMatch(
+      /<ShieldAlert\s+[^>]*aria-hidden="true"\s*\/>/
     )
   })
 
@@ -471,15 +472,17 @@ describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', (
     expect(hero).not.toMatch(CLICKABLE_DIV_PATTERN)
     expect(hero).not.toContain('dangerouslySetInnerHTML')
     expect(hero).toContain("onNavigate('/face-scan')")
-    expect(hero).toContain("onNavigate('/dashboard')")
+    expect(hero).toContain("onNavigate('/ingredient-scan')")
     expect(hero).toContain('onTriggerPhotoUpload')
     expect(hero).toContain('SUGGESTION_CHIPS.map')
 
-    const heroButtons = hero.match(/<button\b[^>]*>/g) ?? []
-    expect(heroButtons.length).toBeGreaterThanOrEqual(4)
-    for (const btn of heroButtons) {
+    const heroRawButtons = hero.match(/<button\b[^>]*>/g) ?? []
+    const heroShadcnButtons = hero.match(/<Button\b[^>]*>/g) ?? []
+    expect(heroRawButtons.length + heroShadcnButtons.length).toBeGreaterThanOrEqual(4)
+    for (const btn of heroRawButtons) {
       expect(btn).toContain('type="button"')
     }
+    expect(readRepo('src/components/ui/shadcn/button.tsx')).toContain("type = 'button'")
 
     const composer = readRepo('src/components/chat/ChatComposer.tsx')
     expect(composer).toContain('fileInputRef?: RefObject<HTMLInputElement | null>')

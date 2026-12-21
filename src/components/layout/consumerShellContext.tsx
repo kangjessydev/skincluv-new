@@ -17,6 +17,7 @@ export interface ConsumerShellSlot {
   rightActions?: ReactNode
   banner?: ReactNode
   isImmersive?: boolean
+  hideMobileBottomNav?: boolean
 }
 
 export const EMPTY_SHELL_SLOT: ConsumerShellSlot = {}
@@ -63,12 +64,12 @@ export function useConsumerShell(): ConsumerShellContextValue {
  */
 export function useConsumerShellSlot(slot: ConsumerShellSlot): void {
   const ctx = useContext(ConsumerTopbarSlotContext)
-  const { title, rightActions, banner, isImmersive } = slot
+  const { title, rightActions, banner, isImmersive, hideMobileBottomNav } = slot
 
   useEffect(() => {
     if (!ctx) return
-    ctx.setSlot({ title, rightActions, banner, isImmersive })
-  }, [ctx, title, rightActions, banner, isImmersive])
+    ctx.setSlot({ title, rightActions, banner, isImmersive, hideMobileBottomNav })
+  }, [ctx, title, rightActions, banner, isImmersive, hideMobileBottomNav])
 
   useEffect(() => {
     if (!ctx) return

@@ -76,17 +76,24 @@ export function useConsumerShellState(userId?: string) {
   useEffect(() => {
     if (!isMobileDrawerOpen) return
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        event.key === 'Escape' &&
-        !document.querySelector('.cluv-sheet-overlay') &&
-        !document.querySelector('.cluv-modal-overlay') &&
-        !document.querySelector('.cluv-menu-content')
-      ) {
+      if (event.key !== 'Escape' || event.defaultPrevented) return
+      const hasNestedOverlay = Boolean(
+        document.querySelector('[role="menu"]') ||
+        document.querySelector('[data-slot="dropdown-menu-content"]') ||
+        document.querySelector('[data-radix-popper-content-wrapper]') ||
+        document.querySelector('[role="alertdialog"]') ||
+        document.querySelector('[data-slot="sheet-content"][data-side="bottom"]') ||
+        document.querySelector('[data-slot="sheet-content"][data-side="right"]') ||
+        document.querySelector('.cluv-sheet-overlay') ||
+        document.querySelector('.cluv-modal-overlay') ||
+        document.querySelector('.cluv-menu-content')
+      )
+      if (!hasNestedOverlay) {
         setIsMobileDrawerOpen(false)
       }
     }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    window.addEventListener('keydown', handleKeyDown, true)
+    return () => window.removeEventListener('keydown', handleKeyDown, true)
   }, [isMobileDrawerOpen])
 
   useEffect(() => {

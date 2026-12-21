@@ -1,63 +1,73 @@
-// src/components/layout/ConsumerBottomNav.tsx
-// Navigasi bawah 5-tab ramah jempol (ADR 003 Mobile-First).
-// Disembunyikan otomatis hanya di /chatbot, subpages, dan mode imersif (scanning HUD).
-
 import { NavLink } from 'react-router-dom'
+import { cn } from '@/lib/utils'
 import { mobileBottomNavItems, shouldShowMobileBottomNav } from './appLayoutNav'
 
 interface ConsumerBottomNavProps {
   pathname: string
   isImmersive?: boolean
+  hideFromSlot?: boolean
+  onOpenScanPicker: () => void
 }
 
 export default function ConsumerBottomNav({
   pathname,
   isImmersive = false,
+  hideFromSlot = false,
+  onOpenScanPicker,
 }: ConsumerBottomNavProps) {
-  if (!shouldShowMobileBottomNav(pathname, isImmersive)) {
+  if (!shouldShowMobileBottomNav(pathname, isImmersive, hideFromSlot)) {
     return null
   }
 
   return (
-    <nav className="cluv-mobile-bottom-bar" aria-label="Navigasi Bawah">
-      {mobileBottomNavItems.map(({ to, icon: Icon, label, isCenterFab }) => {
-        const isActive =
-          to === '/dashboard'
-            ? pathname === '/dashboard'
-            : pathname.startsWith(to)
+    <nav
+      aria-label="Navigasi Bawah"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+    >
+      <div className="mx-auto grid max-w-md grid-cols-5 items-end px-1">
+        {mobileBottomNavItems.map(({ to, icon: Icon, label, isCenterFab }) => {
+          if (isCenterFab) {
+            return (
+              <button
+                key="scan-fab"
+                type="button"
+                onClick={onOpenScanPicker}
+                aria-label="Pilih jenis pemindaian"
+                className="flex min-h-[56px] flex-col items-center justify-end gap-0.5 pb-1.5 text-[11px] font-semibold text-primary outline-none transition-transform focus-visible:ring-2 focus-visible:ring-ring rounded-xl cursor-pointer"
+              >
+                <span className="-mt-5 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30 ring-4 ring-card transition-transform duration-150 active:scale-95">
+                  <Icon className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" />
+                </span>
+                <span className="leading-none">{label}</span>
+              </button>
+            )
+          }
 
-        if (isCenterFab) {
+          const isActive =
+            to === '/dashboard'
+              ? pathname === '/dashboard'
+              : pathname.startsWith(to)
+
           return (
             <NavLink
               key={to}
               to={to}
-              className={`cluv-bottom-nav-item is-center-fab ${isActive ? 'is-active' : ''}`}
+              end={to === '/dashboard'}
+              className={cn(
+                'flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl',
+                isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+              )}
             >
-              <div className="cluv-bottom-nav-fab-icon">
-                <Icon size={22} strokeWidth={2.4} aria-hidden="true" />
-              </div>
-              <span>{label}</span>
+              <Icon
+                className="h-5 w-5"
+                strokeWidth={isActive ? 2.4 : 1.9}
+                aria-hidden="true"
+              />
+              <span className="leading-none">{label}</span>
             </NavLink>
           )
-        }
-
-        return (
-          <NavLink
-            key={to}
-            to={to}
-            className={`cluv-bottom-nav-item ${isActive ? 'is-active' : ''}`}
-            end={to === '/dashboard'}
-          >
-            <Icon
-              size={20}
-              className="cluv-bottom-nav-icon"
-              strokeWidth={isActive ? 2.5 : 2}
-              aria-hidden="true"
-            />
-            <span>{label}</span>
-          </NavLink>
-        )
-      })}
+        })}
+      </div>
     </nav>
   )
 }

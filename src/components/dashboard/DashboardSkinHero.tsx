@@ -1,9 +1,9 @@
-// src/components/dashboard/DashboardSkinHero.tsx
-// Hero Ringkasan Kulit tunggal responsif (Desktop & Mobile): ScoreRing, status & 1 CTA utama.
-
 import { MessageCircle, ScanFace, Sparkles } from 'lucide-react'
-import { Badge, Button, ScoreRing, Skeleton, SkeletonText } from '@/components/ui'
+import { Link } from 'react-router-dom'
+import { ScoreRing } from '@/components/ui'
+import { Badge, Card, Skeleton, buttonVariants } from '@/components/ui/shadcn'
 import type { DashboardSkinAssessment } from '@/hooks/useDashboardData'
+import { cn } from '@/lib/utils'
 import { cleanStatusLabel, getScoreVariant, getStatusVariant } from '@/utils/dashboardHelpers'
 
 export interface DashboardSkinHeroProps {
@@ -17,10 +17,10 @@ export interface DashboardSkinHeroProps {
 }
 
 function getBadgeVariant(statusVariant: ReturnType<typeof getStatusVariant>) {
-  if (statusVariant === 'optimal') return 'teal' as const
+  if (statusVariant === 'optimal') return 'brand' as const
   if (statusVariant === 'attention') return 'gold' as const
-  if (statusVariant === 'alert') return 'rose' as const
-  return 'slate' as const
+  if (statusVariant === 'alert') return 'destructive' as const
+  return 'secondary' as const
 }
 
 export function DashboardSkinHero({
@@ -39,102 +39,109 @@ export function DashboardSkinHero({
   const skinType = skinAssessment?.skin_type || 'Belum terpetakan'
 
   return (
-    <section className="cluv-dash-hero" aria-label="Ringkasan Kondisi Kulit">
-      {loading ? (
-        <div className="cluv-dash-hero-grid">
-          <div className="cluv-dash-hero-ring">
-            <Skeleton width={104} height={104} radius="50%" />
-          </div>
-          <div className="cluv-dash-hero-body">
-            <Skeleton width="45%" height={20} radius="8px" />
-            <div className="cluv-mt-2">
-              <SkeletonText lines={2} />
+    <section aria-label="Ringkasan Kondisi Kulit">
+      <Card className="border-brand-line/70 bg-linear-to-br from-card via-card to-brand-soft/50 p-5 shadow-sm sm:p-6">
+        {loading ? (
+          <div className="flex flex-col items-center gap-4 sm:flex-row">
+            <Skeleton className="h-24 w-24 shrink-0 rounded-full" />
+            <div className="w-full flex-1 space-y-2.5">
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-6 w-56" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-9 w-52 rounded-full" />
             </div>
           </div>
-        </div>
-      ) : hasScan && score !== null ? (
-        <div className="cluv-dash-hero-grid">
-          <div className="cluv-dash-hero-ring">
-            <ScoreRing
-              score={score}
-              variant={getScoreVariant(score)}
-              size="lg"
-            />
-          </div>
-
-          <div className="cluv-dash-hero-body">
-            <div className="cluv-dash-hero-meta">
-              <Badge variant={getBadgeVariant(statusVariant)} size="sm">
-                Status: {statusLabel}
-              </Badge>
-              <Badge variant="slate" size="sm">
-                Tipe: {skinType}
-              </Badge>
-              <Badge variant={hasPaidTier ? 'gold' : 'slate'} size="sm" className="cluv-tabular-nums">
-                {availableCredits} Credits
-              </Badge>
+        ) : hasScan && score !== null ? (
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
+            <div className="flex justify-center sm:shrink-0">
+              <ScoreRing score={score} variant={getScoreVariant(score)} size="lg" />
             </div>
 
-            <h2 className="cluv-dash-hero-greeting">
-              Selamat {timeOfDay}, {firstName}
-            </h2>
-
-            <p className="cluv-dash-hero-note">
-              {skinAssessment?.analysis_notes ||
-                'Pemetaan visual terbaru siap dipakai sebagai acuan rutinitas skincare harianmu.'}
-            </p>
-
-            <div className="cluv-dash-hero-foot">
-              <div className="cluv-dash-hero-actions">
-                <Button variant="primary" size="sm" iconLeft={<ScanFace size={15} />} to="/face-scan">
-                  Pindai Ulang
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  iconLeft={<MessageCircle size={15} />}
-                  to="/chatbot"
-                >
-                  Tanya Skinsistant
-                </Button>
+            <div className="min-w-0 flex-1 space-y-2.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Badge variant={getBadgeVariant(statusVariant)}>Status: {statusLabel}</Badge>
+                <Badge variant="secondary">Tipe: {skinType}</Badge>
+                <Badge variant={hasPaidTier ? 'gold' : 'outline'} className="tabular-nums">
+                  {availableCredits} Credits
+                </Badge>
               </div>
-              {lastScanDate && (
-                <span className="cluv-micro cluv-text-muted cluv-tabular-nums">
-                  Observasi terakhir: {lastScanDate} WIB
-                </span>
-              )}
+
+              <h2 className="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+                Selamat {timeOfDay}, {firstName}
+              </h2>
+
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                {skinAssessment?.analysis_notes ||
+                  'Pemetaan visual terbaru siap dipakai sebagai acuan rutinitas skincare harianmu.'}
+              </p>
+
+              <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-wrap gap-2">
+                  <Link
+                    to="/face-scan"
+                    className={cn(buttonVariants({ size: 'sm' }), 'rounded-full')}
+                  >
+                    <ScanFace className="h-4 w-4" aria-hidden="true" />
+                    <span>Pindai Ulang</span>
+                  </Link>
+                  <Link
+                    to="/chatbot"
+                    className={cn(
+                      buttonVariants({ variant: 'outline', size: 'sm' }),
+                      'rounded-full bg-card'
+                    )}
+                  >
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                    <span>Tanya Skinsistant</span>
+                  </Link>
+                </div>
+                {lastScanDate && (
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    Observasi terakhir: {lastScanDate} WIB
+                  </span>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      ) : (
-        <div className="cluv-dash-hero-empty">
-          <div className="cluv-card-icon-wrap is-teal">
-            <Sparkles size={20} aria-hidden="true" />
-          </div>
-          <div className="cluv-dash-hero-empty-text">
-            <h2 className="cluv-dash-hero-greeting">
-              Selamat {timeOfDay}, {firstName}
-            </h2>
-            <p className="cluv-dash-hero-note">
-              Mulai pemetaan visual kulit AI pertamamu untuk melihat skor kondisi kulit, tren
-              berkala, dan saran rutinitas yang lebih terarah.
-            </p>
-            <div className="cluv-dash-hero-actions cluv-mt-3">
-              <Button variant="primary" size="sm" iconLeft={<ScanFace size={15} />} to="/face-scan">
-                Mulai Skin Assessment
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                iconLeft={<MessageCircle size={15} />}
-                to="/chatbot"
-              >
-                Tanya Skinsistant
-              </Button>
+        ) : (
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
+            <span
+              aria-hidden="true"
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-brand-line bg-brand-soft text-primary"
+            >
+              <Sparkles className="h-6 w-6" />
+            </span>
+            <div className="min-w-0 flex-1 space-y-2">
+              <h2 className="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+                Selamat {timeOfDay}, {firstName}
+              </h2>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Mulai pemetaan visual kulit AI pertamamu untuk melihat skor kondisi kulit, tren
+                berkala, dan saran rutinitas yang lebih terarah.
+              </p>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <Link
+                  to="/face-scan"
+                  className={cn(buttonVariants({ size: 'sm' }), 'rounded-full')}
+                >
+                  <ScanFace className="h-4 w-4" aria-hidden="true" />
+                  <span>Mulai Skin Assessment</span>
+                </Link>
+                <Link
+                  to="/chatbot"
+                  className={cn(
+                    buttonVariants({ variant: 'outline', size: 'sm' }),
+                    'rounded-full bg-card'
+                  )}
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>Tanya Skinsistant</span>
+                </Link>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Card>
     </section>
   )
 }

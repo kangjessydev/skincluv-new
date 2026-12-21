@@ -1,9 +1,6 @@
-// src/components/dashboard/DashboardAnalyticsCard.tsx
-// Kartu analitik bertab: Grafik Tren (Invarian 9 >=3 non-repeat) & Komparasi MCID (Invarian 14).
-
+import * as TabsPrimitive from '@radix-ui/react-tabs'
 import {
   ArrowRight,
-  ArrowUpRight,
   CalendarDays,
   ChevronRight,
   FlaskConical,
@@ -13,12 +10,24 @@ import {
   TrendingDown,
   TrendingUp,
 } from 'lucide-react'
-import { Badge, Button, ScoreRing, Skeleton, SkeletonText, Tabs, type TabItem } from '@/components/ui'
+import { Link } from 'react-router-dom'
+import { ScoreRing } from '@/components/ui'
+import {
+  Badge,
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Skeleton,
+  buttonVariants,
+} from '@/components/ui/shadcn'
 import type {
   DashboardFaceTrendPoint,
   DashboardScanCounts,
   DashboardSkinAssessment,
 } from '@/hooks/useDashboardData'
+import { cn } from '@/lib/utils'
 import { evaluateComparisonSummary, getScoreVariant } from '@/utils/dashboardHelpers'
 
 export interface DashboardAnalyticsCardProps {
@@ -27,8 +36,6 @@ export interface DashboardAnalyticsCardProps {
   scanCounts: DashboardScanCounts
   skinAssessment?: DashboardSkinAssessment
 }
-
-type AnalyticsTab = 'tren' | 'komparasi'
 
 export function DashboardAnalyticsCard({
   loading,
@@ -45,161 +52,210 @@ export function DashboardAnalyticsCard({
     ? evaluateComparisonSummary(baselineScan, latestScan, skinAssessment)
     : null
 
-  const trendContent = loading ? (
-    <div className="cluv-dash-bars-skeleton">
-      {[56, 78, 48, 92, 68, 84, 74].map((h, i) => (
-        <Skeleton key={i} height={`${h}%`} width="100%" radius="8px 8px 0 0" />
-      ))}
-    </div>
-  ) : hasEnoughTrendData ? (
-    <div className="cluv-dash-bars-row" aria-label="Grafik tren skor observasi wajah">
-      {faceTrend.map((point, index, arr) => {
-        const isLatest = index === arr.length - 1
-        const scoreVal = Math.min(100, Math.max(0, Math.round(point.score ?? 0)))
-        const dateLabel = new Date(point.created_at).toLocaleDateString('id-ID', {
-          day: 'numeric',
-          month: 'short',
-        })
-        return (
-          <div key={point.id} className="cluv-dash-bar-col">
-            <div className="cluv-dash-bar-track">
-              <div
-                className={`cluv-dash-bar-pillar${isLatest ? ' is-latest' : ''}`}
-                style={{ height: `${scoreVal}%` }}
-              />
-              {isLatest && (
-                <span className="cluv-dash-bar-tooltip cluv-tabular-nums">{scoreVal}</span>
-              )}
-            </div>
-            <span className="cluv-dash-bar-label">{dateLabel}</span>
-          </div>
-        )
-      })}
-    </div>
-  ) : (
-    <div className="cluv-dash-empty-box">
-      <CalendarDays size={28} strokeWidth={1.6} className="cluv-text-muted" aria-hidden="true" />
-      <h3 className="cluv-title-card cluv-mt-2">Belum cukup data tren</h3>
-      <p className="cluv-caption cluv-text-muted cluv-dash-empty-desc">
-        Lakukan minimal 3 pemindaian wajah di waktu berbeda agar grafik tren unik (non-duplikat)
-        terbentuk akurat.
-      </p>
-      <Button variant="outline" size="sm" iconLeft={<ScanFace size={14} />} to="/face-scan" className="cluv-mt-3">
-        Mulai Pemindaian
-      </Button>
-    </div>
-  )
-
-  const comparisonContent = loading ? (
-    <div className="cluv-flex-row cluv-gap-4 cluv-items-center cluv-py-6">
-      <Skeleton height={56} width={56} radius="50%" />
-      <div className="cluv-flex-1">
-        <SkeletonText lines={2} />
-      </div>
-      <Skeleton height={56} width={56} radius="50%" />
-    </div>
-  ) : hasComparisonData && comparison && baselineScan && latestScan ? (
-    <div className="cluv-dash-compare-wrap">
-      <div className="cluv-compare-box">
-        <div className="cluv-compare-col">
-          <span className="cluv-compare-label">Pembanding</span>
-          <ScoreRing score={baselineScan.score} variant={getScoreVariant(baselineScan.score)} size="sm" />
-          <span className="cluv-compare-date cluv-tabular-nums">
-            {new Date(baselineScan.created_at).toLocaleDateString('id-ID', {
-              day: 'numeric',
-              month: 'short',
-            })}
-          </span>
-        </div>
-
-        <div className="cluv-compare-mid">
-          <span className={`cluv-delta-pill is-${comparison.pillVariant} cluv-tabular-nums`}>
-            {comparison.pillIcon === 'up' ? (
-              <TrendingUp size={14} aria-hidden="true" />
-            ) : comparison.pillIcon === 'down' ? (
-              <TrendingDown size={14} aria-hidden="true" />
-            ) : (
-              <Minus size={14} aria-hidden="true" />
-            )}
-            <span>{comparison.pillLabel}</span>
-          </span>
-          <ArrowRight size={16} className="cluv-text-muted" aria-hidden="true" />
-          <span className="cluv-compare-note">{comparison.badgeNote}</span>
-        </div>
-
-        <div className="cluv-compare-col">
-          <span className="cluv-compare-label">Terkini</span>
-          <ScoreRing score={latestScan.score} variant={getScoreVariant(latestScan.score)} size="sm" />
-          <span className="cluv-compare-date cluv-tabular-nums">
-            {new Date(latestScan.created_at).toLocaleDateString('id-ID', {
-              day: 'numeric',
-              month: 'short',
-            })}
-          </span>
-        </div>
-      </div>
-
-      <p className="cluv-caption cluv-text-muted cluv-line-relaxed cluv-mt-3 cluv-mb-0">
-        {comparison.narrative}
-      </p>
-      <p className="cluv-micro cluv-text-muted cluv-mt-2 cluv-mb-0">
-        Observasi visual kosmetik AI — bukan pengganti konsultasi dokter.
-      </p>
-    </div>
-  ) : (
-    <div className="cluv-dash-empty-box">
-      <HeartPulse size={28} strokeWidth={1.6} className="cluv-text-muted" aria-hidden="true" />
-      <h3 className="cluv-title-card cluv-mt-2">Butuh minimal 2 scan unik</h3>
-      <p className="cluv-caption cluv-text-muted cluv-dash-empty-desc">
-        Lakukan pemindaian kedua di hari berbeda untuk membandingkan perubahan skor secara objektif.
-      </p>
-      <Button variant="outline" size="sm" iconLeft={<ScanFace size={14} />} to="/face-scan" className="cluv-mt-3">
-        Pindai Wajah
-      </Button>
-    </div>
-  )
-
-  const tabItems: TabItem<AnalyticsTab>[] = [
-    { value: 'tren', label: 'Grafik Tren', content: trendContent },
-    { value: 'komparasi', label: 'Komparasi MCID', content: comparisonContent },
-  ]
-
   return (
-    <section className="cluv-bento-card">
-      <div className="cluv-bento-header">
-        <div className="cluv-bento-header-icon">
-          <div className="cluv-card-icon-wrap is-sm">
-            <CalendarDays size={18} aria-hidden="true" />
+    <Card className="flex h-full flex-col">
+      <CardHeader className="pb-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-brand-line/70 bg-brand-soft text-primary"
+          >
+            <CalendarDays className="h-5 w-5" />
+          </span>
+          <div className="min-w-0">
+            <CardTitle>Perkembangan Kulit</CardTitle>
+            <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
+              {uniquePointCount} scan unik non-duplikat tercatat
+            </p>
           </div>
         </div>
-        <div className="cluv-bento-header-titles">
-          <h2 className="cluv-title-card">Perkembangan Kulit</h2>
-          <p className="cluv-caption cluv-text-muted cluv-tabular-nums">
-            {uniquePointCount} scan unik non-duplikat tercatat
-          </p>
-        </div>
-        <div className="cluv-bento-header-action">
-          <Button variant="outline" size="sm" iconRight={<ArrowUpRight size={14} />} to="/scan-history">
-            Riwayat
-          </Button>
-        </div>
-      </div>
+      </CardHeader>
 
-      <div className="cluv-bento-body">
-        <Tabs items={tabItems} defaultValue="tren" variant="segmented" fullWidth ariaLabel="Tampilan analitik kulit" />
-      </div>
+      <CardContent className="flex-1">
+        <TabsPrimitive.Root defaultValue="tren" className="space-y-4">
+          <TabsPrimitive.List
+            aria-label="Tampilan analitik kulit"
+            className="grid w-full grid-cols-2 rounded-xl bg-muted p-1"
+          >
+            <TabsPrimitive.Trigger
+              value="tren"
+              className="rounded-lg px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+            >
+              Grafik Tren
+            </TabsPrimitive.Trigger>
+            <TabsPrimitive.Trigger
+              value="komparasi"
+              className="rounded-lg px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+            >
+              Komparasi MCID
+            </TabsPrimitive.Trigger>
+          </TabsPrimitive.List>
 
-      <div className="cluv-bento-footer cluv-flex-wrap cluv-gap-2 cluv-tabular-nums">
-        <Badge variant="teal" size="sm" icon={<ScanFace size={13} />}>
-          {scanCounts.face_total} Wajah
-        </Badge>
-        <Badge variant="slate" size="sm" icon={<FlaskConical size={13} />}>
-          {scanCounts.ingredient_total} Komposisi
-        </Badge>
-        <Button variant="ghost" size="sm" iconRight={<ChevronRight size={14} />} to="/scan-history" className="cluv-dash-footer-link">
-          Semua Riwayat
-        </Button>
-      </div>
-    </section>
+          <TabsPrimitive.Content value="tren" className="outline-none">
+            {loading ? (
+              <div className="flex h-44 items-end gap-2.5 pt-4">
+                {[56, 78, 48, 92, 68, 84, 74].map((h, i) => (
+                  <Skeleton key={i} className="flex-1 rounded-t-lg rounded-b-none" style={{ height: `${h}%` }} />
+                ))}
+              </div>
+            ) : hasEnoughTrendData ? (
+              <div className="flex h-44 items-end gap-2 pt-7 sm:gap-3" aria-label="Grafik tren skor observasi wajah">
+                {faceTrend.map((point, index, arr) => {
+                  const isLatest = index === arr.length - 1
+                  const scoreVal = Math.min(100, Math.max(0, Math.round(point.score ?? 0)))
+                  const dateLabel = new Date(point.created_at).toLocaleDateString('id-ID', {
+                    day: 'numeric',
+                    month: 'short',
+                  })
+                  return (
+                    <div key={point.id} className="flex h-full min-w-0 flex-1 flex-col items-center gap-1.5">
+                      <div className="relative flex w-full flex-1 items-end justify-center rounded-t-lg bg-muted/60">
+                        <div
+                          className={cn(
+                            'w-full max-w-10 rounded-t-lg transition-[height] duration-300',
+                            isLatest ? 'bg-primary shadow-sm shadow-primary/30' : 'bg-brand-line'
+                          )}
+                          style={{ height: `${scoreVal}%` }}
+                        />
+                        {isLatest && (
+                          <span className="absolute -top-6 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground tabular-nums">
+                            {scoreVal}
+                          </span>
+                        )}
+                      </div>
+                      <span className="truncate text-[10px] font-medium text-muted-foreground tabular-nums">
+                        {dateLabel}
+                      </span>
+                    </div>
+                  )
+                })}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-muted/35 px-4 py-8 text-center">
+                <CalendarDays className="h-7 w-7 text-muted-foreground" strokeWidth={1.6} aria-hidden="true" />
+                <h3 className="mt-2.5 text-sm font-bold text-foreground">Belum cukup data tren</h3>
+                <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">
+                  Lakukan minimal 3 pemindaian wajah di waktu berbeda agar grafik tren unik
+                  (non-duplikat) terbentuk akurat.
+                </p>
+                <Link
+                  to="/face-scan"
+                  className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'mt-3.5 rounded-full bg-card')}
+                >
+                  <ScanFace className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Mulai Pemindaian</span>
+                </Link>
+              </div>
+            )}
+          </TabsPrimitive.Content>
+
+          <TabsPrimitive.Content value="komparasi" className="outline-none">
+            {loading ? (
+              <div className="flex items-center justify-center gap-4 py-8">
+                <Skeleton className="h-14 w-14 rounded-full" />
+                <div className="w-28 space-y-2">
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-3 w-3/4" />
+                </div>
+                <Skeleton className="h-14 w-14 rounded-full" />
+              </div>
+            ) : hasComparisonData && comparison && baselineScan && latestScan ? (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2 rounded-2xl border border-border bg-muted/35 p-4">
+                  <div className="flex flex-col items-center gap-1">
+                    <span className="text-[11px] font-semibold text-muted-foreground">Pembanding</span>
+                    <ScoreRing score={baselineScan.score} variant={getScoreVariant(baselineScan.score)} size="sm" />
+                    <span className="text-[11px] text-muted-foreground tabular-nums">
+                      {new Date(baselineScan.created_at).toLocaleDateString('id-ID', {
+                        day: 'numeric',
+                        month: 'short',
+                      })}
+                    </span>
+                  </div>
+
+                  <div className="flex min-w-0 flex-col items-center gap-1.5 text-center">
+                    <Badge
+                      variant={
+                        comparison.pillVariant === 'positive'
+                          ? 'brand'
+                          : comparison.pillVariant === 'attention'
+                            ? 'warning'
+                            : 'secondary'
+                      }
+                      className="tabular-nums"
+                    >
+                      {comparison.pillIcon === 'up' ? (
+                        <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : comparison.pillIcon === 'down' ? (
+                        <TrendingDown className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                      <span>{comparison.pillLabel}</span>
+                    </Badge>
+                    <ArrowRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                    <span className="max-w-[140px] text-[11px] font-medium text-muted-foreground">
+                      {comparison.badgeNote}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-col items-center gap-1">
+                    <span className="text-[11px] font-semibold text-muted-foreground">Terkini</span>
+                    <ScoreRing score={latestScan.score} variant={getScoreVariant(latestScan.score)} size="sm" />
+                    <span className="text-[11px] text-muted-foreground tabular-nums">
+                      {new Date(latestScan.created_at).toLocaleDateString('id-ID', {
+                        day: 'numeric',
+                        month: 'short',
+                      })}
+                    </span>
+                  </div>
+                </div>
+
+                <p className="text-xs leading-relaxed text-muted-foreground">{comparison.narrative}</p>
+                <p className="text-[11px] text-muted-foreground">
+                  Observasi visual kosmetik AI — bukan pengganti konsultasi dokter.
+                </p>
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-muted/35 px-4 py-8 text-center">
+                <HeartPulse className="h-7 w-7 text-muted-foreground" strokeWidth={1.6} aria-hidden="true" />
+                <h3 className="mt-2.5 text-sm font-bold text-foreground">Butuh minimal 2 scan unik</h3>
+                <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">
+                  Lakukan pemindaian kedua di hari berbeda untuk membandingkan perubahan skor secara
+                  objektif.
+                </p>
+                <Link
+                  to="/face-scan"
+                  className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'mt-3.5 rounded-full bg-card')}
+                >
+                  <ScanFace className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Pindai Wajah</span>
+                </Link>
+              </div>
+            )}
+          </TabsPrimitive.Content>
+        </TabsPrimitive.Root>
+      </CardContent>
+
+      <CardFooter className="flex-wrap justify-between gap-2 tabular-nums">
+        <div className="flex flex-wrap gap-1.5">
+          <Badge variant="brand">
+            <ScanFace className="h-3 w-3" aria-hidden="true" />
+            {scanCounts.face_total} Wajah
+          </Badge>
+          <Badge variant="secondary">
+            <FlaskConical className="h-3 w-3" aria-hidden="true" />
+            {scanCounts.ingredient_total} Komposisi
+          </Badge>
+        </div>
+        <Link
+          to="/scan-history"
+          className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'ml-auto h-8 px-2.5 text-xs')}
+        >
+          <span>Semua Riwayat</span>
+          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
+      </CardFooter>
+    </Card>
   )
 }

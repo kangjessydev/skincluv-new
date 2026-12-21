@@ -111,10 +111,13 @@ describe('Phase B — shouldShowMobileBottomNav behavioral truth table', () => {
     '/faq',
   ]
 
-  const HIDDEN_PATHS = [
+  const IDLE_CHAT_PATHS = [
     '/chatbot',
     '/chatbot/abc-123',
     '/chatbot/11111111-2222-4333-8444-555555555555',
+  ]
+
+  const SUBPAGE_HIDDEN_PATHS = [
     '/profile/skin',
     '/profile/billing',
     '/checkout',
@@ -131,41 +134,61 @@ describe('Phase B — shouldShowMobileBottomNav behavioral truth table', () => {
     for (const pathname of PRIMARY_VISIBLE_PATHS) {
       expect(shouldShowMobileBottomNav(pathname), `default ${pathname}`).toBe(true)
       expect(shouldShowMobileBottomNav(pathname, false), `explicit false ${pathname}`).toBe(true)
+      expect(shouldShowMobileBottomNav(pathname, false, false), `idle ${pathname}`).toBe(true)
     }
   })
 
-  it('menyembunyikan bottom nav pada /chatbot, param session, dan seluruh subpage', () => {
-    for (const pathname of HIDDEN_PATHS) {
+  it('ADR 004 Pola 1: menampilkan bottom nav di /chatbot saat idle, menyembunyikannya saat hideFromSlot=true, dan selalu menyembunyikan di subpage', () => {
+    for (const pathname of IDLE_CHAT_PATHS) {
+      expect(shouldShowMobileBottomNav(pathname), `default idle ${pathname}`).toBe(true)
+      expect(shouldShowMobileBottomNav(pathname, false, false), `explicit idle ${pathname}`).toBe(true)
+      expect(shouldShowMobileBottomNav(pathname, false, true), `active chat ${pathname}`).toBe(false)
+      expect(shouldShowMobileBottomNav(pathname, true, false), `immersive ${pathname}`).toBe(false)
+    }
+    for (const pathname of SUBPAGE_HIDDEN_PATHS) {
       expect(shouldShowMobileBottomNav(pathname), `default ${pathname}`).toBe(false)
       expect(shouldShowMobileBottomNav(pathname, false), `explicit false ${pathname}`).toBe(false)
+      expect(shouldShowMobileBottomNav(pathname, false, false), `idle false ${pathname}`).toBe(false)
     }
   })
 
   it('selalu menyembunyikan bottom nav saat isImmersive = true (termasuk /face-scan & /ingredient-scan)', () => {
-    for (const pathname of [...PRIMARY_VISIBLE_PATHS, ...HIDDEN_PATHS]) {
+    for (const pathname of [...PRIMARY_VISIBLE_PATHS, ...IDLE_CHAT_PATHS, ...SUBPAGE_HIDDEN_PATHS]) {
       expect(shouldShowMobileBottomNav(pathname, true), `immersive ${pathname}`).toBe(false)
+      expect(shouldShowMobileBottomNav(pathname, true, false), `immersive+idle ${pathname}`).toBe(false)
+      expect(shouldShowMobileBottomNav(pathname, false, true), `hideFromSlot ${pathname}`).toBe(false)
     }
   })
 
   it('menangani boundary prefix rute tanpa false-match (/chatbot/ vs /chatbot-info, /profile vs /profile/skin)', () => {
-    expect(shouldShowMobileBottomNav('/chatbot/')).toBe(false)
+    expect(shouldShowMobileBottomNav('/chatbot/')).toBe(true)
+    expect(shouldShowMobileBottomNav('/chatbot/', false, true)).toBe(false)
     expect(shouldShowMobileBottomNav('/chatbot-info')).toBe(true)
+    expect(shouldShowMobileBottomNav('/chatbot-info', false, true)).toBe(false)
     expect(shouldShowMobileBottomNav('/profile')).toBe(true)
     expect(shouldShowMobileBottomNav('/profile/skin')).toBe(false)
     expect(shouldShowMobileBottomNav('/profile/billing')).toBe(false)
   })
 
-  it('menjaga wiring isImmersive di ConsumerBottomNav, ConsumerShell, ChatbotPage, FaceScanPage & IngredientScanPage', () => {
+  it('menjaga wiring isImmersive & hideFromSlot di ConsumerBottomNav, ConsumerShell, ChatbotPage, FaceScanPage & IngredientScanPage', () => {
     const bottomNav = stripJsComments(readRepo('src/components/layout/ConsumerBottomNav.tsx'))
-    expect(bottomNav).toContain('if (!shouldShowMobileBottomNav(pathname, isImmersive))')
+    expect(bottomNav).toContain('if (!shouldShowMobileBottomNav(pathname, isImmersive, hideFromSlot))')
     expect(bottomNav).toContain('return null')
 
     const shell = stripJsComments(readRepo('src/components/layout/ConsumerShell.tsx'))
-    expect(shell).toContain('shouldShowMobileBottomNav(pathname, slotState.isImmersive)')
-    expect(shell).toContain('<ConsumerBottomNav pathname={pathname} isImmersive={slotState.isImmersive} />')
+    expect(shell).toMatch(
+      /shouldShowMobileBottomNav\(\s*pathname,\s*slotState\.isImmersive,\s*slotState\.hideMobileBottomNav\s*\)/
+    )
+    expect(shell).toMatch(
+      /<ConsumerBottomNav\s+pathname=\{pathname\}\s+isImmersive=\{slotState\.isImmersive\}\s+hideFromSlot=\{slotState\.hideMobileBottomNav\}/
+    )
 
-    expect(stripJsComments(readRepo('src/pages/app/ChatbotPage.tsx'))).toMatch(
-      /useConsumerShellSlot\(\{[^}]*isImmersive:\s*true/
+    const chatbot = stripJsComments(readRepo('src/pages/app/ChatbotPage.tsx'))
+    expect(chatbot).toContain(
+      'const shouldHideBottomNav = chat.messages.length > 0 || isSending || isComposerFocused'
+    )
+    expect(chatbot).toMatch(
+      /useConsumerShellSlot\(\{[^}]*isImmersive:\s*false,[^}]*hideMobileBottomNav:\s*shouldHideBottomNav/
     )
     expect(stripJsComments(readRepo('src/pages/app/FaceScanPage.tsx'))).toContain(
       "useConsumerShellSlot({ isImmersive: flow.stage === 'scanning' })"
@@ -255,10 +278,12 @@ describe('Phase B — Unified ConsumerShell Routing & 14 Legacy Files Cleanup', 
     expect(activeHits).toEqual([])
   })
 
-  it('menjaga single <h1> di /chatbot, split context anti-loop, dan tanpa transisi visibility pada sidebar', () => {
+  it('menjaga single <h1> responsif di /chatbot (aktif di Topbar, idle di ChatWelcomeHero), split context anti-loop, dan tanpa transisi visibility pada sidebar', () => {
     const topbar = stripJsComments(readRepo('src/components/layout/ConsumerTopbar.tsx'))
-    expect(topbar).toMatch(/isChatRoute\s*\?\s*\(\s*<h1 className="cluv-consumer-topbar-title">/)
-    expect(topbar).toMatch(/:\s*\(\s*<span className="cluv-consumer-topbar-title">/)
+    expect(topbar).toMatch(/isChatRoute && !isChatIdle\s*\?\s*\(\s*<h1\b/)
+    expect(topbar).toMatch(/showGreetingIdentity\s*&&\s*'hidden lg:block'/)
+    expect(topbar).toMatch(/:\s*\(\s*<span\b/)
+    expect(topbar.match(/<h1\b/g) ?? []).toHaveLength(1)
 
     const shellCtx = stripJsComments(readRepo('src/components/layout/consumerShellContext.tsx'))
     expect(shellCtx).toContain('ConsumerShellContext')
@@ -267,6 +292,7 @@ describe('Phase B — Unified ConsumerShell Routing & 14 Legacy Files Cleanup', 
     const shell = stripJsComments(readRepo('src/components/layout/ConsumerShell.tsx'))
     expect(shell).toContain('prev.title === next.title')
     expect(shell).toContain('prev.isImmersive === next.isImmersive')
+    expect(shell).toContain('prev.hideMobileBottomNav === next.hideMobileBottomNav')
     expect(shell).toContain('prev.rightActions === next.rightActions')
     expect(shell).toContain('prev.banner === next.banner')
 
@@ -330,9 +356,10 @@ describe('Phase B — Slim /dashboard Contract & Canonical RPC Field Parity', ()
     expect(dashboardPage).toContain('[...(data?.face_trend ?? [])].reverse()')
 
     const analytics = stripJsComments(readRepo('src/components/dashboard/DashboardAnalyticsCard.tsx'))
-    expect(analytics).toContain('<Tabs')
-    expect(analytics).toContain('variant="segmented"')
-    expect(analytics).toContain('fullWidth')
+    expect(analytics).toContain("import * as TabsPrimitive from '@radix-ui/react-tabs'")
+    expect(analytics).toContain('<TabsPrimitive.Root')
+    expect(analytics).toContain('<TabsPrimitive.List')
+    expect(analytics).toContain('grid w-full grid-cols-2')
     expect(analytics).toContain('Grafik Tren')
     expect(analytics).toContain('Komparasi MCID')
     expect(analytics).toMatch(/uniquePointCount\s*>=\s*3/)
@@ -467,7 +494,10 @@ describe('Phase B — Anti-Regression (Size, Type, Tokens, Motion, CSS & Invaria
 
       if (rel === 'src/components/dashboard/DashboardAnalyticsCard.tsx') {
         const inlineMatches = code.match(/style=\{\{(?:(?!\}\})[\s\S])*\}\}/g) ?? []
-        expect(inlineMatches).toEqual(['style={{ height: `${scoreVal}%` }}'])
+        expect(inlineMatches).toEqual([
+          'style={{ height: `${h}%` }}',
+          'style={{ height: `${scoreVal}%` }}',
+        ])
       } else {
         expect(code, `${rel} mengandung inline style statis`).not.toMatch(INLINE_STYLE_PATTERN)
       }

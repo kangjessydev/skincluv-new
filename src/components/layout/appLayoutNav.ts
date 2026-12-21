@@ -58,10 +58,10 @@ export const chatWorkspaceTools: AppNavItem[] = [
 ]
 
 export const mobileBottomNavItems: AppNavItem[] = [
-  { to: '/dashboard', icon: Home, label: 'Ringkasan' },
-  { to: '/ingredient-scan', icon: FlaskConical, label: 'Komposisi' },
-  { to: '/chatbot', icon: MessageCircle, label: 'Skinsistant', isCenterFab: true },
-  { to: '/face-scan', icon: ScanFace, label: 'Wajah AI' },
+  { to: '/chatbot', icon: MessageCircle, label: 'Chat' },
+  { to: '/dashboard', icon: Home, label: 'Beranda' },
+  { to: '/face-scan', icon: ScanFace, label: 'Scan', isCenterFab: true },
+  { to: '/scan-history', icon: CalendarDays, label: 'Riwayat' },
   { to: '/profile', icon: User, label: 'Profil' },
 ]
 
@@ -81,13 +81,16 @@ export function isSubpagePath(pathname: string): boolean {
 }
 
 /**
- * Mobile-First Navigation Rule (ADR 003):
- * Tampilkan ConsumerBottomNav 5-tab ramah jempol di layar jelajah & alat utama.
- * Sembunyikan HANYA pada /chatbot, /chatbot/:sessionId, subpages, dan mode isImmersive.
+ * Pola 1 Skinsistant-First Mobile Navigation Rule (ADR 004):
+ * Tampilkan 5-tab Bottom Nav (dengan FAB Scan) pada layar jelajah & /chatbot idle.
+ * Sembunyikan saat isImmersive, hideFromSlot (chat aktif/streaming/fokus composer), atau subpage.
  */
-export function shouldShowMobileBottomNav(pathname: string, isImmersive = false): boolean {
-  if (isImmersive) return false
-  if (pathname === '/chatbot' || pathname.startsWith('/chatbot/')) return false
+export function shouldShowMobileBottomNav(
+  pathname: string,
+  isImmersive = false,
+  hideFromSlot = false
+): boolean {
+  if (isImmersive || hideFromSlot) return false
   if (isSubpagePath(pathname)) return false
   return true
 }

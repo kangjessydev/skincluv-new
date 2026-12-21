@@ -186,6 +186,8 @@ Jika sudah ada -> gunakan yang lama. Jangan buat implementasi paralel dengan nam
 
 ### 5.5 SOP Frontend & UI Design System: Doktrin Cluv Micro-Framework (`cluv-*`)
 
+> ⚠️ **SUPERSEDED BY ADR 004 (2026-12-21)**: Untuk seluruh UI baru dan hasil perombakan, doktrin Cluv Vanilla CSS (`cluv-*`) telah **digantikan oleh Tailwind CSS v4 + `shadcn/ui`** (`docs/decisions.md` ADR 004). Gunakan token semantik `@theme inline` / `:root` dari `src/index.css` dan primitif `@/components/ui/shadcn` (nol literal `#hex`/`rgba()`, nol file CSS `.cluv-*` baru). `src/styles/cluv/` dibekukan di dalam `@layer legacy` selama Tahap 1 *Preview-First* sambil menunggu pembersihan penuh pada Tahap 2 setelah persetujuan visual pengguna.
+
 > ⚡ **AI FAST SCAN REFERENCE**: Sebelum menulis JSX/TSX atau CSS, seluruh AI **WAJIB membaca cheat-sheet ringkas**: [docs/frontend/CLUV_FRAMEWORK_CHEATSHEET.md](file:///home/kangjessy/Documents/projects/skinscan/skincluv/docs/frontend/CLUV_FRAMEWORK_CHEATSHEET.md) atau mengakses **Living Documentation Portal** di browser pada rute `/design-system` (atau `/docs`). File dan portal tersebut memuat katalog live komponen, visualisasi X-Ray layout, dan anti-hallucination checklist agar AI tidak perlu membuka file CSS berukuran besar!
 
 > **Prinsip Utama**: AI dilarang keras membuat class CSS ad-hoc atau membangkitkan class non-cluv. Seluruh komponen antarmuka yang akan dibuat **WAJIB** dicek terlebih dahulu apakah sudah memiliki padanan kanonikal di Cluv Framework (`src/styles/cluv/`).

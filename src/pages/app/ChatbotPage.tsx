@@ -1,12 +1,10 @@
-// src/pages/app/ChatbotPage.tsx
-// Thin Skinsistant AI page composer terintegrasi ConsumerShell slot (ADR 003).
-
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuthStore } from '@/store/authStore'
 import { useChatStream } from '@/hooks/useChatStream'
 import { useChatbotSession } from '@/hooks/useChatbotSession'
 import { useChatImageAttachment } from '@/hooks/useChatImageAttachment'
+import { useDashboardData } from '@/hooks/useDashboardData'
 import { useConsumerShellSlot } from '@/components/layout/consumerShellContext'
 import { resolveFaceScanChatPrefill } from '@/lib/chatbotPersistence'
 import { getFeatureCreditCost, hasPaidAiQuota, isActivePremium } from '@/utils/subscriptionHelpers'
@@ -21,30 +19,26 @@ import ChatComposer from '@/components/chat/ChatComposer'
 import { ChatConsentBanner, ChatTopbarActions } from '@/components/chat/ChatShellSlotElements'
 import type { FaceScan, IngredientScan } from '@/types/database'
 import {
-  DEFAULT_PHOTO_ANALYSIS_PROMPT,
-  buildErrorBotMessage,
-  buildLocalMessage,
-  extractBotReplyPayload,
-  formatPhotoChatBubbleText,
-  getTrivialGreetingReply,
+  DEFAULT_PHOTO_ANALYSIS_PROMPT, buildErrorBotMessage, buildLocalMessage,
+  extractBotReplyPayload, formatPhotoChatBubbleText, getTrivialGreetingReply,
 } from './chatbotTypes'
 
 export default function ChatbotPage() {
   const { sessionId } = useParams<{ sessionId?: string }>()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-
   const { user, profile, setProfile, coinBalance, subscription } = useAuthStore()
   const stream = useChatStream()
+  const dashboard = useDashboardData()
 
   const currentCoins = coinBalance?.balance ?? 0
   const chatbotCost = getFeatureCreditCost('chatbot')
   const isFreeTierOutOfCredits = !hasPaidAiQuota(subscription) && currentCoins < chatbotCost
-
   const chat = useChatbotSession({ sessionId, userId: user?.id, profile, setProfile, navigate })
 
   const [inputText, setInputText] = useState('')
   const [isSending, setIsSending] = useState(false)
+  const [isComposerFocused, setIsComposerFocused] = useState(false)
   const imageAttachment = useChatImageAttachment()
   const [activeFaceModalScan, setActiveFaceModalScan] = useState<FaceScan | null>(null)
   const [activeIngredientModalScan, setActiveIngredientModalScan] = useState<IngredientScan | null>(null)
@@ -62,7 +56,6 @@ export default function ChatbotPage() {
     const params = new URLSearchParams(window.location.search)
     const scanId = params.get('scan_id')
     const queryPrompt = params.get('q') || params.get('initialPrompt')
-
     if (scanId) {
       void resolveFaceScanChatPrefill(scanId, queryPrompt).then((prefill) => {
         if (prefill) setInputText(prefill)
@@ -72,7 +65,6 @@ export default function ChatbotPage() {
     }
   }, [])
 
-  // Hanya scroll saat percakapan aktif agar Welcome Hero mobile tidak terpotong topbar 56px
   useEffect(() => {
     if (chat.messages.length > 0 || isSending || Boolean(stream.streamingText)) {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -83,6 +75,7 @@ export default function ChatbotPage() {
   const memoryCount = chat.clinicalMemories.length
   const hasResettableMessages = Boolean(sessionId && chat.messages.length > 0)
   const showConsentBanner = Boolean(chat.showConsentBanner && user?.id)
+  const shouldHideBottomNav = chat.messages.length > 0 || isSending || isComposerFocused
 
   const topbarRightActions = useMemo(
     () => (
@@ -109,7 +102,13 @@ export default function ChatbotPage() {
     [showConsentBanner]
   )
 
-  useConsumerShellSlot({ title: activeSession?.title || 'Skinsistant AI', rightActions: topbarRightActions, banner: consentBanner, isImmersive: true })
+  useConsumerShellSlot({
+    title: activeSession?.title || 'Skinsistant AI',
+    rightActions: topbarRightActions,
+    banner: consentBanner,
+    isImmersive: false,
+    hideMobileBottomNav: shouldHideBottomNav,
+  })
 
   const userName = profile?.full_name?.split(' ')[0] || 'Pengguna'
   const userInitials = profile?.full_name
@@ -205,11 +204,7 @@ export default function ChatbotPage() {
       console.error('AI invoke error:', err)
       chat.setMessages((prev) => [
         ...prev,
-        buildLocalMessage(
-          'bot',
-          'Maaf, terjadi kendala koneksi ke server AI. Credit-mu tidak berkurang. Silakan coba kirim pesan lagi.',
-          { idPrefix: 'error' }
-        ),
+        buildLocalMessage('bot', 'Maaf, terjadi kendala koneksi ke server AI. Credit-mu tidak berkurang. Silakan coba kirim pesan lagi.', { idPrefix: 'error' }),
       ])
     } finally {
       setIsSending(false)
@@ -217,7 +212,7 @@ export default function ChatbotPage() {
   }
 
   return (
-    <div className="cluv-canvas-bleed cluv-chat-root">
+    <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-background">
       {stream.pendingCoinConfirm && (
         <CoinConfirmModal
           isOpen={true}
@@ -260,6 +255,8 @@ export default function ChatbotPage() {
         userName={userName}
         userInitials={userInitials}
         chatbotCost={chatbotCost}
+        skinAssessment={dashboard.data?.skin_assessment}
+        isLoadingSkin={dashboard.loading}
         messagesEndRef={messagesEndRef}
         onSuggestionClick={(chip) => void handleSendMessage(chip)}
         onNavigate={(path) => navigate(path)}
@@ -272,6 +269,7 @@ export default function ChatbotPage() {
         inputText={inputText}
         isSending={isSending}
         isFreeTierOutOfCredits={isFreeTierOutOfCredits}
+        hasBottomNavClearance={!shouldHideBottomNav}
         fileInputRef={composerFileInputRef}
         attachment={imageAttachment.attachment}
         isCompressingAttachment={imageAttachment.isCompressing}
@@ -279,6 +277,7 @@ export default function ChatbotPage() {
         onSelectImage={(file) => void imageAttachment.selectFile(file)}
         onRemoveAttachment={imageAttachment.clearAttachment}
         onInputChange={setInputText}
+        onFocusChange={setIsComposerFocused}
         onSubmit={() => void handleSendMessage()}
         onStop={stream.abortStream}
         onNavigate={(path) => navigate(path)}

@@ -563,15 +563,16 @@ describe('Phase C — Admin 5-Menu Rebuild (ADR 003)', () => {
       )
       expect(anyHits).toEqual([])
 
-      // AdminLayout: 0 <div onClick>, pakai useOverlayBackClose, Escape, focus trap, backdrop button
+      // AdminLayout: 0 <div onClick>, ADR 004 Radix Sheet mobile drawer + useOverlayBackClose via shadcn/sheet.tsx
       const layout = stripJsComments(readRepo('src/components/admin/AdminLayout.tsx'))
+      const shadcnSheet = stripJsComments(readRepo('src/components/ui/shadcn/sheet.tsx'))
       expect(layout).not.toMatch(/<div[^>]*onClick/)
-      expect(layout).toContain('useOverlayBackClose')
-      expect(layout).toContain("e.key === 'Escape'")
-      expect(layout).toContain("e.key !== 'Tab'")
-      expect(layout).toContain('className="admin-sidebar-backdrop open"')
-      expect(layout).toContain('role={isDrawerDialog ? \'dialog\' : undefined}')
-      expect(layout).toContain('aria-modal={isDrawerDialog ? true : undefined}')
+      expect(layout).toContain('<Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>')
+      expect(layout).toContain('side="left"')
+      expect(layout).toContain('isOpen={isMobileOpen}')
+      expect(layout).toContain('onBackClose={closeDrawer}')
+      expect(layout).toContain('<SheetTitle className="sr-only">')
+      expect(shadcnSheet).toContain('useOverlayBackClose')
 
       // AdminDashboardPage: 0 slug mentah "unconfigured", label manusiawi lengkap, 0 panel 12 modul
       const dashboard = stripJsComments(readRepo('src/pages/admin/AdminDashboardPage.tsx'))
@@ -748,7 +749,8 @@ describe('Phase C — Admin 5-Menu Rebuild (ADR 003)', () => {
       const kpiGrid = stripJsComments(readRepo('src/components/admin/dashboard/AdminKpiGrid.tsx'))
       expect(kpiGrid).not.toContain('(${financeSummary.periodLabel})')
       expect(kpiGrid).toContain('financeSummary.periodLabel.replace(/[()]/g, \'\')')
-      expect(kpiGrid).toMatch(/healthSummary\.downCount\s*>\s*0\s*\?\s*'is-alert'/)
+      expect(kpiGrid).toMatch(/healthSummary\.downCount\s*>\s*0\s*\?\s*'alert'/)
+      expect(kpiGrid).toMatch(/card\.metaTone\s*===\s*'alert'\s*\?\s*'font-medium text-destructive'/)
     })
   })
 })

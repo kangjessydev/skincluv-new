@@ -8,6 +8,16 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
 ## [Unreleased] - 2026-12-12
 
+### Ditambahkan & Diperbaiki
+- **Tahap 1 — Preview-First Tailwind CSS v4 + `shadcn/ui` Foundation (`ADR 004`, `2026-12-21`)**:
+  - Mengunci **ADR 004** di `docs/decisions.md` dan penanda superseded di `AGENTS.md` §5.5 (mempertahankan Invarian 1–23, Motion Hybrid `domAnimation`, aksesibilitas Radix, dan seluruh kontrak Supabase).
+  - Memasang `tailwindcss@^4.3.5`, `@tailwindcss/vite@^4.3.5`, `clsx@^2.1.1`, `tailwind-merge@^3.7.3`, `class-variance-authority@^0.7.1`, dan `tw-animate-css@^1.5.0`; mengonfigurasi plugin `tailwindcss()` di urutan pertama `vite.config.ts`, `components.json` (`new-york`), `src/lib/utils.ts` (`cn`), font `Plus Jakarta Sans` di `index.html`, cascade isolation `@layer legacy, theme, base, components, utilities;` di `src/index.css` (`< 200` baris), dan `src/styles/admin-legacy-bridge.css` (`@import ... layer(legacy)`).
+  - Menambahkan 7 primitif `shadcn/ui` di `src/components/ui/shadcn/` (`button`, `card`, `badge`, `separator`, `sheet` dengan `useOverlayBackClose` LIFO, `dropdown-menu`, `skeleton`, barrel `index.ts`).
+  - Membangun ulang 3 permukaan patokan Tahap 1 murni Tailwind v4 + `shadcn/ui` (`0` `#hex`/`rgba()` di TSX, `0` CSS `.cluv-*` baru, tanpa menghapus `src/styles/cluv/`):
+    1. **Consumer Shell + Skinsistant-First Hub (`/chatbot`)**: Pola 1 + DNA `37de76d` (header avatar ring + kapsul AI Credits `+`, Mini Skin Card di `ChatWelcomeHero`, 5-tab Bottom Nav dengan Center Scan FAB + `ScanQuickPickerSheet` auto-hide saat chat aktif/fokus, serta sidebar desktop `264px` ala Claude/ChatGPT).
+    2. **Ringkasan Kulit (`/dashboard`)**: Desktop 2-kolom `max-w-5xl` (`lg:col-span-8` analitik Tren/MCID + `lg:col-span-4` produk) dan mobile `37de76d`-inspired hero card tanpa mengimpor `dashboard.css`.
+    3. **Admin Shell & Ringkasan (`/admin`)**: Tata letak desktop-first `shadcn/ui` 5 menu inti, header tunggal tanpa duplikasi badge peran, grid KPI `Card` + `Skeleton` (`tabular-nums`), dan status layanan berbahasa Indonesia.
+
 ### Dihapus & Alasan
 - **Fase C — Founder Admin 18 → 5 Menu Rebuild (`ADR 003`, `2026-12-21`)**:
   - **0 tabel DB, migrasi, atau Edge Function dihapus.** Seluruh berkas di bawah terverifikasi `0` impor aktif di `src/` sebelum dihapus.

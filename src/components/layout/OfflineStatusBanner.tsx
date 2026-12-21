@@ -1,6 +1,3 @@
-// src/components/layout/OfflineStatusBanner.tsx
-// Banner status jaringan non-destruktif (anti-AI-slop-ui §8): tidak menghapus layar saat offline.
-
 import { useEffect, useState } from 'react'
 import { WifiOff } from 'lucide-react'
 
@@ -24,8 +21,12 @@ export default function OfflineStatusBanner() {
   if (!isOffline) return null
 
   return (
-    <div className="cluv-offline-banner" role="status" aria-live="polite">
-      <WifiOff size={15} className="cluv-offline-banner-icon" aria-hidden="true" />
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex shrink-0 items-center justify-center gap-2 border-b border-warning/25 bg-warning-soft px-4 py-2 text-xs font-semibold text-warning"
+    >
+      <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>Koneksi terputus. Data terakhir tetap ditampilkan hingga jaringan kembali.</span>
     </div>
   )

@@ -87,3 +87,34 @@ Pasca pivot Skinsistant-First (`/chatbot`), audit visual live browser (46 layar 
 - Setiap fase wajib melalui *Clean-Room Trust Boundary* (`role-frontend` → `role-tester` → `role-inspektur`).
 - Aturan `<= 300L`, `0` `any`, `0` `#hex`/`rgba()` baru, dan `prefers-reduced-motion` berlaku mutlak di semua fase.
 
+---
+
+## ADR 004: Migrasi Full Framework Tailwind CSS v4 + `shadcn/ui`, Pola 1 Skinsistant-First Hub (DNA Mobile `37de76d`), Rombak Total Desktop & Admin, dan Strategi 2-Tahap Preview-First
+- **Tanggal**: 2026-12-21
+- **Status**: Diterima (Accepted)
+- **Pengusul**: Pengguna & `/role-asisten`
+- **Pihak Terkait**: `/role-frontend`, `/role-tester`, `/role-inspektur`
+
+### Konteks
+Pasca ADR 003 (Fase A–C), fondasi Cluv Vanilla CSS (`src/styles/cluv/` + CSS per-halaman) masih menyisakan `22.418` baris stylesheet kustom yang rentan konflik cascade, lambat diiterasi, dan menghasilkan estetika Desktop/Admin yang kurang kohesif dibandingkan referensi produk AI modern. Sementara itu, pengguna menyukai kehangatan DNA visual mobile pada commit `37de76d` (header avatar ring, kapsul AI Credits `+`, Mini Skin Card).
+
+### Keputusan
+1. **Supersede Cluv Vanilla CSS (`cluv-*`) dengan Tailwind CSS `v4.3.5` + `shadcn/ui` (`new-york`, `v4.24.1`):**
+   - Seluruh UI baru/hasil perombakan dibangun murni dengan utilitas semantik Tailwind v4, token `@theme inline` + `:root` di `src/index.css` (`< 200` baris), dan primitif `shadcn/ui` di `src/components/ui/shadcn/` (Radix + CVA + `tw-animate-css` + `clsx` + `tailwind-merge`).
+   - Dilarang menambah file CSS `.cluv-*` baru maupun menaruh literal `#hex`/`rgba()` di file TSX/kelas Tailwind.
+2. **Pola 1 Skinsistant-First Hub dengan DNA Mobile `37de76d`:**
+   - Beranda mobile tetap `/chatbot` dengan header ringkas avatar ring + `"Halo, [FirstName]"`, kapsul AI Credits (`Zap` + saldo + `|` + `+`), dan **Mini Skin Card** (`ScoreRing`, badge status/tipe kulit, aksi `Pindai Ulang` / `Cek Kemasan`).
+   - Navigasi bawah mobile 5-tab (`Chat`, `Beranda`, FAB tengah `Scan` membuka `ScanQuickPickerSheet`, `Riwayat`, `Profil`) tampil pada layar idle/jelajah dan **sembunyi otomatis saat chat aktif, streaming, atau input composer fokus**.
+3. **Rombak Total Desktop Consumer & Desktop-First Admin:**
+   - Desktop Consumer memakai sidebar kiri persisten collapsible `264px` ala Claude/ChatGPT (brand, `+ Chat Baru`, riwayat percakapan, alat kulit, dropdown akun), area baca chat `max-w-3xl`, serta `/dashboard` 2-kolom `max-w-5xl` (`lg:col-span-8` + `lg:col-span-4`).
+   - Konsol Admin memakai tata letak desktop-first `shadcn/ui` dengan 5 menu inti (`Ringkasan`, `Pengguna`, `Transaksi & Paket`, `Katalog Produk`, `Pengaturan AI & Pesan CS`) bertipografi `Inter` dan status berbahasa Indonesia (`Aktif`, `Belum Diatur`, `Terbatas`, `Gangguan`, `Mengecek`).
+4. **Strategi 2-Tahap Preview-First:**
+   - **Tahap 1 (Preview Foundation — saat ini):** Mengisolasi legacy CSS ke `@layer legacy` (`src/index.css` + `src/styles/admin-legacy-bridge.css`) tanpa menghapus `src/styles/cluv/` atau halaman yang belum dimigrasi, lalu membangun ulang 3 permukaan patokan: Consumer Shell + `/chatbot`, `/dashboard`, dan Admin Shell + `/admin`.
+   - **Tahap 2 (Setelah persetujuan visual user atas Tahap 1):** Migrasi halaman tersisa ke Tailwind v4 + `shadcn/ui`, pemangkasan halaman (`DesignSystemPage`, `DownloadPage`, `AboutPage`, `NotificationsPage`, duplikat `AppPricingPage`/`AppFaqPage`), penggabungan Billing/Transactions/CoinHistory, serta penghapusan penuh `22.418` baris legacy vanilla CSS.
+5. **Invarian yang Dipertahankan Utuh:**
+   - Seluruh **Invarian 1–23** (`AGENTS.md`), Motion Hybrid (`LazyMotion features={domAnimation} strict` + `m.*` / transisi CSS `tw-animate-css`), aksesibilitas Radix (`useOverlayBackClose` LIFO, `44×44px` close button, focus trap, Escape), serta 100% kontrak backend/RPC Supabase (`src/hooks/`, `src/store/`, `src/types/`, `supabase/`) tidak diubah.
+
+### Konsekuensi
+- CSS legacy berada sementara di `@layer legacy` selama Tahap 1 agar halaman belum termigrasi tetap berjalan tanpa mengganggu utilitas Tailwind v4 (`@layer utilities`).
+- Setiap berkas `.ts`/`.tsx` produksi tetap tunduk pada batas `<= 300` baris, `0` `any`, `0` `#hex`/`rgba()` baru, dan isolasi bundle `build:app` / `build:admin`.
+

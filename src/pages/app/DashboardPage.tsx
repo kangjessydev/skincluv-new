@@ -1,19 +1,17 @@
-// src/pages/app/DashboardPage.tsx
-// Ringkasan Kulit yang tenang & fokus (ADR 003 Fase B) — kontrak useDashboardData tetap utuh.
-
 import { useState } from 'react'
-import { AlertTriangle, Clock } from 'lucide-react'
+import { AlertTriangle, Clock, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useAuthStore } from '@/store/authStore'
 import { useDashboardData } from '@/hooks/useDashboardData'
 import { getDaysRemaining, hasPaidAiQuota } from '@/utils/subscriptionHelpers'
 import { getWibHour } from '@/utils/wibTime'
 import { getTimeOfDayGreeting, isNightHour } from '@/utils/dashboardHelpers'
-import { Alert, Button, PageHeader } from '@/components/ui'
+import { cn } from '@/lib/utils'
+import { Button, buttonVariants } from '@/components/ui/shadcn'
 import { DashboardSkinHero } from '@/components/dashboard/DashboardSkinHero'
 import { DashboardAnalyticsCard } from '@/components/dashboard/DashboardAnalyticsCard'
 import { DashboardProductCard } from '@/components/dashboard/DashboardProductCard'
 import { DashboardRoutineStrip } from '@/components/dashboard/DashboardRoutineStrip'
-import '@/styles/cluv/app/dashboard.css'
 
 export default function DashboardPage() {
   const { profile, subscription, coinBalance } = useAuthStore()
@@ -62,42 +60,64 @@ export default function DashboardPage() {
   const availableCredits = (coinBalance?.balance ?? 0).toLocaleString('id-ID')
 
   return (
-    <div className="cluv-canvas-grid cluv-dash-view cluv-animate-fade">
-      <PageHeader
-        hideTitleOnMobile
-        title="Ringkasan Kulit"
-        subtitle={todayFormatted}
-      />
+    <div className="mx-auto w-full max-w-5xl space-y-4 px-4 pt-4 pb-6 lg:space-y-6 lg:px-8 lg:py-8">
+      <header className="hidden lg:block">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
+          Ringkasan Kulit
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">{todayFormatted}</p>
+      </header>
 
       {error && (
-        <Alert
-          variant="danger"
-          icon={<AlertTriangle size={18} aria-hidden="true" />}
-          title="Gagal Memuat Ringkasan Kulit"
-          action={
-            <Button variant="outline" size="sm" onClick={() => void refetch()}>
-              Coba Lagi
-            </Button>
-          }
+        <div
+          role="alert"
+          className="flex flex-col gap-3 rounded-2xl border border-destructive/25 bg-danger-soft p-4 text-sm text-foreground sm:flex-row sm:items-center sm:justify-between"
         >
-          {error}
-        </Alert>
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
+            <div>
+              <p className="font-bold text-destructive">Gagal Memuat Ringkasan Kulit</p>
+              <p className="mt-0.5 text-xs text-foreground/80">{error}</p>
+            </div>
+          </div>
+          <Button variant="outline" size="sm" className="shrink-0 bg-card" onClick={() => void refetch()}>
+            Coba Lagi
+          </Button>
+        </div>
       )}
 
       {showExpiryAlert && (
-        <Alert
-          variant="warning"
-          icon={daysRemaining === 1 ? <AlertTriangle size={18} aria-hidden="true" /> : <Clock size={18} aria-hidden="true" />}
-          title="Masa Aktif Paket Segera Berakhir"
-          action={
-            <Button variant="primary" size="sm" to="/paket">
-              Perpanjang
-            </Button>
-          }
-          onClose={() => setShowExpiryBanner(false)}
+        <div
+          role="status"
+          className="flex flex-col gap-3 rounded-2xl border border-gold-line bg-gold-soft p-4 text-sm text-foreground sm:flex-row sm:items-center sm:justify-between"
         >
-          Paket Akses kamu tersisa <strong>{daysRemaining} hari</strong> ({formattedExpiry}).
-        </Alert>
+          <div className="flex items-start gap-2.5">
+            {daysRemaining === 1 ? (
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
+            ) : (
+              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
+            )}
+            <div>
+              <p className="font-bold text-foreground">Masa Aktif Paket Segera Berakhir</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Paket Akses kamu tersisa <strong>{daysRemaining} hari</strong> ({formattedExpiry}).
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <Link to="/paket" className={cn(buttonVariants({ size: 'sm' }), 'rounded-full')}>
+              Perpanjang
+            </Link>
+            <button
+              type="button"
+              onClick={() => setShowExpiryBanner(false)}
+              aria-label="Tutup peringatan masa aktif"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-card/80 hover:text-foreground cursor-pointer"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
       )}
 
       <DashboardSkinHero
@@ -110,15 +130,19 @@ export default function DashboardPage() {
         hasPaidTier={hasPaidTier}
       />
 
-      <div className="cluv-bento-grid is-hero">
-        <DashboardAnalyticsCard
-          loading={loading}
-          faceTrend={faceTrend}
-          scanCounts={scanCounts}
-          skinAssessment={skinAssessment}
-        />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6">
+        <div className="lg:col-span-8">
+          <DashboardAnalyticsCard
+            loading={loading}
+            faceTrend={faceTrend}
+            scanCounts={scanCounts}
+            skinAssessment={skinAssessment}
+          />
+        </div>
 
-        <DashboardProductCard loading={loading} productSummary={productSummary} />
+        <div className="lg:col-span-4">
+          <DashboardProductCard loading={loading} productSummary={productSummary} />
+        </div>
       </div>
 
       <DashboardRoutineStrip

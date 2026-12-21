@@ -5,19 +5,28 @@ import { useAuthStore } from '@/store/authStore'
 import { getAdminPermissions } from '@/utils/adminPermissions'
 import { useAdminDashboardSummary } from '@/hooks/useAdminDashboardSummary'
 import { AdminKpiGrid } from '@/components/admin/dashboard/AdminKpiGrid'
-import { Badge, Button, PageHeader } from '@/components/ui'
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Skeleton,
+} from '@/components/ui/shadcn'
 import type { ServiceDisplayStatus } from '@/components/admin/health/types'
 
-function getServiceBadgeClass(status: ServiceDisplayStatus): string {
+function getServiceBadgeVariant(status: ServiceDisplayStatus) {
   switch (status) {
     case 'operational':
-      return 'is-teal'
+      return 'brand' as const
     case 'down':
-      return 'is-rose'
+      return 'destructive' as const
     case 'testing':
-      return 'is-slate'
+      return 'secondary' as const
     default:
-      return 'is-gold'
+      return 'gold' as const
   }
 }
 
@@ -55,27 +64,28 @@ export default function AdminDashboardPage() {
   }, [permissions.canSeeUsers, permissions.canSeeBusiness, permissions.canSeeConfig, permissions.canSeeAiBrain])
 
   return (
-    <div className="admin-page-container cluv-animate-fade">
-      <PageHeader
-        title="Ringkasan Admin"
-        subtitle="Pantau pengguna, transaksi, biaya AI, dan status layanan utama dalam satu layar."
-        badge={
-          <Badge className={`is-sm ${permissions.roleBadgeInfo.className}`}>
-            {permissions.roleBadgeInfo.label}
-          </Badge>
-        }
-        actions={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void summary.refresh()}
-            loading={summary.isLoading}
-            iconLeft={!summary.isLoading ? <RefreshCw size={14} aria-hidden="true" /> : undefined}
-          >
-            Segarkan
-          </Button>
-        }
-      />
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Ringkasan Admin</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Pantau pengguna, transaksi, biaya AI, dan status layanan utama dalam satu layar.
+          </p>
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={summary.isLoading}
+          onClick={() => void summary.refresh()}
+          className="w-fit bg-card"
+        >
+          <RefreshCw
+            className={`h-3.5 w-3.5 ${summary.isLoading ? 'animate-spin' : ''}`}
+            aria-hidden="true"
+          />
+          <span>Segarkan</span>
+        </Button>
+      </header>
 
       <AdminKpiGrid
         permissions={permissions}
@@ -87,100 +97,122 @@ export default function AdminDashboardPage() {
         errors={summary.errors}
       />
 
-      <div className="cluv-bento-grid is-equal">
-        <section className="cluv-bento-card" aria-label="Akses cepat harian">
-          <div className="cluv-bento-header is-inline">
-            <div className="cluv-bento-header-icon">
-              <div className="cluv-card-icon-wrap is-teal">
-                <Cpu size={18} aria-hidden="true" />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader className="pb-4">
+            <div className="flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-brand-line/70 bg-brand-soft text-primary"
+              >
+                <Cpu className="h-5 w-5" />
+              </span>
+              <div>
+                <CardTitle>Akses Cepat</CardTitle>
+                <CardDescription className="text-xs">
+                  Pintasan menuju tugas operasional yang paling sering dibuka.
+                </CardDescription>
               </div>
             </div>
-            <div className="cluv-bento-header-titles">
-              <h2 className="cluv-title-card cluv-m-0">Akses Cepat</h2>
-              <p className="cluv-caption cluv-text-muted cluv-m-0">
-                Pintasan menuju tugas operasional yang paling sering dibuka.
-              </p>
-            </div>
-          </div>
+          </CardHeader>
+          <CardContent className="space-y-1.5">
+            {quickActions.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="group flex min-h-11 items-center justify-between gap-3 rounded-xl border border-border px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-brand-line hover:bg-brand-soft/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className="truncate">{item.label}</span>
+                <span className="flex shrink-0 items-center gap-2">
+                  <Badge variant="secondary">{item.badge}</Badge>
+                  <ArrowRight
+                    className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </span>
+              </Link>
+            ))}
+          </CardContent>
+        </Card>
 
-          <div className="cluv-bento-body">
-            <div className="cluv-action-tile-group">
-              {quickActions.map((item) => (
-                <Link key={item.to} to={item.to} className="cluv-action-tile">
-                  <span className="admin-tile-label">{item.label}</span>
-                  <span className="cluv-flex cluv-items-center cluv-gap-2">
-                    <Badge className="is-sm is-slate">{item.badge}</Badge>
-                    <ArrowRight size={15} aria-hidden="true" />
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="cluv-bento-card" aria-label="Status layanan utama">
-          <div className="cluv-bento-header is-inline">
-            <div className="cluv-bento-header-icon">
-              <div className="cluv-card-icon-wrap is-purple">
-                <ShieldCheck size={18} aria-hidden="true" />
+        <Card>
+          <CardHeader className="pb-4">
+            <div className="flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-purple/20 bg-purple-soft text-purple"
+              >
+                <ShieldCheck className="h-5 w-5" />
+              </span>
+              <div>
+                <CardTitle>Status Layanan</CardTitle>
+                <CardDescription className="text-xs">
+                  {permissions.isSuper
+                    ? 'Kondisi terbaru database, penyimpanan, AI, pencarian, dan pembayaran.'
+                    : 'Cakupan menu yang tersedia untuk peran Anda saat ini.'}
+                </CardDescription>
               </div>
             </div>
-            <div className="cluv-bento-header-titles">
-              <h2 className="cluv-title-card cluv-m-0">Status Layanan</h2>
-              <p className="cluv-caption cluv-text-muted cluv-m-0">
-                {permissions.isSuper
-                  ? 'Kondisi terbaru database, penyimpanan, AI, pencarian, dan pembayaran.'
-                  : 'Cakupan menu yang tersedia untuk peran Anda saat ini.'}
-              </p>
-            </div>
-          </div>
-
-          <div className="cluv-bento-body cluv-gap-3">
+          </CardHeader>
+          <CardContent>
             {permissions.isSuper ? (
               summary.isLoading ? (
-                <div className="cluv-skeleton is-text" />
+                <div className="space-y-2.5">
+                  <Skeleton className="h-7 w-full rounded-full" />
+                  <Skeleton className="h-7 w-4/5 rounded-full" />
+                </div>
               ) : summary.healthSummary && summary.healthSummary.services.length > 0 ? (
-                <div className="admin-health-pills">
+                <div className="flex flex-wrap gap-2">
                   {summary.healthSummary.services.map((svc) => (
-                    <Badge key={svc.id} className={getServiceBadgeClass(svc.status)}>
+                    <Badge key={svc.id} variant={getServiceBadgeVariant(svc.status)} className="px-3 py-1.5">
                       {svc.name}: {getServiceStatusLabel(svc.status)}
                     </Badge>
                   ))}
                 </div>
               ) : (
-                <p className="cluv-body cluv-text-muted cluv-m-0">
+                <p className="text-sm text-muted-foreground">
                   {summary.errors.health || 'Status layanan belum tersedia saat ini.'}
                 </p>
               )
             ) : (
-              <div className="cluv-flex-col cluv-gap-2">
-                <p className="cluv-body cluv-text-muted cluv-m-0">
-                  Anda masuk sebagai <strong>{permissions.roleBadgeInfo.label}</strong>.
+              <div className="space-y-3">
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  Anda masuk sebagai{' '}
+                  <strong className="font-semibold text-foreground">
+                    {permissions.roleBadgeInfo.label}
+                  </strong>
+                  .
                   {permissions.canSeeConfig &&
                     summary.activeProductsCount !== null &&
                     ` Saat ini ada ${summary.activeProductsCount} produk aktif di katalog.`}
                 </p>
-                <div className="admin-health-pills">
+                <div className="flex flex-wrap gap-2">
                   {permissions.canSeeUsers && (
-                    <Link to="/admin/users" className="cluv-badge is-teal admin-kpi-link">
-                      <Users size={12} aria-hidden="true" /> Pengguna
+                    <Link to="/admin/users" className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full">
+                      <Badge variant="brand" className="px-3 py-1.5">
+                        <Users className="h-3.5 w-3.5" aria-hidden="true" /> Pengguna
+                      </Badge>
                     </Link>
                   )}
                   {permissions.canSeeBusiness && (
-                    <Link to="/admin/transactions?tab=paket" className="cluv-badge is-gold admin-kpi-link">
-                      <Layers size={12} aria-hidden="true" /> Paket Akses
+                    <Link to="/admin/transactions?tab=paket" className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full">
+                      <Badge variant="gold" className="px-3 py-1.5">
+                        <Layers className="h-3.5 w-3.5" aria-hidden="true" /> Paket Akses
+                      </Badge>
                     </Link>
                   )}
                   {permissions.canSeeAiBrain && (
-                    <Link to="/admin/products?tab=bahan" className="cluv-badge is-teal admin-kpi-link">
-                      <BookOpen size={12} aria-hidden="true" /> Kamus Bahan
+                    <Link to="/admin/products?tab=bahan" className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full">
+                      <Badge variant="brand" className="px-3 py-1.5">
+                        <BookOpen className="h-3.5 w-3.5" aria-hidden="true" /> Kamus Bahan
+                      </Badge>
                     </Link>
                   )}
                 </div>
               </div>
             )}
-          </div>
-        </section>
+          </CardContent>
+        </Card>
       </div>
     </div>
   )
