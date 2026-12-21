@@ -2,7 +2,7 @@
 // Stage 3 formula assessment hero card, AI observation, regulatory notice & Invariant 19 disclaimer.
 
 import { AlertCircle, CheckCircle2, ShieldAlert, ShieldCheck, Sparkles } from 'lucide-react'
-import { Alert } from '@/components/ui'
+import { Alert, Badge, Card, ScoreRing } from '@/components/ui'
 import type { SkinPassportInfo } from '@/utils/faceScanHelpers'
 import {
   getFormulaSafetyAssessment,
@@ -37,65 +37,72 @@ export function IngredientResultHeader({
   )
 
   return (
-    <div className="cluv-flex-col cluv-gap-4">
-      <div className="cluv-card cluv-gap-4">
-        <div className="cluv-flex-row cluv-items-center cluv-gap-4 cluv-flex-wrap">
+    <div className="flex flex-col gap-4">
+      <Card className="flex flex-col gap-4">
+        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
           {previewUrl && (
-            <div className="product-packaging-thumb-box">
+            <div className="relative hidden aspect-[3/4] w-24 shrink-0 overflow-hidden rounded-xl border border-brand-line bg-muted shadow-xs md:block">
               <img
                 src={previewUrl}
                 alt="Foto Kemasan Produk"
-                className="product-packaging-thumb-img"
+                className="h-full w-full object-cover"
               />
-              <span className="packaging-thumb-badge">Label Kemasan</span>
+              <span className="absolute inset-x-0 bottom-0 bg-foreground/65 py-0.5 text-center text-[10px] font-semibold text-primary-foreground">
+                Label Kemasan
+              </span>
             </div>
           )}
 
-          <div className={`cluv-score-circle ${assessment.circleClass}`}>
-            <div className="sr-number-row">
-              <span className="sr-val cluv-tabular-nums">
-                {assessment.numericScore ?? '-'}
-              </span>
-              <span className="sr-scale">/100</span>
-            </div>
-            <span className="sr-unit">Skor Formula</span>
+          <div className="shrink-0">
+            <ScoreRing
+              size="lg"
+              variant={assessment.ringVariant}
+              score={assessment.numericScore}
+            />
           </div>
 
-          <div className="cluv-flex-1 cluv-flex-col cluv-gap-1">
-            <div className="cluv-badge is-teal is-sm">
-              <Sparkles size={13} />
-              <span>{scanResult.product_name || 'Formula Skincare Terdeteksi'}</span>
-            </div>
-            <h2 className="cluv-title-card cluv-m-0">{assessment.headline}</h2>
-            <p className="cluv-body cluv-text-muted cluv-m-0 cluv-tabular-nums">
+          <div className="min-w-0 flex-1 space-y-2">
+            <Badge
+              variant="brand"
+              size="sm"
+              icon={<Sparkles className="h-3 w-3" aria-hidden="true" />}
+            >
+              {scanResult.product_name || 'Formula Skincare Terdeteksi'}
+            </Badge>
+            <h2 className="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+              {assessment.headline}
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground tabular-nums">
               {counts.safe} bahan risiko rendah, {counts.caution} perlu diperhatikan, {counts.avoid}{' '}
               dihindari untuk profil kulit ({passport.userSkinTypeLabel}).
             </p>
             {scanResult.comedogenic_rating && (
-              <div className="cluv-badge is-slate is-sm cluv-mt-1">
-                Indeks Komedogenik: <strong>{scanResult.comedogenic_rating}</strong>
-              </div>
+              <Badge variant="secondary" size="sm">
+                Indeks Komedogenik: {scanResult.comedogenic_rating}
+              </Badge>
             )}
           </div>
         </div>
 
         {(scanResult.clinical_summary || scanResult.overall_recommendation) && (
-          <div className="cluv-summary-box cluv-flex-col cluv-gap-2 cluv-mt-1">
-            <div className="cluv-flex-row cluv-items-center cluv-gap-1.5 cluv-text-teal cluv-font-bold cluv-caption">
-              <Sparkles size={15} className="cluv-flex-shrink-0" />
+          <div className="space-y-3 rounded-xl border border-border bg-muted/35 p-4">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-brand-foreground">
+              <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Observasi Komposisi Formula:</span>
             </div>
             {scanResult.clinical_summary && (
-              <p className="cluv-body cluv-text-muted cluv-m-0">{scanResult.clinical_summary}</p>
+              <p className="text-sm leading-relaxed text-foreground/85">
+                {scanResult.clinical_summary}
+              </p>
             )}
             {scanResult.overall_recommendation && (
-              <div className="cluv-card-note cluv-mt-1">
-                <CheckCircle2 size={15} className="cluv-text-teal" />
+              <div className="flex items-start gap-2.5 rounded-xl border border-brand-line/70 bg-brand-soft/50 p-3.5">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                 <div>
-                  <strong className="cluv-caption cluv-font-bold cluv-text-teal cluv-block">
+                  <strong className="block text-xs font-bold text-brand-foreground">
                     Saran Aplikasi untuk Profil Kulitmu:
                   </strong>
-                  <p className="cluv-body cluv-text-muted cluv-m-0 cluv-mt-1">
+                  <p className="mt-1 text-sm leading-relaxed text-foreground/85">
                     {scanResult.overall_recommendation}
                   </p>
                 </div>
@@ -103,27 +110,27 @@ export function IngredientResultHeader({
             )}
           </div>
         )}
-      </div>
+      </Card>
 
       {(scanResult.bpom_alert || scanResult.partial_read_warning || saveWarning) && (
-        <div className="cluv-flex-col cluv-gap-2">
+        <div className="flex flex-col gap-2.5">
           {scanResult.bpom_alert && (
-            <div className="cluv-alert is-danger">
-              <ShieldAlert size={18} className="cluv-text-danger cluv-flex-shrink-0" />
-              <div className="cluv-alert-content">
-                <strong>Catatan Pengawasan Bahan Kosmetik (Estimasi AI):</strong>
-                <p className="cluv-micro cluv-m-0 cluv-mt-1">{scanResult.bpom_alert}</p>
-              </div>
-            </div>
+            <Alert
+              variant="danger"
+              icon={<ShieldAlert className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />}
+              title="Catatan Pengawasan Bahan Kosmetik (Estimasi AI)"
+            >
+              {scanResult.bpom_alert}
+            </Alert>
           )}
 
           {scanResult.partial_read_warning && (
-            <div className="cluv-alert is-warning is-compact">
-              <AlertCircle size={16} className="cluv-text-amber cluv-flex-shrink-0" />
-              <span className="cluv-micro">
-                <strong>Catatan Label:</strong> {scanResult.partial_read_warning}
-              </span>
-            </div>
+            <Alert
+              variant="warning"
+              icon={<AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />}
+            >
+              <strong>Catatan Label:</strong> {scanResult.partial_read_warning}
+            </Alert>
           )}
 
           {saveWarning && (
@@ -134,16 +141,13 @@ export function IngredientResultHeader({
         </div>
       )}
 
-      <div className="cluv-alert is-neutral is-sm">
-        <ShieldCheck size={16} className="cluv-alert-icon cluv-flex-shrink-0" />
-        <div className="cluv-alert-content">
-          <p className="cluv-micro cluv-text-muted cluv-m-0">
-            Evaluasi ini adalah estimasi profil komposisi kosmetik berbasis referensi ilmiah
-            publik, bukan jaminan bebas reaksi sensitivitas individual maupun pengganti konsultasi
-            dokter.
-          </p>
-        </div>
-      </div>
+      <Alert
+        variant="info"
+        icon={<ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />}
+      >
+        Evaluasi ini adalah estimasi profil komposisi kosmetik berbasis referensi ilmiah publik,
+        bukan jaminan bebas reaksi sensitivitas individual maupun pengganti konsultasi dokter.
+      </Alert>
     </div>
   )
 }

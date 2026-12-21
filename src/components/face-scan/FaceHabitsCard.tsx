@@ -1,8 +1,8 @@
 // src/components/face-scan/FaceHabitsCard.tsx
-// Stage 3 Do/Reduce/Avoid habit guide (no fake filler arrays) & bottom navigation bar.
+// Stage 3 Do/Reduce/Avoid habit guide using unified <Tabs> & bottom navigation bar.
 
 import { MessageSquare, RotateCcw } from 'lucide-react'
-import { Button, Card } from '@/components/ui'
+import { Button, Card, Tabs, type TabItem } from '@/components/ui'
 
 export interface FaceHabitsCardProps {
   tipsDo: string[]
@@ -19,63 +19,83 @@ export function FaceHabitsCard({
   createdScanId,
   onResetFlow,
 }: FaceHabitsCardProps) {
-  const hasAnyTips = tipsDo.length > 0 || tipsReduce.length > 0 || tipsAvoid.length > 0
+  const items: TabItem<'do' | 'reduce' | 'avoid'>[] = []
+
+  if (tipsDo.length > 0) {
+    items.push({
+      value: 'do',
+      label: 'Rutin Lakukan',
+      count: tipsDo.length,
+      content: (
+        <div className="rounded-xl border border-brand-line/70 bg-brand-soft/45 p-4">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-foreground/85">
+            {tipsDo.map((tip, idx) => (
+              <li key={idx}>{tip}</li>
+            ))}
+          </ul>
+        </div>
+      ),
+    })
+  }
+
+  if (tipsReduce.length > 0) {
+    items.push({
+      value: 'reduce',
+      label: 'Kurangi',
+      count: tipsReduce.length,
+      content: (
+        <div className="rounded-xl border border-gold-line bg-gold-soft p-4">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-foreground/85">
+            {tipsReduce.map((tip, idx) => (
+              <li key={idx}>{tip}</li>
+            ))}
+          </ul>
+        </div>
+      ),
+    })
+  }
+
+  if (tipsAvoid.length > 0) {
+    items.push({
+      value: 'avoid',
+      label: 'Hindari',
+      count: tipsAvoid.length,
+      content: (
+        <div className="rounded-xl border border-destructive/25 bg-danger-soft p-4">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-foreground/85">
+            {tipsAvoid.map((tip, idx) => (
+              <li key={idx}>{tip}</li>
+            ))}
+          </ul>
+        </div>
+      ),
+    })
+  }
 
   return (
     <>
-      {hasAnyTips && (
-        <section className="cluv-card cluv-gap-4">
+      {items.length > 0 && (
+        <Card className="flex flex-col gap-4">
           <div>
-            <h3 className="cluv-title-card cluv-m-0">Panduan Kebiasaan &amp; Gaya Hidup Kulit</h3>
-            <p className="cluv-caption cluv-text-muted cluv-mt-1 cluv-m-0">
+            <h3 className="text-base font-bold text-foreground">
+              Panduan Kebiasaan &amp; Gaya Hidup Kulit
+            </h3>
+            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
               Langkah praktis harian untuk menjaga stabilitas lapisan pelindung kulit
             </p>
           </div>
 
-          <div className="cluv-tips-grid">
-            {tipsDo.length > 0 && (
-              <div className="cluv-tip-card is-do">
-                <h4 className="cluv-font-bold cluv-text-teal cluv-m-0 cluv-body">Rutin Lakukan</h4>
-                <ul className="cluv-list-bullet cluv-caption cluv-text-muted cluv-line-relaxed">
-                  {tipsDo.map((tip, idx) => (
-                    <li key={idx}>{tip}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {tipsReduce.length > 0 && (
-              <div className="cluv-tip-card is-reduce">
-                <h4 className="cluv-font-bold cluv-text-gold cluv-m-0 cluv-body">Kurangi</h4>
-                <ul className="cluv-list-bullet cluv-caption cluv-text-muted cluv-line-relaxed">
-                  {tipsReduce.map((tip, idx) => (
-                    <li key={idx}>{tip}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {tipsAvoid.length > 0 && (
-              <div className="cluv-tip-card is-avoid">
-                <h4 className="cluv-font-bold cluv-text-rose cluv-m-0 cluv-body">Hindari</h4>
-                <ul className="cluv-list-bullet cluv-caption cluv-text-muted cluv-line-relaxed">
-                  {tipsAvoid.map((tip, idx) => (
-                    <li key={idx}>{tip}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-        </section>
+          <Tabs items={items} defaultValue={items[0].value} fullWidth ariaLabel="Panduan kebiasaan kulit" />
+        </Card>
       )}
 
       <Card>
-        <div className="cluv-flex-row cluv-justify-between cluv-items-center cluv-flex-wrap cluv-gap-3">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
           <Button
             variant="outline"
             size="md"
-            className="cluv-flex-1"
-            iconLeft={<RotateCcw size={16} />}
+            className="sm:flex-1"
+            iconLeft={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
             onClick={onResetFlow}
           >
             Scan Foto Baru
@@ -83,8 +103,8 @@ export function FaceHabitsCard({
           <Button
             variant="primary"
             size="md"
-            className="cluv-flex-2"
-            iconLeft={<MessageSquare size={16} />}
+            className="sm:flex-[2]"
+            iconLeft={<MessageSquare className="h-4 w-4" aria-hidden="true" />}
             to={createdScanId ? `/chatbot?scan_id=${createdScanId}` : '/chatbot'}
           >
             Diskusikan Rutinitas dengan Skinsistant AI

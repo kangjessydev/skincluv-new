@@ -3,6 +3,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Check, Filter, Search, X } from 'lucide-react'
+import { Input } from '@/components/ui'
+import { cn } from '@/lib/utils'
 
 export interface LedgerFilterOption<T extends string> {
   key: T
@@ -23,6 +25,19 @@ interface LedgerFilterControlsProps<T extends string> {
   desktopSearchPlaceholder?: string
   mobileSearchPlaceholder?: string
   searchAriaLabel?: string
+}
+
+function resolveDotTone(dotClass: string) {
+  if (dotClass.includes('teal') || dotClass.includes('optimal') || dotClass.includes('success')) {
+    return 'bg-primary'
+  }
+  if (dotClass.includes('gold') || dotClass.includes('amber') || dotClass.includes('warning')) {
+    return 'bg-gold'
+  }
+  if (dotClass.includes('rose') || dotClass.includes('danger') || dotClass.includes('red')) {
+    return 'bg-destructive'
+  }
+  return 'bg-muted-foreground'
 }
 
 export function LedgerFilterControls<T extends string>({
@@ -65,46 +80,66 @@ export function LedgerFilterControls<T extends string>({
   const hasActiveFilter = activeKey !== defaultKey
 
   const dropdownButton = (
-    <div className="cluv-filter-dropdown-wrap cluv-w-auto" ref={dropdownRef}>
+    <div className="relative w-auto shrink-0" ref={dropdownRef}>
       <button
         type="button"
-        className={`cluv-filter-trigger-btn ${hasActiveFilter ? 'is-active' : ''}`}
         onClick={() => setIsDropdownOpen((prev) => !prev)}
         aria-expanded={isDropdownOpen}
         aria-haspopup="listbox"
         aria-label={`${filterAriaPrefix}: ${activeOption?.label || ''}`}
         title={`Filter: ${activeOption?.label || ''}`}
+        className={cn(
+          'inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors cursor-pointer',
+          hasActiveFilter
+            ? 'border-brand-line bg-brand-soft text-brand-foreground'
+            : 'border-border bg-card text-foreground hover:bg-muted/60'
+        )}
       >
-        <Filter size={15} className={hasActiveFilter ? 'cluv-text-teal' : ''} />
+        <Filter className="h-3.5 w-3.5" aria-hidden="true" />
         {hasActiveFilter && activeOption && (
-          <span className="cluv-filter-badge-count cluv-tabular-nums">
+          <span className="rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums">
             {activeOption.count}
           </span>
         )}
       </button>
 
       {isDropdownOpen && (
-        <div className="cluv-filter-dropdown-menu is-align-right" role="listbox">
+        <div
+          role="listbox"
+          className="absolute top-full right-0 z-30 mt-2 w-56 overflow-hidden rounded-xl border border-border bg-popover p-1.5 shadow-lg"
+        >
           {options.map((opt) => (
             <button
               key={opt.key}
               type="button"
-              className={`cluv-filter-dropdown-item ${activeKey === opt.key ? 'is-active' : ''}`}
+              role="option"
+              aria-selected={activeKey === opt.key}
               onClick={() => {
                 onSelect(opt.key)
                 setIsDropdownOpen(false)
               }}
-              role="option"
-              aria-selected={activeKey === opt.key}
+              className={cn(
+                'flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition-colors cursor-pointer',
+                activeKey === opt.key
+                  ? 'bg-brand-soft font-semibold text-brand-foreground'
+                  : 'text-foreground hover:bg-muted'
+              )}
             >
-              <div className="cluv-flex-row cluv-items-center cluv-gap-2">
-                <span className={`cluv-dot-indicator ${opt.dotClass}`} />
+              <span className="flex items-center gap-2">
+                <span
+                  className={cn('h-2 w-2 shrink-0 rounded-full', resolveDotTone(opt.dotClass))}
+                  aria-hidden="true"
+                />
                 <span>{opt.label}</span>
-              </div>
-              <div className="cluv-flex-row cluv-items-center cluv-gap-2">
-                <span className="cluv-tab-badge cluv-tabular-nums">{opt.count}</span>
-                {activeKey === opt.key && <Check size={14} className="cluv-text-teal" />}
-              </div>
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-bold leading-none text-muted-foreground tabular-nums">
+                  {opt.count}
+                </span>
+                {activeKey === opt.key && (
+                  <Check className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                )}
+              </span>
             </button>
           ))}
         </div>
@@ -116,23 +151,33 @@ export function LedgerFilterControls<T extends string>({
     <button
       key={opt.key}
       type="button"
-      className={`cluv-chip is-pill ${activeKey === opt.key ? 'is-active' : ''}`}
       onClick={() => onSelect(opt.key)}
+      className={cn(
+        'inline-flex min-h-8.5 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors cursor-pointer',
+        activeKey === opt.key
+          ? 'border-brand-line bg-brand-soft text-brand-foreground'
+          : 'border-border bg-card text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+      )}
     >
       <span>{opt.label}</span>
-      <span className="cluv-tab-badge cluv-tabular-nums">{opt.count}</span>
+      <span className="rounded-full bg-card/80 px-1.5 py-0.5 text-[10px] font-bold leading-none tabular-nums">
+        {opt.count}
+      </span>
     </button>
   ))
 
   if (onSearchChange) {
     return (
       <>
-        <div className="cluv-hide-mobile cluv-tx-desktop-filter-bar cluv-mt-4 cluv-mb-4">
-          <div className="cluv-tx-search-box">
-            <Search size={14} className="cluv-feed-search-icon" />
-            <input
+        <div className="my-4 hidden flex-wrap items-center justify-between gap-3 lg:flex">
+          <div className="relative w-full max-w-xs">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
               type="text"
-              className="cluv-feed-search-input"
+              className="h-9 pr-8 pl-8 text-xs"
               placeholder={desktopSearchPlaceholder}
               aria-label={searchAriaLabel}
               value={searchQuery}
@@ -141,42 +186,43 @@ export function LedgerFilterControls<T extends string>({
             {searchQuery && (
               <button
                 type="button"
-                className="cluv-feed-search-clear"
                 onClick={() => onSearchChange('')}
                 aria-label="Bersihkan pencarian"
+                className="absolute top-1/2 right-2 inline-flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
               >
-                <X size={13} />
+                <X className="h-3 w-3" aria-hidden="true" />
               </button>
             )}
           </div>
-          <div className="cluv-tx-chips-row">{chipList}</div>
+          <div className="flex flex-wrap items-center gap-1.5">{chipList}</div>
         </div>
 
-        <div className="cluv-hide-desktop cluv-mb-3 cluv-mt-1">
-          <div className="cluv-feed-filter-bar">
-            <div className="cluv-feed-search-wrap">
-              <Search size={14} className="cluv-feed-search-icon" />
-              <input
-                type="text"
-                className="cluv-feed-search-input"
-                placeholder={mobileSearchPlaceholder}
-                aria-label={searchAriaLabel}
-                value={searchQuery}
-                onChange={(e) => onSearchChange(e.target.value)}
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  className="cluv-feed-search-clear"
-                  onClick={() => onSearchChange('')}
-                  aria-label="Bersihkan pencarian"
-                >
-                  <X size={13} />
-                </button>
-              )}
-            </div>
-            {dropdownButton}
+        <div className="mt-1 mb-3 flex items-center gap-2 lg:hidden">
+          <div className="relative flex-1">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              type="text"
+              className="pr-8 pl-8 text-sm"
+              placeholder={mobileSearchPlaceholder}
+              aria-label={searchAriaLabel}
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => onSearchChange('')}
+                aria-label="Bersihkan pencarian"
+                className="absolute top-1/2 right-2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )}
           </div>
+          {dropdownButton}
         </div>
       </>
     )
@@ -184,12 +230,10 @@ export function LedgerFilterControls<T extends string>({
 
   return (
     <>
-      <div className="cluv-hide-mobile cluv-desktop-filter-chips cluv-mb-4 cluv-mt-2">
-        {chipList}
-      </div>
+      <div className="mt-2 mb-4 hidden flex-wrap items-center gap-1.5 lg:flex">{chipList}</div>
 
-      <div className="cluv-hide-desktop cluv-mb-3 cluv-mt-1 cluv-flex-between cluv-items-center">
-        {mobileTitle && <h2 className="cluv-title-card is-sm cluv-m-0">{mobileTitle}</h2>}
+      <div className="mt-1 mb-3 flex items-center justify-between gap-2 lg:hidden">
+        {mobileTitle && <h2 className="text-sm font-bold text-foreground">{mobileTitle}</h2>}
         {dropdownButton}
       </div>
     </>

@@ -45,43 +45,55 @@ export function CheckoutPaymentInstructionsBox({
   }
 
   return (
-    <div className="cluv-summary-box cluv-text-center cluv-mb-5">
-      <div className="cluv-flex-row cluv-items-center cluv-justify-center cluv-gap-2 cluv-text-teal cluv-mb-4">
-        {isQris ? <QrCode size={20} /> : isRetail ? <Store size={20} /> : <CreditCard size={20} />}
-        <h2 className="cluv-title-card cluv-text-teal cluv-m-0">Metode Pembayaran: {method}</h2>
+    <div className="space-y-4 rounded-2xl border border-brand-line/70 bg-brand-soft/35 p-4 text-center sm:p-5">
+      <div className="flex items-center justify-center gap-2 text-primary">
+        {isQris ? (
+          <QrCode className="h-5 w-5" aria-hidden="true" />
+        ) : isRetail ? (
+          <Store className="h-5 w-5" aria-hidden="true" />
+        ) : (
+          <CreditCard className="h-5 w-5" aria-hidden="true" />
+        )}
+        <h2 className="text-sm font-bold sm:text-base">Metode Pembayaran: {method}</h2>
       </div>
 
       {isQris ? (
-        <div className="cluv-flex-col cluv-items-center cluv-gap-3">
+        <div className="flex flex-col items-center gap-3">
           {safeQrUrl ? (
-            <div className="cluv-qr-box">
-              <img src={safeQrUrl} alt="Kode QRIS Pembayaran" className="cluv-qr-img" />
+            <div className="overflow-hidden rounded-2xl border border-border bg-card p-3 shadow-sm">
+              <img
+                src={safeQrUrl}
+                alt="Kode QRIS Pembayaran"
+                className="mx-auto h-56 w-56 object-contain sm:h-64 sm:w-64"
+              />
             </div>
           ) : (
-            <Alert variant="info" className="cluv-text-left">
+            <Alert variant="info" className="text-left">
               Gambar QRIS belum tersedia langsung. Buka halaman resmi Tripay di bawah atau klik Cek
               Status Pembayaran untuk memuat ulang.
             </Alert>
           )}
-          <p className="cluv-caption cluv-text-muted cluv-max-w-md cluv-mx-auto cluv-m-0">
+          <p className="mx-auto max-w-md text-xs leading-relaxed text-muted-foreground">
             Scan QR Code menggunakan GoPay, OVO, ShopeePay, Dana, LinkAja, atau Mobile Banking.
           </p>
         </div>
       ) : payCode ? (
-        <div className="cluv-flex-col cluv-items-center cluv-gap-2">
-          <span className="cluv-caption cluv-text-muted cluv-font-bold">
+        <div className="flex flex-col items-center gap-2">
+          <span className="text-xs font-bold text-muted-foreground">
             {isRetail ? 'Kode Pembayaran Minimarket:' : 'Nomor Virtual Account:'}
           </span>
-          <div className="cluv-code-box">
-            <span className="cluv-code-val cluv-font-mono cluv-tabular-nums">{payCode}</span>
+          <div className="flex flex-wrap items-center justify-center gap-2.5 rounded-xl border border-border bg-card px-4 py-3 shadow-xs">
+            <span className="font-mono text-lg font-extrabold tracking-wider text-foreground tabular-nums">
+              {payCode}
+            </span>
             <Button
               variant="outline"
               size="sm"
               iconLeft={
                 copyState === 'copied' ? (
-                  <Check size={14} className="cluv-text-teal" />
+                  <Check className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                 ) : (
-                  <Copy size={14} />
+                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                 )
               }
               onClick={() => void handleCopyCode(payCode)}
@@ -91,29 +103,29 @@ export function CheckoutPaymentInstructionsBox({
             </Button>
           </div>
           {copyState === 'failed' && (
-            <span className="cluv-micro cluv-text-danger" role="status" aria-live="polite">
+            <span className="text-xs text-destructive" role="status" aria-live="polite">
               Gagal menyalin otomatis. Salin kode di atas secara manual.
             </span>
           )}
-          <p className="cluv-micro cluv-text-muted cluv-max-w-sm cluv-mx-auto cluv-mt-1 cluv-m-0">
+          <p className="mx-auto max-w-sm text-xs leading-relaxed text-muted-foreground">
             {isRetail
               ? 'Tunjukkan kode pembayaran di atas ke kasir gerai retail terdekat sebelum batas waktu habis.'
               : 'Masukkan nomor Virtual Account di atas pada menu transfer Bank / Virtual Account.'}
           </p>
         </div>
       ) : (
-        <Alert variant="info" className="cluv-text-left">
+        <Alert variant="info" className="text-left">
           Nomor kode bayar belum dikirim dari gateway. Klik <strong>Cek Status Pembayaran</strong>{' '}
           atau selesaikan lewat halaman resmi Tripay di bawah.
         </Alert>
       )}
 
       {instructions.length > 0 && instructions[0]?.steps && (
-        <div className="cluv-mt-4 cluv-pt-4 cluv-border-t cluv-text-left">
-          <span className="cluv-caption cluv-font-bold cluv-text-dark cluv-block cluv-mb-1">
+        <div className="border-t border-border/70 pt-4 text-left">
+          <span className="mb-1.5 block text-xs font-bold text-foreground">
             {instructions[0].title || 'Langkah Pembayaran'}:
           </span>
-          <ul className="cluv-list-bullet cluv-micro cluv-text-muted">
+          <ul className="list-disc space-y-1 pl-5 text-xs leading-relaxed text-muted-foreground">
             {instructions[0].steps.slice(0, 4).map((step, sIdx) => (
               <li key={sIdx}>{step}</li>
             ))}

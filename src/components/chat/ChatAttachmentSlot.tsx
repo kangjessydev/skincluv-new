@@ -13,8 +13,6 @@ import {
   type ChatAttachmentDescriptor,
 } from './artifactTypes'
 import type { FaceScan, IngredientScan } from '@/types/database'
-import '@/styles/chat-attachments.css'
-import '@/styles/cluv/components/chat-artifacts.css'
 
 export type { ChatAttachmentDescriptor } from './artifactTypes'
 
@@ -34,7 +32,7 @@ export default function ChatAttachmentSlot({
   }
 
   return (
-    <div className="chat-attachments-container">
+    <div className="mt-2.5 flex w-full max-w-[460px] flex-col gap-2.5">
       {attachments.map((att, idx) => {
         const key = `${att.type}-${att.resource_id}-${idx}`
         if (att.type === 'face_scan_summary' && att.resource_id) {

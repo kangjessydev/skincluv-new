@@ -42,7 +42,7 @@ export default function ChatConfirmSheet({
       title={copy.title}
       expandable={false}
       footer={
-        <div className="cluv-chat-confirm-actions">
+        <div className="flex w-full items-center justify-end gap-2">
           <Button variant="outline" size="sm" onClick={onCancel} disabled={isProcessingConfirm}>
             Batal
           </Button>
@@ -52,7 +52,7 @@ export default function ChatConfirmSheet({
         </div>
       }
     >
-      <p className="cluv-chat-confirm-desc">{copy.description}</p>
+      <p className="text-sm leading-relaxed text-muted-foreground">{copy.description}</p>
     </BottomSheet>
   )
 }

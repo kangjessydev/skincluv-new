@@ -1,9 +1,10 @@
 // src/components/billing/PricingTierCard.tsx
-// Reusable Cluv Pricing Tier Card driven by live subscription_tiers DB data (Invariants 15, 18, 23).
+// Reusable Pricing Tier Card driven by live subscription_tiers DB data (Invariants 15, 18, 23).
 
 import type { ReactNode } from 'react'
 import { CheckCircle2, Crown, HeartHandshake, Sparkles } from 'lucide-react'
-import { Badge } from '@/components/ui'
+import { Badge, Card, Separator } from '@/components/ui'
+import { cn } from '@/lib/utils'
 import {
   formatTierDisplayName,
   getTierDailyPriceText,
@@ -43,31 +44,33 @@ export function PricingTierCard({
   const subtitle = isTierPro
     ? 'Pendampingan komprehensif, riwayat panjang & analisis AI mendalam.'
     : isTierGlow
-    ? 'Evaluasi berkala dan cek komposisi skincare secara rutin.'
-    : 'Mulai mengenal sinyal kulitmu dengan akses dasar gratis.'
+      ? 'Evaluasi berkala dan cek komposisi skincare secara rutin.'
+      : 'Mulai mengenal sinyal kulitmu dengan akses dasar gratis.'
 
   const badgeText = stripLeadingEmoji(tier.promo_badge)
   const badgeIcon = isTierPro ? (
-    <Crown size={12} />
+    <Crown className="h-3 w-3" aria-hidden="true" />
   ) : variant === 'public' && isTierGlow ? (
-    <HeartHandshake size={12} />
+    <HeartHandshake className="h-3 w-3" aria-hidden="true" />
   ) : variant === 'public' && isTierFree ? (
-    <Sparkles size={12} />
+    <Sparkles className="h-3 w-3" aria-hidden="true" />
   ) : undefined
 
   const features = Array.isArray(tier.features_list) ? tier.features_list : []
 
   return (
-    <div
-      className={`cluv-card cluv-flex-col cluv-justify-between ${
-        isHighlighted ? 'is-highlight' : ''
-      }`}
+    <Card
+      size="lg"
+      className={cn(
+        'flex h-full flex-col justify-between gap-6',
+        isHighlighted && 'border-2 border-primary shadow-md ring-1 ring-primary/10'
+      )}
     >
-      <div>
+      <div className="flex flex-col">
         {badgeText && (
-          <div className="cluv-mb-4">
+          <div className="mb-3">
             <Badge
-              variant={isTierPro ? 'gold' : isTierFree ? 'slate' : 'teal'}
+              variant={isTierPro ? 'gold' : isTierFree ? 'secondary' : 'brand'}
               size="sm"
               icon={badgeIcon}
             >
@@ -76,71 +79,83 @@ export function PricingTierCard({
           </div>
         )}
 
-        <h2 className="cluv-title-card cluv-mb-2">{formatTierDisplayName(tier.slug, tier.name)}</h2>
-        <p className="cluv-body cluv-pricing-desc cluv-mb-4">{subtitle}</p>
+        <h2 className="font-display text-xl font-extrabold tracking-tight text-foreground">
+          {formatTierDisplayName(tier.slug, tier.name)}
+        </h2>
+        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{subtitle}</p>
 
-        <div className="cluv-mb-5 cluv-pb-4 cluv-border-b">
-          <div className="cluv-price-discount-slot">
+        <div className="my-5 space-y-2">
+          <div className="flex min-h-6 flex-wrap items-center gap-2">
             {originalPrice !== null ? (
               <>
-                <del className="cluv-caption cluv-text-muted cluv-tabular-nums">
+                <del className="text-xs font-medium text-muted-foreground tabular-nums">
                   Rp {originalPrice.toLocaleString('id-ID')}
                 </del>
                 <Badge
-                  variant={isTierPro ? (variant === 'app' ? 'rose' : 'gold') : 'teal'}
+                  variant={isTierPro ? (variant === 'app' ? 'destructive' : 'gold') : 'brand'}
                   size="sm"
-                  className="cluv-tabular-nums"
+                  className="tabular-nums"
                 >
                   Hemat {discountPct}%
                 </Badge>
               </>
             ) : isTierFree ? (
-              <Badge variant="slate" size="sm">
+              <Badge variant="secondary" size="sm">
                 Bebas Biaya
               </Badge>
             ) : (
-              <span className="cluv-caption cluv-text-muted">Harga Standar</span>
+              <span className="text-xs text-muted-foreground">Harga Standar</span>
             )}
           </div>
 
-          <div className="cluv-price-val cluv-tabular-nums">
+          <div className="font-display text-3xl font-extrabold tracking-tight text-foreground tabular-nums">
             {tier.price_idr === 0 ? (
               <span>
-                Rp 0 <span className="cluv-price-period">/ gratis selamanya</span>
+                Rp 0{' '}
+                <span className="text-sm font-semibold text-muted-foreground">
+                  / gratis selamanya
+                </span>
               </span>
             ) : (
               <span>
                 Rp {tier.price_idr.toLocaleString('id-ID')}{' '}
-                <span className="cluv-price-period">/ 30 hari</span>
+                <span className="text-sm font-semibold text-muted-foreground">/ 30 hari</span>
               </span>
             )}
           </div>
 
-          <div
-            className={`cluv-micro cluv-font-bold cluv-mt-2 cluv-tabular-nums ${
-              isTierPro ? 'cluv-text-gold' : 'cluv-text-teal'
-            }`}
+          <p
+            className={cn(
+              'text-xs font-bold tabular-nums',
+              isTierPro ? 'text-gold' : 'text-primary'
+            )}
           >
             {showDailyPrice && tier.price_idr > 0
               ? `Hanya ${getTierDailyPriceText(tier.price_idr)} per hari • Sekali bayar tanpa auto-debit`
               : isTierFree
-              ? 'Tanpa syarat kartu • Pakai AI Credits dari misi harian'
-              : 'Sekali bayar via QRIS / VA • Tanpa auto-debit'}
-          </div>
+                ? 'Tanpa syarat kartu • Pakai AI Credits dari misi harian'
+                : 'Sekali bayar via QRIS / VA • Tanpa auto-debit'}
+          </p>
         </div>
 
+        <Separator className="mb-5" />
+
         {features.length > 0 && (
-          <ul className="cluv-feature-list cluv-mb-6">
+          <ul className="space-y-2.5">
             {features.map((feat, idx) => (
-              <li key={idx} className="cluv-feature-item">
+              <li key={idx} className="flex items-start gap-2.5 text-sm">
                 <CheckCircle2
-                  size={16}
-                  className={isTierPro ? 'cluv-text-gold' : 'cluv-text-teal'}
+                  className={cn(
+                    'mt-0.5 h-4 w-4 shrink-0',
+                    isTierPro ? 'text-gold' : 'text-primary'
+                  )}
+                  aria-hidden="true"
                 />
                 <span
-                  className={`cluv-caption ${
-                    isTierPro && idx === 0 ? 'cluv-font-bold cluv-text-dark' : 'cluv-text-dark'
-                  }`}
+                  className={cn(
+                    'leading-snug text-foreground',
+                    isTierPro && idx === 0 && 'font-bold'
+                  )}
                 >
                   {feat}
                 </span>
@@ -150,7 +165,7 @@ export function PricingTierCard({
         )}
       </div>
 
-      <div className="cluv-mt-auto">{actionSlot}</div>
-    </div>
+      <div className="mt-auto pt-2">{actionSlot}</div>
+    </Card>
   )
 }

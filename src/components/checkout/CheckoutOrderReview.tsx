@@ -12,7 +12,8 @@ import {
   Sparkles,
   Store,
 } from 'lucide-react'
-import { Alert, Badge, Button, PageHeader, Skeleton } from '@/components/ui'
+import { Alert, Badge, Button, Card, PageHeader, Separator, Skeleton } from '@/components/ui'
+import { cn } from '@/lib/utils'
 import { PAYMENT_CHANNELS } from '@/utils/tripayHelpers'
 
 export interface CheckoutOrderReviewProps {
@@ -33,10 +34,10 @@ export interface CheckoutOrderReviewProps {
 const CHANNEL_GROUPS: Array<{
   category: 'qris' | 'va' | 'retail'
   title: string
-  badgeVariant: 'teal' | 'slate' | 'gold'
+  badgeVariant: 'brand' | 'secondary' | 'gold'
 }> = [
-  { category: 'qris', title: 'QRIS & E-WALLET', badgeVariant: 'teal' },
-  { category: 'va', title: 'VIRTUAL ACCOUNT (BANK TRANSFER)', badgeVariant: 'slate' },
+  { category: 'qris', title: 'QRIS & E-WALLET', badgeVariant: 'brand' },
+  { category: 'va', title: 'VIRTUAL ACCOUNT (BANK TRANSFER)', badgeVariant: 'secondary' },
   { category: 'retail', title: 'GERAI RETAIL', badgeVariant: 'gold' },
 ]
 
@@ -61,7 +62,7 @@ export function CheckoutOrderReview({
   const priceText = tierPrice !== null ? `Rp ${tierPrice.toLocaleString('id-ID')}` : null
 
   return (
-    <div className="cluv-canvas-focused cluv-animate-fade">
+    <div className="mx-auto w-full max-w-3xl space-y-4 px-4 pt-4 pb-8 animate-in fade-in-0 duration-200 lg:space-y-6 lg:px-8 lg:py-8">
       <PageHeader
         hideTitleOnMobile
         backTo="/paket"
@@ -70,36 +71,49 @@ export function CheckoutOrderReview({
         subtitle="Periksa rincian pesanan dan pilih metode pembayaran favoritmu."
       />
 
-      <div className="cluv-flex-col cluv-gap-4">
-        <div className="cluv-card">
-          <div className="cluv-flex-row cluv-items-center cluv-gap-2 cluv-mb-4">
-            <ShoppingBag size={18} className="cluv-text-teal cluv-flex-shrink-0" />
-            <h2 className="cluv-title-card cluv-m-0">Rincian Pesanan</h2>
+      <div className="flex flex-col gap-4">
+        <Card className="space-y-4">
+          <div className="flex items-center gap-2">
+            <ShoppingBag className="h-4.5 w-4.5 shrink-0 text-primary" aria-hidden="true" />
+            <h2 className="text-base font-bold text-foreground">Rincian Pesanan</h2>
           </div>
 
-          <div className="cluv-flex-between cluv-items-center cluv-pb-4 cluv-border-b cluv-gap-3">
-            <div className="cluv-flex-row cluv-items-center cluv-gap-3">
-              <div className={`cluv-card-icon-wrap is-sm ${isGlow ? 'is-teal' : 'is-gold'}`}>
-                {isGlow ? <Sparkles size={20} /> : <Crown size={20} />}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <div
+                className={cn(
+                  'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border',
+                  isGlow
+                    ? 'border-brand-line bg-brand-soft text-primary'
+                    : 'border-gold-line bg-gold-soft text-gold'
+                )}
+              >
+                {isGlow ? (
+                  <Sparkles className="h-5 w-5" aria-hidden="true" />
+                ) : (
+                  <Crown className="h-5 w-5" aria-hidden="true" />
+                )}
               </div>
-              <div>
-                <h3 className="cluv-font-bold cluv-text-dark cluv-m-0 cluv-body">{planTitle}</h3>
-                <p className="cluv-caption cluv-text-muted cluv-m-0">{planDesc}</p>
+              <div className="min-w-0">
+                <h3 className="text-sm font-bold text-foreground">{planTitle}</h3>
+                <p className="text-xs text-muted-foreground">{planDesc}</p>
               </div>
             </div>
-            <div className="cluv-price-val cluv-text-teal cluv-font-bold cluv-m-0 cluv-tabular-nums">
+            <div className="font-display text-xl font-extrabold text-primary tabular-nums">
               {tierLoading ? <Skeleton width={96} height={24} /> : priceText ?? '-'}
             </div>
           </div>
 
+          <Separator />
+
           {tierError && (
-            <Alert variant="danger" title="Gagal memuat tarif paket" className="cluv-mt-4">
-              <div className="cluv-flex-row cluv-items-center cluv-justify-between cluv-flex-wrap cluv-gap-2">
+            <Alert variant="danger" title="Gagal memuat tarif paket">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span>{tierError}</span>
                 <Button
                   variant="outline"
                   size="sm"
-                  iconLeft={<RefreshCw size={14} />}
+                  iconLeft={<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
                   onClick={onRetryTier}
                 >
                   Muat Ulang
@@ -108,85 +122,96 @@ export function CheckoutOrderReview({
             </Alert>
           )}
 
-          <div className="cluv-mt-4 cluv-flex-col cluv-gap-1">
-            <span className="cluv-micro cluv-text-muted cluv-uppercase cluv-font-bold">
+          <div className="flex flex-col gap-0.5 text-sm">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               Pemesan:
             </span>
-            <strong className="cluv-body cluv-font-bold cluv-text-dark">
+            <strong className="font-bold text-foreground">
               {fullName?.trim() || 'Pelanggan Skincluv'}
             </strong>
-            <span className="cluv-caption cluv-text-teal">{userEmail || '-'}</span>
+            <span className="text-xs text-primary">{userEmail || '-'}</span>
           </div>
-        </div>
+        </Card>
 
-        <div className="cluv-card">
-          <div className="cluv-flex-row cluv-items-center cluv-gap-2 cluv-mb-4">
-            <CreditCard size={18} className="cluv-text-teal cluv-flex-shrink-0" />
-            <h2 className="cluv-title-card cluv-m-0">Pilih Metode Pembayaran</h2>
+        <Card className="space-y-4">
+          <div className="flex items-center gap-2">
+            <CreditCard className="h-4.5 w-4.5 shrink-0 text-primary" aria-hidden="true" />
+            <h2 className="text-base font-bold text-foreground">Pilih Metode Pembayaran</h2>
           </div>
 
-          <fieldset className="cluv-channel-fieldset cluv-channel-group">
-            <legend className="cluv-sr-only">Pilih Metode Pembayaran</legend>
+          <fieldset className="space-y-4 border-0 p-0">
+            <legend className="sr-only">Pilih Metode Pembayaran</legend>
             {CHANNEL_GROUPS.map((group) => (
-              <div key={group.category} className="cluv-flex-col cluv-gap-2">
-                <div className="cluv-channel-category">
+              <div key={group.category} className="space-y-2">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                   {group.category === 'qris' ? (
-                    <QrCode size={14} />
+                    <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
                   ) : group.category === 'retail' ? (
-                    <Store size={14} />
+                    <Store className="h-3.5 w-3.5" aria-hidden="true" />
                   ) : (
-                    <CreditCard size={14} />
+                    <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
                   )}
                   <span>{group.title}</span>
                 </div>
-                {PAYMENT_CHANNELS.filter((c) => c.category === group.category).map((ch) => (
-                  <label
-                    key={ch.code}
-                    className={`cluv-channel-option ${
-                      selectedMethod === ch.code ? 'is-selected' : ''
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="payment_method"
-                      value={ch.code}
-                      checked={selectedMethod === ch.code}
-                      onChange={() => onSelectMethod(ch.code)}
-                    />
-                    <div className="cluv-channel-label">
-                      <span>{ch.name}</span>
-                      <Badge variant={group.badgeVariant} size="sm">
-                        {ch.iconLabel}
-                      </Badge>
-                    </div>
-                  </label>
-                ))}
+                <div className="flex flex-col gap-2">
+                  {PAYMENT_CHANNELS.filter((c) => c.category === group.category).map((ch) => {
+                    const isSelected = selectedMethod === ch.code
+                    return (
+                      <label
+                        key={ch.code}
+                        className={cn(
+                          'flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 transition-colors',
+                          isSelected
+                            ? 'border-primary bg-brand-soft/50 ring-1 ring-primary/20'
+                            : 'border-border bg-card hover:bg-muted/40'
+                        )}
+                      >
+                        <input
+                          type="radio"
+                          name="payment_method"
+                          value={ch.code}
+                          checked={isSelected}
+                          onChange={() => onSelectMethod(ch.code)}
+                          className="h-4 w-4 shrink-0 accent-primary"
+                        />
+                        <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
+                          <span className="truncate text-sm font-semibold text-foreground">
+                            {ch.name}
+                          </span>
+                          <Badge variant={group.badgeVariant} size="sm">
+                            {ch.iconLabel}
+                          </Badge>
+                        </div>
+                      </label>
+                    )
+                  })}
+                </div>
               </div>
             ))}
           </fieldset>
-        </div>
+        </Card>
 
-        <div className="cluv-card">
-          <div className="cluv-receipt-box">
-            <div className="cluv-receipt-row">
-              <span className="cluv-receipt-label">Subtotal Paket:</span>
-              <strong className="cluv-price-val cluv-text-teal cluv-m-0 cluv-tabular-nums">
+        <Card className="space-y-4">
+          <div className="space-y-1.5 rounded-xl border border-border bg-muted/35 p-4">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-sm font-medium text-muted-foreground">Subtotal Paket:</span>
+              <strong className="font-display text-xl font-extrabold text-primary tabular-nums">
                 {tierLoading ? <Skeleton width={96} height={22} /> : priceText ?? '-'}
               </strong>
             </div>
-            <div className="cluv-micro cluv-text-muted cluv-mt-1">
+            <p className="text-[11px] text-muted-foreground">
               *Biaya administrasi bank/e-Wallet akan dihitung resmi oleh Tripay di halaman
               berikutnya.
-            </div>
+            </p>
           </div>
 
-          <div className="cluv-card-note cluv-mt-4">
-            <ShieldCheck size={20} className="cluv-text-teal cluv-flex-shrink-0" />
-            <div>
-              <strong className="cluv-font-bold cluv-text-teal">
+          <div className="flex items-start gap-3 rounded-xl border border-brand-line/70 bg-brand-soft/45 p-3.5">
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+            <div className="text-xs leading-relaxed text-foreground/85">
+              <strong className="font-bold text-brand-foreground">
                 Pembayaran Aman &amp; Transparan:
               </strong>
-              <p className="cluv-caption cluv-line-relaxed cluv-mt-1 cluv-m-0">
+              <p className="mt-0.5">
                 Ini <strong>bukan langganan berulang</strong>. Ini{' '}
                 <strong>Paket Akses 30 Hari</strong> — sekali bayar, kuota langsung aktif. Saldo{' '}
                 <strong>tidak akan</strong> terpotong otomatis di akhir periode.
@@ -195,24 +220,23 @@ export function CheckoutOrderReview({
           </div>
 
           {errorMessage && (
-            <Alert variant="danger" title="Tagihan belum dapat dibuat" className="cluv-mt-4">
+            <Alert variant="danger" title="Tagihan belum dapat dibuat">
               {errorMessage}
             </Alert>
           )}
 
           <Button
             variant="primary"
-            size="md"
+            size="lg"
             block
             loading={isSubmitting}
             disabled={isSubmitting || tierLoading || Boolean(tierError) || tierPrice === null}
-            iconRight={!isSubmitting ? <ChevronRight size={16} /> : undefined}
+            iconRight={!isSubmitting ? <ChevronRight className="h-4 w-4" aria-hidden="true" /> : undefined}
             onClick={onSubmit}
-            className="cluv-mt-5"
           >
             {isSubmitting ? 'Memproses Tagihan…' : 'Lanjut ke Pembayaran Tripay'}
           </Button>
-        </div>
+        </Card>
       </div>
     </div>
   )

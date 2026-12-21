@@ -52,38 +52,48 @@ export default function ChatFeedbackBar({ logId, initialFeedback = 0 }: ChatFeed
 
   return (
     <div
-      className="cluv-chat-feedback"
+      className="mt-2 flex flex-wrap items-center gap-2"
       role="group"
       aria-label="Penilaian respons Skinsistant AI"
       data-feedback-rating={rating}
     >
       <button
         type="button"
-        className={`cluv-chat-feedback-btn is-up${rating === 1 ? ' is-active' : ''}`}
+        className={`inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border transition-[background-color,border-color,color,transform] duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 cursor-pointer ${
+          rating === 1
+            ? 'border-brand-line bg-brand-soft text-brand-foreground'
+            : 'border-border bg-card text-muted-foreground hover:border-brand-line/70 hover:bg-brand-soft/50 hover:text-brand-foreground'
+        }`}
         aria-label="Respons membantu"
         aria-pressed={rating === 1}
         disabled={isSubmitting}
         onClick={() => void handleVote(1)}
       >
-        <ThumbsUp size={13} aria-hidden="true" />
+        <ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
       <button
         type="button"
-        className={`cluv-chat-feedback-btn is-down${rating === -1 ? ' is-active' : ''}`}
+        className={`inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border transition-[background-color,border-color,color,transform] duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 cursor-pointer ${
+          rating === -1
+            ? 'border-destructive/35 bg-danger-soft text-destructive'
+            : 'border-border bg-card text-muted-foreground hover:border-destructive/30 hover:bg-danger-soft/60 hover:text-destructive'
+        }`}
         aria-label="Respons kurang membantu"
         aria-pressed={rating === -1}
         disabled={isSubmitting}
         onClick={() => void handleVote(-1)}
       >
-        <ThumbsDown size={13} aria-hidden="true" />
+        <ThumbsDown className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
       {errorMsg ? (
-        <span className="cluv-chat-feedback-note is-error" role="alert">
+        <span className="text-xs font-medium text-destructive" role="alert">
           {errorMsg}
         </span>
       ) : (
         rating !== 0 && (
-          <span className="cluv-chat-feedback-note">Terima kasih atas masukanmu</span>
+          <span className="text-xs font-medium text-muted-foreground">
+            Terima kasih atas masukanmu
+          </span>
         )
       )}
     </div>

@@ -37,25 +37,33 @@ export function FaceResultHero({
       {analysisResult.cached && (
         <Alert
           variant="info"
-          icon={<Zap size={20} className="cluv-text-teal cluv-flex-shrink-0" />}
+          icon={<Zap className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />}
           title="Hasil Tersimpan Ditampilkan — 0 Kuota Terpotong"
         >
-          <p className="cluv-caption cluv-text-muted cluv-m-0 cluv-mt-1">
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             Foto ini identik dengan pemindaianmu pada {cachedDateText}. AI menampilkan hasil
             tersimpan secara instan tanpa memotong kuota Credits.
           </p>
-          <div className="cluv-flex-row cluv-items-center cluv-flex-wrap cluv-gap-2 cluv-mt-2">
-            <Badge variant="teal" size="sm" icon={<CheckCircle2 size={12} />}>
+          <div className="mt-2.5 flex flex-wrap items-center gap-2">
+            <Badge
+              variant="brand"
+              size="sm"
+              icon={<CheckCircle2 className="h-3 w-3" aria-hidden="true" />}
+            >
               Kuota aman
             </Badge>
-            <Badge variant="teal" size="sm" icon={<CheckCircle2 size={12} />}>
+            <Badge
+              variant="brand"
+              size="sm"
+              icon={<CheckCircle2 className="h-3 w-3" aria-hidden="true" />}
+            >
               Hasil identik
             </Badge>
-            <div className="cluv-flex-row cluv-gap-1 cluv-ml-auto">
+            <div className="flex flex-wrap gap-1.5 sm:ml-auto">
               <Button
                 variant="outline"
                 size="sm"
-                iconLeft={<Camera size={13} />}
+                iconLeft={<Camera className="h-3.5 w-3.5" aria-hidden="true" />}
                 onClick={onResetFlow}
               >
                 Scan Foto Baru
@@ -63,7 +71,7 @@ export function FaceResultHero({
               <Button
                 variant="outline"
                 size="sm"
-                iconLeft={<RotateCcw size={13} />}
+                iconLeft={<RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />}
                 onClick={onForceReanalyze}
               >
                 Analisis Ulang ({faceCost} Credits)
@@ -76,7 +84,7 @@ export function FaceResultHero({
       {severityBand.band === 'consult_specialist' && (
         <Alert
           variant="warning"
-          icon={<AlertCircle size={20} className="cluv-text-amber cluv-flex-shrink-0" />}
+          icon={<AlertCircle className="h-5 w-5 shrink-0 text-warning" aria-hidden="true" />}
           title="Anjuran Konsultasi Dokter Spesialis Kulit"
         >
           Hasil observasi visual menunjukkan kondisi kulit yang disarankan untuk ditinjau langsung
@@ -86,53 +94,56 @@ export function FaceResultHero({
       )}
 
       <Card>
-        <div className="cluv-flex-row cluv-items-start cluv-gap-5 cluv-flex-wrap cluv-p-2">
-          <ScoreRing
-            size="lg"
-            variant={severityBand.ringVariant}
-            score={analysisResult.overall_score}
-            className="cluv-flex-shrink-0"
-          />
+        <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
+          <div className="shrink-0">
+            <ScoreRing
+              size="lg"
+              variant={severityBand.ringVariant}
+              score={analysisResult.overall_score}
+            />
+          </div>
 
-          <div className="cluv-flex-1 cluv-min-w-0">
-            <div className="cluv-flex-row cluv-gap-2 cluv-items-center cluv-flex-wrap cluv-mb-2">
+          <div className="min-w-0 flex-1 space-y-2.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <Badge variant={severityBand.badgeVariant} size="sm">
                 {severityBand.label}
               </Badge>
-              <span className="cluv-badge is-slate is-sm">
+              <Badge variant="secondary" size="sm">
                 Tipe: {String(analysisResult.skin_type || userSkinType).toUpperCase()}
-              </span>
-              <span className="cluv-badge is-teal is-sm">Observasi Visual AI</span>
+              </Badge>
+              <Badge variant="brand" size="sm">
+                Observasi Visual AI
+              </Badge>
             </div>
 
-            <h2 className="cluv-title-section cluv-m-0 cluv-scan-result-heading">
+            <h2 className="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
               {analysisResult.skin_status_title || `Kondisi Kulit: ${severityBand.label}`}
             </h2>
 
-            <p className="cluv-body cluv-mt-3 cluv-m-0 cluv-scan-result-note">
+            <p className="text-sm leading-relaxed text-foreground/85">
               &ldquo;{analysisResult.analysis_notes || severityBand.descriptor}&rdquo;
             </p>
 
             {analysisResult.skin_concerns && analysisResult.skin_concerns.length > 0 && (
-              <div className="cluv-flex-row cluv-flex-wrap cluv-gap-1 cluv-mt-3">
+              <div className="flex flex-wrap gap-1.5 pt-0.5">
                 {analysisResult.skin_concerns.map((concern, idx) => (
-                  <span key={`${concern}-${idx}`} className="cluv-badge is-slate is-sm">
+                  <Badge key={`${concern}-${idx}`} variant="secondary" size="sm">
                     {CONCERN_LABELS[concern] || concern}
-                  </span>
+                  </Badge>
                 ))}
               </div>
             )}
 
-            <p className="cluv-micro cluv-text-muted cluv-m-0 cluv-mt-3">
+            <p className="text-[11px] text-muted-foreground">
               Observasi visual kosmetik AI — bukan pengganti pemeriksaan dokter.
             </p>
           </div>
 
           {previewUrl && (
-            <div className="cluv-biometric-frame is-thumb cluv-hide-mobile">
-              <img src={previewUrl} alt="Foto Teranalisis" className="cluv-biometric-img" />
-              <div className="cluv-biometric-badge">
-                <span>Terverifikasi</span>
+            <div className="relative hidden aspect-[3/4] w-28 shrink-0 overflow-hidden rounded-xl border border-brand-line bg-muted shadow-xs md:block">
+              <img src={previewUrl} alt="Foto Teranalisis" className="h-full w-full object-cover" />
+              <div className="absolute inset-x-0 bottom-0 bg-foreground/65 py-1 text-center text-[10px] font-semibold text-primary-foreground">
+                Terverifikasi
               </div>
             </div>
           )}

@@ -26,7 +26,7 @@ export default function IngredientScanPage() {
   useConsumerShellSlot({ isImmersive: flow.stage === 'scanning' })
 
   return (
-    <div className="cluv-canvas-grid cluv-animate-fade">
+    <div className="mx-auto w-full max-w-5xl space-y-4 px-4 pt-4 pb-8 animate-in fade-in-0 duration-200 lg:space-y-6 lg:px-8 lg:py-8">
       {flow.pendingCoinConfirm && (
         <CoinConfirmModal
           isOpen={true}
@@ -45,17 +45,18 @@ export default function IngredientScanPage() {
         title="Analisis Komposisi"
         subtitle="Analisis profil komposisi & kecocokan bahan untuk kulitmu"
         actions={
-          <Button variant="outline" size="sm" iconLeft={<History size={15} />} to="/scan-history">
+          <Button
+            variant="outline"
+            size="sm"
+            iconLeft={<History className="h-3.5 w-3.5" aria-hidden="true" />}
+            to="/scan-history"
+          >
             Riwayat Scan
           </Button>
         }
       />
 
-      {flow.errorMsg && (
-        <Alert variant="danger" className="cluv-mb-4">
-          {flow.errorMsg}
-        </Alert>
-      )}
+      {flow.errorMsg && <Alert variant="danger">{flow.errorMsg}</Alert>}
 
       {flow.stage === 'upload' && (
         <IngredientUploadStage
@@ -87,7 +88,7 @@ export default function IngredientScanPage() {
       )}
 
       {flow.stage === 'result' && flow.scanResult && (
-        <div className="cluv-flex-col cluv-gap-4">
+        <div className="flex flex-col gap-4">
           <IngredientResultHeader
             previewUrl={flow.previewUrl}
             scanResult={flow.scanResult}

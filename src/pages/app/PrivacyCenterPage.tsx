@@ -180,13 +180,13 @@ export default function PrivacyCenterPage() {
   }
 
   return (
-    <div className="cluv-canvas-focused cluv-animate-fade">
+    <div className="mx-auto w-full max-w-3xl space-y-4 px-4 pt-4 pb-8 animate-in fade-in-0 duration-200 lg:space-y-6 lg:px-8 lg:py-8">
       <PageHeader
         hideTitleOnMobile
         title="Pengelolaan Data & Hak Privasi"
         subtitle="Anda memegang kendali penuh atas data pribadi, memori AI, citra pemindaian wajah, dan keberadaan akun Anda pada platform Skincluv."
         badge={
-          <Badge variant="teal" icon={<ShieldCheck size={14} />}>
+          <Badge variant="brand" icon={<ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />}>
             PUSAT KENDALI PRIVASI (UU PDP NO. 27/2022)
           </Badge>
         }

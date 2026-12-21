@@ -21,6 +21,7 @@ import { isActiveGlow } from '@/utils/subscriptionHelpers'
 import { isValidTripayRef, resolveInvoicePlan, type InvoiceRecord } from '@/utils/tripayHelpers'
 import { verifyPaymentAndSyncAccount, type PaymentVerifyState } from '@/lib/paymentVerification'
 import { Alert, Badge, Button, Card } from '@/components/ui'
+import { cn } from '@/lib/utils'
 
 export default function PaymentSuccessPage() {
   const [searchParams] = useSearchParams()
@@ -80,38 +81,41 @@ export default function PaymentSuccessPage() {
     viewState === 'settlement_pending'
       ? 'Pembayaran Terdeteksi — Sedang Disinkronkan'
       : viewState === 'unpaid'
-      ? 'Tagihan Belum Dilunasi'
-      : viewState === 'terminal'
-      ? 'Tagihan Kedaluwarsa atau Dibatalkan'
-      : viewState === 'not_found'
-      ? 'Referensi Tagihan Tidak Ditemukan'
-      : 'Gagal Memverifikasi Pembayaran'
+        ? 'Tagihan Belum Dilunasi'
+        : viewState === 'terminal'
+          ? 'Tagihan Kedaluwarsa atau Dibatalkan'
+          : viewState === 'not_found'
+            ? 'Referensi Tagihan Tidak Ditemukan'
+            : 'Gagal Memverifikasi Pembayaran'
 
   const nonPaidBody =
     viewState === 'settlement_pending'
       ? 'Gateway melaporkan transaksi telah dibayar, namun aktivasi paket masih menunggu sinkronisasi akhir. Jangan membayar ulang.'
       : viewState === 'unpaid'
-      ? 'Tagihan ini masih menunggu pembayaranmu sebelum dapat mengaktifkan Paket Akses.'
-      : viewState === 'terminal'
-      ? 'Tagihan telah kedaluwarsa, dibatalkan, atau di-refund sehingga akses belum diaktifkan.'
-      : statusError || 'Pastikan tautan berasal dari transaksi pembayaran akunmu yang valid.'
+        ? 'Tagihan ini masih menunggu pembayaranmu sebelum dapat mengaktifkan Paket Akses.'
+        : viewState === 'terminal'
+          ? 'Tagihan telah kedaluwarsa, dibatalkan, atau di-refund sehingga akses belum diaktifkan.'
+          : statusError || 'Pastikan tautan berasal dari transaksi pembayaran akunmu yang valid.'
 
   return (
-    <div className="cluv-canvas-focused cluv-animate-fade">
+    <div className="mx-auto w-full max-w-2xl space-y-4 px-4 pt-4 pb-8 animate-in fade-in-0 duration-200 lg:px-8 lg:py-8">
       <Link
         to="/profile/billing"
-        className="cluv-link is-muted cluv-flex-row cluv-items-center cluv-gap-1 cluv-mb-4"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
       >
-        <ArrowLeft size={16} />
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         <span>Kembali ke Paket Akses</span>
       </Link>
 
       {viewState === 'verifying' && (
         <Card>
-          <div className="cluv-flex-col cluv-items-center cluv-text-center cluv-py-8 cluv-gap-3">
-            <div className="cluv-spinner" aria-hidden="true" />
-            <h1 className="cluv-title-card cluv-m-0">Memverifikasi Status Pembayaran…</h1>
-            <p className="cluv-caption cluv-text-muted cluv-m-0">
+          <div className="flex flex-col items-center gap-3 py-10 text-center">
+            <div
+              className="h-7 w-7 animate-spin rounded-full border-2 border-brand-line border-t-primary"
+              aria-hidden="true"
+            />
+            <h1 className="text-lg font-bold text-foreground">Memverifikasi Status Pembayaran…</h1>
+            <p className="text-xs text-muted-foreground sm:text-sm">
               Sedang menyinkronkan konfirmasi tagihanmu dengan server pembayaran.
             </p>
           </div>
@@ -119,126 +123,168 @@ export default function PaymentSuccessPage() {
       )}
 
       {viewState === 'paid' && (
-        <div className="cluv-card cluv-items-center cluv-text-center">
-          <div className="cluv-card-icon-wrap is-xl is-gold cluv-mb-3">
-            {planMeta.isGlow ? <Sparkles size={34} /> : <Crown size={36} />}
+        <Card size="lg" className="flex flex-col items-center text-center">
+          <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-2xl border border-gold-line bg-gold-soft text-gold">
+            {planMeta.isGlow ? (
+              <Sparkles className="h-8 w-8" aria-hidden="true" />
+            ) : (
+              <Crown className="h-8 w-8" aria-hidden="true" />
+            )}
           </div>
-          <Badge variant="gold" icon={<Sparkles size={13} />} className="cluv-mb-2">
+          <Badge
+            variant="gold"
+            icon={<Sparkles className="h-3 w-3" aria-hidden="true" />}
+            className="mb-2"
+          >
             Status {planMeta.shortLabel} Aktif
           </Badge>
-          <h1 className="cluv-title-card cluv-mt-2 cluv-mb-1">
+          <h1 className="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
             Selamat! Kamu Resmi Memiliki Akses {planMeta.shortLabel}
           </h1>
-          <p className="cluv-caption cluv-text-muted cluv-mb-6 cluv-max-w-md">
+          <p className="mt-1.5 mb-5 max-w-md text-xs leading-relaxed text-muted-foreground sm:text-sm">
             Nikmati akses analisis kondisi kulit &amp; konsultasi Skinsistant AI selama 30 hari ke
             depan.
           </p>
 
-          <div className="cluv-receipt-box cluv-mb-5">
-            <div className="cluv-receipt-row">
-              <span className="cluv-receipt-label">No. Referensi:</span>
-              <span className="cluv-receipt-val cluv-font-mono cluv-text-teal cluv-tabular-nums">
+          <div className="mb-5 w-full divide-y divide-border/70 rounded-xl border border-border bg-muted/30 px-4 text-left">
+            <div className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs sm:text-sm">
+              <span className="text-muted-foreground">No. Referensi:</span>
+              <span className="font-mono font-bold text-primary tabular-nums">
                 {invoice?.merchant_ref || validRef}
               </span>
             </div>
-            <div className="cluv-receipt-row">
-              <span className="cluv-receipt-label">Paket:</span>
-              <span className="cluv-receipt-val cluv-text-teal">{planMeta.fullTitle}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs sm:text-sm">
+              <span className="text-muted-foreground">Paket:</span>
+              <span className="font-bold text-primary">{planMeta.fullTitle}</span>
             </div>
-            <div className="cluv-receipt-row">
-              <span className="cluv-receipt-label">Total Pembayaran:</span>
-              <span className="cluv-receipt-val cluv-tabular-nums">{amountDisplay}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs sm:text-sm">
+              <span className="text-muted-foreground">Total Pembayaran:</span>
+              <span className="font-bold text-foreground tabular-nums">{amountDisplay}</span>
             </div>
-            <div className="cluv-receipt-row">
-              <span className="cluv-receipt-label">Status Pembayaran:</span>
-              <Badge variant="teal" icon={<CheckCircle size={12} />}>
+            <div className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs sm:text-sm">
+              <span className="text-muted-foreground">Status Pembayaran:</span>
+              <Badge variant="brand" size="sm" icon={<CheckCircle className="h-3 w-3" aria-hidden="true" />}>
                 LUNAS
               </Badge>
             </div>
           </div>
 
-          <div className="cluv-card is-compact cluv-w-full cluv-mb-5 cluv-text-left">
-            <h2 className="cluv-caption cluv-font-bold cluv-text-muted cluv-mb-3">
+          <div className="mb-5 w-full rounded-xl border border-border bg-card p-4 text-left">
+            <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">
               FITUR {planMeta.shortLabel} YANG SUDAH TERBUKA:
             </h2>
-            <ul className="cluv-feature-list">
-              <li className="cluv-feature-item">
-                <CheckCircle size={16} className="cluv-text-teal" />
-                <span className="cluv-tabular-nums">{planMeta.quotaLabel}</span>
+            <ul className="space-y-2.5 text-sm text-foreground">
+              <li className="flex items-start gap-2.5">
+                <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                <span className="tabular-nums">{planMeta.quotaLabel}</span>
               </li>
-              <li className="cluv-feature-item">
-                <CheckCircle size={16} className="cluv-text-teal" />
+              <li className="flex items-start gap-2.5">
+                <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                 <span>Analisis Kulit AI &amp; Rekomendasi Bahan yang Dipersonalisasi</span>
               </li>
-              <li className="cluv-feature-item">
-                <CheckCircle size={16} className="cluv-text-teal" />
+              <li className="flex items-start gap-2.5">
+                <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                 <span>Peringatan Komposisi &amp; Pemeriksaan Layering Skincare</span>
               </li>
-              <li className="cluv-feature-item">
-                <CheckCircle size={16} className="cluv-text-teal" />
+              <li className="flex items-start gap-2.5">
+                <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                 <span>Tanya Jawab Edukatif Bersama Skinsistant AI 24/7</span>
               </li>
             </ul>
           </div>
 
-          <div className="cluv-card-note cluv-w-full cluv-mb-6 cluv-text-left">
-            <AlertCircle size={16} className="cluv-text-teal" />
-            <p className="cluv-caption cluv-m-0">
+          <div className="mb-6 flex w-full items-start gap-2.5 rounded-xl border border-brand-line/70 bg-brand-soft/45 p-3.5 text-left">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            <p className="text-xs leading-relaxed text-foreground/85">
               <strong>Pemberitahuan Kepatuhan:</strong> Skincluv adalah panduan perawatan kosmetik
               berbasis AI — bukan layanan kesehatan ataupun pengganti konsultasi dokter spesialis
               kulit.
             </p>
           </div>
 
-          <div className="cluv-flex-col cluv-gap-3 cluv-w-full">
-            <Button variant="primary" size="md" block iconLeft={<ScanFace size={18} />} to="/face-scan">
+          <div className="flex w-full flex-col gap-2.5">
+            <Button
+              variant="primary"
+              size="lg"
+              block
+              iconLeft={<ScanFace className="h-4.5 w-4.5" aria-hidden="true" />}
+              to="/face-scan"
+            >
               Coba Scan Wajah Sekarang
             </Button>
-            <div className="cluv-flex-row cluv-gap-3 cluv-w-full">
-              <Button variant="outline" size="md" iconLeft={<MessageSquare size={16} />} to="/chatbot" className="cluv-flex-1">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <Button
+                variant="outline"
+                size="md"
+                block
+                iconLeft={<MessageSquare className="h-4 w-4" aria-hidden="true" />}
+                to="/chatbot"
+              >
                 Skinsistant AI
               </Button>
-              <Button variant="ghost" size="md" iconRight={<ArrowRight size={14} />} to="/transactions" className="cluv-flex-1">
+              <Button
+                variant="ghost"
+                size="md"
+                block
+                iconRight={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
+                to="/transactions"
+              >
                 Riwayat Tagihan
               </Button>
             </div>
           </div>
-        </div>
+        </Card>
       )}
 
       {viewState !== 'verifying' && viewState !== 'paid' && (
-        <div className="cluv-card cluv-items-center cluv-text-center">
+        <Card size="lg" className="flex flex-col items-center text-center">
           <div
-            className={`cluv-card-icon-wrap is-xl cluv-mb-3 ${
-              viewState === 'settlement_pending' || viewState === 'unpaid' ? 'is-gold' : 'is-rose'
-            }`}
+            className={cn(
+              'mb-3 flex h-16 w-16 items-center justify-center rounded-2xl border',
+              viewState === 'settlement_pending' || viewState === 'unpaid'
+                ? 'border-gold-line bg-gold-soft text-gold'
+                : 'border-destructive/25 bg-danger-soft text-destructive'
+            )}
           >
             {viewState === 'settlement_pending' || viewState === 'unpaid' ? (
-              <Clock size={34} />
+              <Clock className="h-8 w-8" aria-hidden="true" />
             ) : (
-              <ShieldAlert size={34} />
+              <ShieldAlert className="h-8 w-8" aria-hidden="true" />
             )}
           </div>
-          <h1 className="cluv-title-card cluv-m-0 cluv-mb-2">{nonPaidHeading}</h1>
-          <p className="cluv-body cluv-text-muted cluv-m-0 cluv-mb-5 cluv-max-w-md">{nonPaidBody}</p>
+          <h1 className="text-lg font-bold text-foreground sm:text-xl">{nonPaidHeading}</h1>
+          <p className="mt-1.5 mb-5 max-w-md text-sm leading-relaxed text-muted-foreground">
+            {nonPaidBody}
+          </p>
           {statusError && viewState === 'settlement_pending' && (
-            <Alert variant="warning" className="cluv-w-full cluv-mb-4 cluv-text-left">
+            <Alert variant="warning" className="mb-4 w-full text-left">
               {statusError}
             </Alert>
           )}
-          <div className="cluv-flex-col cluv-gap-2 cluv-w-full">
+          <div className="flex w-full flex-col gap-2">
             {(viewState === 'settlement_pending' || viewState === 'error') && validRef && (
-              <Button variant="primary" size="md" block iconLeft={<RefreshCw size={16} />} onClick={() => void verifyPayment()}>
+              <Button
+                variant="primary"
+                size="lg"
+                block
+                iconLeft={<RefreshCw className="h-4 w-4" aria-hidden="true" />}
+                onClick={() => void verifyPayment()}
+              >
                 Cek Ulang Status Pembayaran
               </Button>
             )}
             {viewState === 'unpaid' && (
-              <Button variant="primary" size="md" block to={`/checkout/${encodeURIComponent(invoice?.merchant_ref || validRef || '')}`}>
+              <Button
+                variant="primary"
+                size="lg"
+                block
+                to={`/checkout/${encodeURIComponent(invoice?.merchant_ref || validRef || '')}`}
+              >
                 Lanjutkan Pembayaran
               </Button>
             )}
             {(viewState === 'terminal' || viewState === 'not_found') && (
-              <Button variant="primary" size="md" block to="/paket">
+              <Button variant="primary" size="lg" block to="/paket">
                 Lihat Pilihan Paket Akses
               </Button>
             )}
@@ -246,7 +292,7 @@ export default function PaymentSuccessPage() {
               Buka Riwayat Tagihan
             </Button>
           </div>
-        </div>
+        </Card>
       )}
     </div>
   )

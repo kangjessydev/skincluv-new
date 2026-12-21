@@ -1,8 +1,8 @@
 // src/components/missions/MissionsWalletCard.tsx
-// Cluv wallet summary card displaying AI Credits balance, earned total & daily progress (zero inline styles).
+// Wallet summary card displaying AI Credits balance, earned total & daily progress (zero inline styles).
 
 import { Calendar, Zap } from 'lucide-react'
-import { Badge } from '@/components/ui'
+import { Badge, Card } from '@/components/ui'
 
 export interface MissionsWalletCardProps {
   currentBalanceDisplay: number
@@ -22,45 +22,57 @@ export function MissionsWalletCard({
   dailyPercent,
 }: MissionsWalletCardProps) {
   return (
-    <div className="cluv-bento-wallet is-compact cluv-mb-4">
-      <div className="cluv-bento-wallet-top">
-        <div className="cluv-bento-wallet-balance-wrap">
-          <span className="cluv-bento-wallet-tag">
-            <Zap size={13} className="cluv-text-gold" />
-            <span>TOTAL SALDO AI CREDITS</span>
+    <Card variant="tinted" className="space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-brand-foreground">
+            <Zap className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
+            <span>Total Saldo AI Credits</span>
           </span>
-          <div className="cluv-bento-wallet-val cluv-tabular-nums">
-            <span>{currentBalanceDisplay.toLocaleString('id-ID')}</span>
-            <span className="cluv-bento-wallet-unit">Credits</span>
+          <div className="flex items-baseline gap-1.5 tabular-nums">
+            <span className="font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+              {currentBalanceDisplay.toLocaleString('id-ID')}
+            </span>
+            <span className="text-sm font-bold text-muted-foreground">Credits</span>
           </div>
         </div>
 
         {readyCount > 0 ? (
-          <Badge variant="teal" dot pulse icon={<Zap size={12} />} className="cluv-tabular-nums">
+          <Badge
+            variant="brand"
+            dot
+            pulse
+            icon={<Zap className="h-3 w-3" aria-hidden="true" />}
+            className="tabular-nums"
+          >
             {readyCount} Siap Klaim
           </Badge>
         ) : (
-          <Badge variant="slate" size="sm" icon={<Calendar size={12} />}>
+          <Badge
+            variant="secondary"
+            size="sm"
+            icon={<Calendar className="h-3 w-3" aria-hidden="true" />}
+          >
             Reset 00:00 WIB
           </Badge>
         )}
       </div>
 
-      <div className="cluv-bento-wallet-stats">
-        <div className="cluv-bento-wallet-stat-item">
-          <span className="cluv-bento-wallet-stat-label">Total Diperoleh</span>
-          <span className="cluv-bento-wallet-stat-val is-income cluv-tabular-nums">
+      <div className="grid grid-cols-2 gap-3 border-t border-brand-line/70 pt-3.5">
+        <div className="space-y-0.5">
+          <span className="block text-xs text-muted-foreground">Total Diperoleh</span>
+          <span className="block text-sm font-extrabold text-primary tabular-nums sm:text-base">
             +{totalEarned.toLocaleString('id-ID')} Credits
           </span>
         </div>
 
-        <div className="cluv-bento-wallet-stat-item">
-          <span className="cluv-bento-wallet-stat-label">Progres Misi Hari Ini</span>
-          <span className="cluv-bento-wallet-stat-val cluv-text-teal cluv-tabular-nums">
+        <div className="space-y-0.5">
+          <span className="block text-xs text-muted-foreground">Progres Misi Hari Ini</span>
+          <span className="block text-sm font-extrabold text-foreground tabular-nums sm:text-base">
             {completedDailyCount} dari {totalDailyCount} ({dailyPercent}%)
           </span>
         </div>
       </div>
-    </div>
+    </Card>
   )
 }

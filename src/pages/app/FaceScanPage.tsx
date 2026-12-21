@@ -1,5 +1,5 @@
 // src/pages/app/FaceScanPage.tsx
-// Thin Face Scanner orchestrator powered by race-safe useFaceScanFlow & modular Cluv UI panels.
+// Thin Face Scanner orchestrator powered by race-safe useFaceScanFlow & unified Tailwind UI panels.
 
 import { useMemo } from 'react'
 import { AlertCircle, AlertTriangle, History } from 'lucide-react'
@@ -27,7 +27,7 @@ export default function FaceScanPage() {
   useConsumerShellSlot({ isImmersive: flow.stage === 'scanning' })
 
   return (
-    <div className="cluv-canvas-grid cluv-animate-fade">
+    <div className="mx-auto w-full max-w-5xl space-y-4 px-4 pt-4 pb-8 animate-in fade-in-0 duration-200 lg:space-y-6 lg:px-8 lg:py-8">
       {flow.pendingCoinConfirm && (
         <CoinConfirmModal
           isOpen={true}
@@ -46,26 +46,27 @@ export default function FaceScanPage() {
         title="Skin Assessment"
         subtitle="Ketahui kondisi kulitmu & cari cara perawatannya"
         actions={
-          <Button variant="outline" size="sm" iconLeft={<History size={15} />} to="/scan-history">
+          <Button
+            variant="outline"
+            size="sm"
+            iconLeft={<History className="h-3.5 w-3.5" aria-hidden="true" />}
+            to="/scan-history"
+          >
             Riwayat Scan
           </Button>
         }
       />
 
       {flow.errorMsg && (
-        <div className="cluv-mb-4">
-          <Alert variant="danger" icon={<AlertCircle size={18} />}>
-            {flow.errorMsg}
-          </Alert>
-        </div>
+        <Alert variant="danger" icon={<AlertCircle className="h-4.5 w-4.5" aria-hidden="true" />}>
+          {flow.errorMsg}
+        </Alert>
       )}
 
       {flow.saveWarning && (
-        <div className="cluv-mb-4">
-          <Alert variant="warning" icon={<AlertTriangle size={18} />}>
-            {flow.saveWarning}
-          </Alert>
-        </div>
+        <Alert variant="warning" icon={<AlertTriangle className="h-4.5 w-4.5" aria-hidden="true" />}>
+          {flow.saveWarning}
+        </Alert>
       )}
 
       {flow.stage === 'upload' && (
@@ -97,7 +98,7 @@ export default function FaceScanPage() {
       )}
 
       {flow.stage === 'result' && flow.analysisResult && (
-        <div className="cluv-flex-col cluv-gap-5">
+        <div className="flex flex-col gap-5">
           <FaceResultHero
             analysisResult={flow.analysisResult}
             userSkinType={passport.userSkinType}

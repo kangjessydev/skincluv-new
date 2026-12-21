@@ -2,6 +2,7 @@
 // Transparent catalog product comparison card with verified HTTP(S) store links.
 
 import { ExternalLink, Sparkles } from 'lucide-react'
+import { Badge, Card } from '@/components/ui'
 import { toSafeExternalHref } from '@/pages/app/chatbotTypes'
 import type { ProductComparisonItem, ProductComparisonPayload } from './artifactTypes'
 
@@ -9,45 +10,65 @@ interface InChatProductComparisonCardProps {
   payload: ProductComparisonPayload
 }
 
-const LISTING_BADGE: Record<ProductComparisonItem['listing_type'], { cls: string; label: string }> = {
-  endorse: { cls: 'is-purple', label: 'Disponsori' },
-  affiliate: { cls: 'is-gold', label: 'Partner Affiliate' },
-  organic: { cls: 'is-teal', label: 'Katalog Terkurasi' },
+const LISTING_BADGE: Record<
+  ProductComparisonItem['listing_type'],
+  { variant: 'purple' | 'gold' | 'brand'; label: string }
+> = {
+  endorse: { variant: 'purple', label: 'Disponsori' },
+  affiliate: { variant: 'gold', label: 'Partner Affiliate' },
+  organic: { variant: 'brand', label: 'Katalog Terkurasi' },
 }
 
 export default function InChatProductComparisonCard({ payload }: InChatProductComparisonCardProps) {
   return (
-    <div className="cluv-artifact-card" role="region" aria-label={payload.title}>
-      <div className="cluv-artifact-head">
-        <div className="cluv-artifact-title-row">
-          <span className="cluv-artifact-icon is-gold" aria-hidden="true">
-            <Sparkles size={15} />
+    <Card size="sm" role="region" aria-label={payload.title} className="space-y-3 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <span
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gold-soft text-gold"
+            aria-hidden="true"
+          >
+            <Sparkles className="h-4 w-4" />
           </span>
-          <h4 className="cluv-artifact-title">{payload.title}</h4>
+          <h4 className="truncate text-sm font-bold text-foreground">{payload.title}</h4>
         </div>
         {payload.skin_type && (
-          <span className="cluv-artifact-badge is-teal">Cocok: {payload.skin_type}</span>
+          <Badge variant="brand" size="sm">
+            Cocok: {payload.skin_type}
+          </Badge>
         )}
       </div>
 
-      <div className="cluv-artifact-compare-grid">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
         {payload.products.map((item) => {
           const listing = LISTING_BADGE[item.listing_type] ?? LISTING_BADGE.organic
           const safeHref = toSafeExternalHref(item.marketplace_url)
           return (
-            <div key={item.id} className="cluv-artifact-compare-item">
-              <div className="cluv-artifact-conflict-top">
-                <span className="cluv-artifact-brand">{item.brand || item.category}</span>
-                <span className={`cluv-artifact-badge ${listing.cls}`}>{listing.label}</span>
+            <div
+              key={item.id}
+              className="flex flex-col gap-2 rounded-xl border border-border bg-muted/30 p-3"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  {item.brand || item.category}
+                </span>
+                <Badge variant={listing.variant} size="sm">
+                  {listing.label}
+                </Badge>
               </div>
 
-              <h5 className="cluv-artifact-prod-name">{item.name}</h5>
-              <span className="cluv-artifact-step-type">{item.category}</span>
+              <div>
+                <h5 className="text-sm font-bold leading-snug text-foreground">{item.name}</h5>
+                <span className="text-[11px] font-medium text-muted-foreground">{item.category}</span>
+              </div>
 
               {item.key_ingredients.length > 0 && (
-                <div className="cluv-artifact-chips">
+                <div className="flex flex-wrap gap-1">
                   {item.key_ingredients.slice(0, 4).map((ing, i) => (
-                    <span key={`${item.id}-ing-${i}`} className="cluv-artifact-chip">
+                    <span
+                      key={`${item.id}-ing-${i}`}
+                      className="rounded-full border border-border bg-card px-2 py-0.5 text-[11px] font-medium text-foreground/85"
+                    >
                       {ing}
                     </span>
                   ))}
@@ -55,34 +76,41 @@ export default function InChatProductComparisonCard({ payload }: InChatProductCo
               )}
 
               {item.skin_type_fit.length > 0 && (
-                <p className="cluv-artifact-step-note">
+                <p className="text-[11px] leading-relaxed text-muted-foreground">
                   Tipe kulit: {item.skin_type_fit.join(', ')}
                 </p>
               )}
 
-              {item.price_estimate && (
-                <span className="cluv-artifact-price">{item.price_estimate}</span>
-              )}
+              <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1">
+                {item.price_estimate ? (
+                  <span className="text-xs font-bold text-foreground tabular-nums">
+                    {item.price_estimate}
+                  </span>
+                ) : (
+                  <span />
+                )}
 
-              {safeHref && (
-                <a
-                  href={safeHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="cluv-artifact-link"
-                >
-                  <span>Official Store</span>
-                  <ExternalLink size={12} aria-hidden="true" />
-                </a>
-              )}
+                {safeHref && (
+                  <a
+                    href={safeHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-brand-line bg-brand-soft px-2.5 py-1 text-[11px] font-semibold text-brand-foreground transition-colors hover:bg-brand-soft/80"
+                  >
+                    <span>Official Store</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                )}
+              </div>
             </div>
           )
         })}
       </div>
 
-      <p className="cluv-artifact-foot">
-        Disusun berdasarkan kecocokan bahan &amp; tipe kulit; label sponsor/affiliate ditampilkan transparan.
+      <p className="border-t border-border/70 pt-2 text-[11px] leading-relaxed text-muted-foreground">
+        Disusun berdasarkan kecocokan bahan &amp; tipe kulit; label sponsor/affiliate ditampilkan
+        transparan.
       </p>
-    </div>
+    </Card>
   )
 }

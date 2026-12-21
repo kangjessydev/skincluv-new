@@ -2,14 +2,15 @@
 // Formulir preferensi kulit WCAG-accessible dengan penghapusan custom concern & guard error fetch.
 
 import { useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react'
-import { Check, Save, ShieldCheck, Sparkles, X } from 'lucide-react'
+import { Check, Loader2, Save, ShieldCheck, Sparkles, X } from 'lucide-react'
 import {
   CONCERNS_LIST,
   SENSITIVITIES_LIST,
   SKIN_TYPES,
   type CanonicalSkinType,
 } from '@/utils/skinProfileOptions'
-import { Alert, Button } from '@/components/ui'
+import { Alert, Button, Card } from '@/components/ui'
+import { cn } from '@/lib/utils'
 
 interface SkinPreferenceFormProps {
   skinType: CanonicalSkinType
@@ -29,6 +30,31 @@ interface SkinPreferenceFormProps {
   onToggleSensitivity: (value: string) => void
   onRetryFetch: () => void
   onSave: () => void
+}
+
+function MultiSelectRow({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={cn(
+        'flex min-h-12 w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-medium transition-colors cursor-pointer',
+        active ? 'bg-brand-soft/55 font-semibold text-foreground' : 'text-foreground hover:bg-muted/40'
+      )}
+    >
+      <span>{label}</span>
+      <span
+        aria-hidden="true"
+        className={cn(
+          'flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors',
+          active ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card'
+        )}
+      >
+        {active && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+      </span>
+    </button>
+  )
 }
 
 export function SkinPreferenceForm({
@@ -54,11 +80,9 @@ export function SkinPreferenceForm({
 
   const handleRadioKeyDown = (e: ReactKeyboardEvent<HTMLButtonElement>, idx: number) => {
     let nextIdx: number | null = null
-    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-      nextIdx = (idx + 1) % SKIN_TYPES.length
-    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') nextIdx = (idx + 1) % SKIN_TYPES.length
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft')
       nextIdx = (idx - 1 + SKIN_TYPES.length) % SKIN_TYPES.length
-    }
     if (nextIdx !== null) {
       e.preventDefault()
       onSelectSkinType(SKIN_TYPES[nextIdx].id)
@@ -67,15 +91,15 @@ export function SkinPreferenceForm({
   }
 
   return (
-    <div className="cluv-card is-mobile-flat cluv-flex-col cluv-gap-6">
+    <Card className="flex flex-col gap-6">
       {!isNoticeDismissed && (
-        <div className="cluv-card-note is-dismissible">
-          <ShieldCheck size={18} className="cluv-text-teal" />
-          <div className="cluv-flex-col cluv-gap-1 cluv-flex-1">
-            <h4 className="cluv-body cluv-font-bold cluv-text-teal cluv-m-0">
+        <div className="flex items-start gap-3 rounded-xl border border-brand-line/70 bg-brand-soft/50 p-3.5">
+          <ShieldCheck className="mt-0.5 h-4.5 w-4.5 shrink-0 text-primary" aria-hidden="true" />
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <h4 className="text-xs font-bold text-brand-foreground sm:text-sm">
               Deklarasi Preferensi Konsumen Edukatif
             </h4>
-            <p className="cluv-caption cluv-m-0">
+            <p className="text-xs leading-relaxed text-foreground/80">
               Data ini adalah preferensi mandiri Anda sebagai panduan analisis Skinsistant AI
               (bukan evaluasi atau anjuran perawatan dokter). Anda berhak mengubahnya kapan saja.
             </p>
@@ -83,19 +107,19 @@ export function SkinPreferenceForm({
           <button
             type="button"
             onClick={onDismissNotice}
-            className="cluv-card-note-close"
             aria-label="Tutup pemberitahuan"
             title="Tutup pemberitahuan"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-card hover:text-foreground cursor-pointer"
           >
-            <X size={15} />
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
       )}
 
       {fetching ? (
-        <div className="cluv-text-center cluv-py-8 cluv-flex-col cluv-items-center cluv-gap-2">
-          <div className="cluv-spinner cluv-mb-2" />
-          <p className="cluv-caption cluv-text-muted">Memuat preferensi kulit Anda...</p>
+        <div className="flex flex-col items-center gap-2 py-10 text-center">
+          <Loader2 className="h-6 w-6 animate-spin text-primary" aria-hidden="true" />
+          <p className="text-xs text-muted-foreground">Memuat preferensi kulit Anda...</p>
         </div>
       ) : fetchError ? (
         <Alert
@@ -111,15 +135,19 @@ export function SkinPreferenceForm({
         </Alert>
       ) : (
         <>
-          <div className="cluv-flex-col cluv-gap-2">
-            <div className="cluv-section-mobile-header">
-              <span id="skin-type-label" className="cluv-section-mobile-title">
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span id="skin-type-label" className="text-sm font-bold text-foreground">
                 Tipe Kulit Utama
               </span>
-              <span className="cluv-section-mobile-hint">Pilih 1</span>
+              <span className="text-xs font-medium text-muted-foreground">Pilih 1</span>
             </div>
 
-            <div className="cluv-select-group" role="radiogroup" aria-labelledby="skin-type-label">
+            <div
+              role="radiogroup"
+              aria-labelledby="skin-type-label"
+              className="divide-y divide-border/70 overflow-hidden rounded-xl border border-border bg-card"
+            >
               {SKIN_TYPES.map((t, idx) => {
                 const isActive = skinType === t.id
                 return (
@@ -132,64 +160,70 @@ export function SkinPreferenceForm({
                     role="radio"
                     aria-checked={isActive}
                     tabIndex={isActive ? 0 : -1}
-                    className={`cluv-select-row ${isActive ? 'is-active' : ''}`}
                     onClick={() => onSelectSkinType(t.id)}
                     onKeyDown={(e) => handleRadioKeyDown(e, idx)}
+                    className={cn(
+                      'flex min-h-12 w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-medium transition-colors cursor-pointer',
+                      isActive
+                        ? 'bg-brand-soft/55 font-semibold text-foreground'
+                        : 'text-foreground hover:bg-muted/40'
+                    )}
                   >
-                    <span className="cluv-select-row-label">{t.label}</span>
-                    <div className="cluv-radio-indicator" aria-hidden="true">
-                      <div className="cluv-radio-dot" />
-                    </div>
+                    <span>{t.label}</span>
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
+                        isActive ? 'border-primary' : 'border-border'
+                      )}
+                    >
+                      {isActive && <span className="h-2.5 w-2.5 rounded-full bg-primary" />}
+                    </span>
                   </button>
                 )
               })}
             </div>
           </div>
 
-          <div className="cluv-flex-col cluv-gap-2">
-            <div className="cluv-section-mobile-header">
-              <span id="skin-concerns-label" className="cluv-section-mobile-title">
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span id="skin-concerns-label" className="text-sm font-bold text-foreground">
                 Target Perawatan &amp; Masalah Kulit
               </span>
-              <span className="cluv-section-mobile-hint">Bisa pilih &gt; 1</span>
+              <span className="text-xs font-medium text-muted-foreground">Bisa pilih &gt; 1</span>
             </div>
 
-            <div className="cluv-select-group" role="group" aria-labelledby="skin-concerns-label">
-              {CONCERNS_LIST.map((c) => {
-                const isActive = regularConcerns.includes(c)
-                return (
-                  <button
-                    key={c}
-                    type="button"
-                    aria-pressed={isActive}
-                    className={`cluv-select-row ${isActive ? 'is-active' : ''}`}
-                    onClick={() => onToggleConcern(c)}
-                  >
-                    <span className="cluv-select-row-label">{c}</span>
-                    <div className="cluv-checkbox-indicator" aria-hidden="true">
-                      {isActive && <Check size={13} strokeWidth={3} />}
-                    </div>
-                  </button>
-                )
-              })}
+            <div
+              role="group"
+              aria-labelledby="skin-concerns-label"
+              className="divide-y divide-border/70 overflow-hidden rounded-xl border border-border bg-card"
+            >
+              {CONCERNS_LIST.map((c) => (
+                <MultiSelectRow
+                  key={c}
+                  label={c}
+                  active={regularConcerns.includes(c)}
+                  onClick={() => onToggleConcern(c)}
+                />
+              ))}
             </div>
 
             {customConcerns.length > 0 && (
-              <div className="cluv-flex-col cluv-gap-2 cluv-pt-2">
-                <span className="cluv-micro cluv-text-muted">
+              <div className="space-y-2 pt-2">
+                <span className="block text-xs text-muted-foreground">
                   Target tambahan dari pemindaian sebelumnya (klik untuk hapus):
                 </span>
-                <div className="cluv-chip-group">
+                <div className="flex flex-wrap gap-1.5">
                   {customConcerns.map((item) => (
                     <button
                       key={item}
                       type="button"
-                      className="cluv-chip is-active is-pill"
                       onClick={() => onRemoveCustomConcern(item)}
                       aria-label={`Hapus target ${item}`}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-brand-line bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-foreground transition-colors hover:bg-brand-soft/75 cursor-pointer"
                     >
                       <span>{item}</span>
-                      <X size={12} />
+                      <X className="h-3 w-3" aria-hidden="true" />
                     </button>
                   ))}
                 </div>
@@ -197,36 +231,27 @@ export function SkinPreferenceForm({
             )}
           </div>
 
-          <div className="cluv-flex-col cluv-gap-2">
-            <div className="cluv-section-mobile-header">
-              <span id="skin-sensitivities-label" className="cluv-section-mobile-title">
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span id="skin-sensitivities-label" className="text-sm font-bold text-foreground">
                 Bahan yang Dihindari
               </span>
-              <span className="cluv-section-mobile-hint">Opsional</span>
+              <span className="text-xs font-medium text-muted-foreground">Opsional</span>
             </div>
 
             <div
-              className="cluv-select-group"
               role="group"
               aria-labelledby="skin-sensitivities-label"
+              className="divide-y divide-border/70 overflow-hidden rounded-xl border border-border bg-card"
             >
-              {SENSITIVITIES_LIST.map((item) => {
-                const isActive = sensitivities.includes(item)
-                return (
-                  <button
-                    key={item}
-                    type="button"
-                    aria-pressed={isActive}
-                    className={`cluv-select-row ${isActive ? 'is-active' : ''}`}
-                    onClick={() => onToggleSensitivity(item)}
-                  >
-                    <span className="cluv-select-row-label">{item}</span>
-                    <div className="cluv-checkbox-indicator" aria-hidden="true">
-                      {isActive && <Check size={13} strokeWidth={3} />}
-                    </div>
-                  </button>
-                )
-              })}
+              {SENSITIVITIES_LIST.map((item) => (
+                <MultiSelectRow
+                  key={item}
+                  label={item}
+                  active={sensitivities.includes(item)}
+                  onClick={() => onToggleSensitivity(item)}
+                />
+              ))}
             </div>
           </div>
 
@@ -236,26 +261,26 @@ export function SkinPreferenceForm({
             </Alert>
           )}
 
-          <div className="cluv-profile-action-bar">
+          <div className="space-y-2.5 pt-1">
             <Button
               variant="primary"
-              size="md"
+              size="lg"
               block
               loading={saving}
               disabled={saving || Boolean(fetchError)}
-              iconLeft={<Save size={16} />}
+              iconLeft={<Save className="h-4 w-4" aria-hidden="true" />}
               onClick={onSave}
             >
               {saving ? 'Menyimpan preferensi...' : 'Simpan Profil Kulit'}
             </Button>
-            <p className="cluv-hide-mobile cluv-profile-action-hint">
-              <Sparkles size={15} className="cluv-text-gold cluv-flex-shrink-0" />
+            <p className="hidden items-center justify-center gap-1.5 text-center text-xs text-muted-foreground lg:flex">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
               Preferensi tersimpan otomatis tersinkronisasi ke seluruh fitur analisis dan
               Skinsistant AI.
             </p>
           </div>
         </>
       )}
-    </div>
+    </Card>
   )
 }

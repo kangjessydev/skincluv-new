@@ -223,11 +223,14 @@ export default function CheckoutPage() {
 
   if (loadingInvoice) {
     return (
-      <div className="cluv-canvas-focused">
+      <div className="mx-auto w-full max-w-3xl px-4 py-8 lg:px-8">
         <Card>
-          <div className="cluv-flex-col cluv-items-center cluv-text-center cluv-py-8 cluv-gap-3">
-            <div className="cluv-spinner" aria-hidden="true" />
-            <p className="cluv-body cluv-text-muted cluv-m-0">Memuat rincian tagihan pembayaran…</p>
+          <div className="flex flex-col items-center gap-3 py-10 text-center">
+            <div
+              className="h-7 w-7 animate-spin rounded-full border-2 border-brand-line border-t-primary"
+              aria-hidden="true"
+            />
+            <p className="text-sm text-muted-foreground">Memuat rincian tagihan pembayaran…</p>
           </div>
         </Card>
       </div>
@@ -236,22 +239,22 @@ export default function CheckoutPage() {
 
   if (!invoice) {
     return (
-      <div className="cluv-canvas-focused">
+      <div className="mx-auto w-full max-w-3xl px-4 py-8 lg:px-8">
         <Card>
-          <div className="cluv-flex-col cluv-items-center cluv-text-center cluv-py-8 cluv-gap-3">
-            <div className="cluv-card-icon-wrap is-xl is-rose">
-              <ShieldAlert size={36} />
+          <div className="flex flex-col items-center gap-3 py-10 text-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-destructive/25 bg-danger-soft text-destructive">
+              <ShieldAlert className="h-8 w-8" aria-hidden="true" />
             </div>
-            <h1 className="cluv-title-card cluv-m-0">Tagihan Tidak Dapat Dimuat</h1>
-            <p className="cluv-body cluv-text-muted cluv-m-0">
+            <h1 className="text-lg font-bold text-foreground">Tagihan Tidak Dapat Dimuat</h1>
+            <p className="max-w-md text-sm text-muted-foreground">
               {checkError || 'Nomor referensi tagihan tidak valid atau tidak terdaftar di akunmu.'}
             </p>
-            <div className="cluv-flex-row cluv-gap-2 cluv-flex-wrap cluv-justify-center cluv-mt-2">
+            <div className="mt-2 flex flex-wrap justify-center gap-2">
               {isValidTripayRef(reference) && (
                 <Button
                   variant="outline"
                   size="sm"
-                  iconLeft={<RefreshCw size={14} />}
+                  iconLeft={<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
                   onClick={() => void fetchInvoiceStatus(true)}
                 >
                   Coba Lagi

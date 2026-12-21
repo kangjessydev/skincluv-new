@@ -1,5 +1,5 @@
 // src/components/ledger/InvoiceDetailSheet.tsx
-// BottomSheet rincian tagihan & aksi Bayar / Cek Status (0 inline styles statis, 0 kelas CSS mati).
+// BottomSheet rincian tagihan & aksi Bayar / Cek Status (0 inline styles statis).
 
 import {
   AlertCircle,
@@ -10,7 +10,7 @@ import {
   Receipt,
   RefreshCw,
 } from 'lucide-react'
-import { Alert, Badge, BottomSheet, Button } from '@/components/ui'
+import { Alert, Badge, BottomSheet, Button, Card } from '@/components/ui'
 import type { InvoiceRecord } from '@/utils/tripayHelpers'
 import {
   getInvoiceAmounts,
@@ -50,38 +50,38 @@ export function InvoiceDetailSheet({
       isOpen={Boolean(invoice)}
       onClose={onClose}
       title={
-        <div className="cluv-flex-row cluv-items-center cluv-gap-2.5">
-          <div className="cluv-card-icon-wrap is-sm is-teal">
-            <Receipt size={18} />
-          </div>
-          <span className="cluv-title-card is-sm cluv-m-0">Rincian Tagihan</span>
-        </div>
+        <span className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-brand-line bg-brand-soft text-primary">
+            <Receipt className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <span>Rincian Tagihan</span>
+        </span>
       }
     >
       {invoice && (
-        <div className="cluv-flex-col cluv-gap-4 cluv-pt-2">
-          <div className="cluv-card cluv-text-center cluv-py-4 cluv-items-center cluv-gap-1">
-            <span className="cluv-caption cluv-text-muted">Total Pembayaran</span>
-            <div className="cluv-receipt-hero-amount cluv-text-dark">
+        <div className="flex flex-col gap-4 pt-1">
+          <Card size="sm" className="flex flex-col items-center gap-1.5 text-center">
+            <span className="text-xs text-muted-foreground">Total Pembayaran</span>
+            <div className="font-display text-2xl font-extrabold text-foreground tabular-nums">
               {formatIdrCurrency(amounts.primaryAmount)}
             </div>
-            <div className="cluv-mt-1">
+            <div className="pt-1">
               <Badge
                 variant={meta.badgeVariant}
                 icon={
                   effectiveStatus === 'PAID' ? (
-                    <CheckCircle2 size={12} />
+                    <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                   ) : effectiveStatus === 'UNPAID' || effectiveStatus === 'SETTLEMENT_PENDING' ? (
-                    <Clock size={12} />
+                    <Clock className="h-3 w-3" aria-hidden="true" />
                   ) : (
-                    <AlertCircle size={12} />
+                    <AlertCircle className="h-3 w-3" aria-hidden="true" />
                   )
                 }
               >
                 {meta.heroLabel}
               </Badge>
             </div>
-          </div>
+          </Card>
 
           {effectiveStatus === 'SETTLEMENT_PENDING' && (
             <Alert variant="warning" compact>
@@ -90,87 +90,91 @@ export function InvoiceDetailSheet({
             </Alert>
           )}
 
-          <div className="cluv-receipt-box">
-            <div className="cluv-receipt-row">
-              <span className="cluv-receipt-label">Paket Layanan</span>
-              <span className="cluv-receipt-val">{getInvoicePlanTitle(invoice.plan)}</span>
+          <div className="divide-y divide-border/70 rounded-2xl border border-border bg-muted/30 px-4">
+            <div className="flex items-center justify-between gap-3 py-3 text-xs sm:text-sm">
+              <span className="text-muted-foreground">Paket Layanan</span>
+              <span className="text-right font-semibold text-foreground">
+                {getInvoicePlanTitle(invoice.plan)}
+              </span>
             </div>
 
             {amounts.feeAmount > 0 && (
               <>
-                <div className="cluv-receipt-row">
-                  <span className="cluv-receipt-label">Harga Paket</span>
-                  <span className="cluv-receipt-val cluv-tabular-nums">
+                <div className="flex items-center justify-between gap-3 py-3 text-xs sm:text-sm">
+                  <span className="text-muted-foreground">Harga Paket</span>
+                  <span className="text-right font-semibold text-foreground tabular-nums">
                     {formatIdrCurrency(amounts.baseAmount)}
                   </span>
                 </div>
-                <div className="cluv-receipt-row">
-                  <span className="cluv-receipt-label">Biaya Layanan Gateway</span>
-                  <span className="cluv-receipt-val cluv-tabular-nums">
+                <div className="flex items-center justify-between gap-3 py-3 text-xs sm:text-sm">
+                  <span className="text-muted-foreground">Biaya Layanan Gateway</span>
+                  <span className="text-right font-semibold text-foreground tabular-nums">
                     {formatIdrCurrency(amounts.feeAmount)}
                   </span>
                 </div>
               </>
             )}
 
-            <div className="cluv-receipt-stacked">
-              <div className="cluv-flex-row cluv-items-center cluv-justify-between">
-                <span className="cluv-receipt-label">Nomor Referensi</span>
-                <button
-                  type="button"
+            <div className="space-y-1.5 py-3 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-muted-foreground">Nomor Referensi</span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  iconLeft={<Copy className="h-3 w-3" aria-hidden="true" />}
                   onClick={() => onCopyRef(invoice.merchant_ref)}
-                  className="cluv-btn is-outline cluv-receipt-copy-btn"
                   title="Salin Nomor Referensi"
                   aria-label="Salin Nomor Referensi"
                 >
-                  <Copy size={11} />
-                  <span>Salin</span>
-                </button>
+                  Salin
+                </Button>
               </div>
-              <span className="cluv-receipt-code">{invoice.merchant_ref}</span>
+              <span className="block break-all rounded-lg border border-border bg-card px-2.5 py-1.5 font-mono text-[11px] text-foreground">
+                {invoice.merchant_ref}
+              </span>
             </div>
 
             {invoice.reference && invoice.reference !== invoice.merchant_ref && (
-              <div className="cluv-receipt-row">
-                <span className="cluv-receipt-label">Referensi Gateway</span>
-                <span className="cluv-receipt-val cluv-font-mono cluv-tabular-nums">
+              <div className="flex items-center justify-between gap-3 py-3 text-xs sm:text-sm">
+                <span className="text-muted-foreground">Referensi Gateway</span>
+                <span className="text-right font-mono text-xs font-semibold text-foreground tabular-nums">
                   {invoice.reference}
                 </span>
               </div>
             )}
 
-            <div className="cluv-receipt-row">
-              <span className="cluv-receipt-label">Waktu Transaksi</span>
-              <span className="cluv-receipt-val cluv-tabular-nums">
+            <div className="flex items-center justify-between gap-3 py-3 text-xs sm:text-sm">
+              <span className="text-muted-foreground">Waktu Transaksi</span>
+              <span className="text-right font-semibold text-foreground tabular-nums">
                 {formatWibBriefDate(invoice.created_at)}
               </span>
             </div>
 
             {invoice.paid_at && (
-              <div className="cluv-receipt-row">
-                <span className="cluv-receipt-label">Waktu Pembayaran</span>
-                <span className="cluv-receipt-val cluv-tabular-nums">
+              <div className="flex items-center justify-between gap-3 py-3 text-xs sm:text-sm">
+                <span className="text-muted-foreground">Waktu Pembayaran</span>
+                <span className="text-right font-semibold text-foreground tabular-nums">
                   {formatWibBriefDate(invoice.paid_at)}
                 </span>
               </div>
             )}
 
             {effectiveStatus === 'UNPAID' && invoice.expired_at && (
-              <div className="cluv-receipt-row">
-                <span className="cluv-receipt-label">Batas Pembayaran</span>
-                <span className="cluv-receipt-val cluv-text-gold cluv-tabular-nums">
+              <div className="flex items-center justify-between gap-3 py-3 text-xs sm:text-sm">
+                <span className="text-muted-foreground">Batas Pembayaran</span>
+                <span className="text-right font-semibold text-gold tabular-nums">
                   {formatWibBriefDate(invoice.expired_at)}
                 </span>
               </div>
             )}
           </div>
 
-          <div className="cluv-flex-col cluv-gap-2 cluv-mt-2">
+          <div className="flex flex-col gap-2 pt-1">
             {effectiveStatus === 'UNPAID' && (
               <>
                 <Button
                   variant="primary"
-                  iconRight={<ExternalLink size={14} />}
+                  iconRight={<ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />}
                   to={`/checkout/${encodeURIComponent(invoice.merchant_ref)}`}
                   block
                 >
@@ -178,7 +182,7 @@ export function InvoiceDetailSheet({
                 </Button>
                 <Button
                   variant="outline"
-                  iconLeft={<RefreshCw size={14} />}
+                  iconLeft={<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
                   loading={checkingStatus}
                   disabled={checkingStatus}
                   onClick={() => onCheckStatus(invoice)}
@@ -192,7 +196,7 @@ export function InvoiceDetailSheet({
             {effectiveStatus === 'SETTLEMENT_PENDING' && (
               <Button
                 variant="primary"
-                iconLeft={<RefreshCw size={14} />}
+                iconLeft={<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
                 loading={checkingStatus}
                 disabled={checkingStatus}
                 onClick={() => onCheckStatus(invoice)}

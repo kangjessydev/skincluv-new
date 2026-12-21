@@ -2,7 +2,8 @@
 // 7-day WIB check-in cycle card synced with flat DB daily_login reward (no fake multipliers).
 
 import { Check, CheckCircle2, Flame, Sparkles } from 'lucide-react'
-import { Badge, Button } from '@/components/ui'
+import { Badge, Button, Card } from '@/components/ui'
+import { cn } from '@/lib/utils'
 import type { CheckinDayItem, MissionView } from '@/hooks/useMissionsData'
 
 export interface DailyCheckinCardProps {
@@ -30,11 +31,11 @@ export function DailyCheckinCard({
   const streakBadgeLabel =
     currentStreakDays > 0 ? `Streak ${currentStreakDays} Hari 🔥` : 'Check-in Harian WIB'
 
-  const renderDesktopAction = () => {
+  const renderAction = (block: boolean) => {
     if (!loginMission) {
       return (
-        <Button variant="outline" size="sm" disabled>
-          Belum Tersedia
+        <Button variant="outline" size="sm" block={block} disabled>
+          {block ? 'Check-in Belum Tersedia' : 'Belum Tersedia'}
         </Button>
       )
     }
@@ -43,10 +44,11 @@ export function DailyCheckinCard({
         <Button
           variant="outline"
           size="sm"
+          block={block}
           disabled
-          iconLeft={<CheckCircle2 size={14} className="cluv-text-teal" />}
+          iconLeft={<CheckCircle2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />}
         >
-          Sudah Check-in (Reset 00:00 WIB)
+          {block ? 'Sudah Check-in Hari Ini (Reset 00:00 WIB)' : 'Sudah Check-in (Reset 00:00 WIB)'}
         </Button>
       )
     }
@@ -54,45 +56,10 @@ export function DailyCheckinCard({
       <Button
         variant="primary"
         size="sm"
+        block={block}
         loading={isClaimingThis}
         disabled={!canClaimDaily || isBusy}
-        iconLeft={<Sparkles size={14} />}
-        onClick={() => onClaim(loginMission)}
-      >
-        Check-in Sekarang (+{dailyReward} Credits) ⚡
-      </Button>
-    )
-  }
-
-  const renderMobileAction = () => {
-    if (!loginMission) {
-      return (
-        <Button variant="outline" size="sm" block disabled>
-          Check-in Belum Tersedia
-        </Button>
-      )
-    }
-    if (loginMission.is_claimed) {
-      return (
-        <Button
-          variant="outline"
-          size="sm"
-          block
-          disabled
-          iconLeft={<CheckCircle2 size={14} className="cluv-text-teal" />}
-        >
-          Sudah Check-in Hari Ini (Reset 00:00 WIB)
-        </Button>
-      )
-    }
-    return (
-      <Button
-        variant="primary"
-        size="sm"
-        block
-        loading={isClaimingThis}
-        disabled={!canClaimDaily || isBusy}
-        iconLeft={<Sparkles size={14} />}
+        iconLeft={<Sparkles className="h-3.5 w-3.5" aria-hidden="true" />}
         onClick={() => onClaim(loginMission)}
       >
         Check-in Sekarang (+{dailyReward} Credits) ⚡
@@ -101,75 +68,91 @@ export function DailyCheckinCard({
   }
 
   return (
-    <div className="cluv-checkin-streak-card cluv-mb-5">
-      <div className="cluv-checkin-header">
-        <div className="cluv-checkin-title-wrap">
-          <div className="cluv-flex-row cluv-items-center cluv-gap-2">
-            <h2 className="cluv-checkin-title">
-              <Flame size={17} className="cluv-text-gold" />
+    <Card className="space-y-4">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="flex items-center gap-1.5 text-base font-bold text-foreground">
+              <Flame className="h-4.5 w-4.5 text-gold" aria-hidden="true" />
               <span>Check-in Harian (WIB)</span>
             </h2>
-            <Badge variant="gold" size="sm" className="cluv-hide-mobile cluv-tabular-nums">
+            <Badge variant="gold" size="sm" className="tabular-nums">
               {streakBadgeLabel}
             </Badge>
           </div>
-          <div className="cluv-hide-desktop cluv-my-1">
-            <Badge variant="gold" size="sm" className="cluv-tabular-nums">
-              {streakBadgeLabel}
-            </Badge>
-          </div>
-          <p className="cluv-checkin-subtitle">
+          <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
             Login setiap hari dan klaim +{dailyReward} AI Credits setiap kali check-in (reset 00:00
             WIB).
           </p>
         </div>
 
-        <div className="cluv-hide-mobile">{renderDesktopAction()}</div>
+        <div className="hidden shrink-0 lg:block">{renderAction(false)}</div>
       </div>
 
-      <div className="cluv-quest-tiles-grid cluv-hide-mobile">
+      {/* Desktop 7-tile grid */}
+      <div className="hidden grid-cols-7 gap-2 lg:grid">
         {checkinDays.map((d) => (
           <div
             key={d.day}
-            className={`cluv-quest-tile ${
-              d.isClaimed ? 'is-claimed' : d.isToday ? 'is-today' : 'is-locked'
-            }`}
+            className={cn(
+              'flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-center transition-colors',
+              d.isClaimed
+                ? 'border-brand-line bg-brand-soft/60 text-brand-foreground'
+                : d.isToday
+                  ? 'border-gold-line bg-gold-soft text-gold ring-1 ring-gold/25'
+                  : 'border-border bg-muted/35 text-muted-foreground'
+            )}
           >
-            <span className="cluv-quest-tile-day">{d.label}</span>
-            <div className="cluv-quest-tile-icon-wrap">
+            <span className="text-[11px] font-bold">{d.label}</span>
+            <div
+              className={cn(
+                'flex h-9 w-9 items-center justify-center rounded-full border text-xs font-extrabold',
+                d.isClaimed
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : d.isToday
+                    ? 'border-gold bg-card text-gold'
+                    : 'border-border bg-card text-muted-foreground'
+              )}
+            >
               {d.isClaimed ? (
-                <Check size={18} strokeWidth={2.8} />
+                <Check className="h-4 w-4" strokeWidth={2.8} aria-hidden="true" />
               ) : (
-                <span className="cluv-tabular-nums">{d.reward}</span>
+                <span className="tabular-nums">{d.reward}</span>
               )}
             </div>
-            <span className="cluv-quest-tile-status">
+            <span className="text-[10px] font-semibold">
               {d.isClaimed ? 'Klaim ✓' : d.isToday ? 'Hari Ini ⚡' : 'Menunggu'}
             </span>
           </div>
         ))}
       </div>
 
-      <div className="cluv-checkin-timeline cluv-hide-desktop">
+      {/* Mobile compact timeline */}
+      <div className="grid grid-cols-7 gap-1 lg:hidden">
         {checkinDays.map((d) => (
-          <div key={d.day} className="cluv-checkin-day">
-            <span className="cluv-checkin-day-label">{d.label}</span>
+          <div key={d.day} className="flex flex-col items-center gap-1">
+            <span className="text-[10px] font-semibold text-muted-foreground">{d.label}</span>
             <div
-              className={`cluv-checkin-bubble ${
-                d.isClaimed ? 'is-claimed' : d.isToday ? 'is-active' : 'is-locked'
-              }`}
+              className={cn(
+                'flex h-9 w-9 items-center justify-center rounded-full border text-xs font-extrabold',
+                d.isClaimed
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : d.isToday
+                    ? 'border-gold bg-gold-soft text-gold'
+                    : 'border-border bg-muted/40 text-muted-foreground'
+              )}
             >
               {d.isClaimed ? (
-                <Check size={14} strokeWidth={2.6} />
+                <Check className="h-3.5 w-3.5" strokeWidth={2.6} aria-hidden="true" />
               ) : (
-                <span className="cluv-tabular-nums">{d.reward}</span>
+                <span className="tabular-nums">{d.reward}</span>
               )}
             </div>
           </div>
         ))}
       </div>
 
-      <div className="cluv-checkin-action-wrap cluv-hide-desktop">{renderMobileAction()}</div>
-    </div>
+      <div className="lg:hidden">{renderAction(true)}</div>
+    </Card>
   )
 }

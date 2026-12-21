@@ -3,7 +3,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Check, Filter, FlaskConical, ScanFace, Search, X } from 'lucide-react'
-import { BottomSheet, Button, Tabs, type TabItem } from '@/components/ui'
+import { Badge, BottomSheet, Button, Input, Tabs, type TabItem } from '@/components/ui'
+import { cn } from '@/lib/utils'
 import type {
   FaceHistoryFilter,
   IngredientHistoryFilter,
@@ -88,19 +89,19 @@ export function ScanHistoryFilterBar({
     {
       value: 'face',
       label: 'Wajah',
-      icon: <ScanFace size={16} aria-hidden="true" />,
+      icon: <ScanFace className="h-4 w-4" aria-hidden="true" />,
       count: faceCounts.total,
     },
     {
       value: 'ingredient',
       label: 'Komposisi',
-      icon: <FlaskConical size={16} aria-hidden="true" />,
+      icon: <FlaskConical className="h-4 w-4" aria-hidden="true" />,
       count: ingCounts.total,
     },
   ]
 
   return (
-    <>
+    <div className="space-y-3">
       <Tabs
         items={tabItems}
         value={activeTab}
@@ -108,19 +109,19 @@ export function ScanHistoryFilterBar({
         variant="segmented"
         fullWidth
         ariaLabel="Kategori Riwayat Scan"
-        className="cluv-mb-4"
       />
 
-      <div className="cluv-flex-row cluv-items-center cluv-gap-2 cluv-mb-3">
-        <div className="cluv-input-wrap has-leading-icon has-trailing-icon cluv-flex-1">
-          <Search size={18} className="cluv-input-icon is-leading" />
-          <input
+      <div className="flex items-center gap-2">
+        <div className="relative flex-1">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <Input
             type="text"
-            className="cluv-input"
+            className="pr-9 pl-9"
             placeholder={
-              activeTab === 'face'
-                ? 'Cari kondisi kulit, keluhan…'
-                : 'Cari nama produk, brand…'
+              activeTab === 'face' ? 'Cari kondisi kulit, keluhan…' : 'Cari nama produk, brand…'
             }
             aria-label={
               activeTab === 'face'
@@ -133,20 +134,20 @@ export function ScanHistoryFilterBar({
           {searchQuery && (
             <button
               type="button"
-              className="cluv-input-icon is-trailing"
               onClick={() => onChangeSearch('')}
               aria-label="Hapus pencarian"
               title="Hapus pencarian"
+              className="absolute top-1/2 right-2.5 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
             >
-              <X size={16} />
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           )}
         </div>
 
-        <div className="cluv-relative" ref={filterDropdownRef}>
-          <button
-            type="button"
-            className={`cluv-btn cluv-filter-icon-btn ${isFilterActive ? 'is-primary' : 'is-outline'}`}
+        <div className="relative" ref={filterDropdownRef}>
+          <Button
+            variant={isFilterActive ? 'primary' : 'outline'}
+            size="icon"
             onClick={() => {
               if (typeof window !== 'undefined' && window.innerWidth < 880) {
                 setShowFilterSheet(true)
@@ -158,18 +159,24 @@ export function ScanHistoryFilterBar({
             aria-label="Filter Riwayat"
             aria-expanded={showFilterDropdown}
             aria-haspopup="menu"
+            className="relative"
           >
-            <Filter size={18} />
-            {isFilterActive && <span className="cluv-filter-active-dot" aria-hidden="true" />}
-          </button>
+            <Filter className="h-4 w-4" aria-hidden="true" />
+            {isFilterActive && (
+              <span
+                className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-gold"
+                aria-hidden="true"
+              />
+            )}
+          </Button>
 
           {showFilterDropdown && (
             <div
-              className="cluv-filter-dropdown cluv-hide-mobile"
               role="menu"
               aria-label="Filter Riwayat"
+              className="absolute top-full right-0 z-30 mt-2 hidden w-60 overflow-hidden rounded-xl border border-border bg-popover p-1.5 shadow-lg lg:block"
             >
-              <div className="cluv-filter-dropdown-header">
+              <div className="px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                 {activeTab === 'face' ? 'Status Kondisi Kulit' : 'Status Evaluasi Formula'}
               </div>
               {filterOptions.map((opt) => {
@@ -180,15 +187,18 @@ export function ScanHistoryFilterBar({
                     type="button"
                     role="menuitemradio"
                     aria-checked={isSelected}
-                    className={`cluv-filter-dropdown-item cluv-tabular-nums ${
-                      isSelected ? 'is-active' : ''
-                    }`}
                     onClick={() => selectOption(opt.key, true)}
+                    className={cn(
+                      'flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium tabular-nums transition-colors cursor-pointer',
+                      isSelected
+                        ? 'bg-brand-soft font-semibold text-brand-foreground'
+                        : 'text-foreground hover:bg-muted'
+                    )}
                   >
                     <span>
                       {opt.label} ({opt.count})
                     </span>
-                    {isSelected && <Check size={16} />}
+                    {isSelected && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
                   </button>
                 )
               })}
@@ -198,20 +208,20 @@ export function ScanHistoryFilterBar({
       </div>
 
       {isFilterActive && activeFilterLabel && (
-        <div className="cluv-flex-row cluv-items-center cluv-gap-2 cluv-mb-4">
-          <span className="cluv-micro cluv-text-muted">Filter aktif:</span>
-          <span className="cluv-badge is-teal is-sm cluv-flex-row cluv-items-center cluv-gap-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-muted-foreground">Filter aktif:</span>
+          <Badge variant="brand" size="sm" className="gap-1.5 pr-1">
             <span>{activeFilterLabel}</span>
             <button
               type="button"
-              className="cluv-chip-dismiss-btn"
               onClick={onResetActiveFilter}
               aria-label="Reset filter"
               title="Reset filter"
+              className="inline-flex h-4 w-4 items-center justify-center rounded-full hover:bg-primary/15 cursor-pointer"
             >
-              <X size={12} />
+              <X className="h-3 w-3" aria-hidden="true" />
             </button>
-          </span>
+          </Badge>
         </div>
       )}
 
@@ -224,39 +234,12 @@ export function ScanHistoryFilterBar({
             ? 'Saring hasil analisis kondisi kulit'
             : 'Saring hasil evaluasi formula skincare'
         }
-      >
-        <div className="cluv-flex-col cluv-gap-4 cluv-py-2">
-          <div className="cluv-flex-col cluv-gap-2.5">
-            <span className="cluv-caption cluv-font-bold cluv-text-dark">
-              Status Hasil Observasi:
-            </span>
-            <div className="cluv-flex-col cluv-gap-2">
-              {filterOptions.map((opt) => {
-                const isSelected = currentFilterKey === opt.key
-                return (
-                  <button
-                    key={opt.key}
-                    type="button"
-                    className={`cluv-filter-sheet-item cluv-tabular-nums ${
-                      isSelected ? 'is-active' : ''
-                    }`}
-                    onClick={() => selectOption(opt.key, false)}
-                  >
-                    <span>
-                      {opt.mobileLabel} ({opt.count})
-                    </span>
-                    {isSelected && <Check size={16} />}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          <div className="cluv-flex-row cluv-gap-2 cluv-w-full cluv-pt-3 cluv-border-t">
+        footer={
+          <div className="flex w-full gap-2">
             <Button
               variant="outline"
               size="md"
-              className="cluv-flex-1"
+              className="flex-1"
               onClick={() => {
                 onResetActiveFilter()
                 setShowFilterSheet(false)
@@ -267,14 +250,41 @@ export function ScanHistoryFilterBar({
             <Button
               variant="primary"
               size="md"
-              className="cluv-flex-1"
+              className="flex-1"
               onClick={() => setShowFilterSheet(false)}
             >
               Terapkan
             </Button>
           </div>
+        }
+      >
+        <div className="space-y-2.5">
+          <span className="block text-xs font-bold text-foreground">Status Hasil Observasi:</span>
+          <div className="flex flex-col gap-2">
+            {filterOptions.map((opt) => {
+              const isSelected = currentFilterKey === opt.key
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() => selectOption(opt.key, false)}
+                  className={cn(
+                    'flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-sm font-medium tabular-nums transition-colors cursor-pointer',
+                    isSelected
+                      ? 'border-brand-line bg-brand-soft font-semibold text-brand-foreground'
+                      : 'border-border bg-card text-foreground hover:bg-muted/50'
+                  )}
+                >
+                  <span>
+                    {opt.mobileLabel} ({opt.count})
+                  </span>
+                  {isSelected && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
+                </button>
+              )
+            })}
+          </div>
         </div>
       </BottomSheet>
-    </>
+    </div>
   )
 }

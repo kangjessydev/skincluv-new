@@ -1,17 +1,11 @@
 // src/components/scans/FaceScanDetailModal.tsx
-// Defensible, 100% Pure Cluv Framework Modal for Face Scan History
+// Defensible, Tailwind v4 + unified <Modal> for Face Scan History
 // Compliance: Invariant 9 (is_repeat), Invariant 13 (Defensible claims), Invariant 19 (Non-therapeutic)
 
-import {
-  Sparkles,
-  ShieldCheck,
-  Layers,
-  Target,
-  CheckCircle2,
-  Calendar,
-} from 'lucide-react'
+import { Calendar, CheckCircle2, Layers, ShieldCheck, Sparkles, Target } from 'lucide-react'
 import type { FaceScan } from '@/types/database'
-import { Badge, BottomSheet, ScoreRing } from '@/components/ui'
+import { Alert, Badge, Card, Modal, ScoreRing } from '@/components/ui'
+import { cn } from '@/lib/utils'
 import { getSkinScoreBand } from '@/utils/faceScanHelpers'
 
 interface FaceScanDetailModalProps {
@@ -44,7 +38,7 @@ function parseRawFaceResponse(raw: FaceScan['raw_ai_response']): ParsedRawFaceRe
   if (!raw) return {}
   if (typeof raw === 'string') {
     try {
-      const parsed = JSON.parse(raw)
+      const parsed: unknown = JSON.parse(raw)
       return parsed && typeof parsed === 'object' ? (parsed as ParsedRawFaceResponse) : {}
     } catch {
       return {}
@@ -66,8 +60,8 @@ export default function FaceScanDetailModal({ scan, onClose }: FaceScanDetailMod
     Array.isArray(scan.area_evaluations) && scan.area_evaluations.length > 0
       ? (scan.area_evaluations as unknown as ParsedAreaEvaluation[])
       : Array.isArray(rawResponse.area_evaluations)
-      ? rawResponse.area_evaluations
-      : []
+        ? rawResponse.area_evaluations
+        : []
 
   const tipsDo = pickTips(rawResponse.tips_do, rawResponse.personal_tips?.do)
   const tipsReduce = pickTips(rawResponse.tips_reduce, rawResponse.personal_tips?.reduce)
@@ -83,59 +77,57 @@ export default function FaceScanDetailModal({ scan, onClose }: FaceScanDetailMod
     : `${dateObj.getDate()}/${dateObj.getMonth() + 1}/${dateObj.getFullYear()} ${String(dateObj.getHours()).padStart(2, '0')}.${String(dateObj.getMinutes()).padStart(2, '0')}`
 
   return (
-    <BottomSheet
-      isOpen={Boolean(scan)}
+    <Modal
+      open={Boolean(scan)}
       onClose={onClose}
+      size="lg"
       title={scan.skin_status_title || 'Laporan Analisis Kondisi Kulit'}
-      className="is-report-modal"
     >
-      <div className="cluv-flex-col cluv-gap-4">
-        <div className="cluv-scan-meta-row">
-          <span className="cluv-scan-meta-item">
-            <Calendar size={13} className="cluv-text-muted cluv-flex-shrink-0" />
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1 tabular-nums">
+            <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>{formattedDateTime}</span>
           </span>
-          <span className="cluv-scan-meta-item">
-            <ShieldCheck size={13} className="cluv-text-muted cluv-flex-shrink-0" />
-            <span>{band.label}</span>
-          </span>
-          <span className="cluv-scan-meta-item">
-            <Sparkles size={13} className="cluv-text-muted cluv-flex-shrink-0" />
-            <span>Tipe: {String(scan.skin_type || 'Normal').toUpperCase()}</span>
-          </span>
+          <Badge variant="brand" size="sm" icon={<ShieldCheck className="h-3 w-3" aria-hidden="true" />}>
+            {band.label}
+          </Badge>
+          <Badge variant="secondary" size="sm" icon={<Sparkles className="h-3 w-3" aria-hidden="true" />}>
+            Tipe: {String(scan.skin_type || 'Normal').toUpperCase()}
+          </Badge>
           {scan.is_repeat === true && (
-            <Badge variant="slate" size="sm">
+            <Badge variant="outline" size="sm">
               Pemindaian Ulang
             </Badge>
           )}
         </div>
 
-        <div className="cluv-card is-compact cluv-flex-row cluv-items-center cluv-gap-4 cluv-flex-wrap">
-          <ScoreRing score={numericScore} variant={band.ringVariant} size="lg" />
+        <Card size="sm" className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+          <div className="shrink-0">
+            <ScoreRing score={numericScore} variant={band.ringVariant} size="lg" />
+          </div>
 
-          <div className="cluv-flex-col cluv-gap-2.5 cluv-flex-1 cluv-report-meta-col">
-            <div className="cluv-caption cluv-text-muted cluv-flex-row cluv-items-center cluv-gap-1.5">
-              <ShieldCheck size={14} className="cluv-text-teal cluv-flex-shrink-0" />
-              <span className="cluv-font-semibold">Observasi Visual Terarsip</span>
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-brand-foreground">
+              <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Observasi Visual Terarsip</span>
             </div>
             {scan.analysis_notes && (
-              <div className="cluv-summary-box">
-                <p className="cluv-caption cluv-text-muted cluv-m-0 cluv-report-notes-text">
-                  {scan.analysis_notes}
-                </p>
-              </div>
+              <p className="rounded-xl border border-border bg-muted/40 p-3 text-xs leading-relaxed text-foreground/85 sm:text-sm">
+                {scan.analysis_notes}
+              </p>
             )}
           </div>
-        </div>
+        </Card>
 
         {parsedAreas.length > 0 && (
-          <div className="cluv-flex-col cluv-gap-3">
-            <h4 className="cluv-title-card is-sm cluv-flex-row cluv-items-center cluv-gap-2 cluv-m-0 cluv-tabular-nums">
-              <Layers size={14} className="cluv-text-teal cluv-flex-shrink-0" />
+          <div className="space-y-2.5">
+            <h4 className="flex items-center gap-2 text-sm font-bold text-foreground tabular-nums">
+              <Layers className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
               <span>Evaluasi Kondisi Kulit Per Area ({parsedAreas.length} Area)</span>
             </h4>
 
-            <div className="cluv-flex-col cluv-gap-2.5">
+            <div className="flex flex-col gap-2.5">
               {parsedAreas.map((area, aIdx) => {
                 const hasAreaScore = typeof area.score === 'number' && Number.isFinite(area.score)
                 const areaScore = hasAreaScore
@@ -147,41 +139,42 @@ export default function FaceScanDetailModal({ scan, onClose }: FaceScanDetailMod
                 return (
                   <div
                     key={`${area.area_name || area.name || 'area'}-${aIdx}`}
-                    className={`cluv-card is-area-card ${isAreaOpt ? 'is-optimal' : 'is-alert'}`}
+                    className={cn(
+                      'space-y-2 rounded-xl border p-3.5',
+                      isAreaOpt ? 'border-brand-line/80 bg-brand-soft/30' : 'border-gold-line bg-gold-soft/35'
+                    )}
                   >
-                    <div className="cluv-area-card-header">
-                      <div className="cluv-flex-row cluv-items-center cluv-gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
                         <Target
-                          size={16}
-                          className={isAreaOpt ? 'cluv-text-teal' : 'cluv-text-gold'}
+                          className={cn('h-4 w-4 shrink-0', isAreaOpt ? 'text-primary' : 'text-gold')}
+                          aria-hidden="true"
                         />
-                        <h5 className="cluv-font-bold cluv-text-dark cluv-m-0 cluv-report-subhead">
+                        <h5 className="text-sm font-bold text-foreground">
                           {area.area_name || area.name || `Area ${aIdx + 1}`}
                         </h5>
                       </div>
-                      <Badge variant={isAreaOpt ? 'teal' : 'gold'} size="sm" className="cluv-tabular-nums">
+                      <Badge variant={isAreaOpt ? 'brand' : 'gold'} size="sm" className="tabular-nums">
                         {areaScore !== null ? `${statusLabel} • ${areaScore}` : statusLabel}
                       </Badge>
                     </div>
 
                     {area.finding && (
-                      <div className="cluv-flex-col cluv-gap-1.5">
-                        <span className="cluv-caption cluv-font-bold cluv-text-dark">
-                          Hasil Observasi
-                        </span>
-                        <p className="cluv-text-muted cluv-m-0 cluv-report-body-text">
+                      <div className="space-y-0.5">
+                        <span className="text-xs font-bold text-foreground">Hasil Observasi</span>
+                        <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
                           {area.finding}
                         </p>
                       </div>
                     )}
 
                     {area.action_plan && (
-                      <div className="cluv-summary-box cluv-flex-col cluv-gap-1.5 cluv-mt-1">
-                        <span className="cluv-caption cluv-font-bold cluv-text-teal cluv-flex-row cluv-items-center cluv-gap-1.5">
-                          <CheckCircle2 size={14} className="cluv-flex-shrink-0" />
+                      <div className="space-y-1 rounded-lg border border-border bg-card p-2.5">
+                        <span className="flex items-center gap-1.5 text-xs font-bold text-brand-foreground">
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           <span>Rencana Perawatan</span>
                         </span>
-                        <p className="cluv-text-dark cluv-m-0 cluv-report-body-text">
+                        <p className="text-xs leading-relaxed text-foreground/85 sm:text-sm">
                           {area.action_plan}
                         </p>
                       </div>
@@ -194,69 +187,56 @@ export default function FaceScanDetailModal({ scan, onClose }: FaceScanDetailMod
         )}
 
         {(tipsDo.length > 0 || tipsReduce.length > 0 || tipsAvoid.length > 0) && (
-          <div className="cluv-flex-col cluv-gap-2.5">
-            <h4 className="cluv-font-bold cluv-text-dark cluv-flex-row cluv-items-center cluv-gap-2 cluv-m-0 cluv-report-subhead">
-              <CheckCircle2 size={16} className="cluv-text-gold cluv-flex-shrink-0" />
+          <div className="space-y-2.5">
+            <h4 className="flex items-center gap-2 text-sm font-bold text-foreground">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
               <span>Saran Rutinitas &amp; Tips Mandiri</span>
             </h4>
 
-            <div className="cluv-grid cols-1 cluv-gap-2.5">
+            <div className="grid grid-cols-1 gap-2.5">
               {tipsDo.length > 0 && (
-                <div className="cluv-card-note">
-                  <div className="cluv-flex-col cluv-gap-1.5 cluv-w-full">
-                    <span className="cluv-caption cluv-font-bold cluv-text-teal">
-                      Rekomendasi Rutin:
-                    </span>
-                    <ul className="cluv-list-bullet cluv-text-muted cluv-report-body-text">
-                      {tipsDo.map((t, i) => (
-                        <li key={i}>{t}</li>
-                      ))}
-                    </ul>
-                  </div>
+                <div className="rounded-xl border border-brand-line/70 bg-brand-soft/45 p-3.5">
+                  <span className="block text-xs font-bold text-brand-foreground">
+                    Rekomendasi Rutin:
+                  </span>
+                  <ul className="mt-1.5 list-disc space-y-1 pl-5 text-xs leading-relaxed text-foreground/85 sm:text-sm">
+                    {tipsDo.map((t, i) => (
+                      <li key={i}>{t}</li>
+                    ))}
+                  </ul>
                 </div>
               )}
 
               {tipsReduce.length > 0 && (
-                <div className="cluv-card-note is-gold">
-                  <div className="cluv-flex-col cluv-gap-1.5 cluv-w-full">
-                    <span className="cluv-caption cluv-font-bold cluv-text-gold">
-                      Kurangi Frekuensi:
-                    </span>
-                    <ul className="cluv-list-bullet cluv-text-muted cluv-report-body-text">
-                      {tipsReduce.map((t, i) => (
-                        <li key={i}>{t}</li>
-                      ))}
-                    </ul>
-                  </div>
+                <div className="rounded-xl border border-gold-line bg-gold-soft p-3.5">
+                  <span className="block text-xs font-bold text-gold">Kurangi Frekuensi:</span>
+                  <ul className="mt-1.5 list-disc space-y-1 pl-5 text-xs leading-relaxed text-foreground/85 sm:text-sm">
+                    {tipsReduce.map((t, i) => (
+                      <li key={i}>{t}</li>
+                    ))}
+                  </ul>
                 </div>
               )}
 
               {tipsAvoid.length > 0 && (
-                <div className="cluv-card-note is-rose">
-                  <div className="cluv-flex-col cluv-gap-1.5 cluv-w-full">
-                    <span className="cluv-caption cluv-font-bold cluv-text-danger">Hindari:</span>
-                    <ul className="cluv-list-bullet cluv-text-muted cluv-report-body-text">
-                      {tipsAvoid.map((t, i) => (
-                        <li key={i}>{t}</li>
-                      ))}
-                    </ul>
-                  </div>
+                <div className="rounded-xl border border-destructive/25 bg-danger-soft p-3.5">
+                  <span className="block text-xs font-bold text-destructive">Hindari:</span>
+                  <ul className="mt-1.5 list-disc space-y-1 pl-5 text-xs leading-relaxed text-foreground/85 sm:text-sm">
+                    {tipsAvoid.map((t, i) => (
+                      <li key={i}>{t}</li>
+                    ))}
+                  </ul>
                 </div>
               )}
             </div>
           </div>
         )}
 
-        <div className="cluv-alert is-neutral is-sm cluv-mt-1">
-          <ShieldCheck size={16} className="cluv-alert-icon cluv-flex-shrink-0" />
-          <div className="cluv-alert-content">
-            <p className="cluv-micro cluv-text-muted cluv-m-0 cluv-report-disclaimer-text">
-              Evaluasi ini adalah pemetaan observasi visual mandiri berbasis AI dan bukan pengganti
-              konsultasi dokter spesialis kulit.
-            </p>
-          </div>
-        </div>
+        <Alert variant="info" icon={<ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />}>
+          Evaluasi ini adalah pemetaan observasi visual mandiri berbasis AI dan bukan pengganti
+          konsultasi dokter spesialis kulit.
+        </Alert>
       </div>
-    </BottomSheet>
+    </Modal>
   )
 }

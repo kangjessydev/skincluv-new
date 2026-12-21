@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CheckCircle2, Clock, ExternalLink, RefreshCw } from 'lucide-react'
-import { Alert, Badge, Button, PageHeader } from '@/components/ui'
+import { Alert, Badge, Button, Card, PageHeader } from '@/components/ui'
 import {
   formatInvoiceCountdown,
   isSafeTripayUrl,
@@ -68,7 +68,7 @@ export function CheckoutInvoiceDetail({
   const isRetail = upperMethod.includes('MART') || upperMethod.includes('INDOMARET')
 
   return (
-    <div className="cluv-canvas-focused cluv-animate-fade">
+    <div className="mx-auto w-full max-w-3xl space-y-4 px-4 pt-4 pb-8 animate-in fade-in-0 duration-200 lg:space-y-6 lg:px-8 lg:py-8">
       <PageHeader
         hideTitleOnMobile
         backTo="/transactions"
@@ -76,12 +76,16 @@ export function CheckoutInvoiceDetail({
         title="Detail Tagihan Pembayaran"
       />
 
-      <div className="cluv-card">
-        <div className="cluv-flex-between cluv-items-center cluv-flex-wrap cluv-gap-2 cluv-pb-4 cluv-border-b cluv-mb-5">
-          <div className="cluv-flex-row cluv-items-center cluv-gap-2">
-            <span className="cluv-caption cluv-font-bold cluv-text-dark">Status:</span>
+      <Card className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold text-foreground">Status:</span>
             {status === 'PAID' && (
-              <Badge variant="teal" size="sm" icon={<CheckCircle2 size={13} />}>
+              <Badge
+                variant="brand"
+                size="sm"
+                icon={<CheckCircle2 className="h-3 w-3" aria-hidden="true" />}
+              >
                 LUNAS
               </Badge>
             )}
@@ -91,12 +95,12 @@ export function CheckoutInvoiceDetail({
               </Badge>
             )}
             {(status === 'EXPIRED' || status === 'FAILED') && (
-              <Badge variant="rose" size="sm">
+              <Badge variant="destructive" size="sm">
                 {status === 'FAILED' ? 'GAGAL' : 'KADALUARSA'}
               </Badge>
             )}
             {status === 'REFUND' && (
-              <Badge variant="slate" size="sm">
+              <Badge variant="secondary" size="sm">
                 DIKEMBALIKAN
               </Badge>
             )}
@@ -108,62 +112,56 @@ export function CheckoutInvoiceDetail({
           </div>
 
           {status === 'UNPAID' && (
-            <div className="cluv-flex-row cluv-items-center cluv-gap-2 cluv-caption cluv-text-muted">
-              <Clock size={14} />
+            <div className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Batas Waktu:</span>
-              <strong className="cluv-font-bold cluv-text-gold cluv-tabular-nums">
-                {countdown.text}
-              </strong>
+              <strong className="font-bold text-gold tabular-nums">{countdown.text}</strong>
             </div>
           )}
         </div>
 
-        <div className="cluv-receipt-box cluv-mb-5">
-          <div className="cluv-receipt-row">
-            <span className="cluv-receipt-label">No. Tagihan:</span>
-            <strong className="cluv-receipt-val cluv-text-teal cluv-font-mono cluv-tabular-nums">
+        <div className="divide-y divide-border/70 rounded-xl border border-border bg-muted/30 px-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs sm:text-sm">
+            <span className="text-muted-foreground">No. Tagihan:</span>
+            <strong className="font-mono text-xs font-bold text-primary tabular-nums sm:text-sm">
               {invoice.merchant_ref}
             </strong>
           </div>
-          <div className="cluv-receipt-row">
-            <span className="cluv-receipt-label">Paket:</span>
-            <strong className="cluv-receipt-val">{planMeta.fullTitle}</strong>
+          <div className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs sm:text-sm">
+            <span className="text-muted-foreground">Paket:</span>
+            <strong className="font-bold text-foreground">{planMeta.fullTitle}</strong>
           </div>
           {typeof tripayDetail?.total_fee === 'number' && tripayDetail.total_fee > 0 && (
-            <div className="cluv-receipt-row">
-              <span className="cluv-receipt-label">Biaya Admin Saluran:</span>
-              <span className="cluv-receipt-val cluv-tabular-nums">
+            <div className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs sm:text-sm">
+              <span className="text-muted-foreground">Biaya Admin Saluran:</span>
+              <span className="font-semibold text-foreground tabular-nums">
                 Rp {tripayDetail.total_fee.toLocaleString('id-ID')}
               </span>
             </div>
           )}
-          <div className="cluv-receipt-row">
-            <span className="cluv-receipt-label">Total Tagihan:</span>
-            <strong className="cluv-receipt-val cluv-text-teal cluv-font-bold cluv-tabular-nums">
+          <div className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs sm:text-sm">
+            <span className="text-muted-foreground">Total Tagihan:</span>
+            <strong className="font-display text-base font-extrabold text-primary tabular-nums">
               Rp {totalAmount.toLocaleString('id-ID')}
             </strong>
           </div>
         </div>
 
         {checkError && (
-          <Alert variant="danger" title="Gagal mengecek status ke server" className="cluv-mb-4">
+          <Alert variant="danger" title="Gagal mengecek status ke server">
             {checkError}
           </Alert>
         )}
 
         {status === 'SETTLEMENT_PENDING' && (
-          <Alert
-            variant="warning"
-            title="Pembayaran terdeteksi, sedang menyelesaikan aktivasi"
-            className="cluv-mb-5"
-          >
+          <Alert variant="warning" title="Pembayaran terdeteksi, sedang menyelesaikan aktivasi">
             Pembayaranmu sudah tercatat di payment gateway Tripay. Jangan melakukan transfer ulang —
             klik tombol <strong>Cek Status Pembayaran</strong> di bawah untuk menyinkronkan akses.
           </Alert>
         )}
 
         {(status === 'EXPIRED' || status === 'FAILED' || status === 'REFUND') && (
-          <Alert variant="danger" title="Tagihan tidak lagi aktif" className="cluv-mb-5">
+          <Alert variant="danger" title="Tagihan tidak lagi aktif">
             {status === 'REFUND'
               ? 'Dana pada tagihan ini telah dikembalikan (refund). Silakan buat pesanan baru jika membutuhkan paket akses.'
               : 'Tagihan ini sudah kedaluwarsa atau gagal diproses. Silakan buat pesanan baru dari halaman Paket Akses.'}
@@ -171,7 +169,7 @@ export function CheckoutInvoiceDetail({
         )}
 
         {status === 'PAID' && (
-          <Alert variant="success" title="Pembayaran lunas terverifikasi" className="cluv-mb-5">
+          <Alert variant="success" title="Pembayaran lunas terverifikasi">
             Tagihan ini telah dilunasi. Buka halaman konfirmasi untuk melihat rincian aktivasi
             paketmu.
           </Alert>
@@ -188,14 +186,16 @@ export function CheckoutInvoiceDetail({
           />
         )}
 
-        <div className="cluv-flex-col cluv-gap-3 cluv-text-center">
+        <div className="flex flex-col gap-3 text-center">
           {(status === 'UNPAID' || status === 'SETTLEMENT_PENDING') && (
             <Button
               variant="primary"
-              size="md"
+              size="lg"
               block
               loading={isCheckingStatus}
-              iconLeft={!isCheckingStatus ? <RefreshCw size={16} /> : undefined}
+              iconLeft={
+                !isCheckingStatus ? <RefreshCw className="h-4 w-4" aria-hidden="true" /> : undefined
+              }
               onClick={onCheckStatus}
             >
               {isCheckingStatus ? 'Mengecek ke Server…' : 'Cek Status Pembayaran'}
@@ -205,7 +205,7 @@ export function CheckoutInvoiceDetail({
           {status === 'PAID' && (
             <Button
               variant="primary"
-              size="md"
+              size="lg"
               block
               to={`/payment-success?reference=${encodeURIComponent(invoice.merchant_ref)}`}
             >
@@ -214,7 +214,7 @@ export function CheckoutInvoiceDetail({
           )}
 
           {(status === 'EXPIRED' || status === 'FAILED' || status === 'REFUND') && (
-            <Button variant="primary" size="md" block to="/paket">
+            <Button variant="primary" size="lg" block to="/paket">
               Buat Pesanan Baru
             </Button>
           )}
@@ -227,17 +227,20 @@ export function CheckoutInvoiceDetail({
               href={safeCheckoutUrl}
               target="_blank"
               rel="noopener noreferrer"
-              iconRight={<ExternalLink size={16} />}
+              iconRight={<ExternalLink className="h-4 w-4" aria-hidden="true" />}
             >
               Buka Halaman Pembayaran Tripay
             </Button>
           )}
 
-          <Link to="/transactions" className="cluv-caption cluv-link is-muted cluv-font-bold cluv-mt-1">
+          <Link
+            to="/transactions"
+            className="mt-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary"
+          >
             Lihat Semua Riwayat Tagihan Saya
           </Link>
         </div>
-      </div>
+      </Card>
     </div>
   )
 }

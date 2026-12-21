@@ -237,14 +237,14 @@ export default function ProfileSkinPage() {
   }
 
   return (
-    <div className="cluv-canvas-grid cluv-animate-fade">
+    <div className="mx-auto w-full max-w-5xl space-y-4 px-4 pt-4 pb-8 animate-in fade-in-0 duration-200 lg:space-y-6 lg:px-8 lg:py-8">
       <PageHeader
         hideTitleOnMobile
         title="Profil & Preferensi Kulit"
         subtitle="Konfigurasikan tipe kulit dan bahan yang ingin kamu hindari untuk mempersonalisasi rekomendasi Skinsistant AI."
       />
 
-      <div className="cluv-skin-config-layout">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(260px,320px)_minmax(0,1fr)] lg:items-start">
         <SkinPassportPreview
           skinType={skinType}
           concerns={[...regularConcerns, ...customConcerns]}

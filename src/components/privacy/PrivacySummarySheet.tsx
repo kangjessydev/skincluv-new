@@ -43,27 +43,16 @@ export function PrivacySummarySheet({ isOpen, onClose }: PrivacySummarySheetProp
       isOpen={isOpen}
       onClose={onClose}
       title={
-        <div className="cluv-flex-row cluv-items-center cluv-gap-2.5">
-          <div className="cluv-card-icon-wrap is-sm is-teal">
-            <Lock size={16} />
-          </div>
+        <span className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-brand-line bg-brand-soft text-primary">
+            <Lock className="h-4 w-4" aria-hidden="true" />
+          </span>
           <span>Kebijakan Privasi Skincluv</span>
-        </div>
+        </span>
       }
       subtitle="Ringkasan kepatuhan UU Pelindungan Data Pribadi (UU PDP No. 27/2022)"
-    >
-      <div className="cluv-reader cluv-py-2">
-        {SUMMARY_POINTS.map((point) => (
-          <div key={point.num} className="cluv-reader-section">
-            <div className="cluv-reader-header">
-              <span className="cluv-reader-num">{point.num}</span>
-              <h4 className="cluv-reader-title">{point.title}</h4>
-            </div>
-            <p className="cluv-reader-desc">{point.body}</p>
-          </div>
-        ))}
-
-        <div className="cluv-flex-col cluv-gap-2 cluv-pt-2">
+      footer={
+        <div className="flex w-full flex-col gap-2">
           <Button variant="primary" size="sm" to="/privacy" block>
             Baca Dokumen Lengkap (/privacy)
           </Button>
@@ -71,6 +60,20 @@ export function PrivacySummarySheet({ isOpen, onClose }: PrivacySummarySheetProp
             Tutup
           </Button>
         </div>
+      }
+    >
+      <div className="divide-y divide-border/70">
+        {SUMMARY_POINTS.map((point) => (
+          <div key={point.num} className="space-y-1.5 py-3.5 first:pt-1">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-brand-soft px-1.5 text-[11px] font-extrabold text-brand-foreground tabular-nums">
+                {point.num}
+              </span>
+              <h4 className="text-sm font-bold text-foreground">{point.title}</h4>
+            </div>
+            <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">{point.body}</p>
+          </div>
+        ))}
       </div>
     </BottomSheet>
   )

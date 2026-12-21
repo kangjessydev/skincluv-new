@@ -1,5 +1,5 @@
 // src/components/ingredient-scan/IngredientFilterableList.tsx
-// Stage 3 filterable breakdown viewer (Chips vs Detail Inset List) & /chatbot CTA footer.
+// Stage 3 filterable breakdown viewer (Chips vs Detail List) & /chatbot CTA footer.
 
 import {
   AlertCircle,
@@ -12,7 +12,8 @@ import {
   Sparkles,
   X,
 } from 'lucide-react'
-import { Button } from '@/components/ui'
+import { Badge, Button, Card, Input } from '@/components/ui'
+import { cn } from '@/lib/utils'
 import type { BadgeFilter, IngredientItem } from '@/utils/ingredientScanHelpers'
 
 export interface IngredientFilterableListProps {
@@ -33,6 +34,18 @@ export interface IngredientFilterableListProps {
   onResetFlow: () => void
 }
 
+function getComedoVariant(score: number) {
+  if (score <= 1) return 'success' as const
+  if (score <= 3) return 'gold' as const
+  return 'destructive' as const
+}
+
+function getBadgeVariant(badge: IngredientItem['badge']) {
+  if (badge === 'aman') return 'brand' as const
+  if (badge === 'hindari') return 'destructive' as const
+  return 'gold' as const
+}
+
 export function IngredientFilterableList({
   productName,
   counts,
@@ -46,60 +59,52 @@ export function IngredientFilterableList({
   onResetFlow,
 }: IngredientFilterableListProps) {
   const emptySearchState = (
-    <div className="cluv-card is-compact cluv-text-center cluv-text-muted">
+    <Card size="sm" className="text-center text-sm text-muted-foreground">
       Tidak ada bahan yang cocok dengan pencarian &ldquo;<strong>{searchQuery}</strong>&rdquo;.
-    </div>
+    </Card>
   )
 
+  const filters: { value: BadgeFilter; label: string; show: boolean }[] = [
+    { value: 'all', label: `Semua (${counts.total})`, show: true },
+    { value: 'aman', label: `Risiko Rendah (${counts.safe})`, show: true },
+    { value: 'hati', label: `Perhatian (${counts.caution})`, show: counts.caution > 0 },
+    { value: 'hindari', label: `Hindari (${counts.avoid})`, show: counts.avoid > 0 },
+  ]
+
   return (
-    <div className="cluv-flex-col cluv-gap-4">
-      <div className="cluv-card is-compact">
-        <div className="cluv-flex-row cluv-justify-between cluv-items-center cluv-flex-wrap cluv-gap-2">
-          <div className="cluv-flex-row cluv-items-center cluv-gap-1 cluv-text-muted cluv-font-bold cluv-micro cluv-tabular-nums">
-            <Filter size={14} />
+    <div className="flex flex-col gap-4">
+      <Card size="sm" className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground tabular-nums">
+            <Filter className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Filter ({counts.total} Bahan):</span>
           </div>
 
-          <div className="cluv-flex-row cluv-gap-1 cluv-flex-wrap cluv-tabular-nums">
-            <button
-              type="button"
-              onClick={() => onChangeFilter('all')}
-              className={`cluv-chip ${filterBadge === 'all' ? 'is-active' : ''}`}
-            >
-              Semua ({counts.total})
-            </button>
-            <button
-              type="button"
-              onClick={() => onChangeFilter('aman')}
-              className={`cluv-chip ${filterBadge === 'aman' ? 'is-active' : ''}`}
-            >
-              Risiko Rendah ({counts.safe})
-            </button>
-            {counts.caution > 0 && (
-              <button
-                type="button"
-                onClick={() => onChangeFilter('hati')}
-                className={`cluv-chip ${filterBadge === 'hati' ? 'is-active' : ''}`}
-              >
-                Perhatian ({counts.caution})
-              </button>
-            )}
-            {counts.avoid > 0 && (
-              <button
-                type="button"
-                onClick={() => onChangeFilter('hindari')}
-                className={`cluv-chip ${filterBadge === 'hindari' ? 'is-active' : ''}`}
-              >
-                Hindari ({counts.avoid})
-              </button>
-            )}
+          <div className="flex flex-wrap gap-1.5 tabular-nums">
+            {filters
+              .filter((f) => f.show)
+              .map((f) => (
+                <button
+                  key={f.value}
+                  type="button"
+                  onClick={() => onChangeFilter(f.value)}
+                  className={cn(
+                    'min-h-8.5 rounded-full border px-3 text-xs font-semibold transition-colors cursor-pointer',
+                    filterBadge === f.value
+                      ? 'border-brand-line bg-brand-soft text-brand-foreground'
+                      : 'border-border bg-card text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+                  )}
+                >
+                  {f.label}
+                </button>
+              ))}
           </div>
 
-          <div className="cluv-btn-group">
+          <div className="inline-flex items-center gap-1 rounded-xl border border-border bg-muted/60 p-1">
             <Button
               variant={viewMode === 'chips' ? 'primary' : 'ghost'}
               size="sm"
-              iconLeft={<LayoutGrid size={13} />}
+              iconLeft={<LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />}
               onClick={() => onChangeViewMode('chips')}
               title="Tampilan Ringkas (Chips)"
             >
@@ -108,7 +113,7 @@ export function IngredientFilterableList({
             <Button
               variant={viewMode === 'cards' ? 'primary' : 'ghost'}
               size="sm"
-              iconLeft={<ListFilter size={13} />}
+              iconLeft={<ListFilter className="h-3.5 w-3.5" aria-hidden="true" />}
               onClick={() => onChangeViewMode('cards')}
               title="Tampilan Detail (Kartu)"
             >
@@ -117,50 +122,55 @@ export function IngredientFilterableList({
           </div>
         </div>
 
-        <div className="cluv-input-wrap has-leading-icon has-trailing-icon cluv-mt-2">
-          <span className="cluv-input-icon is-leading">
-            <Search size={15} />
-          </span>
-          <input
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <Input
             type="text"
             value={searchQuery}
             onChange={(e) => onChangeSearch(e.target.value)}
             placeholder="Cari bahan spesifik (misal: Niacinamide, Paraben, Alcohol)…"
-            className="cluv-input"
+            className="pr-9 pl-9"
             aria-label="Cari bahan spesifik"
           />
           {searchQuery && (
             <button
               type="button"
-              className="cluv-input-icon is-trailing"
               onClick={() => onChangeSearch('')}
               aria-label="Reset pencarian"
-              title="Reset pencarian"
+              className="absolute top-1/2 right-2.5 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
             >
-              <X size={14} />
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           )}
         </div>
-      </div>
+      </Card>
 
       {viewMode === 'chips' ? (
-        <div className="cluv-flex-col cluv-gap-2">
+        <div className="space-y-2">
           {filteredIngredients.length === 0 ? (
             emptySearchState
           ) : (
-            <div className="cluv-flex-row cluv-flex-wrap cluv-gap-2">
+            <div className="flex flex-wrap gap-2">
               {filteredIngredients.map((ing, idx) => (
                 <div
                   key={`${ing.name}-${idx}`}
-                  className={`cluv-chip is-active ${
-                    ing.badge === 'aman' ? '' : ing.badge === 'hindari' ? 'is-danger' : 'is-gold'
-                  }`}
                   title={`${ing.name} — ${ing.badgeLabel}${ing.function ? `: ${ing.function}` : ''}`}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold',
+                    ing.badge === 'aman'
+                      ? 'border-brand-line bg-brand-soft text-brand-foreground'
+                      : ing.badge === 'hindari'
+                        ? 'border-destructive/25 bg-danger-soft text-destructive'
+                        : 'border-gold-line bg-gold-soft text-gold'
+                  )}
                 >
-                  <span className="cluv-dot" />
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" aria-hidden="true" />
                   <span>{ing.name}</span>
                   {typeof ing.comedogenic_score === 'number' && ing.comedogenic_score > 0 && (
-                    <span className="cluv-badge is-gold is-sm cluv-tabular-nums">
+                    <span className="rounded-full bg-card/80 px-1.5 py-0.5 text-[10px] font-bold tabular-nums">
                       {ing.comedogenic_score}
                     </span>
                   )}
@@ -168,108 +178,99 @@ export function IngredientFilterableList({
               ))}
             </div>
           )}
-          <p className="cluv-micro cluv-text-muted cluv-m-0 cluv-mt-1 cluv-tabular-nums">
+          <p className="text-xs text-muted-foreground tabular-nums">
             Menampilkan mode ringkas ({filteredIngredients.length} bahan). Klik tombol{' '}
             <b>Detail</b> di atas untuk membaca fungsi lengkap per bahan.
           </p>
         </div>
+      ) : filteredIngredients.length === 0 ? (
+        emptySearchState
       ) : (
-        <div className="cluv-inset-list">
-          {filteredIngredients.length === 0
-            ? emptySearchState
-            : filteredIngredients.map((ing, idx) => (
-                <div key={`${ing.name}-${idx}`} className="cluv-inset-item">
-                  <div className="cluv-flex-row cluv-justify-between cluv-items-start cluv-gap-2">
-                    <div className="cluv-flex-col cluv-gap-1 cluv-flex-1">
-                      <div className="cluv-flex-row cluv-items-center cluv-gap-2 cluv-flex-wrap">
-                        <h4 className="cluv-ingredient-name cluv-m-0">{ing.name}</h4>
-                        {ing.is_hero_active && (
-                          <span className="cluv-badge is-teal is-sm">Hero Active</span>
-                        )}
-                      </div>
-                      {ing.is_drug_or_banned && (
-                        <span className="cluv-badge is-rose is-sm cluv-mt-0.5">
-                          Indikasi Zat Terbatas / Obat Keras (Estimasi AI)
-                        </span>
-                      )}
-                    </div>
-                    <div className="cluv-flex-row cluv-items-center cluv-gap-1.5 cluv-flex-shrink-0">
-                      {typeof ing.comedogenic_score === 'number' && ing.comedogenic_score > 0 && (
-                        <span
-                          className={`cluv-comedo-badge cluv-tabular-nums ${
-                            ing.comedogenic_score <= 1
-                              ? 'is-low'
-                              : ing.comedogenic_score <= 3
-                              ? 'is-med'
-                              : 'is-high'
-                          }`}
-                        >
-                          Pori: {ing.comedogenic_score}
-                        </span>
-                      )}
-                      <span
-                        className={`cluv-badge is-sm ${
-                          ing.badge === 'aman'
-                            ? 'is-teal'
-                            : ing.badge === 'hindari'
-                            ? 'is-rose'
-                            : 'is-gold'
-                        }`}
-                      >
-                        {ing.badgeLabel}
-                      </span>
-                    </div>
+        <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+          {filteredIngredients.map((ing, idx) => (
+            <div key={`${ing.name}-${idx}`} className="space-y-2 p-4">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h4 className="text-sm font-bold text-foreground">{ing.name}</h4>
+                    {ing.is_hero_active && (
+                      <Badge variant="brand" size="sm">
+                        Hero Active
+                      </Badge>
+                    )}
                   </div>
-
-                  {ing.function ? (
-                    <p className="cluv-body cluv-scan-result-note cluv-mt-2 cluv-m-0">
-                      {ing.function}
-                    </p>
-                  ) : (
-                    <p className="cluv-caption cluv-text-muted cluv-mt-1 cluv-m-0">
-                      <em>Bahan pelarut atau penstabil formula.</em>
-                    </p>
-                  )}
-
-                  {ing.skinType && (
-                    <div className="cluv-flex-row cluv-gap-2 cluv-micro cluv-mt-1.5">
-                      <b className="cluv-text-dark">Cocok untuk:</b>
-                      <span className="cluv-text-muted">{ing.skinType}</span>
-                    </div>
-                  )}
-
-                  {ing.interaction && (
-                    <div className="cluv-flex-row cluv-gap-2 cluv-micro cluv-mt-1">
-                      <b className="cluv-text-dark">Interaksi:</b>
-                      <span className="cluv-text-muted">{ing.interaction}</span>
-                    </div>
-                  )}
-
-                  {ing.personal?.text && (
-                    <div
-                      className={`cluv-alert is-compact cluv-mt-2 ${
-                        ing.personal.ok ? 'is-success' : 'is-danger'
-                      }`}
-                    >
-                      {ing.personal.ok ? (
-                        <CheckCircle2 size={16} className="cluv-flex-shrink-0" />
-                      ) : (
-                        <AlertCircle size={16} className="cluv-flex-shrink-0" />
-                      )}
-                      <span>{ing.personal.text}</span>
-                    </div>
+                  {ing.is_drug_or_banned && (
+                    <Badge variant="destructive" size="sm">
+                      Indikasi Zat Terbatas / Obat Keras (Estimasi AI)
+                    </Badge>
                   )}
                 </div>
-              ))}
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {typeof ing.comedogenic_score === 'number' && ing.comedogenic_score > 0 && (
+                    <Badge
+                      variant={getComedoVariant(ing.comedogenic_score)}
+                      size="sm"
+                      className="tabular-nums"
+                    >
+                      Pori: {ing.comedogenic_score}
+                    </Badge>
+                  )}
+                  <Badge variant={getBadgeVariant(ing.badge)} size="sm">
+                    {ing.badgeLabel}
+                  </Badge>
+                </div>
+              </div>
+
+              {ing.function ? (
+                <p className="text-sm leading-relaxed text-foreground/85">{ing.function}</p>
+              ) : (
+                <p className="text-xs italic text-muted-foreground">
+                  Bahan pelarut atau penstabil formula.
+                </p>
+              )}
+
+              {ing.skinType && (
+                <div className="flex flex-wrap gap-1.5 text-xs">
+                  <b className="text-foreground">Cocok untuk:</b>
+                  <span className="text-muted-foreground">{ing.skinType}</span>
+                </div>
+              )}
+
+              {ing.interaction && (
+                <div className="flex flex-wrap gap-1.5 text-xs">
+                  <b className="text-foreground">Interaksi:</b>
+                  <span className="text-muted-foreground">{ing.interaction}</span>
+                </div>
+              )}
+
+              {ing.personal?.text && (
+                <div
+                  className={cn(
+                    'flex items-start gap-2 rounded-xl border px-3 py-2 text-xs',
+                    ing.personal.ok
+                      ? 'border-brand-line bg-brand-soft/60 text-brand-foreground'
+                      : 'border-destructive/25 bg-danger-soft text-destructive'
+                  )}
+                >
+                  {ing.personal.ok ? (
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  )}
+                  <span>{ing.personal.text}</span>
+                </div>
+              )}
+            </div>
+          ))}
         </div>
       )}
 
-      <div className="cluv-flex-row cluv-gap-3 cluv-mt-2 cluv-flex-wrap">
+      <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:items-center">
         <Button
           variant="outline"
           size="md"
-          className="cluv-flex-1"
-          iconLeft={<RotateCcw size={16} />}
+          className="sm:flex-1"
+          iconLeft={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
           onClick={onResetFlow}
         >
           Scan Produk Lain
@@ -277,8 +278,8 @@ export function IngredientFilterableList({
         <Button
           variant="primary"
           size="md"
-          className="cluv-flex-2"
-          iconLeft={<Sparkles size={16} />}
+          className="sm:flex-[2]"
+          iconLeft={<Sparkles className="h-4 w-4" aria-hidden="true" />}
           to={`/chatbot?initialPrompt=${encodeURIComponent(
             `Halo Skinsistant! Saya baru saja mengecek produk "${productName || 'skincare'}". Apakah produk ini cocok dikombinasikan dengan kondisi kulit dan rutinitas harian saya?`
           )}`}

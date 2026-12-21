@@ -2,7 +2,8 @@
 // Kartu identitas pengguna & saldo AI Credits + meter Universal AI untuk tampilan Mobile & Desktop.
 
 import { Crown, Pencil, Zap } from 'lucide-react'
-import { Alert, Button } from '@/components/ui'
+import { Alert, Button, Card, Separator } from '@/components/ui'
+import { cn } from '@/lib/utils'
 import { ProfileQuotaMeter } from './ProfileQuotaMeter'
 
 interface ProfileIdentityCardProps {
@@ -55,47 +56,67 @@ export function ProfileIdentityCard({
   return (
     <>
       {/* Mobile Unified Identity Card */}
-      <div className="cluv-mobile-unified-card cluv-hide-desktop">
-        <div className="cluv-mobile-unified-header">
-          <div className="cluv-flex-row cluv-gap-2.5 cluv-items-center cluv-min-w-0">
-            <div className="cluv-relative cluv-inline-flex cluv-flex-shrink-0">
-              <div className={`cluv-avatar-ring ${isPro ? 'is-pro' : 'is-free'}`}>
-                <div className="cluv-avatar-ring-inner">{userInitials}</div>
+      <Card size="sm" className="flex flex-col gap-3.5 lg:hidden">
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="relative inline-flex shrink-0">
+              <div
+                className={cn(
+                  'flex h-12 w-12 items-center justify-center rounded-full p-0.5',
+                  isPro
+                    ? 'bg-linear-to-br from-gold to-warning'
+                    : 'bg-linear-to-br from-primary to-brand-line'
+                )}
+              >
+                <div className="flex h-full w-full items-center justify-center rounded-full bg-card font-display text-lg font-extrabold text-foreground">
+                  {userInitials}
+                </div>
               </div>
               <div
-                className={`cluv-avatar-badge-icon ${isPro ? 'is-pro' : isGlow ? 'is-glow' : 'is-free'}`}
                 title={tierLabel}
+                className={cn(
+                  'absolute -right-0.5 -bottom-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-card',
+                  isPro
+                    ? 'bg-gold text-primary-foreground'
+                    : isGlow
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-secondary text-muted-foreground'
+                )}
               >
-                {isPro ? <Crown size={9} /> : <Zap size={9} />}
+                {isPro ? (
+                  <Crown className="h-2.5 w-2.5" aria-hidden="true" />
+                ) : (
+                  <Zap className="h-2.5 w-2.5" aria-hidden="true" />
+                )}
               </div>
             </div>
 
-            <div className="cluv-flex-col cluv-min-w-0">
-              <span className="cluv-mobile-name cluv-truncate">Halo, {firstName}</span>
+            <div className="flex min-w-0 flex-col">
+              <span className="truncate text-sm font-bold text-foreground">Halo, {firstName}</span>
               <button
                 type="button"
                 onClick={onOpenEditAccount}
-                className="cluv-link is-muted cluv-micro cluv-chip-dismiss-btn cluv-gap-1"
+                className="inline-flex min-w-0 items-center gap-1 text-left text-xs text-muted-foreground transition-colors hover:text-primary cursor-pointer"
               >
-                <span className="cluv-truncate">{usernameLabel}</span>
-                <Pencil size={11} className="cluv-flex-shrink-0" />
+                <span className="truncate">{usernameLabel}</span>
+                <Pencil className="h-3 w-3 shrink-0" aria-hidden="true" />
               </button>
             </div>
           </div>
 
           <button
             type="button"
-            className="cluv-credit-capsule cluv-flex-shrink-0"
             onClick={onOpenPricing}
             title="Isi ulang AI Credits"
             aria-label="Kelola dan isi ulang AI Credits"
+            className="inline-flex shrink-0 items-center overflow-hidden rounded-full border border-gold-line bg-gold-soft text-gold transition-colors hover:bg-gold-soft/80 cursor-pointer"
           >
-            <span className="cluv-credit-capsule-val cluv-tabular-nums">
-              <Zap size={12} />
+            <span className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-extrabold tabular-nums">
+              <Zap className="h-3 w-3" aria-hidden="true" />
               <span>{coinBalanceValue.toLocaleString('id-ID')}</span>
             </span>
-            <span className="cluv-credit-capsule-divider" />
-            <span className="cluv-credit-capsule-add">+</span>
+            <span className="h-5 w-px bg-gold-line" aria-hidden="true" />
+            <span className="px-2.5 py-1.5 text-xs font-extrabold">+</span>
           </button>
         </div>
 
@@ -124,26 +145,24 @@ export function ProfileIdentityCard({
             {quotaError}
           </Alert>
         )}
-      </div>
+      </Card>
 
       {/* Desktop Identity Card */}
-      <div className="cluv-card cluv-profile-desktop-card cluv-hide-mobile cluv-flex-col cluv-gap-4">
-        <div className="cluv-flex-between cluv-items-start cluv-gap-2">
-          <div className="cluv-flex-col cluv-gap-1 cluv-min-w-0">
-            <h3 className="cluv-title-card cluv-m-0 cluv-truncate">
+      <Card className="hidden flex-col gap-4 lg:flex">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex min-w-0 flex-col gap-0.5">
+            <h3 className="truncate text-base font-bold text-foreground">
               {fullName?.trim() || 'Pengguna Skincluv'}
             </h3>
-            <p className="cluv-caption cluv-text-muted cluv-m-0 cluv-truncate">
+            <p className="truncate text-xs text-muted-foreground">
               {username?.trim() ? `@${username.trim()}` : 'Username belum diatur'}
             </p>
-            <p className="cluv-micro cluv-text-muted cluv-m-0 cluv-truncate">
-              {email || 'Akun Pengguna'}
-            </p>
+            <p className="truncate text-xs text-muted-foreground">{email || 'Akun Pengguna'}</p>
           </div>
           <Button
             variant="ghost"
             size="sm"
-            iconLeft={<Pencil size={13} />}
+            iconLeft={<Pencil className="h-3.5 w-3.5" aria-hidden="true" />}
             onClick={onOpenEditAccount}
             aria-label="Edit nama dan username"
           >
@@ -151,15 +170,15 @@ export function ProfileIdentityCard({
           </Button>
         </div>
 
-        <div className="cluv-divider cluv-my-0" />
+        <Separator />
 
-        <div className="cluv-profile-desktop-credit-row">
-          <div className="cluv-flex-col cluv-gap-0.5">
-            <span className="cluv-micro cluv-text-muted cluv-font-bold cluv-uppercase">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-col gap-0.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               Saldo AI Credits
             </span>
-            <span className="cluv-title-card cluv-text-gold cluv-tabular-nums cluv-flex-row cluv-items-center cluv-gap-1.5">
-              <Zap size={16} />
+            <span className="inline-flex items-center gap-1.5 text-lg font-extrabold text-gold tabular-nums">
+              <Zap className="h-4 w-4" aria-hidden="true" />
               {coinBalanceValue.toLocaleString('id-ID')}
             </span>
           </div>
@@ -193,7 +212,7 @@ export function ProfileIdentityCard({
             {quotaError}
           </Alert>
         )}
-      </div>
+      </Card>
     </>
   )
 }

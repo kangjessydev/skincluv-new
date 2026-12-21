@@ -1,8 +1,16 @@
 // src/components/chat/InChatIngredientCard.tsx
 // Compact visual card for verified ingredient scan attachments inside chat (Invariant 12 & 13).
 
-import { useState, useEffect } from 'react'
-import { FileText, ShieldAlert, ShieldCheck, AlertTriangle, ArrowRight, Loader2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import {
+  AlertTriangle,
+  ArrowRight,
+  FileText,
+  Loader2,
+  ShieldAlert,
+  ShieldCheck,
+} from 'lucide-react'
+import { Badge, Button, Card } from '@/components/ui'
 import { supabase } from '@/lib/supabase'
 import {
   getCachedIngredientScan,
@@ -79,33 +87,32 @@ export default function InChatIngredientCard({
 
   if (loading) {
     return (
-      <div className="in-chat-card loading">
-        <Loader2 size={16} className="cluv-animate-spin cluv-text-teal" />
+      <Card size="sm" className="flex items-center gap-2.5 text-xs font-medium text-muted-foreground">
+        <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" aria-hidden="true" />
         <span>Memverifikasi formula produk...</span>
-      </div>
+      </Card>
     )
   }
 
   // Right to be Forgotten fallback (Invariant 12)
   if (!scan) {
     return (
-      <div className="in-chat-card unavailable">
-        <div className="in-chat-card-header">
-          <div className="card-title-group">
-            <FileText size={14} className="card-title-icon-ingredient" />
-            <span>Analisis Komposisi</span>
-          </div>
+      <Card variant="flat" size="sm" className="space-y-2.5">
+        <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
+          <FileText className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+          <span>Analisis Komposisi</span>
         </div>
-        <div className="unavailable-body">
-          <ShieldAlert size={16} className="unavailable-icon" />
-          <div className="unavailable-text-group">
-            <span className="unavailable-title">Data Tidak Tersedia</span>
-            <p className="unavailable-desc">
-              Hasil analisis komposisi produk ini sudah tidak tersedia atau telah dihapus dari akun kamu.
+        <div className="flex items-start gap-2.5 rounded-xl border border-border bg-card p-3">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <div className="space-y-0.5">
+            <span className="block text-xs font-bold text-foreground">Data Tidak Tersedia</span>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Hasil analisis komposisi produk ini sudah tidak tersedia atau telah dihapus dari akun
+              kamu.
             </p>
           </div>
         </div>
-      </div>
+      </Card>
     )
   }
 
@@ -137,7 +144,7 @@ export default function InChatIngredientCard({
   const score = scan.safety_score ?? (scan.is_safe ? 85 : 45)
   const isVeryGood = score >= 85 && scan.is_safe
   const isGood = score >= 70 && scan.is_safe
-  const badgeClass = isVeryGood ? 'safe' : isGood ? 'good' : 'caution'
+  const badgeVariant = isVeryGood ? 'success' : isGood ? 'brand' : 'gold'
   const assessmentBandLabel = isVeryGood ? 'Sangat Baik' : isGood ? 'Baik' : 'Perlu Perhatian'
 
   const formattedDate = new Date(scan.created_at).toLocaleDateString('id-ID', {
@@ -156,43 +163,58 @@ export default function InChatIngredientCard({
     : previewIngredients.length
 
   return (
-    <div className="in-chat-card">
-      <div className="in-chat-card-header">
-        <div className="card-title-group">
-          <FileText size={14} className="card-title-icon-ingredient" />
+    <Card size="sm" className="space-y-3 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-2.5">
+        <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
+          <FileText className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
           <span>Evaluasi Komposisi Produk</span>
         </div>
-        <span className="card-date-badge">{formattedDate}</span>
+        <Badge variant="secondary" size="sm">
+          {formattedDate}
+        </Badge>
       </div>
 
-      <div className="ingredient-mini-body">
-        <span className="ing-product-brand">
-          {scan.brand ? scan.brand.toUpperCase() : 'PRODUK SKINCARE'}
-        </span>
-        <h4 className="ing-product-name">{scan.product_name}</h4>
-
-        <div className="ing-assessment-row">
-          <span className={`ing-score-badge ${badgeClass}`}>
-            {isVeryGood || isGood ? <ShieldCheck size={12} /> : <ShieldAlert size={12} />}
-            Skor Keamanan Formula: {assessmentBandLabel} ({score}/100)
+      <div className="space-y-2">
+        <div>
+          <span className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            {scan.brand ? scan.brand.toUpperCase() : 'PRODUK SKINCARE'}
           </span>
+          <h4 className="text-sm font-bold leading-snug text-foreground">{scan.product_name}</h4>
         </div>
 
-        <p className="ing-provenance-caption">
-          Berdasarkan profil {totalIngredientsCount > 0 ? `${totalIngredientsCount} bahan` : 'bahan'} terverifikasi
+        <Badge
+          variant={badgeVariant}
+          size="sm"
+          icon={
+            isVeryGood || isGood ? (
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : (
+              <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+            )
+          }
+        >
+          Skor Keamanan Formula: {assessmentBandLabel} ({score}/100)
+        </Badge>
+
+        <p className="text-[11px] text-muted-foreground tabular-nums">
+          Berdasarkan profil {totalIngredientsCount > 0 ? `${totalIngredientsCount} bahan` : 'bahan'}{' '}
+          terverifikasi
         </p>
 
         {dangerCombos.length > 0 && (
-          <div className="ing-danger-alert-pill">
-            <AlertTriangle size={12} className="alert-pill-icon" />
+          <div className="flex items-center gap-2 rounded-xl border border-gold-line bg-gold-soft px-3 py-2 text-[11px] font-semibold text-gold">
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Terdapat kombinasi pemakaian yang perlu diperhatikan</span>
           </div>
         )}
 
         {previewIngredients.length > 0 && (
-          <div className="ing-chips-preview">
+          <div className="flex flex-wrap gap-1.5">
             {previewIngredients.map((ing, idx) => (
-              <span key={idx} className="ing-chip">
+              <span
+                key={idx}
+                className="rounded-full border border-border bg-muted/50 px-2.5 py-0.5 text-[11px] font-medium text-foreground/85"
+              >
                 {ing}
               </span>
             ))}
@@ -201,22 +223,21 @@ export default function InChatIngredientCard({
       </div>
 
       {onOpenDetail && (
-        <div className="in-chat-card-footer">
-          <button
-            type="button"
-            className="in-chat-card-btn"
-            onClick={() => onOpenDetail(scan)}
-          >
-            <span>Lihat Rincian Formula</span>
-            <ArrowRight size={13} />
-          </button>
-        </div>
+        <Button
+          variant="soft"
+          size="sm"
+          block
+          iconRight={<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />}
+          onClick={() => onOpenDetail(scan)}
+        >
+          Lihat Rincian Formula
+        </Button>
       )}
 
       {/* PerBPOM 3/2022: Mandatory 1-line micro-disclaimer */}
-      <div className="in-chat-card-disclaimer">
-        <span>Analisis AI — bukan pengganti konsultasi dokter</span>
-      </div>
-    </div>
+      <p className="border-t border-border/70 pt-2 text-[11px] text-muted-foreground">
+        Analisis AI — bukan pengganti konsultasi dokter
+      </p>
+    </Card>
   )
 }

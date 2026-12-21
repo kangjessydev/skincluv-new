@@ -11,7 +11,7 @@ import {
   Sparkles,
   Zap,
 } from 'lucide-react'
-import { Button } from '@/components/ui'
+import { Badge, Button, Card, Textarea } from '@/components/ui'
 import type { SkinPassportInfo } from '@/utils/faceScanHelpers'
 import {
   formatLayeringPair,
@@ -33,6 +33,12 @@ export interface IngredientHighlightsAndLayeringProps {
   onReanalyzeWithText: () => void
 }
 
+function getComedoVariant(score: number) {
+  if (score <= 1) return 'success' as const
+  if (score <= 3) return 'gold' as const
+  return 'destructive' as const
+}
+
 export function IngredientHighlightsAndLayering({
   scanResult,
   heroActives,
@@ -51,81 +57,87 @@ export function IngredientHighlightsAndLayering({
   const dangerCombos = scanResult.layering_guide?.danger_combos || []
 
   return (
-    <div className="cluv-flex-col cluv-gap-4">
+    <div className="flex flex-col gap-4">
       {heroActives.length > 0 && (
-        <div className="cluv-hero-actives">
-          <div className="cluv-flex-row cluv-justify-between cluv-items-center cluv-flex-wrap cluv-gap-2">
-            <div className="cluv-flex-row cluv-items-center cluv-gap-1.5">
-              <Sparkles size={16} className="cluv-text-gold cluv-flex-shrink-0" />
-              <h3 className="cluv-title-card cluv-m-0">Bahan Kunci &amp; Utama (Hero Actives)</h3>
+        <Card className="space-y-3 border-gold-line/80 bg-gold-soft/35">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <Sparkles className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
+              <h3 className="text-base font-bold text-foreground">
+                Bahan Kunci &amp; Utama (Hero Actives)
+              </h3>
             </div>
-            <span className="cluv-badge is-gold is-sm cluv-tabular-nums">
+            <Badge variant="gold" size="sm" className="tabular-nums">
               {heroActives.length} Bahan Unggulan
-            </span>
+            </Badge>
           </div>
-          <div className="cluv-hero-actives-grid">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {heroActives.map((hero, hIdx) => (
-              <div key={`${hero.name}-${hIdx}`} className="cluv-hero-pill-item">
-                <div className="cluv-flex-row cluv-justify-between cluv-items-center cluv-gap-1">
-                  <span className="cluv-font-bold cluv-text-dark cluv-caption">{hero.name}</span>
+              <div
+                key={`${hero.name}-${hIdx}`}
+                className="space-y-1.5 rounded-xl border border-border bg-card p-3"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-foreground">{hero.name}</span>
                   {typeof hero.comedogenic_score === 'number' && (
-                    <span
-                      className={`cluv-comedo-badge cluv-tabular-nums ${
-                        hero.comedogenic_score <= 1
-                          ? 'is-low'
-                          : hero.comedogenic_score <= 3
-                          ? 'is-med'
-                          : 'is-high'
-                      }`}
+                    <Badge
+                      variant={getComedoVariant(hero.comedogenic_score)}
+                      size="sm"
+                      className="tabular-nums"
                     >
                       Pori: {hero.comedogenic_score}
-                    </span>
+                    </Badge>
                   )}
                 </div>
-                <p className="cluv-micro cluv-text-muted cluv-m-0">
+                <p className="text-xs leading-relaxed text-muted-foreground">
                   {hero.function || 'Bahan aktif utama dalam formula.'}
                 </p>
               </div>
             ))}
           </div>
-        </div>
+        </Card>
       )}
 
       {personalContras.length > 0 && (
-        <div className="cluv-contraindications-card">
-          <div className="cluv-flex-row cluv-items-center cluv-gap-1.5 cluv-font-bold cluv-text-dark cluv-caption">
-            <AlertTriangle size={16} className="cluv-text-amber cluv-flex-shrink-0" />
+        <Card className="space-y-3 border-gold-line bg-gold-soft/45">
+          <div className="flex items-center gap-2 text-sm font-bold text-foreground">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
             <span>Catatan Khusus untuk Profil Kulitmu ({passport.userSkinTypeLabel}):</span>
           </div>
-          <div className="cluv-flex-col cluv-gap-2">
+          <div className="flex flex-col gap-2">
             {personalContras.map((pc, pcIdx) => (
-              <div key={`${pc.ingredient}-${pcIdx}`} className="cluv-contraindication-item">
-                <div className="cluv-flex-row cluv-justify-between cluv-items-center cluv-gap-2 cluv-flex-wrap">
-                  <b className="cluv-text-dark cluv-caption cluv-font-bold">{pc.ingredient}</b>
-                  <span className="cluv-badge is-gold is-sm">{pc.user_condition}</span>
+              <div
+                key={`${pc.ingredient}-${pcIdx}`}
+                className="space-y-1.5 rounded-xl border border-border bg-card p-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <b className="text-xs font-bold text-foreground">{pc.ingredient}</b>
+                  <Badge variant="gold" size="sm">
+                    {pc.user_condition}
+                  </Badge>
                 </div>
-                <p className="cluv-micro cluv-text-muted cluv-m-0">{pc.warning}</p>
+                <p className="text-xs leading-relaxed text-muted-foreground">{pc.warning}</p>
                 {pc.clinical_advice && (
-                  <div className="cluv-badge is-teal is-sm cluv-mt-1">
-                    <em>Saran: {pc.clinical_advice}</em>
-                  </div>
+                  <p className="rounded-lg border border-brand-line/70 bg-brand-soft/60 px-2.5 py-1.5 text-[11px] font-medium text-brand-foreground">
+                    Saran: {pc.clinical_advice}
+                  </p>
                 )}
               </div>
             ))}
           </div>
-        </div>
+        </Card>
       )}
 
-      <div className="cluv-ocr-box">
-        <div className="cluv-flex-row cluv-justify-between cluv-items-center cluv-flex-wrap cluv-gap-2">
-          <div className="cluv-flex-row cluv-items-center cluv-gap-1.5 cluv-font-bold cluv-caption cluv-text-dark">
-            <FileText size={15} className="cluv-text-teal cluv-flex-shrink-0" />
+      <Card className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 text-sm font-bold text-foreground">
+            <FileText className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
             <span>Teks Komposisi Terbaca dari Kemasan:</span>
           </div>
           <Button
             variant="outline"
             size="sm"
-            iconLeft={<Edit3 size={13} />}
+            iconLeft={<Edit3 className="h-3.5 w-3.5" aria-hidden="true" />}
             onClick={onToggleEditText}
           >
             {isEditingText ? 'Tutup Edit' : 'Koreksi / Tambah Kata'}
@@ -133,21 +145,20 @@ export function IngredientHighlightsAndLayering({
         </div>
 
         {!isEditingText ? (
-          <p className="cluv-ocr-content">
+          <p className="rounded-xl border border-border bg-muted/40 p-3.5 font-mono text-xs leading-relaxed text-foreground/85">
             {editableText ||
               scanResult.extracted_raw_text ||
               rawIngredientsList.map((i) => i.name).join(', ')}
           </p>
         ) : (
-          <div className="cluv-flex-col cluv-gap-2">
-            <p className="cluv-micro cluv-text-muted cluv-m-0">
+          <div className="flex flex-col gap-2.5">
+            <p className="text-xs text-muted-foreground">
               Perbaiki jika ada huruf yang kurang tepat atau tambahkan bahan yang terpotong pada
               kemasan melengkung:
             </p>
-            <textarea
+            <Textarea
               value={editableText}
               onChange={(e) => onChangeEditableText(e.target.value)}
-              className="cluv-textarea"
               rows={3}
               aria-label="Koreksi teks komposisi produk"
             />
@@ -156,82 +167,82 @@ export function IngredientHighlightsAndLayering({
               size="sm"
               loading={isAnalyzing}
               disabled={isAnalyzing || !editableText.trim()}
-              iconLeft={<RefreshCw size={14} />}
+              iconLeft={<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
               onClick={onReanalyzeWithText}
-              className="cluv-self-start cluv-tabular-nums"
+              className="self-start tabular-nums"
             >
               Hitung Ulang Analisis ({ingredientCost} Credits)
             </Button>
           </div>
         )}
-      </div>
+      </Card>
 
       {(bestCombos.length > 0 || dangerCombos.length > 0) && (
-        <div className="cluv-card">
-          <h3 className="cluv-title-card cluv-flex-row cluv-items-center cluv-gap-1.5 cluv-m-0 cluv-mb-3">
-            <Zap size={16} className="cluv-text-gold cluv-flex-shrink-0" />
+        <Card className="space-y-3.5">
+          <h3 className="flex items-center gap-1.5 text-base font-bold text-foreground">
+            <Zap className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
             <span>Panduan Layering &amp; Kombinasi Produk Lain</span>
           </h3>
-          <div className="cluv-layering-grid">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {bestCombos.length > 0 && (
-              <div className="cluv-layering-box is-best">
-                <div className="cluv-flex-row cluv-items-center cluv-gap-1.5 cluv-font-bold cluv-text-teal cluv-caption">
-                  <ShieldCheck size={16} />
+              <div className="space-y-2.5 rounded-xl border border-brand-line/70 bg-brand-soft/40 p-3.5">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-brand-foreground">
+                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                   <span>Kombinasi Saling Mendukung:</span>
                 </div>
-                <div className="cluv-flex-col cluv-gap-2">
-                  {bestCombos.map((item, bIdx) => (
-                    <div key={bIdx} className="cluv-combo-item">
-                      <div className="cluv-flex-row cluv-items-center cluv-gap-1.5 cluv-font-bold cluv-text-teal cluv-caption">
-                        <CheckCircle2 size={14} className="cluv-flex-shrink-0" />
-                        <span>{formatLayeringPair(item.pair)}</span>
-                      </div>
-                      {item.benefit && (
-                        <p className="cluv-micro cluv-text-muted cluv-m-0">{item.benefit}</p>
-                      )}
+                {bestCombos.map((item, bIdx) => (
+                  <div key={bIdx} className="space-y-1 rounded-lg border border-border/70 bg-card p-2.5">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-brand-foreground">
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>{formatLayeringPair(item.pair)}</span>
                     </div>
-                  ))}
-                </div>
+                    {item.benefit && (
+                      <p className="text-xs leading-relaxed text-muted-foreground">{item.benefit}</p>
+                    )}
+                  </div>
+                ))}
               </div>
             )}
 
             {dangerCombos.length > 0 && (
-              <div className="cluv-layering-box is-danger">
-                <div className="cluv-flex-row cluv-items-center cluv-gap-1.5 cluv-font-bold cluv-text-danger cluv-caption">
-                  <AlertTriangle size={16} />
+              <div className="space-y-2.5 rounded-xl border border-destructive/25 bg-danger-soft/55 p-3.5">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-destructive">
+                  <AlertTriangle className="h-4 w-4" aria-hidden="true" />
                   <span>Hindari Bersamaan:</span>
                 </div>
-                <div className="cluv-flex-col cluv-gap-2">
-                  {dangerCombos.map((item, dIdx) => (
-                    <div key={dIdx} className="cluv-combo-item">
-                      <div className="cluv-flex-row cluv-justify-between cluv-items-center cluv-gap-2 cluv-flex-wrap">
-                        <b className="cluv-text-dark cluv-caption cluv-font-bold">
-                          {formatLayeringPair(item.pair)}
-                        </b>
-                        {item.severity === 'fatal' && (
-                          <span className="cluv-badge is-rose is-sm">FATAL</span>
-                        )}
-                        {item.severity === 'caution' && (
-                          <span className="cluv-badge is-gold is-sm">PERHATIAN</span>
-                        )}
-                      </div>
-                      {(item.warning || item.reason) && (
-                        <p className="cluv-micro cluv-text-muted cluv-m-0">
-                          {item.warning || item.reason}
-                        </p>
+                {dangerCombos.map((item, dIdx) => (
+                  <div key={dIdx} className="space-y-1.5 rounded-lg border border-border/70 bg-card p-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <b className="text-xs font-bold text-foreground">
+                        {formatLayeringPair(item.pair)}
+                      </b>
+                      {item.severity === 'fatal' && (
+                        <Badge variant="destructive" size="sm">
+                          FATAL
+                        </Badge>
                       )}
-                      {item.clinical_action && (
-                        <div className="cluv-badge is-teal is-sm cluv-mt-1">
-                          <em>Saran Pemakaian: {item.clinical_action}</em>
-                        </div>
+                      {item.severity === 'caution' && (
+                        <Badge variant="gold" size="sm">
+                          PERHATIAN
+                        </Badge>
                       )}
                     </div>
-                  ))}
-                </div>
+                    {(item.warning || item.reason) && (
+                      <p className="text-xs leading-relaxed text-muted-foreground">
+                        {item.warning || item.reason}
+                      </p>
+                    )}
+                    {item.clinical_action && (
+                      <p className="rounded-lg border border-brand-line/70 bg-brand-soft/60 px-2.5 py-1 text-[11px] font-medium text-brand-foreground">
+                        Saran Pemakaian: {item.clinical_action}
+                      </p>
+                    )}
+                  </div>
+                ))}
               </div>
             )}
           </div>
-        </div>
+        </Card>
       )}
     </div>
   )

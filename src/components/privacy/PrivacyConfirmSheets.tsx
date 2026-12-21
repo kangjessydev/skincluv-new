@@ -87,7 +87,7 @@ export function PrivacyConfirmSheets({
         loading={isDeletingAccount}
         disabled={!isConfirmationValid}
       >
-        <div className="cluv-flex-col cluv-gap-3">
+        <div className="flex flex-col gap-3">
           {deleteError && (
             <Alert variant="danger" compact>
               {deleteError}

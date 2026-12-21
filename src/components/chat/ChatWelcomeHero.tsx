@@ -37,27 +37,27 @@ export default function ChatWelcomeHero({
   return (
     <section
       aria-label="Mulai percakapan dengan Skinsistant AI"
-      className="mx-auto w-full max-w-3xl px-0 pt-3 pb-6 sm:pt-8 sm:pb-4"
+      className="mx-auto w-full max-w-3xl px-0 pt-2 pb-2 sm:pt-8 sm:pb-4"
     >
-      <div className="mb-4 text-center sm:mb-6">
+      <div className="mb-3 text-center sm:mb-6">
         <div
           aria-hidden="true"
-          className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-md shadow-primary/25 sm:h-14 sm:w-14"
+          className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-md shadow-primary/25 sm:mb-3 sm:h-14 sm:w-14"
         >
-          <Sparkles className="h-6 w-6 sm:h-7 sm:w-7" />
+          <Sparkles className="h-5 w-5 sm:h-7 sm:w-7" />
         </div>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-3xl">
           Halo, {userName}
         </h1>
-        <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-muted-foreground">
+        <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-muted-foreground sm:mt-1.5 sm:text-sm">
           Tanya skincare, cek foto kemasan, atau lanjutkan pemetaan visual kulitmu.
         </p>
       </div>
 
-      <Card className="mb-5 border-brand-line/70 bg-linear-to-br from-card via-card to-brand-soft/45 p-4 shadow-sm sm:p-5">
+      <Card className="mb-3 border-brand-line/70 bg-linear-to-br from-card via-card to-brand-soft/45 p-3 shadow-sm sm:mb-5 sm:p-5">
         {isLoadingSkin ? (
-          <div className="flex items-center gap-4">
-            <Skeleton className="h-14 w-14 shrink-0 rounded-full" />
+          <div className="flex items-center gap-3.5 sm:gap-4">
+            <Skeleton className="h-12 w-12 shrink-0 rounded-full sm:h-14 sm:w-14" />
             <div className="flex-1 space-y-2">
               <Skeleton className="h-4 w-32" />
               <Skeleton className="h-3.5 w-full" />
@@ -65,12 +65,12 @@ export default function ChatWelcomeHero({
             </div>
           </div>
         ) : hasScan && score !== null ? (
-          <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:gap-4">
-            <div className="flex items-center gap-3.5 sm:flex-1">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-4">
+            <div className="flex items-center gap-3 sm:flex-1 sm:gap-3.5">
               <div className="shrink-0">
                 <ScoreRing score={score} variant={getScoreVariant(score)} size="sm" />
               </div>
-              <div className="min-w-0 flex-1 space-y-1.5">
+              <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Badge variant={getStatusBadgeVariant(statusVariant)}>
                     {statusLabel}
@@ -104,11 +104,11 @@ export default function ChatWelcomeHero({
             </div>
           </div>
         ) : (
-          <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-3">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3.5">
+            <div className="flex items-start gap-2.5 sm:gap-3">
               <span
                 aria-hidden="true"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-brand-line bg-brand-soft text-primary"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-brand-line bg-brand-soft text-primary sm:h-11 sm:w-11"
               >
                 <ScanFace className="h-5 w-5" />
               </span>
@@ -142,16 +142,16 @@ export default function ChatWelcomeHero({
         )}
       </Card>
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 sm:gap-2">
         {SUGGESTION_CHIPS.map((chip) => (
           <button
             key={chip}
             type="button"
             onClick={() => onSuggestionClick(chip)}
-            className="flex min-h-11 items-start gap-2.5 rounded-xl border border-border bg-card px-3.5 py-2.5 text-left text-xs font-medium leading-snug text-foreground shadow-2xs transition-[border-color,background-color,transform] duration-150 hover:border-brand-line hover:bg-brand-soft/45 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+            className="flex min-h-10 items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-left text-xs font-medium leading-snug text-foreground shadow-2xs transition-[border-color,background-color,transform] duration-150 hover:border-brand-line hover:bg-brand-soft/45 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer sm:min-h-11 sm:items-start sm:gap-2.5 sm:px-3.5 sm:py-2.5"
           >
-            <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-            <span>{chip}</span>
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-primary sm:mt-0.5" aria-hidden="true" />
+            <span className="line-clamp-2">{chip}</span>
           </button>
         ))}
       </div>

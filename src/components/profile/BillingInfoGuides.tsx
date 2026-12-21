@@ -3,6 +3,7 @@
 
 import { Link } from 'react-router-dom'
 import { ChevronRight, HelpCircle, History, Receipt, Sparkles } from 'lucide-react'
+import { Card } from '@/components/ui'
 
 interface BillingInfoGuidesProps {
   isPro: boolean
@@ -10,79 +11,93 @@ interface BillingInfoGuidesProps {
 
 export function BillingInfoGuides({ isPro }: BillingInfoGuidesProps) {
   return (
-    <>
-      <div className="cluv-menu-group">
-        <Link to="/profile/billing?tab=tagihan" className="cluv-menu-row">
-          <div className="cluv-menu-row-main">
-            <div className="cluv-menu-row-icon is-blue">
-              <Receipt size={18} />
+    <div className="flex flex-col gap-4">
+      <div className="divide-y divide-border/70 overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
+        <Link
+          to="/profile/billing?tab=tagihan"
+          className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-muted/40"
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-info-soft text-info">
+              <Receipt className="h-4.5 w-4.5" aria-hidden="true" />
             </div>
-            <div className="cluv-flex-col cluv-gap-0.5">
-              <span className="cluv-menu-row-title">Riwayat Tagihan</span>
-              <span className="cluv-micro cluv-text-muted">
+            <div className="min-w-0">
+              <span className="block text-sm font-semibold text-foreground">Riwayat Tagihan</span>
+              <span className="block text-xs text-muted-foreground">
                 Invoice paket akses &amp; status pembayaran
               </span>
             </div>
           </div>
-          <div className="cluv-menu-row-trailing">
-            <ChevronRight size={18} className="cluv-menu-row-chevron" />
-          </div>
+          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         </Link>
 
-        <Link to="/profile/billing?tab=credits" className="cluv-menu-row">
-          <div className="cluv-menu-row-main">
-            <div className="cluv-menu-row-icon is-amber">
-              <History size={18} />
+        <Link
+          to="/profile/billing?tab=credits"
+          className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-muted/40"
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-gold">
+              <History className="h-4.5 w-4.5" aria-hidden="true" />
             </div>
-            <div className="cluv-flex-col cluv-gap-0.5">
-              <span className="cluv-menu-row-title">Riwayat Mutasi AI Credits</span>
-              <span className="cluv-micro cluv-text-muted">
+            <div className="min-w-0">
+              <span className="block text-sm font-semibold text-foreground">
+                Riwayat Mutasi AI Credits
+              </span>
+              <span className="block text-xs text-muted-foreground">
                 Perolehan bonus misi &amp; penggunaan AI
               </span>
             </div>
           </div>
-          <div className="cluv-menu-row-trailing">
-            <ChevronRight size={18} className="cluv-menu-row-chevron" />
-          </div>
+          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         </Link>
       </div>
 
-      <div className="cluv-card">
-        <div className="cluv-flex-row cluv-items-center cluv-gap-2 cluv-mb-3">
-          <Sparkles size={16} className="cluv-text-teal" />
-          <h3 className="cluv-title-card is-sm cluv-m-0">Keuntungan Akses Akun Kamu</h3>
+      <Card className="space-y-3.5">
+        <div className="flex items-center gap-2">
+          <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
+          <h3 className="text-sm font-bold text-foreground">Keuntungan Akses Akun Kamu</h3>
         </div>
 
-        <div className="cluv-flex-col cluv-gap-3 cluv-mt-1">
-          <div className="cluv-guide-item">
-            <div className="cluv-guide-num is-teal">1</div>
-            <div className="cluv-guide-content">
-              <strong className="cluv-guide-title">Konsultasi Skinsistant AI 24/7</strong>
-              <p className="cluv-guide-desc">
+        <div className="flex flex-col gap-3">
+          <div className="flex items-start gap-3">
+            <div className="flex h-6.5 w-6.5 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-extrabold text-brand-foreground">
+              1
+            </div>
+            <div>
+              <strong className="block text-sm font-bold text-foreground">
+                Konsultasi Skinsistant AI 24/7
+              </strong>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                 Tanya jawab perawatan kulit berbasis referensi sains skincare dengan konteks profil
                 pribadi.
               </p>
             </div>
           </div>
 
-          <div className="cluv-guide-item">
-            <div className="cluv-guide-num is-teal">2</div>
-            <div className="cluv-guide-content">
-              <strong className="cluv-guide-title">Analisis Kulit AI &amp; Komposisi</strong>
-              <p className="cluv-guide-desc">
+          <div className="flex items-start gap-3">
+            <div className="flex h-6.5 w-6.5 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-extrabold text-brand-foreground">
+              2
+            </div>
+            <div>
+              <strong className="block text-sm font-bold text-foreground">
+                Analisis Kulit AI &amp; Komposisi
+              </strong>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                 Pemetaan kondisi skin barrier dan penandaan bahan sensitif dengan kontrol privasi
                 sesuai UU PDP No. 27/2022.
               </p>
             </div>
           </div>
 
-          <div className="cluv-guide-item">
-            <div className="cluv-guide-num is-teal">3</div>
-            <div className="cluv-guide-content">
-              <strong className="cluv-guide-title">
+          <div className="flex items-start gap-3">
+            <div className="flex h-6.5 w-6.5 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-extrabold text-brand-foreground">
+              3
+            </div>
+            <div>
+              <strong className="block text-sm font-bold text-foreground">
                 {isPro ? 'Prioritas Komputasi & Web Search' : 'Dukungan Fleksibel AI Credits'}
               </strong>
-              <p className="cluv-guide-desc">
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                 {isPro
                   ? 'Mesin penalaran AI tercepat serta pencarian referensi skincare terpercaya secara real-time.'
                   : 'Klaim bonus AI Credits gratis setiap hari dari Misi Glow untuk pemakaian berkelanjutan.'}
@@ -90,20 +105,24 @@ export function BillingInfoGuides({ isPro }: BillingInfoGuidesProps) {
             </div>
           </div>
         </div>
-      </div>
+      </Card>
 
-      <div className="cluv-card">
-        <div className="cluv-flex-row cluv-items-center cluv-gap-2 cluv-mb-3">
-          <HelpCircle size={16} className="cluv-text-teal" />
-          <h3 className="cluv-title-card is-sm cluv-m-0">Pertanyaan Umum (FAQ)</h3>
+      <Card className="space-y-3.5">
+        <div className="flex items-center gap-2">
+          <HelpCircle className="h-4 w-4 text-primary" aria-hidden="true" />
+          <h3 className="text-sm font-bold text-foreground">Pertanyaan Umum (FAQ)</h3>
         </div>
 
-        <div className="cluv-flex-col cluv-gap-3 cluv-mt-1">
-          <div className="cluv-guide-item">
-            <div className="cluv-guide-num is-gold">1</div>
-            <div className="cluv-guide-content">
-              <strong className="cluv-guide-title">Apakah paket akses bisa di-refund?</strong>
-              <p className="cluv-guide-desc">
+        <div className="flex flex-col gap-3">
+          <div className="flex items-start gap-3">
+            <div className="flex h-6.5 w-6.5 shrink-0 items-center justify-center rounded-full bg-gold-soft text-xs font-extrabold text-gold">
+              1
+            </div>
+            <div>
+              <strong className="block text-sm font-bold text-foreground">
+                Apakah paket akses bisa di-refund?
+              </strong>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                 Pembelian paket akses dan AI Credits bersifat final serta tidak dapat dibatalkan atau
                 di-refund, kecuali jika terjadi kendala teknis kegagalan sistem pada transaksi
                 payment gateway.
@@ -111,26 +130,30 @@ export function BillingInfoGuides({ isPro }: BillingInfoGuidesProps) {
             </div>
           </div>
 
-          <div className="cluv-guide-item">
-            <div className="cluv-guide-num is-gold">2</div>
-            <div className="cluv-guide-content">
-              <strong className="cluv-guide-title">
+          <div className="flex items-start gap-3">
+            <div className="flex h-6.5 w-6.5 shrink-0 items-center justify-center rounded-full bg-gold-soft text-xs font-extrabold text-gold">
+              2
+            </div>
+            <div>
+              <strong className="block text-sm font-bold text-foreground">
                 Apakah saldo atau kartu otomatis terpotong (auto-debit)?
               </strong>
-              <p className="cluv-guide-desc">
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                 Tidak. Skincluv tidak menerapkan sistem penagihan berulang (auto-renewal). Anda
                 memegang kendali penuh dan transaksi hanya diproses saat melakukan checkout mandiri.
               </p>
             </div>
           </div>
 
-          <div className="cluv-guide-item">
-            <div className="cluv-guide-num is-gold">3</div>
-            <div className="cluv-guide-content">
-              <strong className="cluv-guide-title">
+          <div className="flex items-start gap-3">
+            <div className="flex h-6.5 w-6.5 shrink-0 items-center justify-center rounded-full bg-gold-soft text-xs font-extrabold text-gold">
+              3
+            </div>
+            <div>
+              <strong className="block text-sm font-bold text-foreground">
                 Apa yang terjadi jika kuota Universal AI bulanan habis?
               </strong>
-              <p className="cluv-guide-desc">
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                 Anda tetap dapat melakukan analisis kulit dan berkonsultasi dengan Skinsistant AI
                 menggunakan saldo AI Credits yang diperoleh gratis dari Misi Glow harian atau
                 melakukan isi ulang kapan saja.
@@ -138,7 +161,7 @@ export function BillingInfoGuides({ isPro }: BillingInfoGuidesProps) {
             </div>
           </div>
         </div>
-      </div>
-    </>
+      </Card>
+    </div>
   )
 }

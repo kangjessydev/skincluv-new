@@ -88,7 +88,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="cluv-canvas-grid cluv-animate-fade">
+    <div className="mx-auto w-full max-w-5xl space-y-4 px-4 pt-4 pb-8 animate-in fade-in-0 duration-200 lg:space-y-6 lg:px-8 lg:py-8">
       <PageHeader
         hideTitleOnMobile
         title="Profil & Pengaturan"
@@ -96,18 +96,13 @@ export default function ProfilePage() {
       />
 
       {accountNotice && (
-        <Alert
-          variant="success"
-          compact
-          className="cluv-mb-4"
-          onClose={() => setAccountNotice(null)}
-        >
+        <Alert variant="success" compact onClose={() => setAccountNotice(null)}>
           {accountNotice}
         </Alert>
       )}
 
-      <div className="cluv-profile-layout">
-        <div className="cluv-flex-col cluv-gap-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(280px,340px)_minmax(0,1fr)] lg:items-start lg:gap-6">
+        <div className="flex flex-col gap-4">
           <ProfileIdentityCard
             fullName={profile?.full_name}
             username={profile?.username}
@@ -130,7 +125,7 @@ export default function ProfilePage() {
             onRetryQuota={() => void quota.reload()}
           />
 
-          <div className="cluv-hide-desktop">
+          <div className="lg:hidden">
             <ProfileNavigationHub
               skinTypeLabel={skinTypeLabel}
               concernsCount={concernsCount}
@@ -141,7 +136,7 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <div className="cluv-hide-mobile">
+        <div className="hidden lg:block">
           <ProfileNavigationHub
             skinTypeLabel={skinTypeLabel}
             concernsCount={concernsCount}

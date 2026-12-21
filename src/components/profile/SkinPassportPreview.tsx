@@ -7,7 +7,7 @@ import {
   SKIN_TYPE_DESCRIPTIONS,
   type CanonicalSkinType,
 } from '@/utils/skinProfileOptions'
-import { Badge } from '@/components/ui'
+import { Badge, Card, Separator } from '@/components/ui'
 
 interface SkinPassportPreviewProps {
   skinType: CanonicalSkinType
@@ -23,96 +23,110 @@ export function SkinPassportPreview({
   const activeTypeLabel = SKIN_TYPES.find((t) => t.id === skinType)?.label || skinType
 
   return (
-    <div className="cluv-hide-mobile">
-      <div className="cluv-skin-passport-card cluv-flex-col cluv-gap-4">
-        <div className="cluv-skin-passport-header">
-          <div className="cluv-flex-row cluv-items-center cluv-gap-2">
-            <div className="cluv-card-icon-wrap is-sm is-gold">
-              <Sparkles size={16} />
+    <div className="hidden lg:sticky lg:top-6 lg:block">
+      <Card className="flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-gold-line bg-gold-soft text-gold">
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="cluv-title-card is-sm cluv-m-0">Live Paspor Kulit</h3>
-              <span className="cluv-micro cluv-text-muted">Preview Real-time</span>
+              <h3 className="text-sm font-bold text-foreground">Live Paspor Kulit</h3>
+              <span className="text-xs text-muted-foreground">Preview Real-time</span>
             </div>
           </div>
-          <Badge variant="teal" size="sm">
+          <Badge variant="brand" size="sm">
             Sinkron AI
           </Badge>
         </div>
 
-        <div className="cluv-skin-passport-section">
-          <span className="cluv-skin-passport-section-label">Tipe Kulit Utama</span>
-          <div className="cluv-skin-passport-active-box">
-            <div className="cluv-flex-row cluv-items-center cluv-justify-between">
-              <span className="cluv-body cluv-font-bold cluv-text-teal">{activeTypeLabel}</span>
-              <span className="cluv-micro cluv-text-teal cluv-font-bold">Aktif</span>
+        <div className="space-y-2">
+          <span className="block text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            Tipe Kulit Utama
+          </span>
+          <div className="rounded-xl border border-brand-line bg-brand-soft/50 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm font-bold text-brand-foreground">{activeTypeLabel}</span>
+              <span className="text-[11px] font-bold text-primary">Aktif</span>
             </div>
-            <p className="cluv-micro cluv-text-muted cluv-mt-1 cluv-m-0 cluv-line-normal">
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               {SKIN_TYPE_DESCRIPTIONS[skinType] || 'Kondisi kulit utama.'}
             </p>
           </div>
         </div>
 
-        <div className="cluv-skin-passport-divider" />
+        <Separator />
 
-        <div className="cluv-skin-passport-section">
-          <div className="cluv-flex-row cluv-items-center cluv-justify-between">
-            <span className="cluv-skin-passport-section-label">Target Perawatan</span>
-            <span className="cluv-micro cluv-text-muted cluv-tabular-nums">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              Target Perawatan
+            </span>
+            <span className="text-xs text-muted-foreground tabular-nums">
               {concerns.length} dipilih
             </span>
           </div>
           {concerns.length > 0 ? (
-            <div className="cluv-skin-passport-tag-list">
+            <div className="flex flex-wrap gap-1.5">
               {concerns.map((c) => (
-                <span key={c} className="cluv-skin-passport-chip is-teal">
-                  <Check size={11} strokeWidth={3} />
+                <Badge
+                  key={c}
+                  variant="brand"
+                  size="sm"
+                  icon={<Check className="h-2.5 w-2.5" strokeWidth={3} aria-hidden="true" />}
+                >
                   {c}
-                </span>
+                </Badge>
               ))}
             </div>
           ) : (
-            <p className="cluv-micro cluv-text-muted cluv-m-0 cluv-italic">
+            <p className="text-xs italic text-muted-foreground">
               Pilih target di formulir samping untuk memandu fokus perawatan.
             </p>
           )}
         </div>
 
-        <div className="cluv-skin-passport-divider" />
+        <Separator />
 
-        <div className="cluv-skin-passport-section">
-          <div className="cluv-flex-row cluv-items-center cluv-justify-between">
-            <span className="cluv-skin-passport-section-label">Bahan Dihindari</span>
-            <span className="cluv-micro cluv-text-muted cluv-tabular-nums">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              Bahan Dihindari
+            </span>
+            <span className="text-xs text-muted-foreground tabular-nums">
               {sensitivities.length} dipilih
             </span>
           </div>
           {sensitivities.length > 0 ? (
-            <div className="cluv-skin-passport-tag-list">
+            <div className="flex flex-wrap gap-1.5">
               {sensitivities.map((s) => (
-                <span key={s} className="cluv-skin-passport-chip is-rose">
-                  <X size={11} strokeWidth={3} />
+                <Badge
+                  key={s}
+                  variant="destructive"
+                  size="sm"
+                  icon={<X className="h-2.5 w-2.5" strokeWidth={3} aria-hidden="true" />}
+                >
                   {s}
-                </span>
+                </Badge>
               ))}
             </div>
           ) : (
-            <p className="cluv-micro cluv-text-muted cluv-m-0 cluv-italic">
+            <p className="text-xs italic text-muted-foreground">
               Tidak ada bahan sensitif yang dihindari.
             </p>
           )}
         </div>
 
-        <div className="cluv-skin-passport-divider" />
+        <Separator />
 
-        <div className="cluv-skin-passport-note">
-          <ShieldCheck size={16} className="cluv-text-teal cluv-flex-shrink-0 cluv-mt-0.5" />
-          <p className="cluv-skin-passport-note-text">
+        <div className="flex items-start gap-2.5 rounded-xl border border-border bg-muted/40 p-3">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+          <p className="text-xs leading-relaxed text-muted-foreground">
             Data preferensi ini digunakan oleh Skinsistant AI dan Analisis Komposisi untuk menandai
             bahan yang kurang sesuai atau berpotensi memicu ketidaknyamanan bagi profil kulit Anda.
           </p>
         </div>
-      </div>
+      </Card>
     </div>
   )
 }

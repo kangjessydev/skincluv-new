@@ -1,11 +1,11 @@
 // src/components/profile/ProfileAccountEditSheet.tsx
 // BottomSheet edit nama lengkap & username agar misi complete_profile (Migration 093) dapat dipenuhi.
 
-import { useState, useEffect, useRef, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Save } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import type { Profile } from '@/types/database'
-import { Alert, BottomSheet, Button } from '@/components/ui'
+import { Alert, BottomSheet, Button, Field, Input } from '@/components/ui'
 
 interface ProfileAccountEditSheetProps {
   isOpen: boolean
@@ -115,18 +115,14 @@ export function ProfileAccountEditSheet({
       isOpen={isOpen}
       onClose={onClose}
       title="Edit Identitas Akun"
-      subtitle="Lengkapi nama &amp; username untuk profil akun serta misi Profil Lengkap"
+      subtitle="Lengkapi nama & username untuk profil akun serta misi Profil Lengkap"
       expandable={false}
     >
-      <form onSubmit={(e) => void handleSubmit(e)} className="cluv-flex-col cluv-gap-4">
-        <div className="cluv-field">
-          <label htmlFor="profile-edit-fullname" className="cluv-label">
-            Nama Lengkap
-          </label>
-          <input
+      <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-4">
+        <Field id="profile-edit-fullname" label="Nama Lengkap" required>
+          <Input
             id="profile-edit-fullname"
             type="text"
-            className="cluv-input"
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder="Contoh: Nadira Putri"
@@ -134,16 +130,17 @@ export function ProfileAccountEditSheet({
             autoComplete="name"
             required
           />
-        </div>
+        </Field>
 
-        <div className="cluv-field">
-          <label htmlFor="profile-edit-username" className="cluv-label">
-            Username
-          </label>
-          <input
+        <Field
+          id="profile-edit-username"
+          label="Username"
+          hint="3–30 karakter huruf kecil, angka, titik, atau garis bawah."
+          required
+        >
+          <Input
             id="profile-edit-username"
             type="text"
-            className="cluv-input"
             value={username}
             onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_.]/g, ''))}
             placeholder="contoh: nadiraputri"
@@ -151,10 +148,7 @@ export function ProfileAccountEditSheet({
             autoComplete="username"
             required
           />
-          <span className="cluv-field-help">
-            3–30 karakter huruf kecil, angka, titik, atau garis bawah.
-          </span>
-        </div>
+        </Field>
 
         {errorMsg && (
           <Alert variant="danger" compact>
@@ -162,7 +156,7 @@ export function ProfileAccountEditSheet({
           </Alert>
         )}
 
-        <div className="cluv-flex-row cluv-gap-2 cluv-pt-2">
+        <div className="flex gap-2 pt-2">
           <Button
             type="button"
             variant="outline"
@@ -179,7 +173,7 @@ export function ProfileAccountEditSheet({
             size="md"
             block
             loading={saving}
-            iconLeft={<Save size={15} />}
+            iconLeft={<Save className="h-4 w-4" aria-hidden="true" />}
           >
             {saving ? 'Menyimpan...' : 'Simpan Perubahan'}
           </Button>

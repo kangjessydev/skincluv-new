@@ -1,8 +1,9 @@
 // src/components/chat/InChatFaceCard.tsx
 // Compact visual card for verified face scan attachments inside chat (Invariant 12 & 13).
 
-import { useState, useEffect } from 'react'
-import { ScanFace, ShieldAlert, ArrowRight, Sparkles, Loader2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { ArrowRight, Loader2, ScanFace, ShieldAlert, Sparkles } from 'lucide-react'
+import { Badge, Button, Card, ScoreRing } from '@/components/ui'
 import { supabase } from '@/lib/supabase'
 import {
   getCachedFaceScan,
@@ -76,44 +77,42 @@ export default function InChatFaceCard({ scanId, onOpenDetail }: InChatFaceCardP
 
   if (loading) {
     return (
-      <div className="in-chat-card loading">
-        <Loader2 size={16} className="cluv-animate-spin cluv-text-teal" />
+      <Card size="sm" className="flex items-center gap-2.5 text-xs font-medium text-muted-foreground">
+        <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" aria-hidden="true" />
         <span>Memverifikasi data analisis wajah...</span>
-      </div>
+      </Card>
     )
   }
 
   // Right to be Forgotten fallback (Invariant 12)
   if (!scan) {
     return (
-      <div className="in-chat-card unavailable">
-        <div className="in-chat-card-header">
-          <div className="card-title-group">
-            <ScanFace size={14} className="card-title-icon-face" />
-            <span>Analisis Wajah</span>
-          </div>
+      <Card variant="flat" size="sm" className="space-y-2.5">
+        <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
+          <ScanFace className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+          <span>Analisis Wajah</span>
         </div>
-        <div className="unavailable-body">
-          <ShieldAlert size={16} className="unavailable-icon" />
-          <div className="unavailable-text-group">
-            <span className="unavailable-title">Data Tidak Tersedia</span>
-            <p className="unavailable-desc">
+        <div className="flex items-start gap-2.5 rounded-xl border border-border bg-card p-3">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <div className="space-y-0.5">
+            <span className="block text-xs font-bold text-foreground">Data Tidak Tersedia</span>
+            <p className="text-xs leading-relaxed text-muted-foreground">
               Hasil analisis wajah ini sudah tidak tersedia atau telah dihapus dari akun kamu.
             </p>
           </div>
         </div>
-      </div>
+      </Card>
     )
   }
 
   const score = scan.overall_score || 80
-  const scoreClass = score >= 80 ? 'score-optimal' : score >= 65 ? 'score-caution' : 'score-warning'
+  const scoreVariant = score >= 80 ? 'optimal' : score >= 65 ? 'attention' : 'alert'
   const assessmentLabel =
     score >= 80
       ? 'Skin Assessment: Optimal'
       : score >= 65
-      ? 'Skin Assessment: Baik'
-      : 'Skin Assessment: Perlu Perhatian'
+        ? 'Skin Assessment: Baik'
+        : 'Skin Assessment: Perlu Perhatian'
   const formattedDate = new Date(scan.created_at).toLocaleDateString('id-ID', {
     day: 'numeric',
     month: 'short',
@@ -124,51 +123,50 @@ export default function InChatFaceCard({ scanId, onOpenDetail }: InChatFaceCardP
   const cardTitle = isRecent ? 'Analisis Wajah Terkini' : 'Hasil Rekam Wajah'
 
   return (
-    <div className="in-chat-card">
-      <div className="in-chat-card-header">
-        <div className="card-title-group">
-          <ScanFace size={14} className="card-title-icon-face" />
+    <Card size="sm" className="space-y-3 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-2.5">
+        <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
+          <ScanFace className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
           <span>{cardTitle}</span>
         </div>
-        <span className="card-date-badge">{formattedDate}</span>
+        <Badge variant="secondary" size="sm">
+          {formattedDate}
+        </Badge>
       </div>
 
-      <div className="face-mini-body">
+      <div className="flex items-center gap-3.5">
         {/* Biometric Minimization: SVG score ring instead of raw face photo */}
-        <div className={`face-score-ring ${scoreClass}`}>
-          <span className="fs-num">{score}</span>
-          <span className="fs-max">/100</span>
+        <div className="shrink-0">
+          <ScoreRing score={score} variant={scoreVariant} size="sm" />
         </div>
 
-        <div className="face-meta-col">
-          <span className="skin-type-tag">
-            <Sparkles size={11} />
+        <div className="min-w-0 flex-1 space-y-1">
+          <Badge variant="brand" size="sm" icon={<Sparkles className="h-3 w-3" aria-hidden="true" />}>
             TIPE KULIT: {String(scan.skin_type || 'NORMAL').toUpperCase()}
-          </span>
-          <span className="skin-assessment-label">{assessmentLabel}</span>
-          <p className="skin-assessment-desc">
+          </Badge>
+          <p className="text-xs font-bold text-foreground">{assessmentLabel}</p>
+          <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
             {scan.analysis_notes || 'Observasi kondisi kulit dan persebaran hidrasi terkini.'}
           </p>
         </div>
       </div>
 
       {onOpenDetail && (
-        <div className="in-chat-card-footer">
-          <button
-            type="button"
-            className="in-chat-card-btn"
-            onClick={() => onOpenDetail(scan)}
-          >
-            <span>Lihat Evaluasi Lengkap</span>
-            <ArrowRight size={13} />
-          </button>
-        </div>
+        <Button
+          variant="soft"
+          size="sm"
+          block
+          iconRight={<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />}
+          onClick={() => onOpenDetail(scan)}
+        >
+          Lihat Evaluasi Lengkap
+        </Button>
       )}
 
       {/* PerBPOM 3/2022: Mandatory 1-line micro-disclaimer */}
-      <div className="in-chat-card-disclaimer">
-        <span>Analisis AI — bukan pengganti konsultasi dokter</span>
-      </div>
-    </div>
+      <p className="border-t border-border/70 pt-2 text-[11px] text-muted-foreground">
+        Analisis AI — bukan pengganti konsultasi dokter
+      </p>
+    </Card>
   )
 }

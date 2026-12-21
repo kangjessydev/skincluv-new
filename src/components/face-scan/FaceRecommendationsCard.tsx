@@ -2,7 +2,7 @@
 // Stage 3 Hero Actives grid honoring allergy/barrier empty lists & PerBPOM-compliant copy.
 
 import { MessageSquare, ShieldCheck, ShoppingBag } from 'lucide-react'
-import { Badge, Button } from '@/components/ui'
+import { Badge, Button, Card } from '@/components/ui'
 import type { RecommendedIngredient } from '@/utils/faceScanHelpers'
 
 export interface FaceRecommendationsCardProps {
@@ -15,31 +15,31 @@ export function FaceRecommendationsCard({
   createdScanId,
 }: FaceRecommendationsCardProps) {
   return (
-    <section className="cluv-card cluv-gap-4">
+    <Card className="flex flex-col gap-4">
       <div>
-        <span className="cluv-caption cluv-font-bold cluv-text-gold cluv-uppercase">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-gold">
           Formulasi Kosmetik Target
         </span>
-        <h3 className="cluv-title-card cluv-mt-1 cluv-m-0">
+        <h3 className="mt-1 text-base font-bold text-foreground">
           Hero Actives yang Selaras untuk Kulitmu
         </h3>
-        <p className="cluv-caption cluv-text-muted cluv-mt-1 cluv-m-0">
+        <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
           Kandungan bahan kosmetik yang relevan untuk mendukung perawatan kulit berdasarkan hasil
           foto serta preferensi pantanganmu.
         </p>
       </div>
 
       {heroIngredients.length === 0 ? (
-        <div className="cluv-card-note">
-          <ShieldCheck size={18} className="cluv-text-teal" />
-          <p className="cluv-caption cluv-text-muted cluv-m-0 cluv-line-relaxed">
+        <div className="flex items-start gap-3 rounded-xl border border-brand-line/70 bg-brand-soft/45 p-4">
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+          <p className="text-xs leading-relaxed text-foreground/85 sm:text-sm">
             Tidak ada bahan aktif tambahan yang disarankan pada observasi ini agar skin barrier
             tetap tenang dan sesuai pantangan sensitivitasmu. Prioritaskan pembersih wajah lembut,
             pelembap dasar, dan sunscreen harian.
           </p>
         </div>
       ) : (
-        <div className="cluv-grid cols-2 cluv-gap-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {heroIngredients.map((item, idx) => {
             const isEssential = item.priority === 'essential'
             const cleanName = item.name.replace(/^Kandungan yang cocok:\s*/i, '').trim()
@@ -50,40 +50,43 @@ export function FaceRecommendationsCard({
               : `/chatbot?q=${encodeURIComponent(`Bagaimana cara pemakaian ${cleanName} yang sesuai untuk profil kulitku?`)}`
 
             return (
-              <div key={`${cleanName}-${idx}`} className="cluv-active-item">
-                <div className="cluv-active-item-header">
-                  <h4 className="cluv-title-card cluv-m-0 cluv-active-item-title">{cleanName}</h4>
-                  <Badge variant={isEssential ? 'teal' : 'slate'} size="sm">
+              <div
+                key={`${cleanName}-${idx}`}
+                className="flex flex-col gap-2.5 rounded-xl border border-border bg-muted/25 p-4"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <h4 className="text-sm font-bold text-foreground">{cleanName}</h4>
+                  <Badge variant={isEssential ? 'brand' : 'secondary'} size="sm">
                     {isEssential ? 'Prioritas Utama' : 'Pendukung'}
                   </Badge>
                 </div>
 
-                <p className="cluv-body cluv-text-muted cluv-m-0 cluv-active-item-desc">
+                <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
                   {item.purpose}
                 </p>
 
-                <span className="cluv-caption cluv-text-muted cluv-active-item-disclaimer">
+                <span className="text-[11px] text-muted-foreground">
                   Bahan kosmetik, bukan obat — hasil bervariasi tiap orang.
                 </span>
 
-                <div className="cluv-flex-row cluv-gap-2 cluv-mt-2 cluv-flex-wrap">
+                <div className="mt-auto flex flex-wrap gap-2 pt-1">
                   <Button
                     variant="outline"
                     size="sm"
-                    className="cluv-flex-1"
+                    className="flex-1"
                     href={`https://shopee.co.id/search?keyword=${encodeURIComponent(searchKeyword)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    iconLeft={<ShoppingBag size={13} />}
+                    iconLeft={<ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />}
                   >
                     Marketplace ↗
                   </Button>
                   <Button
                     variant="primary"
                     size="sm"
-                    className="cluv-flex-1"
+                    className="flex-1"
                     to={chatTo}
-                    iconLeft={<MessageSquare size={13} />}
+                    iconLeft={<MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />}
                   >
                     Tanya Pakai
                   </Button>
@@ -93,6 +96,6 @@ export function FaceRecommendationsCard({
           })}
         </div>
       )}
-    </section>
+    </Card>
   )
 }

@@ -3,6 +3,8 @@
 
 import { useState } from 'react'
 import { CheckCircle2, Circle, Moon, Sun } from 'lucide-react'
+import { Badge, Card } from '@/components/ui'
+import { cn } from '@/lib/utils'
 import type { RoutinePlanPayload } from './artifactTypes'
 
 interface InChatRoutineCardProps {
@@ -23,45 +25,66 @@ export default function InChatRoutineCard({ payload }: InChatRoutineCardProps) {
   }
 
   return (
-    <div className="cluv-artifact-card" role="region" aria-label={payload.title}>
-      <div className="cluv-artifact-head">
-        <div className="cluv-artifact-title-row">
-          <span className="cluv-artifact-icon is-teal" aria-hidden="true">
-            {activeTab === 'am' ? <Sun size={15} /> : <Moon size={15} />}
+    <Card size="sm" role="region" aria-label={payload.title} className="space-y-3 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <span
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-primary"
+            aria-hidden="true"
+          >
+            {activeTab === 'am' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </span>
-          <h4 className="cluv-artifact-title">{payload.title}</h4>
+          <h4 className="truncate text-sm font-bold text-foreground">{payload.title}</h4>
         </div>
         {payload.skin_type && (
-          <span className="cluv-artifact-badge is-teal">{payload.skin_type}</span>
+          <Badge variant="brand" size="sm">
+            {payload.skin_type}
+          </Badge>
         )}
       </div>
 
-      <div className="cluv-artifact-tabs" role="tablist" aria-label="Pilih waktu rutinitas">
+      <div
+        className="grid grid-cols-2 gap-1 rounded-xl border border-border bg-muted/70 p-1"
+        role="tablist"
+        aria-label="Pilih waktu rutinitas"
+      >
         <button
           type="button"
           role="tab"
           aria-selected={activeTab === 'am'}
-          className={`cluv-artifact-tab ${activeTab === 'am' ? 'is-active' : ''}`}
           onClick={() => setActiveTab('am')}
+          className={cn(
+            'inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors cursor-pointer',
+            activeTab === 'am'
+              ? 'bg-card text-foreground shadow-xs'
+              : 'text-muted-foreground hover:text-foreground'
+          )}
         >
-          <Sun size={13} aria-hidden="true" />
-          <span>Pagi (AM) · {amSteps.length}</span>
+          <Sun className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="tabular-nums">Pagi (AM) · {amSteps.length}</span>
         </button>
         <button
           type="button"
           role="tab"
           aria-selected={activeTab === 'pm'}
-          className={`cluv-artifact-tab ${activeTab === 'pm' ? 'is-active' : ''}`}
           onClick={() => setActiveTab('pm')}
+          className={cn(
+            'inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors cursor-pointer',
+            activeTab === 'pm'
+              ? 'bg-card text-foreground shadow-xs'
+              : 'text-muted-foreground hover:text-foreground'
+          )}
         >
-          <Moon size={13} aria-hidden="true" />
-          <span>Malam (PM) · {pmSteps.length}</span>
+          <Moon className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="tabular-nums">Malam (PM) · {pmSteps.length}</span>
         </button>
       </div>
 
-      <div className="cluv-artifact-steps">
+      <div className="flex flex-col gap-1.5">
         {visibleSteps.length === 0 ? (
-          <p className="cluv-artifact-action-copy">Belum ada langkah terjadwal untuk waktu ini.</p>
+          <p className="py-3 text-center text-xs text-muted-foreground">
+            Belum ada langkah terjadwal untuk waktu ini.
+          </p>
         ) : (
           visibleSteps.map((step) => {
             const key = `${activeTab}-${step.order}`
@@ -71,23 +94,42 @@ export default function InChatRoutineCard({ payload }: InChatRoutineCardProps) {
                 key={key}
                 type="button"
                 aria-pressed={isChecked}
-                className={`cluv-artifact-step ${isChecked ? 'is-checked' : ''}`}
                 onClick={() => toggleStep(step.order)}
+                className={cn(
+                  'flex w-full items-start gap-2.5 rounded-xl border p-2.5 text-left transition-colors cursor-pointer',
+                  isChecked
+                    ? 'border-brand-line bg-brand-soft/45'
+                    : 'border-border bg-card hover:bg-muted/40'
+                )}
               >
-                <span className="cluv-artifact-step-check" aria-hidden="true">
-                  {isChecked ? <CheckCircle2 size={16} /> : <Circle size={16} />}
+                <span
+                  className={cn('mt-0.5 shrink-0', isChecked ? 'text-primary' : 'text-muted-foreground')}
+                  aria-hidden="true"
+                >
+                  {isChecked ? <CheckCircle2 className="h-4 w-4" /> : <Circle className="h-4 w-4" />}
                 </span>
-                <div className="cluv-artifact-step-body">
-                  <div className="cluv-artifact-step-head">
-                    <span className="cluv-artifact-step-name">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <span
+                      className={cn(
+                        'text-xs font-bold text-foreground',
+                        isChecked && 'line-through opacity-75'
+                      )}
+                    >
                       {step.order}. {step.step}
                     </span>
-                    <span className="cluv-artifact-step-type">{step.product_type}</span>
+                    <span className="text-[11px] font-medium text-muted-foreground">
+                      {step.product_type}
+                    </span>
                   </div>
                   {step.key_active && (
-                    <span className="cluv-artifact-chip">Bahan Utama: {step.key_active}</span>
+                    <span className="inline-block rounded-full border border-brand-line/70 bg-brand-soft/70 px-2 py-0.5 text-[11px] font-medium text-brand-foreground">
+                      Bahan Utama: {step.key_active}
+                    </span>
                   )}
-                  {step.note && <p className="cluv-artifact-step-note">{step.note}</p>}
+                  {step.note && (
+                    <p className="text-[11px] leading-relaxed text-muted-foreground">{step.note}</p>
+                  )}
                 </div>
               </button>
             )
@@ -95,7 +137,11 @@ export default function InChatRoutineCard({ payload }: InChatRoutineCardProps) {
         )}
       </div>
 
-      {payload.note && <p className="cluv-artifact-foot">{payload.note}</p>}
-    </div>
+      {payload.note && (
+        <p className="border-t border-border/70 pt-2 text-[11px] leading-relaxed text-muted-foreground">
+          {payload.note}
+        </p>
+      )}
+    </Card>
   )
 }

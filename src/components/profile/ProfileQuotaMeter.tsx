@@ -1,6 +1,8 @@
 // src/components/profile/ProfileQuotaMeter.tsx
 // Komponen meter kuota Universal AI keyboard-accessible untuk kartu identitas profil.
 
+import { cn } from '@/lib/utils'
+
 interface ProfileQuotaMeterProps {
   isFree: boolean
   loading: boolean
@@ -39,26 +41,30 @@ export function ProfileQuotaMeter({
 
   const showBar = !isFree && !loading && !error && !isUnlimited && hasQuotaData
   const barWidth = showBar ? `${Math.max(usedPercent, 2)}%` : '0%'
-  const barTone = usedPercent >= 90 ? 'is-rose' : usedPercent >= 75 ? 'is-amber' : ''
+  const barTone =
+    usedPercent >= 90 ? 'bg-destructive' : usedPercent >= 75 ? 'bg-warning' : 'bg-primary'
 
   return (
     <button
       type="button"
-      className="cluv-profile-quota-box"
       onClick={onOpenBilling}
       title="Klik untuk kelola kuota & tagihan"
+      className="flex w-full flex-col gap-2 rounded-xl border border-border bg-muted/40 p-3 text-left transition-colors hover:border-brand-line hover:bg-brand-soft/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
     >
-      <div className="cluv-profile-quota-header">
-        <span className="cluv-profile-quota-title">Kuota Universal AI</span>
-        <span className="cluv-profile-quota-val cluv-tabular-nums">{statusText}</span>
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <span className="font-semibold text-foreground">Kuota Universal AI</span>
+        <span className="font-bold text-primary tabular-nums">{statusText}</span>
       </div>
 
-      <div className="cluv-progress-track">
-        <div className={`cluv-progress-bar ${barTone}`} style={{ width: barWidth }} />
+      <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
+        <div
+          className={cn('h-full rounded-full transition-[width] duration-300', barTone)}
+          style={{ width: barWidth }}
+        />
       </div>
 
-      <div className="cluv-profile-quota-meta">
-        Masa aktif: <strong className="cluv-tabular-nums">{expiryDateStr}</strong>
+      <div className="text-[11px] text-muted-foreground">
+        Masa aktif: <strong className="text-foreground tabular-nums">{expiryDateStr}</strong>
       </div>
     </button>
   )
