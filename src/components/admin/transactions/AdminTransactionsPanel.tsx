@@ -9,7 +9,6 @@ import { AdminTransactionsFilterBar } from './AdminTransactionsFilterBar'
 import { AdminTransactionsTable } from './AdminTransactionsTable'
 import { InvoiceDetailModal } from './InvoiceDetailModal'
 import { CreateManualPassModal } from './CreateManualPassModal'
-import '@/styles/admin-transactions.css'
 
 export function AdminTransactionsPanel() {
   const { tiers: paidTiers, loading: tiersLoading } = useSubscriptionTiers({ paidOnly: true })
@@ -112,16 +111,17 @@ export function AdminTransactionsPanel() {
   }
 
   return (
-    <div className="cluv-flex-col cluv-gap-4">
-      <div className="cluv-flex cluv-items-center cluv-justify-between cluv-gap-3 cluv-flex-wrap">
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="cluv-title-card cluv-m-0">Tagihan Tripay &amp; Pembayaran</h2>
-          <p className="cluv-caption cluv-text-muted cluv-m-0">
-            Pantau status faktur, sinkronkan pembayaran, atau aktifkan pass manual untuk transfer bank.
+          <h2 className="text-base font-bold text-foreground">Tagihan Tripay &amp; Pembayaran</h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Pantau status faktur, sinkronkan pembayaran, atau aktifkan paket manual untuk transfer
+            bank.
           </p>
         </div>
 
-        <div className="admin-page-header-actions">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="primary"
             size="sm"

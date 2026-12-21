@@ -15,7 +15,6 @@ import { PromoFloorSimulator } from './PromoFloorSimulator'
 import { DepositFormModal } from './DepositFormModal'
 import { VendorRegisterModal } from './VendorRegisterModal'
 import { DeleteDepositModal } from './DeleteDepositModal'
-import '@/styles/admin-financials.css'
 
 export function AdminFinancialsPanel() {
   const {
@@ -103,11 +102,11 @@ export function AdminFinancialsPanel() {
   }
 
   return (
-    <div className="admin-financials-page cluv-flex-col cluv-gap-4">
-      <div className="cluv-flex cluv-items-center cluv-justify-between cluv-gap-3 cluv-flex-wrap">
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="cluv-title-card cluv-m-0">Biaya &amp; Saldo AI</h2>
-          <p className="cluv-caption cluv-text-muted cluv-m-0">
+          <h2 className="text-base font-bold text-foreground">Biaya &amp; Saldo AI</h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">
             Bandingkan pendapatan Paket Akses dengan pemakaian token API riil serta pantau saldo
             deposit tiap vendor AI.
           </p>
@@ -211,7 +210,11 @@ export function AdminFinancialsPanel() {
       />
 
       {feedback && (
-        <div className="fin-toast-wrap" role="status" aria-live="polite">
+        <div
+          className="fixed right-4 bottom-4 z-50 max-w-sm shadow-lg"
+          role="status"
+          aria-live="polite"
+        >
           <Alert
             variant={feedback.type === 'success' ? 'success' : 'danger'}
             compact

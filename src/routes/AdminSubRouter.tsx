@@ -1,7 +1,6 @@
 import { lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AdminRoute from '@/components/admin/AdminRoute'
-import '@/styles/admin-legacy-bridge.css'
 
 const AdminLayout = lazy(() => import('@/components/admin/AdminLayout'))
 const AdminDashboardPage = lazy(() => import('@/pages/admin/AdminDashboardPage'))

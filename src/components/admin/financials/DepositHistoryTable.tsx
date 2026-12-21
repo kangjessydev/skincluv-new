@@ -1,4 +1,6 @@
 import { Pencil, Trash2 } from 'lucide-react'
+import { Badge, Button, Card, DataTable, type BadgeVariant, type DataTableColumn } from '@/components/ui'
+import { cn } from '@/lib/utils'
 import { formatIdrCurrency, formatWibBriefDate } from '@/utils/ledgerFormatters'
 import { formatUsd } from './financialCalculations'
 import type { AiProviderRecord, ProviderDepositRecord } from './types'
@@ -18,6 +20,13 @@ interface DepositHistoryTableProps {
 
 const PINNED_TABS = ['google', 'groq', 'deepseek', 'tavily']
 
+function getCatVariant(cat: string): BadgeVariant {
+  if (cat === 'llm') return 'teal'
+  if (cat === 'search') return 'info'
+  if (cat === 'infra') return 'purple'
+  return 'neutral'
+}
+
 export function DepositHistoryTable({
   deposits,
   totalDepositsCount,
@@ -34,20 +43,152 @@ export function DepositHistoryTable({
     (p) => p.is_active || PINNED_TABS.includes(p.id) || depositFilter === p.id
   )
 
-  return (
-    <section className="fin-section-card" aria-label="Riwayat deposit provider">
-      <div className="fin-history-head">
+  const chipClass = (active: boolean) =>
+    cn(
+      'inline-flex h-7.5 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border px-2.5 text-xs font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
+      active
+        ? 'border-brand-line bg-brand-soft text-brand-foreground'
+        : 'border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground'
+    )
+
+  const columns: readonly DataTableColumn<ProviderDepositRecord>[] = [
+    {
+      key: 'deposited_at',
+      header: 'Tanggal Deposit',
+      numeric: true,
+      className: 'whitespace-nowrap',
+      render: (d) => formatWibBriefDate(d.deposited_at),
+    },
+    {
+      key: 'provider',
+      header: 'Provider / Vendor',
+      render: (d) => {
+        const cat = d.providerMeta?.category || 'other'
+        const provName = d.providerMeta?.name || d.provider_id.toUpperCase()
+        return (
+          <div className="space-y-0.5">
+            <Badge size="sm" variant={getCatVariant(cat)}>
+              {provName}
+            </Badge>
+            <div className="font-mono text-[10px] text-muted-foreground">{cat.toUpperCase()}</div>
+          </div>
+        )
+      },
+    },
+    {
+      key: 'amount_paid_idr',
+      header: 'Pembayaran (IDR)',
+      numeric: true,
+      className: 'whitespace-nowrap',
+      render: (d) => <strong>{formatIdrCurrency(Math.round(d.amount_paid_idr))}</strong>,
+    },
+    {
+      key: 'credited',
+      header: 'Kredit Masuk',
+      numeric: true,
+      render: (d) => (
         <div>
-          <h2 className="fin-history-title">Riwayat Deposit Provider AI &amp; Vendor Operasional</h2>
-          <p className="fin-history-sub">
+          {d.credited_amount_usd > 0 && (
+            <div className="font-semibold">{formatUsd(d.credited_amount_usd)} USD</div>
+          )}
+          {d.credited_tokens > 0 && (
+            <div className="font-mono text-[11px] text-muted-foreground">
+              +{d.credited_tokens.toLocaleString('id-ID')} tokens
+            </div>
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'rate',
+      header: 'Kurs Efektif',
+      numeric: true,
+      className: 'whitespace-nowrap',
+      render: (d) => {
+        const rate =
+          d.effective_rate_idr && d.effective_rate_idr > 0
+            ? d.effective_rate_idr
+            : d.credited_amount_usd > 0
+              ? Math.round(d.amount_paid_idr / d.credited_amount_usd)
+              : null
+        return rate !== null ? (
+          <Badge size="sm" variant="neutral" className="tabular-nums">
+            {formatIdrCurrency(Math.round(rate))} / $
+          </Badge>
+        ) : (
+          <span className="text-muted-foreground">-</span>
+        )
+      },
+    },
+    {
+      key: 'invoice',
+      header: 'Invoice & Metode',
+      render: (d) => (
+        <div>
+          <div className="text-xs font-medium text-foreground">{d.invoice_number || '-'}</div>
+          <div className="text-[11px] text-muted-foreground">{d.payment_method || '-'}</div>
+        </div>
+      ),
+    },
+    {
+      key: 'notes',
+      header: 'Catatan',
+      className: 'max-w-[180px] truncate text-xs text-muted-foreground',
+      render: (d) => <span title={d.notes || undefined}>{d.notes || '-'}</span>,
+    },
+    {
+      key: 'actions',
+      header: 'Aksi',
+      align: 'right',
+      className: 'whitespace-nowrap',
+      render: (d) => {
+        const provName = d.providerMeta?.name || d.provider_id.toUpperCase()
+        return (
+          <div className="flex flex-row items-center justify-end gap-1.5 whitespace-nowrap">
+            <Button
+              variant="outline"
+              size="icon-sm"
+              onClick={() => onEdit(d)}
+              aria-label={`Edit deposit ${provName}`}
+              title="Edit catatan deposit"
+            >
+              <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+            </Button>
+            <Button
+              variant="danger-outline"
+              size="icon-sm"
+              onClick={() => onRequestDelete(d)}
+              aria-label={`Hapus deposit ${provName}`}
+              title="Hapus catatan deposit"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            </Button>
+          </div>
+        )
+      },
+    },
+  ]
+
+  return (
+    <Card size="none" className="overflow-hidden" aria-label="Riwayat deposit provider">
+      <div className="flex flex-col gap-3 border-b border-border p-5 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <h2 className="text-sm font-bold text-foreground sm:text-base">
+            Riwayat Deposit Provider AI &amp; Vendor Operasional
+          </h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">
             Daftar transaksi penyetoran kas riil beserta kurs efektif tiap faktur (WIB).
           </p>
         </div>
 
-        <div className="fin-filter-tabs" role="group" aria-label="Filter riwayat berdasarkan provider">
+        <div
+          className="flex flex-wrap items-center gap-1.5"
+          role="group"
+          aria-label="Filter riwayat berdasarkan provider"
+        >
           <button
             type="button"
-            className={`fin-filter-tab ${depositFilter === 'all' ? 'is-active' : ''}`}
+            className={chipClass(depositFilter === 'all')}
             onClick={() => onFilterChange('all')}
           >
             Semua
@@ -56,7 +197,7 @@ export function DepositHistoryTable({
             <button
               key={p.id}
               type="button"
-              className={`fin-filter-tab ${depositFilter === p.id ? 'is-active' : ''}`}
+              className={chipClass(depositFilter === p.id)}
               onClick={() => onFilterChange(p.id)}
             >
               {p.name.split(' ')[0]}
@@ -65,128 +206,83 @@ export function DepositHistoryTable({
         </div>
       </div>
 
-      <div className="admin-table-card-body">
-        <div className="admin-table-container">
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>TANGGAL DEPOSIT</th>
-                <th>PROVIDER / VENDOR</th>
-                <th>PEMBAYARAN (IDR)</th>
-                <th>KREDIT MASUK (USD / TOKEN)</th>
-                <th>KURS EFEKTIF</th>
-                <th>INVOICE &amp; METODE</th>
-                <th>CATATAN</th>
-                <th className="admin-th-center">AKSI</th>
-              </tr>
-            </thead>
-            <tbody>
-              {deposits.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="admin-empty-cell">
-                    {isDepositsLoading
-                      ? 'Memuat riwayat deposit...'
-                      : depositFilter === 'all'
-                        ? 'Belum ada catatan deposit tersimpan. Klik "Catat Deposit Provider" untuk menambah data.'
-                        : 'Belum ada catatan deposit untuk provider terpilih.'}
-                  </td>
-                </tr>
-              ) : (
-                deposits.map((d) => {
-                  const rate =
-                    d.effective_rate_idr && d.effective_rate_idr > 0
-                      ? d.effective_rate_idr
-                      : d.credited_amount_usd > 0
-                        ? Math.round(d.amount_paid_idr / d.credited_amount_usd)
-                        : null
-                  const cat = d.providerMeta?.category || 'other'
-                  const provName = d.providerMeta?.name || d.provider_id.toUpperCase()
+      <div className="p-4 space-y-3">
+        <DataTable
+          caption="Riwayat deposit provider"
+          columns={columns}
+          data={deposits}
+          rowKey={(d) => d.id}
+          loading={isDepositsLoading && deposits.length === 0}
+          emptyState={
+            depositFilter === 'all'
+              ? 'Belum ada catatan deposit tersimpan. Klik "Catat Deposit Provider" untuk menambah data.'
+              : 'Belum ada catatan deposit untuk provider terpilih.'
+          }
+          mobileCardRender={(d) => {
+            const provName = d.providerMeta?.name || d.provider_id.toUpperCase()
+            const cat = d.providerMeta?.category || 'other'
+            return (
+              <div className="space-y-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="space-y-1">
+                    <Badge size="sm" variant={getCatVariant(cat)}>
+                      {provName}
+                    </Badge>
+                    <div className="text-[11px] text-muted-foreground tabular-nums">
+                      {formatWibBriefDate(d.deposited_at)}
+                    </div>
+                  </div>
+                  <div className="text-right tabular-nums">
+                    <div className="text-sm font-bold text-foreground">
+                      {formatIdrCurrency(Math.round(d.amount_paid_idr))}
+                    </div>
+                    {d.credited_amount_usd > 0 && (
+                      <div className="text-[11px] text-muted-foreground">
+                        {formatUsd(d.credited_amount_usd)} USD
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center justify-end gap-1.5">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onEdit(d)}
+                    iconLeft={<Pencil className="h-3.5 w-3.5" aria-hidden="true" />}
+                  >
+                    Edit
+                  </Button>
+                  <Button
+                    variant="danger-outline"
+                    size="sm"
+                    onClick={() => onRequestDelete(d)}
+                    iconLeft={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                  >
+                    Hapus
+                  </Button>
+                </div>
+              </div>
+            )
+          }}
+        />
 
-                  return (
-                    <tr key={d.id}>
-                      <td className="cluv-tabular-nums">{formatWibBriefDate(d.deposited_at)}</td>
-                      <td>
-                        <span className={`fin-provider-tag is-${cat}`}>{provName}</span>
-                        <div className="fin-mono-sub">{cat.toUpperCase()}</div>
-                      </td>
-                      <td className="cluv-tabular-nums">
-                        <strong>{formatIdrCurrency(Math.round(d.amount_paid_idr))}</strong>
-                      </td>
-                      <td className="cluv-tabular-nums">
-                        {d.credited_amount_usd > 0 && (
-                          <div>
-                            <strong>{formatUsd(d.credited_amount_usd)} USD</strong>
-                          </div>
-                        )}
-                        {d.credited_tokens > 0 && (
-                          <div className="fin-mono-sub">
-                            +{d.credited_tokens.toLocaleString('id-ID')} tokens
-                          </div>
-                        )}
-                      </td>
-                      <td>
-                        {rate !== null ? (
-                          <span className="fin-rate-pill cluv-tabular-nums">
-                            {formatIdrCurrency(Math.round(rate))} / $
-                          </span>
-                        ) : (
-                          <span className="admin-td-muted">-</span>
-                        )}
-                      </td>
-                      <td>
-                        <div>{d.invoice_number || '-'}</div>
-                        <div className="admin-td-muted">{d.payment_method || '-'}</div>
-                      </td>
-                      <td className="fin-td-note" title={d.notes || undefined}>
-                        {d.notes || '-'}
-                      </td>
-                      <td className="admin-td-center">
-                        <div className="admin-inline-actions">
-                          <button
-                            type="button"
-                            className="fin-icon-btn is-edit"
-                            onClick={() => onEdit(d)}
-                            aria-label={`Edit deposit ${provName}`}
-                            title="Edit catatan deposit"
-                          >
-                            <Pencil size={14} aria-hidden="true" />
-                          </button>
-                          <button
-                            type="button"
-                            className="fin-icon-btn is-danger"
-                            onClick={() => onRequestDelete(d)}
-                            aria-label={`Hapus deposit ${provName}`}
-                            title="Hapus catatan deposit"
-                          >
-                            <Trash2 size={14} aria-hidden="true" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="admin-table-footer cluv-tabular-nums">
-          <span className="admin-td-muted">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <span className="text-xs text-muted-foreground tabular-nums">
             Menampilkan {deposits.length.toLocaleString('id-ID')} dari{' '}
             {totalDepositsCount.toLocaleString('id-ID')} catatan deposit
           </span>
           {hasMoreDeposits && (
-            <button
-              type="button"
-              className="cluv-btn is-outline is-sm"
-              disabled={isDepositsLoading}
+            <Button
+              variant="outline"
+              size="sm"
+              loading={isDepositsLoading}
               onClick={onLoadMore}
             >
-              {isDepositsLoading ? 'Memuat...' : 'Muat Lebih Banyak'}
-            </button>
+              Muat Lebih Banyak
+            </Button>
           )}
         </div>
       </div>
-    </section>
+    </Card>
   )
 }

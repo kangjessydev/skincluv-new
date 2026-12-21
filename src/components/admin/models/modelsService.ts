@@ -91,7 +91,7 @@ export async function testModelConnection(params: {
   if (!isAllowedSecretName(cleanSecretName)) {
     return {
       success: false,
-      error: `Nama secret "${cleanSecretName}" tidak termasuk allowlist Vault AI.`,
+      error: `Nama Kunci API "${cleanSecretName}" tidak termasuk daftar yang diizinkan.`,
     }
   }
   if (cleanModel.length < 2 || cleanModel.length > 100) {
@@ -193,7 +193,7 @@ export async function saveModelConfigAndVault(
   if (!isAllowedSecretName(cleanSecretName)) {
     return {
       ok: false,
-      errorMessage: `Nama secret Vault wajib salah satu dari: ${ALLOWED_MODEL_SECRET_NAMES.join(', ')}.`,
+      errorMessage: `Nama Kunci API wajib salah satu dari: ${ALLOWED_MODEL_SECRET_NAMES.join(', ')}.`,
     }
   }
   if (cleanSecretValue && (cleanSecretValue.length < 8 || cleanSecretValue.length > 512)) {

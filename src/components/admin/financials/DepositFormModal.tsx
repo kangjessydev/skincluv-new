@@ -101,8 +101,8 @@ export function DepositFormModal({
       }}
       closeOnOutsideClick={!isSaving}
       title={
-        <span className="admin-modal-header-title">
-          <Wallet size={18} className="cluv-text-teal" aria-hidden="true" />
+        <span className="inline-flex items-center gap-2">
+          <Wallet className="h-[18px] w-[18px] text-primary" aria-hidden="true" />
           <span>{editingDeposit ? 'Edit Catatan Deposit Vendor' : 'Catat Deposit Vendor AI'}</span>
         </span>
       }
@@ -117,7 +117,7 @@ export function DepositFormModal({
         </>
       }
     >
-      <form id={formId} onSubmit={handleFormSubmit} className="fin-form-stack">
+      <form id={formId} onSubmit={handleFormSubmit} className="flex flex-col gap-4">
         {formError && (
           <Alert variant="danger" compact>
             {formError}

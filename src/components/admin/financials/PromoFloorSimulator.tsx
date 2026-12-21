@@ -1,5 +1,7 @@
 import { useEffect, useId, useMemo, useState } from 'react'
-import { AlertTriangle, Calculator, CheckCircle2 } from 'lucide-react'
+import { Calculator } from 'lucide-react'
+import { Alert, Card, Field, Select } from '@/components/ui'
+import { cn } from '@/lib/utils'
 import { formatTierDisplayName, type PricingTier } from '@/hooks/useSubscriptionTiers'
 import { formatIdrCurrency } from '@/utils/ledgerFormatters'
 
@@ -46,24 +48,24 @@ export function PromoFloorSimulator({
   const verdict =
     !selectedTier || marginPct === null
       ? {
-          tone: 'warning' as const,
+          variant: 'warning' as const,
           title: 'Data Simulasi Tidak Mencukupi',
           text: 'Pastikan paket berbayar aktif di database memiliki harga > Rp 0.',
         }
       : netProfitPerUser < 0
         ? {
-            tone: 'danger' as const,
+            variant: 'danger' as const,
             title: 'Rugi / Di Bawah Modal',
             text: `Dengan diskon ${discountPercent}%, harga promo lebih rendah dari rata-rata biaya AI per pelanggan lunas.`,
           }
         : marginPct < 30
           ? {
-              tone: 'warning' as const,
+              variant: 'warning' as const,
               title: 'Margin Tipis',
               text: `Sisa margin ${marginPct}% perlu dipantau bila intensitas penggunaan AI meningkat.`,
             }
           : {
-              tone: 'success' as const,
+              variant: 'success' as const,
               title: 'Sehat',
               text: hasInvoiceSample
                 ? `Dengan diskon ${discountPercent}%, laba kotor tersisa ${marginPct}% di atas rata-rata biaya server per invoice.`
@@ -71,126 +73,130 @@ export function PromoFloorSimulator({
             }
 
   return (
-    <section className="fin-section-card" aria-label="Simulator batas diskon aman">
-      <div className="fin-section-head">
-        <div>
-          <h2 className="fin-section-title">
-            <Calculator size={18} className="cluv-text-teal" aria-hidden="true" />
-            <span>Kalkulator Batas Diskon Aman (Floor Price)</span>
-          </h2>
-          <p className="fin-section-desc">
-            Simulasi promo langsung terhadap harga Paket Akses aktif di database dan rata-rata COGS
-            AI per transaksi lunas pada periode aktif.
-          </p>
-        </div>
+    <Card size="none" className="overflow-hidden" aria-label="Simulator batas diskon aman">
+      <div className="border-b border-border p-5">
+        <h2 className="flex items-center gap-2 text-sm font-bold text-foreground sm:text-base">
+          <Calculator className="h-[18px] w-[18px] shrink-0 text-primary" aria-hidden="true" />
+          <span>Kalkulator Batas Diskon Aman (Floor Price)</span>
+        </h2>
+        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+          Simulasi promo langsung terhadap harga Paket Akses aktif di database dan rata-rata COGS AI
+          per transaksi lunas pada periode aktif.
+        </p>
       </div>
 
-      {tiersLoading ? (
-        <div className="admin-td-muted">Memuat daftar Paket Akses aktif dari database...</div>
-      ) : !selectedTier ? (
-        <div className="admin-td-muted">Belum ada Paket Akses berbayar aktif untuk disimulasikan.</div>
-      ) : (
-        <div className="fin-sim-grid">
-          <div className="fin-sim-controls">
-            <div className="cluv-field">
-              <label htmlFor={tierSelectId} className="admin-field-label">
-                Pilih Paket Akses Acuan (DB Live)
-              </label>
-              <select
-                id={tierSelectId}
-                className="cluv-select"
-                value={selectedTier.slug}
-                onChange={(e) => setSelectedSlug(e.target.value)}
-              >
-                {paidTiers.map((tier) => (
-                  <option key={tier.slug} value={tier.slug}>
-                    {formatTierDisplayName(tier.slug, tier.name)} —{' '}
-                    {formatIdrCurrency(tier.price_idr)}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <div className="fin-sim-range-head">
-                <label htmlFor={rangeId}>Potongan Diskon Promo:</label>
-                <strong className="cluv-tabular-nums">{discountPercent}%</strong>
-              </div>
-              <input
-                id={rangeId}
-                type="range"
-                min={0}
-                max={90}
-                step={5}
-                value={discountPercent}
-                onChange={(e) => setDiscountPercent(Number.parseInt(e.target.value, 10) || 0)}
-                className="fin-sim-range"
-              />
-              <div className="fin-sim-ticks">
-                <span>0% Normal</span>
-                <span>50% Flash Sale</span>
-                <span>90% Ekstrem</span>
-              </div>
-            </div>
-
-            <div className="fin-quick-btns" role="group" aria-label="Preset persentase diskon">
-              {QUICK_DISCOUNTS.map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  className={`fin-quick-btn ${discountPercent === d ? 'is-active' : ''}`}
-                  onClick={() => setDiscountPercent(d)}
+      <div className="p-5">
+        {tiersLoading ? (
+          <p className="text-xs text-muted-foreground">
+            Memuat daftar Paket Akses aktif dari database...
+          </p>
+        ) : !selectedTier ? (
+          <p className="text-xs text-muted-foreground">
+            Belum ada Paket Akses berbayar aktif untuk disimulasikan.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <div className="space-y-4">
+              <Field id={tierSelectId} label="Pilih Paket Akses Acuan (DB Live)">
+                <Select
+                  id={tierSelectId}
+                  value={selectedTier.slug}
+                  onChange={(e) => setSelectedSlug(e.target.value)}
                 >
-                  Diskon {d}%
-                </button>
-              ))}
-            </div>
-          </div>
+                  {paidTiers.map((tier) => (
+                    <option key={tier.slug} value={tier.slug}>
+                      {formatTierDisplayName(tier.slug, tier.name)} —{' '}
+                      {formatIdrCurrency(tier.price_idr)}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
 
-          <div className="fin-sim-result">
-            <span className="fin-sim-kicker">
-              Simulasi {formatTierDisplayName(selectedTier.slug, selectedTier.name)} (Normal:{' '}
-              {formatIdrCurrency(basePriceIdr)})
-            </span>
-            <div className="fin-sim-price-row">
-              <span className="fin-sim-price cluv-tabular-nums">
-                {formatIdrCurrency(discountedPriceIdr)}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-xs font-semibold text-foreground">
+                  <label htmlFor={rangeId}>Potongan Diskon Promo:</label>
+                  <strong className="text-sm text-primary tabular-nums">{discountPercent}%</strong>
+                </div>
+                <input
+                  id={rangeId}
+                  type="range"
+                  min={0}
+                  max={90}
+                  step={5}
+                  value={discountPercent}
+                  onChange={(e) => setDiscountPercent(Number.parseInt(e.target.value, 10) || 0)}
+                  className="h-2 w-full cursor-pointer accent-primary"
+                />
+                <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                  <span>0% Normal</span>
+                  <span>50% Flash Sale</span>
+                  <span>90% Ekstrem</span>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Preset persentase diskon">
+                {QUICK_DISCOUNTS.map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => setDiscountPercent(d)}
+                    className={cn(
+                      'inline-flex h-8 cursor-pointer items-center rounded-lg border px-2.5 text-xs font-semibold tabular-nums transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      discountPercent === d
+                        ? 'border-brand-line bg-brand-soft text-brand-foreground'
+                        : 'border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground'
+                    )}
+                  >
+                    Diskon {d}%
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-3 rounded-2xl border border-border bg-muted/40 p-4">
+              <span className="text-xs font-semibold text-muted-foreground">
+                Simulasi {formatTierDisplayName(selectedTier.slug, selectedTier.name)} (Normal:{' '}
+                {formatIdrCurrency(basePriceIdr)})
               </span>
-              <span className="admin-td-muted">/ 30 hari setelah diskon</span>
-            </div>
+              <div className="flex flex-wrap items-baseline gap-2">
+                <span className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
+                  {formatIdrCurrency(discountedPriceIdr)}
+                </span>
+                <span className="text-xs text-muted-foreground">/ 30 hari setelah diskon</span>
+              </div>
 
-            <div className="fin-sim-breakdown cluv-tabular-nums">
-              <div className="fin-sim-row">
-                <span>Rata-rata COGS AI per invoice lunas:</span>
-                <strong>
-                  {hasInvoiceSample
-                    ? formatIdrCurrency(cogsPerPaidUserIdr)
-                    : 'Rp 0 (belum ada sampel lunas)'}
-                </strong>
+              <div className="space-y-1.5 border-t border-border/70 pt-3 text-xs tabular-nums">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground">
+                    Rata-rata COGS AI per invoice lunas:
+                  </span>
+                  <strong className="font-semibold text-foreground">
+                    {hasInvoiceSample
+                      ? formatIdrCurrency(cogsPerPaidUserIdr)
+                      : 'Rp 0 (belum ada sampel lunas)'}
+                  </strong>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground">Estimasi Laba Kotor per Pembeli:</span>
+                  <strong className="font-semibold text-foreground">
+                    {formatIdrCurrency(netProfitPerUser)}
+                  </strong>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground">Gross Profit Margin:</span>
+                  <strong className="font-semibold text-foreground">
+                    {marginPct === null ? 'N/A' : `${marginPct}%`}
+                  </strong>
+                </div>
               </div>
-              <div className="fin-sim-row">
-                <span>Estimasi Laba Kotor per Pembeli:</span>
-                <strong>{formatIdrCurrency(netProfitPerUser)}</strong>
-              </div>
-              <div className="fin-sim-row">
-                <span>Gross Profit Margin:</span>
-                <strong>{marginPct === null ? 'N/A' : `${marginPct}%`}</strong>
-              </div>
-            </div>
 
-            <div className={`fin-verdict is-${verdict.tone}`}>
-              {verdict.tone === 'success' ? (
-                <CheckCircle2 size={16} aria-hidden="true" />
-              ) : (
-                <AlertTriangle size={16} aria-hidden="true" />
-              )}
-              <span>
+              <Alert variant={verdict.variant} compact className="mt-auto">
                 <strong>{verdict.title}:</strong> {verdict.text}
-              </span>
+              </Alert>
             </div>
           </div>
-        </div>
-      )}
-    </section>
+        )}
+      </div>
+    </Card>
   )
 }

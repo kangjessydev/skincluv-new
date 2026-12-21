@@ -285,7 +285,7 @@ export async function executeCreateManualPass(
 
     const parsed = parseRpcSettlementResponse(data)
     if (!parsed.success) {
-      throw new Error(parsed.message || 'Gagal menerbitkan pass manual.')
+      throw new Error(parsed.message || 'Gagal mengaktifkan paket manual.')
     }
 
     await reloadInvoices()
@@ -294,7 +294,7 @@ export async function executeCreateManualPass(
     console.error('[useAdminTransactions] Create manual pass error:', err)
     return {
       ok: false,
-      errorMessage: sanitizeAdminError(err, 'Gagal membuat pass manual.'),
+      errorMessage: sanitizeAdminError(err, 'Gagal mengaktifkan paket manual.'),
     }
   }
 }

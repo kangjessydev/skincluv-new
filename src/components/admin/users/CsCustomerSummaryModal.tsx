@@ -1,7 +1,13 @@
-import { AlertCircle, Coins, RefreshCw, UserCheck, Zap } from 'lucide-react'
-import { Badge, Button, Modal } from '@/components/ui'
+import { AlertCircle, Coins, Loader2, UserCheck, Zap } from 'lucide-react'
+import { Alert, Badge, Button, DataTable, Modal, type BadgeVariant, type DataTableColumn } from '@/components/ui'
 import { formatIdrCurrency } from '@/utils/ledgerFormatters'
-import { getCsSubStatusMeta, type AdminUserItem, type CsCustomerSummary } from './types'
+import {
+  getCsSubStatusMeta,
+  type AdminUserItem,
+  type CsCoinTxItem,
+  type CsCustomerSummary,
+  type CsInvoiceItem,
+} from './types'
 
 interface CsCustomerSummaryModalProps {
   user: AdminUserItem | null
@@ -11,20 +17,102 @@ interface CsCustomerSummaryModalProps {
   onClose: () => void
 }
 
-function getInvoiceBadgeClass(status: string): string {
+function getInvoiceBadgeVariant(status: string): BadgeVariant {
   switch (status) {
     case 'PAID':
-      return 'is-teal'
+      return 'teal'
     case 'UNPAID':
-      return 'is-gold'
+      return 'gold'
     case 'REFUND':
-      return 'is-purple'
+      return 'purple'
     case 'EXPIRED':
-      return 'is-neutral'
+      return 'neutral'
     default:
-      return 'is-rose'
+      return 'rose'
   }
 }
+
+function mapSubStatusVariant(badgeClass: string): BadgeVariant {
+  if (badgeClass.includes('teal')) return 'teal'
+  if (badgeClass.includes('gold')) return 'gold'
+  if (badgeClass.includes('rose')) return 'rose'
+  return 'neutral'
+}
+
+const invoiceColumns: readonly DataTableColumn<CsInvoiceItem>[] = [
+  {
+    key: 'ref',
+    header: 'Ref / Invoice',
+    className: 'font-mono text-xs whitespace-nowrap',
+    render: (inv) => inv.reference || inv.tripay_reference || inv.merchant_ref || '-',
+  },
+  { key: 'plan', header: 'Paket', render: (inv) => inv.plan },
+  {
+    key: 'amount',
+    header: 'Nominal',
+    align: 'right',
+    numeric: true,
+    className: 'whitespace-nowrap',
+    render: (inv) => formatIdrCurrency(inv.amount_idr),
+  },
+  {
+    key: 'status',
+    header: 'Status',
+    align: 'center',
+    render: (inv) => (
+      <Badge size="sm" variant={getInvoiceBadgeVariant(inv.status)}>
+        {inv.status}
+      </Badge>
+    ),
+  },
+  {
+    key: 'created_at',
+    header: 'Tanggal',
+    align: 'right',
+    numeric: true,
+    className: 'text-muted-foreground whitespace-nowrap',
+    render: (inv) =>
+      new Date(inv.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }),
+  },
+]
+
+const coinTxColumns: readonly DataTableColumn<CsCoinTxItem>[] = [
+  {
+    key: 'amount',
+    header: 'Jumlah',
+    numeric: true,
+    className: 'font-bold whitespace-nowrap',
+    render: (tx) => (
+      <span
+        className={
+          tx.amount > 0
+            ? 'text-brand-foreground'
+            : tx.amount < 0
+              ? 'text-destructive'
+              : 'text-muted-foreground'
+        }
+      >
+        {tx.amount > 0 ? `+${tx.amount}` : tx.amount}
+      </span>
+    ),
+  },
+  { key: 'type', header: 'Tipe', render: (tx) => tx.type },
+  {
+    key: 'notes',
+    header: 'Keterangan',
+    className: 'text-muted-foreground',
+    render: (tx) => tx.notes || '-',
+  },
+  {
+    key: 'created_at',
+    header: 'Tanggal',
+    align: 'right',
+    numeric: true,
+    className: 'text-muted-foreground whitespace-nowrap',
+    render: (tx) =>
+      new Date(tx.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }),
+  },
+]
 
 export function CsCustomerSummaryModal({
   user,
@@ -44,8 +132,8 @@ export function CsCustomerSummaryModal({
       closeOnOutsideClick={!isLoading}
       size="lg"
       title={
-        <span className="admin-modal-header-title">
-          <UserCheck size={18} className="cluv-text-teal" aria-hidden="true" />
+        <span className="inline-flex items-center gap-2">
+          <UserCheck className="h-[18px] w-[18px] text-primary" aria-hidden="true" />
           <span>Ringkasan Bantuan CS</span>
         </span>
       }
@@ -57,53 +145,62 @@ export function CsCustomerSummaryModal({
       }
     >
       {isLoading ? (
-        <div className="admin-cs-loading">
-          <RefreshCw size={24} className="cluv-animate-spin cluv-text-teal" aria-hidden="true" />
-          <span className="cluv-caption cluv-text-muted">Memuat data ringkasan pelanggan…</span>
+        <div className="flex flex-col items-center justify-center gap-2 py-10">
+          <Loader2 className="h-6 w-6 animate-spin text-primary" aria-hidden="true" />
+          <span className="text-xs text-muted-foreground">Memuat data ringkasan pelanggan…</span>
         </div>
       ) : summary ? (
-        <div className="admin-cs-stack">
-          <div className="admin-user-target-banner">
-            <div className="admin-user-avatar sm" aria-hidden="true">
-              {summary.full_name?.charAt(0).toUpperCase() || 'U'}
+        <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-3 rounded-xl border border-border bg-muted/50 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-center gap-3">
+              <div
+                aria-hidden="true"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-bold text-brand-foreground"
+              >
+                {summary.full_name?.charAt(0).toUpperCase() || 'U'}
+              </div>
+              <div className="min-w-0">
+                <span className="block truncate text-sm font-bold text-foreground">
+                  {summary.full_name || 'Pelanggan Skincluv'}
+                </span>
+                <span className="block truncate text-xs text-muted-foreground">
+                  @{summary.username || 'user'} · Terdaftar sejak{' '}
+                  {summary.registered_at
+                    ? new Date(summary.registered_at).toLocaleDateString('id-ID', {
+                        dateStyle: 'medium',
+                      })
+                    : '-'}
+                </span>
+              </div>
             </div>
-            <div className="admin-cs-user-meta">
-              <span className="admin-user-name">
-                {summary.full_name || 'Pelanggan Skincluv'}
-              </span>
-              <span className="cluv-caption cluv-text-muted">
-                @{summary.username || 'user'} · Terdaftar sejak{' '}
-                {summary.registered_at
-                  ? new Date(summary.registered_at).toLocaleDateString('id-ID', {
-                      dateStyle: 'medium',
-                    })
-                  : '-'}
-              </span>
-            </div>
-            <div className="admin-cs-sub-col">
-              <span className="admin-cs-sub-label">Status Paket:</span>
-              <div className="cluv-flex cluv-items-center cluv-gap-2">
-                <span className="admin-cs-sub-tier">{summary.subscription.tier_name}</span>
-                <Badge className={`is-sm ${subMeta.badgeClass}`}>{subMeta.label}</Badge>
+            <div className="flex flex-col items-start gap-1 sm:items-end">
+              <span className="text-[11px] font-medium text-muted-foreground">Status Paket:</span>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-bold text-foreground">
+                  {summary.subscription.tier_name}
+                </span>
+                <Badge size="sm" variant={mapSubStatusVariant(subMeta.badgeClass)}>
+                  {subMeta.label}
+                </Badge>
               </div>
             </div>
           </div>
 
-          <div className="admin-cs-summary-grid">
-            <div className="admin-cs-box is-gold">
-              <div className="admin-cs-box-label">
-                <Coins size={15} aria-hidden="true" /> Saldo AI Credits
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="rounded-xl border border-gold-line bg-gold-soft/70 p-3.5">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-gold">
+                <Coins className="h-3.5 w-3.5" aria-hidden="true" /> Saldo AI Credits
               </div>
-              <div className="admin-cs-box-val cluv-tabular-nums">
+              <div className="mt-1 text-xl font-bold text-foreground tabular-nums">
                 {summary.coin_balance.toLocaleString('id-ID')}{' '}
-                <span className="admin-cs-box-unit">Credits</span>
+                <span className="text-xs font-medium text-muted-foreground">Credits</span>
               </div>
             </div>
-            <div className="admin-cs-box is-teal">
-              <div className="admin-cs-box-label">
-                <Zap size={15} aria-hidden="true" /> Masa Berlaku Paket
+            <div className="rounded-xl border border-brand-line bg-brand-soft/70 p-3.5">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-brand-foreground">
+                <Zap className="h-3.5 w-3.5" aria-hidden="true" /> Masa Berlaku Paket
               </div>
-              <div className="admin-cs-box-sub cluv-tabular-nums">
+              <div className="mt-1 text-base font-bold text-foreground tabular-nums">
                 {summary.subscription.expires_at
                   ? new Date(summary.subscription.expires_at).toLocaleDateString('id-ID', {
                       dateStyle: 'medium',
@@ -114,123 +211,71 @@ export function CsCustomerSummaryModal({
           </div>
 
           {summary.quota_summary.length > 0 && (
-            <div>
-              <h4 className="admin-cs-section-title">Pemakaian Kuota Paket Aktif</h4>
-              <div className="admin-cs-quota-grid">
+            <div className="space-y-2">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                Pemakaian Kuota Paket Aktif
+              </h4>
+              <div className="flex flex-wrap gap-2">
                 {summary.quota_summary.map((q) => (
-                  <div key={q.feature_slug} className="admin-cs-quota-chip cluv-tabular-nums">
-                    <strong>{q.feature_name}:</strong>
-                    <span>{q.used_count}x dipakai</span>
+                  <div
+                    key={q.feature_slug}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted/50 px-2.5 py-1.5 text-xs tabular-nums"
+                  >
+                    <strong className="font-semibold text-foreground">{q.feature_name}:</strong>
+                    <span className="text-muted-foreground">{q.used_count}x dipakai</span>
                   </div>
                 ))}
               </div>
             </div>
           )}
 
-          <div>
-            <h4 className="admin-cs-section-title">Riwayat Tagihan Tripay (Maks 10 Terakhir)</h4>
+          <div className="space-y-2">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              Riwayat Tagihan Tripay (Maks 10 Terakhir)
+            </h4>
             {summary.recent_invoices.length > 0 ? (
-              <div className="admin-table-container admin-cs-table-wrap">
-                <table className="admin-table">
-                  <thead>
-                    <tr>
-                      <th>Ref / Invoice</th>
-                      <th>Paket</th>
-                      <th className="admin-th-right">Nominal</th>
-                      <th className="admin-th-center">Status</th>
-                      <th className="admin-th-right">Tanggal</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {summary.recent_invoices.map((inv, idx) => (
-                      <tr
-                        key={`${inv.merchant_ref || inv.reference || 'inv'}-${inv.created_at}-${idx}`}
-                        className="admin-table-row"
-                      >
-                        <td className="admin-mono">
-                          {inv.reference || inv.tripay_reference || inv.merchant_ref || '-'}
-                        </td>
-                        <td>{inv.plan}</td>
-                        <td className="admin-td-right cluv-tabular-nums">
-                          {formatIdrCurrency(inv.amount_idr)}
-                        </td>
-                        <td className="admin-td-center">
-                          <Badge className={`is-sm ${getInvoiceBadgeClass(inv.status)}`}>
-                            {inv.status}
-                          </Badge>
-                        </td>
-                        <td className="admin-td-right admin-td-muted cluv-tabular-nums">
-                          {new Date(inv.created_at).toLocaleDateString('id-ID', {
-                            day: 'numeric',
-                            month: 'short',
-                          })}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <DataTable
+                columns={invoiceColumns}
+                data={summary.recent_invoices}
+                rowKey={(inv) =>
+                  `${inv.merchant_ref || inv.reference || 'inv'}-${inv.created_at}`
+                }
+              />
             ) : (
-              <p className="admin-cs-empty">Belum ada riwayat tagihan Tripay.</p>
+              <p className="text-xs text-muted-foreground">Belum ada riwayat tagihan Tripay.</p>
             )}
           </div>
 
-          <div>
-            <h4 className="admin-cs-section-title">Riwayat Mutasi AI Credits Terakhir</h4>
+          <div className="space-y-2">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              Riwayat Mutasi AI Credits Terakhir
+            </h4>
             {summary.recent_coin_transactions.length > 0 ? (
-              <div className="admin-table-container admin-cs-table-wrap">
-                <table className="admin-table">
-                  <thead>
-                    <tr>
-                      <th>Jumlah</th>
-                      <th>Tipe</th>
-                      <th>Keterangan</th>
-                      <th className="admin-th-right">Tanggal</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {summary.recent_coin_transactions.map((tx, idx) => (
-                      <tr key={`${tx.type}-${tx.created_at}-${idx}`} className="admin-table-row">
-                        <td
-                          className={`cluv-tabular-nums ${
-                            tx.amount > 0
-                              ? 'admin-cs-amount-pos'
-                              : tx.amount < 0
-                                ? 'admin-cs-amount-neg'
-                                : 'admin-cs-amount-neutral'
-                          }`}
-                        >
-                          {tx.amount > 0 ? `+${tx.amount}` : tx.amount}
-                        </td>
-                        <td>{tx.type}</td>
-                        <td className="admin-td-muted">{tx.notes || '-'}</td>
-                        <td className="admin-td-right admin-td-muted cluv-tabular-nums">
-                          {new Date(tx.created_at).toLocaleDateString('id-ID', {
-                            day: 'numeric',
-                            month: 'short',
-                          })}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <DataTable
+                columns={coinTxColumns}
+                data={summary.recent_coin_transactions}
+                rowKey={(tx) => `${tx.type}-${tx.created_at}-${tx.amount}`}
+              />
             ) : (
-              <p className="admin-cs-empty">Belum ada mutasi AI Credits tercatat.</p>
+              <p className="text-xs text-muted-foreground">
+                Belum ada mutasi AI Credits tercatat.
+              </p>
             )}
           </div>
 
-          <div className="admin-notice-box">
+          <Alert variant="info" compact>
             <strong>Privasi Terjaga:</strong> Foto wajah, hasil scan kulit, dan isi percakapan AI
             pengguna tidak ditampilkan di layar CS sesuai perlindungan data pribadi (UU PDP No.
             27/2022).
-          </div>
+          </Alert>
         </div>
       ) : (
-        <div className="admin-cs-error-empty">
-          <AlertCircle size={28} className="cluv-text-gold" aria-hidden="true" />
-          <strong>Gagal memuat ringkasan pelanggan</strong>
-          <p className="cluv-caption cluv-text-muted cluv-m-0">
+        <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
+          <AlertCircle className="h-7 w-7 text-gold" aria-hidden="true" />
+          <strong className="text-sm font-bold text-foreground">
+            Gagal memuat ringkasan pelanggan
+          </strong>
+          <p className="max-w-sm text-xs text-muted-foreground">
             {errorMessage ||
               'Tidak ada data ringkasan yang dapat ditampilkan. Pastikan Anda memiliki akses Customer Support atau Administrator.'}
           </p>

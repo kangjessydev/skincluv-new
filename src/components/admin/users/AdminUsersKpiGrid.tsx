@@ -1,4 +1,5 @@
 import { Coins, Crown, Users, Zap } from 'lucide-react'
+import { Card } from '@/components/ui'
 import type { AdminUsersKpis } from './types'
 
 interface AdminUsersKpiGridProps {
@@ -9,54 +10,68 @@ export function AdminUsersKpiGrid({ kpis }: AdminUsersKpiGridProps) {
   const freeUsers = Math.max(0, kpis.total_users - kpis.active_subscribers)
 
   return (
-    <div className="cluv-stat-grid cols-4">
-      <div className="cluv-stat-card">
-        <div className="cluv-card-icon-wrap is-teal cluv-mb-3">
-          <Users size={18} />
-        </div>
-        <div className="cluv-stat-label">Total Pengguna</div>
-        <div className="cluv-stat-value cluv-tabular-nums">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <Card size="sm" className="flex flex-col gap-1.5">
+        <span
+          aria-hidden="true"
+          className="mb-1.5 flex h-9 w-9 items-center justify-center rounded-xl border border-brand-line/70 bg-brand-soft text-brand-foreground"
+        >
+          <Users className="h-[18px] w-[18px]" />
+        </span>
+        <span className="text-xs font-semibold text-muted-foreground">Total Pengguna</span>
+        <span className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
           {kpis.total_users.toLocaleString('id-ID')}
-        </div>
-        <div className="cluv-stat-subtext cluv-tabular-nums">
+        </span>
+        <span className="text-xs text-muted-foreground tabular-nums">
           {kpis.staff_count.toLocaleString('id-ID')} staf pengelola terdaftar
-        </div>
-      </div>
+        </span>
+      </Card>
 
-      <div className="cluv-stat-card">
-        <div className="cluv-card-icon-wrap is-gold cluv-mb-3">
-          <Crown size={18} />
-        </div>
-        <div className="cluv-stat-label">Subscriber Berbayar</div>
-        <div className="cluv-stat-value cluv-tabular-nums">
+      <Card size="sm" className="flex flex-col gap-1.5">
+        <span
+          aria-hidden="true"
+          className="mb-1.5 flex h-9 w-9 items-center justify-center rounded-xl border border-gold-line bg-gold-soft text-gold"
+        >
+          <Crown className="h-[18px] w-[18px]" />
+        </span>
+        <span className="text-xs font-semibold text-muted-foreground">Subscriber Berbayar</span>
+        <span className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
           {kpis.active_subscribers.toLocaleString('id-ID')}
-        </div>
-        <div className="cluv-stat-subtext cluv-tabular-nums">
+        </span>
+        <span className="text-xs text-muted-foreground tabular-nums">
           Glow {kpis.glow_subscribers} · PRO {kpis.pro_subscribers} aktif
-        </div>
-      </div>
+        </span>
+      </Card>
 
-      <div className="cluv-stat-card">
-        <div className="cluv-card-icon-wrap is-neutral cluv-mb-3">
-          <Zap size={18} />
-        </div>
-        <div className="cluv-stat-label">Akun Non-Berbayar</div>
-        <div className="cluv-stat-value cluv-tabular-nums">
+      <Card size="sm" className="flex flex-col gap-1.5">
+        <span
+          aria-hidden="true"
+          className="mb-1.5 flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-secondary text-muted-foreground"
+        >
+          <Zap className="h-[18px] w-[18px]" />
+        </span>
+        <span className="text-xs font-semibold text-muted-foreground">Akun Non-Berbayar</span>
+        <span className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
           {freeUsers.toLocaleString('id-ID')}
-        </div>
-        <div className="cluv-stat-subtext">Akses kuota gratis &amp; Misi Glow</div>
-      </div>
+        </span>
+        <span className="text-xs text-muted-foreground">Akses kuota gratis &amp; Misi Glow</span>
+      </Card>
 
-      <div className="cluv-stat-card">
-        <div className="cluv-card-icon-wrap is-gold cluv-mb-3">
-          <Coins size={18} />
-        </div>
-        <div className="cluv-stat-label">Total AI Credits Beredar</div>
-        <div className="cluv-stat-value cluv-tabular-nums">
+      <Card size="sm" className="flex flex-col gap-1.5">
+        <span
+          aria-hidden="true"
+          className="mb-1.5 flex h-9 w-9 items-center justify-center rounded-xl border border-gold-line bg-gold-soft text-gold"
+        >
+          <Coins className="h-[18px] w-[18px]" />
+        </span>
+        <span className="text-xs font-semibold text-muted-foreground">
+          Total AI Credits Beredar
+        </span>
+        <span className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
           {kpis.total_credits_circulating.toLocaleString('id-ID')}
-        </div>
-        <div className="cluv-stat-subtext">Saldo AI Credits seluruh akun</div>
-      </div>
+        </span>
+        <span className="text-xs text-muted-foreground">Saldo AI Credits seluruh akun</span>
+      </Card>
     </div>
   )
 }

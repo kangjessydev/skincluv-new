@@ -88,30 +88,33 @@ export function TierBulletsModal({
         </>
       }
     >
-      <div className="cluv-flex-col cluv-gap-4">
+      <div className="flex flex-col gap-4">
         {modalError && (
           <Alert variant="danger" compact>
             {modalError}
           </Alert>
         )}
 
-        <div className="admin-bullet-list">
+        <div className="flex flex-col gap-2">
           {rows.length === 0 ? (
-            <p className="admin-pricing-empty-hint">
+            <p className="rounded-xl border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
               Belum ada poin keuntungan. Tambahkan poin baru di bawah.
             </p>
           ) : (
             rows.map((row) => (
-              <div key={row.uid} className="admin-bullet-item">
-                <span>{row.text}</span>
+              <div
+                key={row.uid}
+                className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 px-3.5 py-2.5 text-sm text-foreground"
+              >
+                <span className="min-w-0 flex-1">{row.text}</span>
                 <button
                   type="button"
                   onClick={() => handleRemoveBullet(row.uid)}
-                  className="admin-bullet-del-btn"
                   aria-label={`Hapus poin: ${row.text}`}
                   title="Hapus poin ini"
+                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-danger-soft hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <Trash2 size={15} aria-hidden="true" />
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
             ))
@@ -119,7 +122,7 @@ export function TierBulletsModal({
         </div>
 
         <Field id={inputId} label="Tambah Poin Keuntungan Baru">
-          <div className="admin-bullet-input-wrap">
+          <div className="flex items-center gap-2">
             <Input
               id={inputId}
               type="text"
@@ -132,14 +135,15 @@ export function TierBulletsModal({
                 }
               }}
               placeholder="Contoh: Akses penuh Skinsistant AI 24 jam…"
-              className="admin-pricing-input is-flex-1"
+              className="flex-1"
             />
             <Button
               variant="primary"
               size="sm"
               onClick={handleAddBullet}
               disabled={!newBulletText.trim()}
-              iconLeft={<Plus size={15} aria-hidden="true" />}
+              iconLeft={<Plus className="h-3.5 w-3.5" aria-hidden="true" />}
+              className="h-10 shrink-0"
             >
               Tambah
             </Button>

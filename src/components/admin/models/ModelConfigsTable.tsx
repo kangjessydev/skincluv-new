@@ -1,4 +1,7 @@
+import { useMemo } from 'react'
 import { Cpu, Zap } from 'lucide-react'
+import { Badge, Button, Card, DataTable, type BadgeVariant, type DataTableColumn } from '@/components/ui'
+import { cn } from '@/lib/utils'
 import {
   GEMINI_FLASH_FALLBACKS,
   isSupportedProvider,
@@ -16,11 +19,11 @@ interface ModelConfigsTableProps {
   onActivateConfig: (config: ModelConfigRecord) => void
 }
 
-function getProviderBadgeClass(provider: string): string {
-  if (provider === 'google') return 'is-google'
-  if (provider === 'anthropic') return 'is-anthropic'
-  if (provider === 'groq') return 'is-groq'
-  return 'is-legacy'
+function getProviderVariant(provider: string): BadgeVariant {
+  if (provider === 'google') return 'info'
+  if (provider === 'anthropic') return 'purple'
+  if (provider === 'groq') return 'gold'
+  return 'neutral'
 }
 
 export function ModelConfigsTable({
@@ -32,160 +35,229 @@ export function ModelConfigsTable({
   onTestConnection,
   onActivateConfig,
 }: ModelConfigsTableProps) {
+  const columns = useMemo<readonly DataTableColumn<ModelConfigRecord>[]>(
+    () => [
+      {
+        key: 'feature',
+        header: 'Fitur',
+        render: (c) => {
+          const feature = features.find((f) => f.id === c.feature_id)
+          return (
+            <div className={cn('space-y-0.5', !c.is_active && 'opacity-70')}>
+              <div className="font-semibold text-foreground">{feature?.name ?? c.feature_id}</div>
+              <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                {feature?.slug ?? '-'}
+              </code>
+            </div>
+          )
+        },
+      },
+      {
+        key: 'provider',
+        header: 'Provider',
+        render: (c) => {
+          const supported = isSupportedProvider(c.provider)
+          return (
+            <div className="space-y-1">
+              <Badge size="sm" variant={getProviderVariant(c.provider)}>
+                {c.provider}
+              </Badge>
+              {!supported && (
+                <div>
+                  <Badge size="sm" variant="rose">
+                    Legacy (Diblokir)
+                  </Badge>
+                </div>
+              )}
+            </div>
+          )
+        },
+      },
+      {
+        key: 'model',
+        header: 'Model & Parameter',
+        render: (c) => {
+          const params = c.parameters
+          return (
+            <div className="space-y-1">
+              <div className="font-mono text-xs font-semibold text-foreground">{c.model_name}</div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {c.provider === 'google' &&
+                  (params?.thinking_budget === 0 ? (
+                    <Badge size="sm" variant="teal">
+                      Thinking: 0 (Cepat)
+                    </Badge>
+                  ) : params?.thinking_budget !== undefined ? (
+                    <Badge size="sm" variant="gold">
+                      Thinking: {String(params.thinking_budget)}
+                    </Badge>
+                  ) : (
+                    <Badge size="sm" variant="info">
+                      Reasoning Penuh
+                    </Badge>
+                  ))}
+                {params && (
+                  <span className="font-mono text-[11px] text-muted-foreground">
+                    {params.temperature !== undefined ? `temp=${params.temperature}` : ''}
+                    {params.max_tokens !== undefined ? ` max=${params.max_tokens}` : ''}
+                    {params.seed !== undefined ? ` seed=${params.seed}` : ''}
+                  </span>
+                )}
+              </div>
+            </div>
+          )
+        },
+      },
+      {
+        key: 'api_key',
+        header: 'Kunci API',
+        render: (c) => (
+          <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-foreground">
+            {c.api_key_secret}
+          </code>
+        ),
+      },
+      {
+        key: 'test',
+        header: 'Uji Coba',
+        align: 'center',
+        className: 'whitespace-nowrap',
+        render: (c) => {
+          const supported = isSupportedProvider(c.provider)
+          const isTestingThis = testingConfigId === c.id
+          return (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onTestConnection(c)}
+              disabled={isTestingThis || !supported}
+              loading={isTestingThis}
+              title={
+                supported
+                  ? 'Tes koneksi model menggunakan Kunci API tersimpan'
+                  : 'Provider tidak didukung runtime aktif'
+              }
+              iconLeft={!isTestingThis ? <Zap className="h-3.5 w-3.5 text-gold" aria-hidden="true" /> : undefined}
+            >
+              {isTestingThis ? 'Menguji...' : 'Tes Koneksi'}
+            </Button>
+          )
+        },
+      },
+      {
+        key: 'status',
+        header: 'Status',
+        align: 'center',
+        className: 'whitespace-nowrap',
+        render: (c) => {
+          const supported = isSupportedProvider(c.provider)
+          return c.is_active ? (
+            <Badge variant="teal" size="sm">
+              Aktif
+            </Badge>
+          ) : (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onActivateConfig(c)}
+              disabled={isSaving || !supported}
+              title={supported ? 'Aktifkan konfigurasi ini' : 'Provider diblokir sistem'}
+            >
+              Aktifkan
+            </Button>
+          )
+        },
+      },
+    ],
+    [features, testingConfigId, isSaving, onTestConnection, onActivateConfig]
+  )
+
   return (
-    <section
-      className="cluv-card admin-models-card-flush"
-      aria-label="Konfigurasi model aktif dan tersimpan"
-    >
-      <div className="admin-models-table-head">
-        <div className="admin-models-table-head-left">
-          <Cpu size={18} className="cluv-text-teal" aria-hidden="true" />
-          <h2 className="admin-models-card-title">Konfigurasi Model Aktif &amp; Tersimpan</h2>
+    <Card size="none" className="overflow-hidden" aria-label="Konfigurasi model aktif dan tersimpan">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-3.5">
+        <div className="flex items-center gap-2">
+          <Cpu className="h-[18px] w-[18px] text-primary" aria-hidden="true" />
+          <h2 className="text-sm font-bold text-foreground sm:text-base">
+            Konfigurasi Model Aktif &amp; Tersimpan
+          </h2>
         </div>
-        <span className="cluv-badge is-sm is-neutral cluv-tabular-nums">
+        <Badge size="sm" variant="neutral" className="tabular-nums">
           {configs.length} entri konfigurasi
-        </span>
+        </Badge>
       </div>
 
-      {/* Gemini Runtime Failover Chain ([ADM-17]) */}
-      <div className="admin-models-fallback-strip">
-        <strong>Urutan Failover Gemini Runtime:</strong>
-        <div className="admin-models-fallback-chain">
+      <div className="flex flex-wrap items-center gap-2 border-b border-border bg-muted/35 px-5 py-2.5 text-xs text-muted-foreground">
+        <strong className="text-foreground">Urutan Cadangan Gemini:</strong>
+        <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-foreground">
           {GEMINI_FLASH_FALLBACKS.map((model, idx) => (
-            <span key={model} className="admin-models-fallback-step">
-              {idx > 0 ? '-> ' : ''}
-              {model}
+            <span key={model} className="inline-flex items-center gap-1">
+              {idx > 0 && <span className="text-muted-foreground">&rarr;</span>}
+              <span className="rounded bg-card px-1.5 py-0.5 border border-border">{model}</span>
             </span>
           ))}
         </div>
       </div>
 
-      <div className="admin-table-container">
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>FITUR</th>
-              <th>PROVIDER</th>
-              <th>MODEL &amp; PARAMETER</th>
-              <th>KUNCI API</th>
-              <th className="admin-th-center">UJI COBA</th>
-              <th className="admin-th-center">STATUS</th>
-            </tr>
-          </thead>
-          <tbody>
-            {configs.map((c) => {
-              const feature = features.find((f) => f.id === c.feature_id)
-              const supported = isSupportedProvider(c.provider)
-              const isTestingThis = testingConfigId === c.id
-              const params = c.parameters
-
-              return (
-                <tr
-                  key={c.id}
-                  className={!c.is_active ? 'admin-models-row-inactive' : undefined}
-                >
-                  <td>
-                    <div className="admin-models-feature-name">
+      <div className="p-4">
+        <DataTable
+          caption="Konfigurasi model AI"
+          columns={columns}
+          data={configs}
+          rowKey={(c) => c.id}
+          loading={isLoading && configs.length === 0}
+          emptyState="Belum ada konfigurasi model tersimpan."
+          mobileCardRender={(c) => {
+            const feature = features.find((f) => f.id === c.feature_id)
+            const supported = isSupportedProvider(c.provider)
+            const isTestingThis = testingConfigId === c.id
+            return (
+              <div className={cn('space-y-3', !c.is_active && 'opacity-80')}>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="space-y-0.5">
+                    <div className="text-sm font-bold text-foreground">
                       {feature?.name ?? c.feature_id}
                     </div>
-                    <code className="admin-models-feature-slug">{feature?.slug ?? '-'}</code>
-                  </td>
-
-                  <td>
-                    <span className={`admin-models-provider-badge ${getProviderBadgeClass(c.provider)}`}>
-                      {c.provider}
-                    </span>
-                    {!supported && (
-                      <div className="cluv-mt-1">
-                        <span className="cluv-badge is-rose is-sm">Legacy (Diblokir)</span>
-                      </div>
-                    )}
-                  </td>
-
-                  <td>
-                    <div className="admin-models-model-name">{c.model_name}</div>
-                    <div className="admin-models-param-row">
-                      {c.provider === 'google' && (
-                        <>
-                          {params?.thinking_budget === 0 ? (
-                            <span className="admin-models-thinking-tag is-zero">
-                              Thinking: 0 (Fast)
-                            </span>
-                          ) : params?.thinking_budget !== undefined ? (
-                            <span className="admin-models-thinking-tag is-budget">
-                              Thinking: {String(params.thinking_budget)}
-                            </span>
-                          ) : (
-                            <span className="admin-models-thinking-tag is-default">
-                              Full Reasoning
-                            </span>
-                          )}
-                        </>
-                      )}
-                      {params && (
-                        <span className="admin-models-param-meta">
-                          {params.temperature !== undefined ? `temp=${params.temperature}` : ''}
-                          {params.max_tokens !== undefined ? ` max=${params.max_tokens}` : ''}
-                          {params.seed !== undefined ? ` seed=${params.seed}` : ''}
-                        </span>
-                      )}
-                    </div>
-                  </td>
-
-                  <td>
-                    <code className="admin-models-secret-code">{c.api_key_secret}</code>
-                  </td>
-
-                  <td className="admin-td-center">
-                    <button
-                      type="button"
-                      onClick={() => onTestConnection(c)}
+                    <div className="font-mono text-xs text-muted-foreground">{c.model_name}</div>
+                  </div>
+                  <Badge size="sm" variant={getProviderVariant(c.provider)}>
+                    {c.provider}
+                  </Badge>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px]">
+                    {c.api_key_secret}
+                  </code>
+                  <div className="flex items-center gap-1.5">
+                    <Button
+                      variant="outline"
+                      size="sm"
                       disabled={isTestingThis || !supported}
-                      className="cluv-btn is-outline is-sm admin-btn-compact"
-                      title={
-                        supported
-                          ? 'Tes koneksi live model menggunakan secret di Vault'
-                          : 'Provider tidak didukung runtime aktif'
-                      }
+                      loading={isTestingThis}
+                      onClick={() => onTestConnection(c)}
                     >
-                      <Zap size={13} className="cluv-text-gold" aria-hidden="true" />
-                      <span>{isTestingThis ? 'Menguji...' : 'Tes Koneksi'}</span>
-                    </button>
-                  </td>
-
-                  <td className="admin-td-center">
+                      Tes
+                    </Button>
                     {c.is_active ? (
-                      <span className="cluv-badge is-teal is-sm">Aktif</span>
+                      <Badge variant="teal" size="sm">
+                        Aktif
+                      </Badge>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={() => onActivateConfig(c)}
+                      <Button
+                        variant="outline"
+                        size="sm"
                         disabled={isSaving || !supported}
-                        className="cluv-btn is-outline is-sm admin-btn-compact"
-                        title={
-                          supported
-                            ? 'Aktifkan konfigurasi ini'
-                            : 'Provider diblokir constraint database'
-                        }
+                        onClick={() => onActivateConfig(c)}
                       >
                         Aktifkan
-                      </button>
+                      </Button>
                     )}
-                  </td>
-                </tr>
-              )
-            })}
-
-            {configs.length === 0 && !isLoading && (
-              <tr>
-                <td colSpan={6} className="admin-empty-cell">
-                  Belum ada konfigurasi model tersimpan.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+                  </div>
+                </div>
+              </div>
+            )
+          }}
+        />
       </div>
-    </section>
+    </Card>
   )
 }

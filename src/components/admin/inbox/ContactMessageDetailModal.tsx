@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import { Mail, Save } from 'lucide-react'
-import { Badge, Button, Field, Modal, Select, Textarea } from '@/components/ui'
+import { Badge, Button, Field, Modal, Select, Textarea, type BadgeVariant } from '@/components/ui'
 import {
   CONTACT_CATEGORY_LABELS,
   CONTACT_STATUS_META,
@@ -14,6 +14,14 @@ interface ContactMessageDetailModalProps {
   isSaving: boolean
   onClose: () => void
   onSave: (id: string, status: ContactStatus, adminNotes: string) => Promise<boolean>
+}
+
+function mapStatusVariant(cls: string): BadgeVariant {
+  if (cls.includes('teal')) return 'teal'
+  if (cls.includes('gold')) return 'gold'
+  if (cls.includes('blue') || cls.includes('info')) return 'info'
+  if (cls.includes('purple')) return 'purple'
+  return 'neutral'
 }
 
 export function ContactMessageDetailModal({
@@ -35,7 +43,9 @@ export function ContactMessageDetailModal({
   }, [message])
 
   const statusMeta = message ? CONTACT_STATUS_META[message.status] : null
-  const categoryLabel = message ? CONTACT_CATEGORY_LABELS[message.category] ?? message.category : ''
+  const categoryLabel = message
+    ? CONTACT_CATEGORY_LABELS[message.category] ?? message.category
+    : ''
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -65,7 +75,7 @@ export function ContactMessageDetailModal({
             variant="primary"
             size="sm"
             loading={isSaving}
-            iconLeft={!isSaving ? <Save size={14} aria-hidden="true" /> : undefined}
+            iconLeft={!isSaving ? <Save className="h-3.5 w-3.5" aria-hidden="true" /> : undefined}
           >
             Simpan Perubahan
           </Button>
@@ -73,26 +83,32 @@ export function ContactMessageDetailModal({
       }
     >
       {message && statusMeta && (
-        <form id={formId} onSubmit={handleSubmit} className="cluv-flex-col cluv-gap-4">
-          <div className="cluv-flex-between cluv-flex-wrap cluv-gap-2">
-            <div>
-              <div className="cluv-font-bold cluv-text-dark">{message.name}</div>
+        <form id={formId} onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="space-y-0.5">
+              <div className="text-sm font-bold text-foreground">{message.name}</div>
               <a
                 href={`mailto:${encodeURIComponent(message.email)}`}
-                className="cluv-link cluv-caption cluv-flex-row cluv-items-center cluv-gap-1"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
               >
-                <Mail size={13} aria-hidden="true" />
+                <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{message.email}</span>
               </a>
             </div>
-            <div className="cluv-flex-row cluv-gap-2 cluv-flex-wrap">
-              <Badge className="is-sm is-slate">{categoryLabel}</Badge>
-              <Badge className={`is-sm ${statusMeta.badgeClass}`}>{statusMeta.label}</Badge>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge size="sm" variant="slate">
+                {categoryLabel}
+              </Badge>
+              <Badge size="sm" variant={mapStatusVariant(statusMeta.badgeClass)}>
+                {statusMeta.label}
+              </Badge>
             </div>
           </div>
 
-          <div className="cluv-card-note">
-            <p className="cluv-body cluv-m-0">{message.message}</p>
+          <div className="rounded-xl border border-border bg-muted/50 p-4">
+            <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
+              {message.message}
+            </p>
           </div>
 
           <Field id={statusId} label="Status Penanganan">

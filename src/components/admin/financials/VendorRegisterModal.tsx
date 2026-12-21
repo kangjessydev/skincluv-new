@@ -64,8 +64,8 @@ export function VendorRegisterModal({
       }}
       closeOnOutsideClick={!isSaving}
       title={
-        <span className="admin-modal-header-title">
-          <Building size={18} className="cluv-text-teal" aria-hidden="true" />
+        <span className="inline-flex items-center gap-2">
+          <Building className="h-[18px] w-[18px] text-primary" aria-hidden="true" />
           <span>Daftarkan Vendor Baru</span>
         </span>
       }
@@ -80,7 +80,7 @@ export function VendorRegisterModal({
         </>
       }
     >
-      <form id={formId} onSubmit={handleSubmit} className="fin-form-stack">
+      <form id={formId} onSubmit={handleSubmit} className="flex flex-col gap-4">
         {formError && (
           <Alert variant="danger" compact>
             {formError}
@@ -115,7 +115,7 @@ export function VendorRegisterModal({
           <Input
             id={slugId}
             type="text"
-            className="admin-mono"
+            className="font-mono text-xs"
             placeholder="Contoh: resend / supabase"
             value={form.id}
             onChange={(e) =>
@@ -128,7 +128,7 @@ export function VendorRegisterModal({
           />
         </Field>
 
-        <div className="fin-form-grid-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field id={categoryId} label="Kategori Vendor" required>
             <Select
               id={categoryId}

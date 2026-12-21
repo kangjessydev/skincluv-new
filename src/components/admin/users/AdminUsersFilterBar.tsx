@@ -1,4 +1,6 @@
 import { Crown, Filter, Search, X, Zap } from 'lucide-react'
+import { Card, Input, Select } from '@/components/ui'
+import { cn } from '@/lib/utils'
 import type { AdminUsersKpis, UserRoleFilter, UserTierFilter } from './types'
 
 interface AdminUsersFilterBarProps {
@@ -22,70 +24,83 @@ export function AdminUsersFilterBar({
 }: AdminUsersFilterBarProps) {
   const freeUsers = Math.max(0, kpis.total_users - kpis.active_subscribers)
 
+  const chipClass = (active: boolean) =>
+    cn(
+      'inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
+      active
+        ? 'border-brand-line bg-brand-soft text-brand-foreground'
+        : 'border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground'
+    )
+
   return (
-    <div className="cluv-card is-compact">
-      <div className="admin-users-toolbar">
-        <div className="admin-user-search-wrap">
-          <Search size={16} className="admin-user-search-icon" />
-          <input
+    <Card size="sm">
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className="w-full xl:max-w-sm">
+          <Input
             type="text"
             aria-label="Cari nama, username, atau UID"
             placeholder="Cari nama, username, UID…"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="admin-user-search-input"
+            leadingIcon={<Search className="h-4 w-4" />}
+            trailingIcon={
+              searchQuery ? (
+                <button
+                  type="button"
+                  onClick={() => onSearchChange('')}
+                  aria-label="Bersihkan pencarian"
+                  className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              ) : undefined
+            }
           />
-          {searchQuery && (
-            <button
-              type="button"
-              className="admin-user-clear-btn"
-              onClick={() => onSearchChange('')}
-              aria-label="Bersihkan pencarian"
-            >
-              <X size={14} />
-            </button>
-          )}
         </div>
 
-        <div className="admin-users-filter-row">
-          <div className="cluv-chip-group" role="group" aria-label="Filter paket akses">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+          <div
+            className="flex flex-wrap items-center gap-1.5"
+            role="group"
+            aria-label="Filter paket akses"
+          >
             <button
               type="button"
-              className={`cluv-chip ${tierFilter === 'ALL' ? 'is-active' : ''}`}
+              className={chipClass(tierFilter === 'ALL')}
               onClick={() => onTierFilterChange('ALL')}
             >
               Semua ({kpis.total_users.toLocaleString('id-ID')})
             </button>
             <button
               type="button"
-              className={`cluv-chip ${tierFilter === 'PRO' ? 'is-active' : ''}`}
+              className={chipClass(tierFilter === 'PRO')}
               onClick={() => onTierFilterChange('PRO')}
             >
-              <Crown size={12} /> PRO ({kpis.pro_subscribers})
+              <Crown className="h-3 w-3" aria-hidden="true" /> PRO ({kpis.pro_subscribers})
             </button>
             <button
               type="button"
-              className={`cluv-chip ${tierFilter === 'GLOW' ? 'is-active' : ''}`}
+              className={chipClass(tierFilter === 'GLOW')}
               onClick={() => onTierFilterChange('GLOW')}
             >
-              <Zap size={12} /> Glow ({kpis.glow_subscribers})
+              <Zap className="h-3 w-3" aria-hidden="true" /> Glow ({kpis.glow_subscribers})
             </button>
             <button
               type="button"
-              className={`cluv-chip ${tierFilter === 'FREE' ? 'is-active' : ''}`}
+              className={chipClass(tierFilter === 'FREE')}
               onClick={() => onTierFilterChange('FREE')}
             >
               Free ({freeUsers.toLocaleString('id-ID')})
             </button>
           </div>
 
-          <div className="admin-users-role-filter">
-            <Filter size={14} className="cluv-text-muted" aria-hidden="true" />
-            <select
+          <div className="flex items-center gap-2">
+            <Filter className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <Select
               aria-label="Filter hak akses role"
               value={roleFilter}
               onChange={(e) => onRoleFilterChange(e.target.value as UserRoleFilter)}
-              className="admin-select admin-select-compact"
+              className="h-9 min-w-[170px] text-xs font-medium"
             >
               <option value="ALL">Semua Role</option>
               <option value="CUSTOMER">Customer Biasa</option>
@@ -95,10 +110,10 @@ export function AdminUsersFilterBar({
               <option value="SUPPORT">Customer Support</option>
               <option value="CLINICAL">Formula Reviewer</option>
               <option value="ADMIN">Semua Staf</option>
-            </select>
+            </Select>
           </div>
         </div>
       </div>
-    </div>
+    </Card>
   )
 }

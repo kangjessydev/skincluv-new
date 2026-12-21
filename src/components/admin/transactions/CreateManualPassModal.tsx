@@ -6,6 +6,7 @@ import { formatTierDisplayName, type PricingTier } from '@/hooks/useSubscription
 import { parseCsListResponse, type AdminUserItem } from '@/components/admin/users/types'
 import { formatIdrCurrency } from '@/utils/ledgerFormatters'
 import { sanitizeAdminError } from '@/utils/adminPermissions'
+import { cn } from '@/lib/utils'
 
 interface CreateManualPassModalProps {
   isOpen: boolean
@@ -93,7 +94,7 @@ export function CreateManualPassModal({
     setFormError(null)
     const res = await onSubmit(selectedUserId, selectedPlanSlug, notes)
     if (!res.ok) {
-      setFormError(res.errorMessage || 'Gagal menerbitkan pass manual.')
+      setFormError(res.errorMessage || 'Gagal mengaktifkan paket manual.')
     }
   }
 
@@ -105,8 +106,8 @@ export function CreateManualPassModal({
       }}
       closeOnOutsideClick={!isSubmitting}
       title={
-        <span className="admin-modal-header-title">
-          <Zap size={18} className="cluv-text-gold" aria-hidden="true" />
+        <span className="inline-flex items-center gap-2">
+          <Zap className="h-[18px] w-[18px] text-gold" aria-hidden="true" />
           <span>Aktifkan Paket Manual</span>
         </span>
       }
@@ -124,12 +125,12 @@ export function CreateManualPassModal({
             loading={isSubmitting}
             disabled={!selectedUserId || !selectedPlanSlug || !notesValid}
           >
-            Aktifkan Pass Sekarang
+            Aktifkan Paket Sekarang
           </Button>
         </>
       }
     >
-      <form id={formId} onSubmit={handleSubmit} className="cluv-flex-col cluv-gap-4">
+      <form id={formId} onSubmit={handleSubmit} className="flex flex-col gap-4">
         {formError && (
           <Alert variant="danger" compact onClose={() => setFormError(null)}>
             {formError}
@@ -137,71 +138,82 @@ export function CreateManualPassModal({
         )}
 
         <Field id={searchFieldId} label="Cari & Pilih Pelanggan">
-          <Input
-            id={searchFieldId}
-            type="text"
-            className="cluv-mb-2"
-            placeholder="Ketik nama, username, atau UID…"
-            value={userSearchText}
-            onChange={(e) => setUserSearchText(e.target.value)}
-            disabled={isSubmitting}
-          />
-          <Select
-            id={selectFieldId}
-            aria-label="Daftar akun pelanggan"
-            value={selectedUserId}
-            onChange={(e) => setSelectedUserId(e.target.value)}
-            disabled={isSubmitting || isSearchingUsers}
-            required
-          >
-            <option value="">
-              {isSearchingUsers ? '— Mencari akun pelanggan… —' : '— Pilih Akun Pengguna —'}
-            </option>
-            {users.map((u) => (
-              <option key={u.id} value={u.id}>
-                {u.full_name || 'Pelanggan Skincluv'} (@{u.username || 'user'}) · {u.id.slice(0, 8)}
+          <div className="flex flex-col gap-2">
+            <Input
+              id={searchFieldId}
+              type="text"
+              placeholder="Ketik nama, username, atau UID…"
+              value={userSearchText}
+              onChange={(e) => setUserSearchText(e.target.value)}
+              disabled={isSubmitting}
+            />
+            <Select
+              id={selectFieldId}
+              aria-label="Daftar akun pelanggan"
+              value={selectedUserId}
+              onChange={(e) => setSelectedUserId(e.target.value)}
+              disabled={isSubmitting || isSearchingUsers}
+              required
+            >
+              <option value="">
+                {isSearchingUsers ? '— Mencari akun pelanggan… —' : '— Pilih Akun Pengguna —'}
               </option>
-            ))}
-          </Select>
+              {users.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.full_name || 'Pelanggan Skincluv'} (@{u.username || 'user'}) ·{' '}
+                  {u.id.slice(0, 8)}
+                </option>
+              ))}
+            </Select>
+          </div>
         </Field>
 
-        <div className="cluv-field">
-          <span className="admin-field-label">Pilih Paket Akses 30 Hari</span>
+        <div className="space-y-2">
+          <span className="block text-xs font-semibold text-foreground sm:text-sm">
+            Pilih Paket Akses 30 Hari
+          </span>
           {tiersLoading ? (
-            <p className="cluv-caption cluv-text-muted">Memuat daftar paket dari server…</p>
+            <p className="text-xs text-muted-foreground">Memuat daftar paket dari server…</p>
           ) : paidTiers.length === 0 ? (
             <Alert variant="warning" compact>
               Tidak ada paket akses berbayar aktif yang ditemukan di database.
             </Alert>
           ) : (
-            <div className="cluv-flex-col cluv-gap-2">
-              {paidTiers.map((tier) => (
-                <label
-                  key={tier.slug}
-                  className={`admin-plan-option-card ${
-                    selectedPlanSlug === tier.slug ? 'is-selected' : ''
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="manual_pass_plan"
-                    value={tier.slug}
-                    checked={selectedPlanSlug === tier.slug}
-                    onChange={() => setSelectedPlanSlug(tier.slug)}
-                    disabled={isSubmitting}
-                    className="admin-radio-input"
-                  />
-                  <div>
-                    <span className="admin-plan-option-title cluv-tabular-nums">
-                      {formatTierDisplayName(tier.slug, tier.name)} (
-                      {formatIdrCurrency(tier.price_idr)})
-                    </span>
-                    <span className="cluv-caption cluv-text-muted">
-                      Masa aktif 30 hari sesuai konfigurasi kuota server ({tier.slug})
-                    </span>
-                  </div>
-                </label>
-              ))}
+            <div className="flex flex-col gap-2">
+              {paidTiers.map((tier) => {
+                const isSelected = selectedPlanSlug === tier.slug
+                return (
+                  <label
+                    key={tier.slug}
+                    className={cn(
+                      'flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors',
+                      isSelected
+                        ? 'border-brand-line bg-brand-soft/60'
+                        : 'border-border bg-card hover:bg-muted/40',
+                      isSubmitting && 'cursor-not-allowed opacity-60'
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="manual_pass_plan"
+                      value={tier.slug}
+                      checked={isSelected}
+                      onChange={() => setSelectedPlanSlug(tier.slug)}
+                      disabled={isSubmitting}
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+                    />
+                    <div className="min-w-0">
+                      <span className="block text-sm font-semibold text-foreground tabular-nums">
+                        {formatTierDisplayName(tier.slug, tier.name)} (
+                        {formatIdrCurrency(tier.price_idr)})
+                      </span>
+                      <span className="mt-0.5 block text-xs text-muted-foreground">
+                        Masa aktif 30 hari sesuai konfigurasi kuota server ({tier.slug})
+                      </span>
+                    </div>
+                  </label>
+                )
+              })}
             </div>
           )}
         </div>

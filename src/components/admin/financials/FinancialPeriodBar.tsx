@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { Calendar } from 'lucide-react'
-import { Alert } from '@/components/ui'
+import { Alert, Badge, Card, Input } from '@/components/ui'
+import { cn } from '@/lib/utils'
 import { formatIdrCurrency } from '@/utils/ledgerFormatters'
 import type { FinancialPeriod, PeriodRange } from './types'
 
@@ -39,65 +40,83 @@ export function FinancialPeriodBar({
   const endId = useId()
 
   return (
-    <section className="fin-period-bar" aria-label="Filter periode analisis finansial">
-      <div className="fin-period-top">
-        <div className="fin-period-left">
-          <div className="fin-period-title">
-            <Calendar size={16} className="cluv-text-teal" aria-hidden="true" />
+    <Card size="sm" className="space-y-3" aria-label="Filter periode analisis finansial">
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-foreground">
+            <Calendar className="h-4 w-4 text-primary" aria-hidden="true" />
             <span>Periode Analisis:</span>
           </div>
-          <div className="fin-period-tabs" role="group" aria-label="Pilih rentang periode">
-            {PERIOD_TABS.map((tab) => (
-              <button
-                key={tab.value}
-                type="button"
-                aria-pressed={period === tab.value}
-                className={`fin-period-tab ${period === tab.value ? 'is-active' : ''}`}
-                onClick={() => onPeriodChange(tab.value)}
-              >
-                {tab.label}
-              </button>
-            ))}
+          <div
+            className="flex flex-wrap items-center gap-1.5"
+            role="group"
+            aria-label="Pilih rentang periode"
+          >
+            {PERIOD_TABS.map((tab) => {
+              const active = period === tab.value
+              return (
+                <button
+                  key={tab.value}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => onPeriodChange(tab.value)}
+                  className={cn(
+                    'inline-flex h-8 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-lg border px-2.5 text-xs font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    active
+                      ? 'border-brand-line bg-brand-soft text-brand-foreground'
+                      : 'border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground'
+                  )}
+                >
+                  {tab.label}
+                </button>
+              )
+            })}
           </div>
         </div>
 
-        <div className="fin-period-meta">
-          <span className="fin-period-label">{periodRange.label}</span>
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="font-semibold text-foreground">{periodRange.label}</span>
           {periodRange.comparisonLabel && (
-            <span className="fin-period-comp">Pembanding: {periodRange.comparisonLabel}</span>
+            <span className="text-muted-foreground">
+              Pembanding: {periodRange.comparisonLabel}
+            </span>
           )}
-          <span
-            className={`fin-wac-pill cluv-tabular-nums ${
-              wacRateSource === 'deposits' ? 'is-deposit' : 'is-fallback'
-            }`}
+          <Badge
+            size="sm"
+            variant={wacRateSource === 'deposits' ? 'teal' : 'gold'}
+            className="tabular-nums"
           >
             {wacRateSource === 'deposits'
               ? `Kurs WAC Deposit: ${formatIdrCurrency(Math.round(wacRateIdr))}/USD`
               : `Kurs Acuan Standar: ${formatIdrCurrency(Math.round(wacRateIdr))}/USD`}
-          </span>
+          </Badge>
         </div>
       </div>
 
       {period === 'CUSTOM' && (
-        <div className="fin-custom-dates">
-          <div className="fin-date-field">
-            <label htmlFor={startId}>Dari (WIB):</label>
-            <input
+        <div className="flex flex-wrap items-center gap-3 border-t border-border pt-3">
+          <div className="flex items-center gap-2">
+            <label htmlFor={startId} className="text-xs font-semibold text-muted-foreground">
+              Dari (WIB):
+            </label>
+            <Input
               id={startId}
               type="date"
-              className="fin-date-input"
               value={customStartDate}
               onChange={(e) => onCustomStartChange(e.target.value)}
+              className="h-9 w-auto text-xs"
             />
           </div>
-          <div className="fin-date-field">
-            <label htmlFor={endId}>Sampai (WIB):</label>
-            <input
+          <div className="flex items-center gap-2">
+            <label htmlFor={endId} className="text-xs font-semibold text-muted-foreground">
+              Sampai (WIB):
+            </label>
+            <Input
               id={endId}
               type="date"
-              className="fin-date-input"
               value={customEndDate}
               onChange={(e) => onCustomEndChange(e.target.value)}
+              className="h-9 w-auto text-xs"
             />
           </div>
         </div>
@@ -108,6 +127,6 @@ export function FinancialPeriodBar({
           Tanggal mulai harus lebih awal atau sama dengan tanggal akhir dalam format YYYY-MM-DD.
         </Alert>
       )}
-    </section>
+    </Card>
   )
 }

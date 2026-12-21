@@ -27,11 +27,11 @@ export default function AdminTransactionsPage() {
   }
 
   return (
-    <div className="admin-page-container cluv-animate-fade">
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <PageHeader
         title="Transaksi & Paket"
         subtitle="Kelola tagihan Tripay, harga paket akses, kuota bulanan, serta biaya & saldo AI."
-        badge={<Badge className="is-sm is-purple">Tripay Gateway</Badge>}
+        badge={<Badge variant="purple" size="sm">Tripay Gateway</Badge>}
       />
 
       <Tabs

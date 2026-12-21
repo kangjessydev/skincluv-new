@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useId, useMemo, useState, type FormEvent } from 'react'
 import { Plus, Zap } from 'lucide-react'
+import { Button, Card, Field, Input, Select } from '@/components/ui'
+import { cn } from '@/lib/utils'
 import { buildModelFormFromFeature, isZeroThinkingLockedFeature } from './modelPresets'
 import { ModelParamsAndVaultFields } from './ModelParamsAndVaultFields'
 import {
@@ -92,31 +94,32 @@ export function ModelConfigForm({
   }
 
   return (
-    <section className="cluv-card admin-models-card-last" aria-label="Tambah konfigurasi model AI">
-      <div className="admin-models-card-header">
-        <div className="cluv-card-icon-wrap is-teal" aria-hidden="true">
-          <Plus size={18} />
-        </div>
+    <Card size="none" className="overflow-hidden" aria-label="Tambah konfigurasi model AI">
+      <div className="flex items-start gap-3 border-b border-border p-5">
+        <span
+          aria-hidden="true"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brand-line/70 bg-brand-soft text-brand-foreground"
+        >
+          <Plus className="h-[18px] w-[18px]" />
+        </span>
         <div>
-          <h2 className="admin-models-card-title">Tambah / Perbarui Konfigurasi Model</h2>
-          <p className="admin-models-card-desc">
+          <h2 className="text-sm font-bold text-foreground sm:text-base">
+            Tambah / Perbarui Konfigurasi Model
+          </h2>
+          <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
             Konfigurasi baru menonaktifkan konfigurasi lama pada fitur yang sama sambil menjaga
             preset parameter (seed, top_p, skema JSON).
           </p>
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="admin-models-form">
-        <div className="admin-grid-2col">
-          <div>
-            <label htmlFor={featureSelectId} className="admin-field-label">
-              Target Fitur AI <span className="admin-models-req-mark">*</span>
-            </label>
-            <select
+      <form onSubmit={handleSubmit} className="space-y-4 p-5">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <Field id={featureSelectId} label="Target Fitur AI" required>
+            <Select
               id={featureSelectId}
               value={form.featureId}
               onChange={(e) => syncFeatureSelection(e.target.value)}
-              className="admin-select"
               required
             >
               <option value="">-- Pilih Fitur --</option>
@@ -125,18 +128,14 @@ export function ModelConfigForm({
                   {f.name} ({f.slug})
                 </option>
               ))}
-            </select>
-          </div>
+            </Select>
+          </Field>
 
-          <div>
-            <label htmlFor={providerSelectId} className="admin-field-label">
-              AI Provider (Runtime Terdukung) <span className="admin-models-req-mark">*</span>
-            </label>
-            <select
+          <Field id={providerSelectId} label="AI Provider (Runtime Terdukung)" required>
+            <Select
               id={providerSelectId}
               value={form.provider}
               onChange={(e) => handleProviderChange(e.target.value as SupportedModelProvider)}
-              className="admin-select"
               required
             >
               {SUPPORTED_PROVIDERS.map((p) => (
@@ -144,36 +143,39 @@ export function ModelConfigForm({
                   {p.label}
                 </option>
               ))}
-            </select>
-          </div>
+            </Select>
+          </Field>
         </div>
 
-        <div className="admin-grid-2col">
-          <div>
-            <label htmlFor={modelInputId} className="admin-field-label">
-              Nama Model AI <span className="admin-models-req-mark">*</span>
-            </label>
-            <input
-              id={modelInputId}
-              type="text"
-              placeholder="misal: gemini-3.5-flash-lite atau gemini-4-hydrogen"
-              value={form.modelName}
-              onChange={(e) => setForm((prev) => ({ ...prev, modelName: e.target.value }))}
-              className="admin-input"
-              required
-            />
-            <div className="admin-models-rec-wrap">
-              <span className="admin-models-rec-label">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="space-y-2">
+            <Field id={modelInputId} label="Nama Model AI" required>
+              <Input
+                id={modelInputId}
+                type="text"
+                placeholder="misal: gemini-3.5-flash-lite atau gemini-4-hydrogen"
+                value={form.modelName}
+                onChange={(e) => setForm((prev) => ({ ...prev, modelName: e.target.value }))}
+                required
+              />
+            </Field>
+            <div className="space-y-1.5">
+              <span className="block text-[11px] font-semibold text-muted-foreground">
                 Pilihan Rekomendasi {form.provider.toUpperCase()}:
               </span>
-              <div className="admin-models-recommendations">
+              <div className="flex flex-wrap gap-1.5">
                 {RECOMMENDED_MODELS[form.provider].map((m) => (
                   <button
                     key={m.name}
                     type="button"
                     onClick={() => setForm((prev) => ({ ...prev, modelName: m.name }))}
-                    className={`admin-models-rec-btn ${form.modelName === m.name ? 'is-active' : ''}`}
                     title={m.desc}
+                    className={cn(
+                      'inline-flex cursor-pointer items-center rounded-md border px-2 py-1 font-mono text-[11px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      form.modelName === m.name
+                        ? 'border-brand-line bg-brand-soft text-brand-foreground'
+                        : 'border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground'
+                    )}
                   >
                     {m.name}
                   </button>
@@ -182,18 +184,20 @@ export function ModelConfigForm({
             </div>
           </div>
 
-          <div>
-            <label htmlFor={secretNameId} className="admin-field-label">
-              Nama Kunci API <span className="admin-models-req-mark">*</span>
-            </label>
-            <input
+          <Field
+            id={secretNameId}
+            label="Nama Kunci API"
+            hint={`Daftar Kunci API yang diizinkan: ${ALLOWED_MODEL_SECRET_NAMES.join(', ')}.`}
+            required
+          >
+            <Input
               id={secretNameId}
               type="text"
               list={secretDatalistId}
               placeholder="gemini_api_key"
               value={form.secretName}
               onChange={(e) => setForm((prev) => ({ ...prev, secretName: e.target.value }))}
-              className="admin-input admin-mono"
+              className="font-mono text-xs"
               required
             />
             <datalist id={secretDatalistId}>
@@ -201,10 +205,7 @@ export function ModelConfigForm({
                 <option key={name} value={name} />
               ))}
             </datalist>
-            <span className="admin-field-help">
-              Allowlist Vault: {ALLOWED_MODEL_SECRET_NAMES.join(', ')}.
-            </span>
-          </div>
+          </Field>
         </div>
 
         <ModelParamsAndVaultFields
@@ -214,28 +215,29 @@ export function ModelConfigForm({
           isThinkingLocked={isThinkingLocked}
         />
 
-        <div className="admin-models-form-actions">
-          <button
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          <Button
             type="submit"
-            disabled={isSaving || isTestingForm}
-            className="cluv-btn is-primary is-sm"
+            variant="primary"
+            size="sm"
+            loading={isSaving}
+            disabled={isTestingForm}
           >
             {isSaving ? 'Menyimpan & Mengaktifkan...' : 'Simpan & Aktifkan Model'}
-          </button>
+          </Button>
 
-          <button
-            type="button"
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => onTestForm(form)}
-            disabled={
-              isSaving || isTestingForm || !form.modelName.trim() || !form.secretName.trim()
-            }
-            className="cluv-btn is-outline is-sm"
+            loading={isTestingForm}
+            disabled={isSaving || !form.modelName.trim() || !form.secretName.trim()}
+            iconLeft={!isTestingForm ? <Zap className="h-3.5 w-3.5 text-gold" aria-hidden="true" /> : undefined}
           >
-            <Zap size={14} className="cluv-text-gold" aria-hidden="true" />
-            <span>{isTestingForm ? 'Sedang Menguji...' : 'Uji Koneksi Sekarang'}</span>
-          </button>
+            {isTestingForm ? 'Sedang Menguji...' : 'Uji Koneksi Sekarang'}
+          </Button>
         </div>
       </form>
-    </section>
+    </Card>
   )
 }

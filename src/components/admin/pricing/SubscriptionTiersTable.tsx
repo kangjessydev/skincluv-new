@@ -1,4 +1,5 @@
 import { CreditCard, Tag } from 'lucide-react'
+import { Badge, Button, Card } from '@/components/ui'
 import { InlineCommitInput } from './InlineCommitInput'
 import { computeTierDiscount, isFreeTier, type AdminTier } from './types'
 
@@ -14,42 +15,65 @@ export function SubscriptionTiersTable({
   onOpenBulletsModal,
 }: SubscriptionTiersTableProps) {
   return (
-    <section className="cluv-card admin-pricing-card" aria-label="Daftar Paket Akses dan Promo">
-      <div className="admin-pricing-card-header">
-        <div className="cluv-card-icon-wrap is-teal" aria-hidden="true">
-          <CreditCard size={18} />
-        </div>
-        <div>
-          <h2 className="admin-pricing-card-title">
+    <Card size="none" className="overflow-hidden" aria-label="Daftar Paket Akses dan Promo">
+      <div className="flex items-start gap-3 border-b border-border p-5">
+        <span
+          aria-hidden="true"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brand-line/70 bg-brand-soft text-brand-foreground"
+        >
+          <CreditCard className="h-[18px] w-[18px]" />
+        </span>
+        <div className="min-w-0">
+          <h2 className="text-sm font-bold text-foreground sm:text-base">
             Daftar Paket Akses &amp; Pengaturan Promo
           </h2>
-          <p className="admin-pricing-card-desc">
-            Kolom <strong>Harga Tagih</strong> adalah nominal aktual yang ditagihkan Tripay. Kolom{' '}
-            <strong>Harga Normal Coret</strong> hanya dipakai untuk menampilkan persentase hemat di
-            halaman harga. Tekan Enter atau keluar kolom untuk menyimpan.
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            Kolom <strong className="text-foreground">Harga Tagih</strong> adalah nominal aktual
+            yang ditagihkan Tripay. Kolom{' '}
+            <strong className="text-foreground">Harga Normal Coret</strong> hanya dipakai untuk
+            menampilkan persentase hemat di halaman harga. Tekan Enter atau keluar kolom untuk
+            menyimpan.
           </p>
         </div>
       </div>
 
-      <div className="admin-table-container">
-        <table className="admin-table">
-          <thead>
+      <div className="w-full overflow-x-auto">
+        <table className="w-full border-collapse">
+          <thead className="bg-muted/55">
             <tr>
-              <th>Nama Paket</th>
-              <th>Slug</th>
-              <th>Harga Tagih (Tripay)</th>
-              <th>Harga Normal Coret</th>
-              <th className="admin-pricing-cell-center">Diskon UI</th>
-              <th>Badge Promosi</th>
-              <th className="admin-pricing-cell-center">Popular</th>
-              <th className="admin-pricing-cell-center">Fitur Bullets</th>
-              <th className="admin-pricing-cell-center">Status</th>
+              <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+                Nama Paket
+              </th>
+              <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+                Slug
+              </th>
+              <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+                Harga Tagih (Tripay)
+              </th>
+              <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+                Harga Normal Coret
+              </th>
+              <th className="px-4 py-3 text-center text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+                Diskon UI
+              </th>
+              <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+                Badge Promosi
+              </th>
+              <th className="px-4 py-3 text-center text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+                Popular
+              </th>
+              <th className="px-4 py-3 text-center text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+                Fitur Bullets
+              </th>
+              <th className="px-4 py-3 text-center text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+                Status
+              </th>
             </tr>
           </thead>
           <tbody>
             {tiers.length === 0 ? (
-              <tr>
-                <td colSpan={9} className="admin-empty-cell">
+              <tr className="border-t border-border">
+                <td colSpan={9} className="px-4 py-8 text-center text-sm text-muted-foreground">
                   Belum ada data Paket Akses ditemukan.
                 </td>
               </tr>
@@ -62,12 +86,12 @@ export function SubscriptionTiersTable({
                 )
 
                 return (
-                  <tr key={t.id}>
-                    <td>
+                  <tr key={t.id} className="border-t border-border">
+                    <td className="px-4 py-3">
                       <InlineCommitInput
                         value={t.name}
                         ariaLabel={`Nama paket ${t.slug}`}
-                        className="is-w-name"
+                        className="w-36 font-semibold"
                         onCommit={async (raw) => {
                           const val = raw.trim()
                           if (val === t.name) return true
@@ -76,13 +100,15 @@ export function SubscriptionTiersTable({
                       />
                     </td>
 
-                    <td>
-                      <code className="admin-pricing-code">{t.slug}</code>
+                    <td className="px-4 py-3">
+                      <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground">
+                        {t.slug}
+                      </code>
                     </td>
 
-                    <td>
-                      <div className="admin-pricing-curr-wrap">
-                        <span className="admin-pricing-curr">Rp</span>
+                    <td className="px-4 py-3">
+                      <div className="inline-flex items-center gap-1.5">
+                        <span className="text-xs font-medium text-muted-foreground">Rp</span>
                         <InlineCommitInput
                           type="number"
                           min={freeTier ? 0 : 1}
@@ -90,7 +116,7 @@ export function SubscriptionTiersTable({
                           disabled={freeTier}
                           value={t.price_idr}
                           ariaLabel={`Harga tagih ${t.name}`}
-                          className={`is-number is-w-price ${freeTier ? 'is-locked' : ''}`}
+                          className="w-28 font-bold"
                           onCommit={async (raw) => {
                             const val = Number.parseInt(raw, 10)
                             if (Number.isNaN(val)) return false
@@ -100,16 +126,16 @@ export function SubscriptionTiersTable({
                       </div>
                     </td>
 
-                    <td>
-                      <div className="admin-pricing-curr-wrap">
-                        <span className="admin-pricing-curr">Rp</span>
+                    <td className="px-4 py-3">
+                      <div className="inline-flex items-center gap-1.5">
+                        <span className="text-xs font-medium text-muted-foreground">Rp</span>
                         <InlineCommitInput
                           type="number"
                           min={0}
                           step={1000}
                           value={t.original_price_idr ?? 0}
                           ariaLabel={`Harga normal coret ${t.name}`}
-                          className="is-number is-w-price is-muted-value"
+                          className="w-28 text-muted-foreground"
                           onCommit={async (raw) => {
                             if (raw.trim() === '') {
                               return onCommitTierUpdate(t, { original_price_idr: null })
@@ -122,20 +148,22 @@ export function SubscriptionTiersTable({
                       </div>
                     </td>
 
-                    <td className="admin-pricing-cell-center cluv-tabular-nums">
+                    <td className="px-4 py-3 text-center tabular-nums">
                       {hasDiscount ? (
-                        <span className="cluv-badge is-rose is-sm">-{discountPct}%</span>
+                        <Badge variant="rose" size="sm">
+                          -{discountPct}%
+                        </Badge>
                       ) : (
-                        <span className="admin-pricing-empty-dash">-</span>
+                        <span className="text-xs text-muted-foreground">-</span>
                       )}
                     </td>
 
-                    <td>
+                    <td className="px-4 py-3">
                       <InlineCommitInput
                         value={t.promo_badge || ''}
                         placeholder="Contoh: Paling Hemat"
                         ariaLabel={`Badge promosi ${t.name}`}
-                        className="is-w-promo"
+                        className="w-36"
                         onCommit={async (raw) => {
                           const val = raw.trim()
                           return onCommitTierUpdate(t, { promo_badge: val || null })
@@ -143,33 +171,33 @@ export function SubscriptionTiersTable({
                       />
                     </td>
 
-                    <td className="admin-pricing-cell-center">
+                    <td className="px-4 py-3 text-center">
                       <input
                         type="checkbox"
                         checked={Boolean(t.is_popular)}
                         onChange={(e) =>
                           void onCommitTierUpdate(t, { is_popular: e.target.checked })
                         }
-                        className="admin-pricing-checkbox"
+                        className="h-4 w-4 cursor-pointer accent-primary"
                         aria-label={`Tandai ${t.name} sebagai paket populer`}
                         title="Tandai sebagai Rekomendasi Utama"
                       />
                     </td>
 
-                    <td className="admin-pricing-cell-center">
-                      <button
-                        type="button"
+                    <td className="px-4 py-3 text-center whitespace-nowrap">
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => onOpenBulletsModal(t)}
-                        className="cluv-btn is-outline is-sm admin-btn-compact"
+                        iconLeft={<Tag className="h-3 w-3" aria-hidden="true" />}
                       >
-                        <Tag size={13} aria-hidden="true" />
-                        <span>{t.features_list?.length || 0} Poin</span>
-                      </button>
+                        {t.features_list?.length || 0} Poin
+                      </Button>
                     </td>
 
-                    <td className="admin-pricing-cell-center">
+                    <td className="px-4 py-3 text-center whitespace-nowrap">
                       <label
-                        className="admin-pricing-status-label"
+                        className="inline-flex cursor-pointer items-center gap-1.5"
                         title={
                           freeTier
                             ? 'Paket Free wajib selalu aktif (constraint sistem)'
@@ -183,14 +211,12 @@ export function SubscriptionTiersTable({
                           onChange={(e) =>
                             void onCommitTierUpdate(t, { is_active: e.target.checked })
                           }
-                          className="admin-pricing-checkbox"
+                          className="h-4 w-4 cursor-pointer accent-primary disabled:cursor-not-allowed"
                           aria-label={`Status aktif ${t.name}`}
                         />
-                        <span
-                          className={`cluv-badge is-sm ${t.is_active ? 'is-teal' : 'is-neutral'}`}
-                        >
+                        <Badge size="sm" variant={t.is_active ? 'teal' : 'neutral'}>
                           {t.is_active ? 'Aktif' : 'Nonaktif'}
-                        </span>
+                        </Badge>
                       </label>
                     </td>
                   </tr>
@@ -200,6 +226,6 @@ export function SubscriptionTiersTable({
           </tbody>
         </table>
       </div>
-    </section>
+    </Card>
   )
 }

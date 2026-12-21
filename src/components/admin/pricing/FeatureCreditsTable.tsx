@@ -1,4 +1,5 @@
 import { Coins } from 'lucide-react'
+import { Badge, Card } from '@/components/ui'
 import { InlineCommitInput } from './InlineCommitInput'
 import { isLockedInvariantFeature, type AdminFeature } from './types'
 
@@ -12,35 +13,48 @@ export function FeatureCreditsTable({
   onCommitCreditCost,
 }: FeatureCreditsTableProps) {
   return (
-    <section className="cluv-card admin-pricing-card" aria-label="Biaya AI Credits fitur">
-      <div className="admin-pricing-card-header">
-        <div className="cluv-card-icon-wrap is-gold" aria-hidden="true">
-          <Coins size={18} />
-        </div>
-        <div>
-          <h2 className="admin-pricing-card-title">Biaya AI Credits Fitur (Pay-per-Use)</h2>
-          <p className="admin-pricing-card-desc">
-            Tarif <strong>AI Credits</strong> yang dipotong saat pengguna Free (atau subscriber saat
-            kuota universal habis) memanggil fitur AI. Fitur berbayar wajib bernilai minimal 1 AI
-            Credit (menjaga batas anti-bypass billing).
+    <Card size="none" className="overflow-hidden" aria-label="Biaya AI Credits fitur">
+      <div className="flex items-start gap-3 border-b border-border p-5">
+        <span
+          aria-hidden="true"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-gold-line bg-gold-soft text-gold"
+        >
+          <Coins className="h-[18px] w-[18px]" />
+        </span>
+        <div className="min-w-0">
+          <h2 className="text-sm font-bold text-foreground sm:text-base">
+            Biaya AI Credits Fitur (Pay-per-Use)
+          </h2>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            Tarif <strong className="text-foreground">AI Credits</strong> yang dipotong saat
+            pengguna Free (atau subscriber saat kuota universal habis) memanggil fitur AI. Fitur
+            berbayar wajib bernilai minimal 1 AI Credit (menjaga batas anti-bypass billing).
           </p>
         </div>
       </div>
 
-      <div className="admin-table-container">
-        <table className="admin-table">
-          <thead>
+      <div className="w-full overflow-x-auto">
+        <table className="w-full border-collapse">
+          <thead className="bg-muted/55">
             <tr>
-              <th>Nama Fitur</th>
-              <th>Identifier (Slug)</th>
-              <th>Biaya Penggunaan</th>
-              <th className="admin-pricing-cell-center">Status Fitur</th>
+              <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+                Nama Fitur
+              </th>
+              <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+                Identifier (Slug)
+              </th>
+              <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+                Biaya Penggunaan
+              </th>
+              <th className="px-4 py-3 text-center text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+                Status Fitur
+              </th>
             </tr>
           </thead>
           <tbody>
             {features.length === 0 ? (
-              <tr>
-                <td colSpan={4} className="admin-empty-cell">
+              <tr className="border-t border-border">
+                <td colSpan={4} className="px-4 py-8 text-center text-sm text-muted-foreground">
                   Belum ada fitur AI terdaftar.
                 </td>
               </tr>
@@ -48,17 +62,17 @@ export function FeatureCreditsTable({
               features.map((f) => {
                 const locked = isLockedInvariantFeature(f.slug)
                 return (
-                  <tr key={f.id}>
-                    <td>
-                      <span className="admin-pricing-name">{f.name}</span>
+                  <tr key={f.id} className="border-t border-border">
+                    <td className="px-4 py-3 text-sm font-semibold text-foreground">{f.name}</td>
+
+                    <td className="px-4 py-3">
+                      <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground">
+                        {f.slug}
+                      </code>
                     </td>
 
-                    <td>
-                      <code className="admin-pricing-code">{f.slug}</code>
-                    </td>
-
-                    <td>
-                      <div className="admin-pricing-cost-wrap">
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap items-center gap-2">
                         <InlineCommitInput
                           type="number"
                           min={locked ? 0 : 1}
@@ -66,7 +80,7 @@ export function FeatureCreditsTable({
                           disabled={locked}
                           value={f.credit_cost}
                           ariaLabel={`Biaya AI Credits untuk ${f.name}`}
-                          className={`is-number is-w-credit ${locked ? 'is-locked' : ''}`}
+                          className="w-20 font-bold"
                           onCommit={async (raw) => {
                             const val = Number.parseInt(raw, 10)
                             if (Number.isNaN(val)) return false
@@ -75,23 +89,25 @@ export function FeatureCreditsTable({
                         />
 
                         {f.slug === 'face_validation' ? (
-                          <span className="cluv-badge is-teal is-sm">
+                          <Badge variant="teal" size="sm">
                             0 AI Credits (Validasi Wajah Gratis)
-                          </span>
+                          </Badge>
                         ) : f.slug === 'universal_ai' ? (
-                          <span className="cluv-badge is-gold is-sm">
+                          <Badge variant="gold" size="sm">
                             Jangkar Kuota Paket (Terkunci)
-                          </span>
+                          </Badge>
                         ) : (
-                          <span className="admin-pricing-cost-unit">AI Credits / panggil</span>
+                          <span className="text-xs text-muted-foreground">
+                            AI Credits / panggil
+                          </span>
                         )}
                       </div>
                     </td>
 
-                    <td className="admin-pricing-cell-center">
-                      <span className={`cluv-badge is-sm ${f.is_active ? 'is-teal' : 'is-rose'}`}>
+                    <td className="px-4 py-3 text-center">
+                      <Badge size="sm" variant={f.is_active ? 'teal' : 'rose'}>
                         {f.is_active ? 'Aktif' : 'Nonaktif'}
-                      </span>
+                      </Badge>
                     </td>
                   </tr>
                 )
@@ -100,6 +116,6 @@ export function FeatureCreditsTable({
           </tbody>
         </table>
       </div>
-    </section>
+    </Card>
   )
 }

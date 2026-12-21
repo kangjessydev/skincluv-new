@@ -3,7 +3,6 @@ import { Alert, Button } from '@/components/ui'
 import { useAdminPrompts } from '@/hooks/useAdminPrompts'
 import { PromptFeatureSidebar } from './PromptFeatureSidebar'
 import { PromptEditorPanel } from './PromptEditorPanel'
-import '@/styles/admin-prompts.css'
 
 export function AdminPromptsPanel() {
   const {
@@ -29,11 +28,11 @@ export function AdminPromptsPanel() {
   } = useAdminPrompts()
 
   return (
-    <div className="admin-prompts-page cluv-flex-col cluv-gap-4">
-      <div className="cluv-flex cluv-items-center cluv-justify-between cluv-gap-3 cluv-flex-wrap">
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="cluv-title-card cluv-m-0">Instruksi &amp; Prompt AI</h2>
-          <p className="cluv-caption cluv-text-muted cluv-m-0">
+          <h2 className="text-base font-bold text-foreground">Instruksi &amp; Prompt AI</h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">
             Kelola instruksi sistem untuk tiap fitur AI. Versi baru langsung aktif menggantikan
             versi sebelumnya secara otomatis.
           </p>
@@ -68,7 +67,7 @@ export function AdminPromptsPanel() {
         </div>
       )}
 
-      <div className="admin-prompts-layout">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
         <PromptFeatureSidebar
           features={features}
           activePrompts={activePrompts}

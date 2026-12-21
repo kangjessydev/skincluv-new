@@ -11,7 +11,6 @@ import { AdminUsersTable } from '@/components/admin/users/AdminUsersTable'
 import { AdjustCreditsModal } from '@/components/admin/users/AdjustCreditsModal'
 import { ManageRoleModal } from '@/components/admin/users/ManageRoleModal'
 import { CsCustomerSummaryModal } from '@/components/admin/users/CsCustomerSummaryModal'
-import '@/styles/admin-users.css'
 
 export default function AdminUsersPage() {
   const { user, userRoles, isAdmin } = useAuthStore()
@@ -77,11 +76,11 @@ export default function AdminUsersPage() {
   }
 
   return (
-    <div className="admin-page-container">
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <PageHeader
         title="Pengguna"
         subtitle="Kelola profil, peran tim, saldo AI Credits, dan ringkasan tagihan tanpa membuka foto wajah pengguna."
-        badge={<Badge className="is-teal is-sm cluv-tabular-nums">{totalCount} Akun</Badge>}
+        badge={<Badge variant="teal" size="sm" className="tabular-nums">{totalCount} Akun</Badge>}
         actions={
           <Button
             variant="outline"

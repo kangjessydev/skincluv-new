@@ -1,14 +1,6 @@
-import {
-  ChevronLeft,
-  ChevronRight,
-  Coins,
-  Crown,
-  RefreshCw,
-  Shield,
-  ShieldCheck,
-  UserCheck,
-  Zap,
-} from 'lucide-react'
+import { useMemo } from 'react'
+import { ChevronLeft, ChevronRight, Coins, Crown, Shield, ShieldCheck, UserCheck, Zap } from 'lucide-react'
+import { Badge, Button, DataTable, type BadgeVariant, type DataTableColumn } from '@/components/ui'
 import { USERS_PAGE_SIZE } from '@/hooks/useAdminUsers'
 import { getCsRoleBadgeMeta, type AdminUserItem } from './types'
 
@@ -26,11 +18,40 @@ interface AdminUsersTableProps {
   onOpenManageRole: (user: AdminUserItem) => void
 }
 
+function mapBadgeVariant(cls: string): BadgeVariant {
+  if (cls.includes('purple')) return 'purple'
+  if (cls.includes('gold')) return 'gold'
+  if (cls.includes('info')) return 'info'
+  if (cls.includes('teal')) return 'teal'
+  return 'neutral'
+}
+
 function renderRoleIcon(role: string | null) {
-  if (role === 'super_admin' || role === 'admin') return <ShieldCheck size={12} />
-  if (role === 'support_agent') return <UserCheck size={12} />
+  if (role === 'super_admin' || role === 'admin') return <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+  if (role === 'support_agent') return <UserCheck className="h-3 w-3" aria-hidden="true" />
   if (!role || role === 'customer') return null
-  return <Shield size={12} />
+  return <Shield className="h-3 w-3" aria-hidden="true" />
+}
+
+function formatDate(value: string, includeYear = true): string {
+  if (!value) return '-'
+  return new Date(value).toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    ...(includeYear ? { year: 'numeric' as const } : {}),
+  })
+}
+
+function UserAvatar({ user }: { user: AdminUserItem }) {
+  const initial = user.full_name?.charAt(0).toUpperCase() || user.username?.charAt(0).toUpperCase() || 'U'
+  return (
+    <span
+      aria-hidden="true"
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-bold text-brand-foreground"
+    >
+      {initial}
+    </span>
+  )
 }
 
 export function AdminUsersTable({
@@ -51,179 +72,163 @@ export function AdminUsersTable({
   const hasPrev = offset > 0
   const hasNext = offset + users.length < totalCount
 
-  return (
-    <div className="cluv-card admin-table-card-body">
-      <div className="admin-table-container">
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>PENGGUNA</th>
-              <th>PAKET AKSES</th>
-              <th>SALDO AI CREDITS</th>
-              <th>HAK AKSES ROLE</th>
-              <th>BERGABUNG</th>
-              <th className="admin-th-right">AKSI CS / ADMIN</th>
-            </tr>
-          </thead>
-          <tbody>
-            {isLoading ? (
-              <tr>
-                <td colSpan={6} className="admin-loading-cell">
-                  <RefreshCw size={20} className="cluv-animate-spin cluv-text-teal" />
-                  <div className="cluv-mt-2">Memuat daftar pengguna...</div>
-                </td>
-              </tr>
-            ) : users.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="admin-empty-cell">
-                  Tidak ada pengguna yang cocok dengan kriteria pencarian.
-                </td>
-              </tr>
-            ) : (
-              users.map((u) => {
-                const tierLower = u.tier_slug.toLowerCase()
-                const isPro = tierLower === 'premium' || tierLower === 'pro'
-                const isGlow = tierLower === 'glow'
-                const roleBadge = getCsRoleBadgeMeta(u.role)
-                const isSelf = currentUserId === u.id
-                const isTargetSuper = u.role === 'super_admin' || u.role === 'admin'
-                const roleActionDisabled = isSelf || (!canAssignSuperAdmin && isTargetSuper)
-                const roleActionTitle = isSelf
-                  ? 'Tidak dapat mengubah hak akses akun Anda sendiri'
-                  : !canAssignSuperAdmin && isTargetSuper
-                    ? 'Hanya Super Admin yang dapat mengelola akun Super Admin'
-                    : 'Ubah Hak Akses Role'
-
-                const joinDate = u.created_at
-                  ? new Date(u.created_at).toLocaleDateString('id-ID', {
-                      day: 'numeric',
-                      month: 'short',
-                      year: 'numeric',
-                    })
-                  : '-'
-
-                return (
-                  <tr key={u.id} className="admin-table-row">
-                    <td>
-                      <div className="admin-user-cell">
-                        <div className="admin-user-avatar" aria-hidden="true">
-                          {u.full_name?.charAt(0).toUpperCase() ||
-                            u.username?.charAt(0).toUpperCase() ||
-                            'U'}
-                        </div>
-                        <div>
-                          <span className="admin-user-name">
-                            {u.full_name || 'Pelanggan Skincluv'}
-                          </span>
-                          <span className="admin-user-handle">
-                            @{u.username || 'user'} ·{' '}
-                            <span className="admin-mono-xs">{u.id.slice(0, 8)}...</span>
-                          </span>
-                        </div>
-                      </div>
-                    </td>
-                    <td>
-                      <span
-                        className={`cluv-badge is-sm ${
-                          isPro ? 'is-purple' : isGlow ? 'is-gold' : 'is-neutral'
-                        }`}
-                      >
-                        {isPro ? <Crown size={12} /> : isGlow ? <Zap size={12} /> : null}
-                        {isPro ? 'PRO' : isGlow ? 'GLOW' : 'FREE'}
-                      </span>
-                      {u.expires_at && u.is_sub_active && (
-                        <span className="admin-users-tier-expiry cluv-tabular-nums">
-                          s/d{' '}
-                          {new Date(u.expires_at).toLocaleDateString('id-ID', {
-                            day: 'numeric',
-                            month: 'short',
-                          })}
-                        </span>
-                      )}
-                    </td>
-                    <td>
-                      <div className="admin-users-credit-cell">
-                        <Coins size={14} className="cluv-text-gold" />
-                        <span className="admin-users-credit-val cluv-tabular-nums">
-                          {u.balance.toLocaleString('id-ID')}
-                        </span>
-                        <span className="admin-users-credit-unit">Credits</span>
-                      </div>
-                    </td>
-                    <td>
-                      <span className={`cluv-badge is-sm ${roleBadge.className}`}>
-                        {renderRoleIcon(u.role)}
-                        {roleBadge.label}
-                      </span>
-                    </td>
-                    <td className="admin-td-muted cluv-tabular-nums">{joinDate}</td>
-                    <td className="admin-td-right">
-                      <div className="admin-inline-actions">
-                        <button
-                          type="button"
-                          className="cluv-btn is-outline is-sm admin-btn-compact"
-                          onClick={() => onOpenCsSummary(u)}
-                          title="Ringkasan Bantuan CS"
-                        >
-                          <UserCheck size={13} />
-                          <span>Detail CS</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="cluv-btn is-outline is-sm admin-btn-compact"
-                          onClick={() => onOpenAdjustCredits(u)}
-                          title="Koreksi / Berikan AI Credits"
-                        >
-                          <Coins size={13} />
-                          <span>Credits</span>
-                        </button>
-                        {canManageRoles && (
-                          <button
-                            type="button"
-                            className="cluv-btn is-outline is-sm admin-btn-compact"
-                            disabled={roleActionDisabled}
-                            onClick={() => onOpenManageRole(u)}
-                            title={roleActionTitle}
-                          >
-                            <Shield size={13} />
-                            <span>Role</span>
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                )
-              })
-            )}
-          </tbody>
-        </table>
+  const renderTierBadge = (u: AdminUserItem) => {
+    const tierLower = u.tier_slug.toLowerCase()
+    const isPro = tierLower === 'premium' || tierLower === 'pro'
+    const isGlow = tierLower === 'glow'
+    const icon = isPro ? <Crown className="h-3 w-3" aria-hidden="true" /> : isGlow ? <Zap className="h-3 w-3" aria-hidden="true" /> : undefined
+    return (
+      <div className="flex flex-col items-start gap-1">
+        <Badge size="sm" variant={isPro ? 'purple' : isGlow ? 'gold' : 'neutral'} icon={icon}>
+          {isPro ? 'PRO' : isGlow ? 'GLOW' : 'FREE'}
+        </Badge>
+        {u.expires_at && u.is_sub_active && (
+          <span className="text-[11px] text-muted-foreground tabular-nums">s/d {formatDate(u.expires_at, false)}</span>
+        )}
       </div>
+    )
+  }
+
+  const renderActions = (u: AdminUserItem) => {
+    const isSelf = currentUserId === u.id
+    const isTargetSuper = u.role === 'super_admin' || u.role === 'admin'
+    const roleActionDisabled = isSelf || (!canAssignSuperAdmin && isTargetSuper)
+    const roleActionTitle = isSelf
+      ? 'Tidak dapat mengubah hak akses akun Anda sendiri'
+      : !canAssignSuperAdmin && isTargetSuper
+        ? 'Hanya Super Admin yang dapat mengelola akun Super Admin'
+        : 'Ubah Hak Akses Role'
+
+    return (
+      <div className="flex flex-row items-center justify-end gap-1.5 whitespace-nowrap">
+        <Button variant="outline" size="sm" onClick={() => onOpenCsSummary(u)} title="Ringkasan Bantuan CS" iconLeft={<UserCheck className="h-3.5 w-3.5" aria-hidden="true" />}>
+          Detail CS
+        </Button>
+        <Button variant="outline" size="sm" onClick={() => onOpenAdjustCredits(u)} title="Koreksi / Berikan AI Credits" iconLeft={<Coins className="h-3.5 w-3.5" aria-hidden="true" />}>
+          Credits
+        </Button>
+        {canManageRoles && (
+          <Button variant="outline" size="sm" disabled={roleActionDisabled} onClick={() => onOpenManageRole(u)} title={roleActionTitle} iconLeft={<Shield className="h-3.5 w-3.5" aria-hidden="true" />}>
+            Role
+          </Button>
+        )}
+      </div>
+    )
+  }
+
+  const columns = useMemo<readonly DataTableColumn<AdminUserItem>[]>(
+    () => [
+      {
+        key: 'user',
+        header: 'Pengguna',
+        render: (u) => (
+          <div className="flex items-center gap-3">
+            <UserAvatar user={u} />
+            <div className="min-w-0">
+              <span className="block truncate font-semibold text-foreground">{u.full_name || 'Pelanggan Skincluv'}</span>
+              <span className="block truncate text-xs text-muted-foreground">
+                @{u.username || 'user'} · <span className="font-mono text-[11px]">{u.id.slice(0, 8)}...</span>
+              </span>
+            </div>
+          </div>
+        ),
+      },
+      { key: 'tier', header: 'Paket Akses', render: renderTierBadge },
+      {
+        key: 'balance',
+        header: 'Saldo AI Credits',
+        numeric: true,
+        render: (u) => (
+          <div className="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <Coins className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
+            <span className="font-bold text-foreground tabular-nums">{u.balance.toLocaleString('id-ID')}</span>
+            <span className="text-xs text-muted-foreground">Credits</span>
+          </div>
+        ),
+      },
+      {
+        key: 'role',
+        header: 'Hak Akses Role',
+        render: (u) => {
+          const meta = getCsRoleBadgeMeta(u.role)
+          return (
+            <Badge size="sm" variant={mapBadgeVariant(meta.className)} icon={renderRoleIcon(u.role)}>
+              {meta.label}
+            </Badge>
+          )
+        },
+      },
+      {
+        key: 'created_at',
+        header: 'Bergabung',
+        numeric: true,
+        className: 'text-muted-foreground whitespace-nowrap',
+        render: (u) => formatDate(u.created_at),
+      },
+      {
+        key: 'actions',
+        header: 'Aksi CS / Admin',
+        align: 'right',
+        className: 'whitespace-nowrap',
+        render: renderActions,
+      },
+    ],
+    [currentUserId, canManageRoles, canAssignSuperAdmin, onOpenCsSummary, onOpenAdjustCredits, onOpenManageRole]
+  )
+
+  return (
+    <div className="space-y-3">
+      <DataTable
+        caption="Daftar pengguna dan saldo AI Credits"
+        columns={columns}
+        data={users}
+        rowKey={(u) => u.id}
+        loading={isLoading}
+        emptyState="Tidak ada pengguna yang cocok dengan kriteria pencarian."
+        mobileCardRender={(u) => {
+          const meta = getCsRoleBadgeMeta(u.role)
+          return (
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <UserAvatar user={u} />
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-bold text-foreground">{u.full_name || 'Pelanggan Skincluv'}</div>
+                    <div className="truncate text-xs text-muted-foreground">
+                      @{u.username || 'user'} · {formatDate(u.created_at)}
+                    </div>
+                  </div>
+                </div>
+                {renderTierBadge(u)}
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/50 px-3 py-2 text-xs">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-foreground tabular-nums">
+                  <Coins className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
+                  {u.balance.toLocaleString('id-ID')} Credits
+                </span>
+                <Badge size="sm" variant={mapBadgeVariant(meta.className)} icon={renderRoleIcon(u.role)}>
+                  {meta.label}
+                </Badge>
+              </div>
+              <div className="flex flex-wrap items-center justify-end gap-1.5">{renderActions(u)}</div>
+            </div>
+          )
+        }}
+      />
 
       {totalCount > 0 && (
-        <div className="admin-table-footer">
-          <span className="cluv-caption cluv-text-muted cluv-tabular-nums">
+        <div className="flex flex-col gap-2 rounded-2xl border border-border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <span className="text-xs text-muted-foreground tabular-nums">
             Menampilkan {rangeStart}–{rangeEnd} dari {totalCount.toLocaleString('id-ID')} pengguna
           </span>
           {(hasPrev || hasNext) && (
-            <div className="admin-pagination-actions">
-              <button
-                type="button"
-                className="cluv-btn is-outline is-sm"
-                disabled={isLoading || !hasPrev}
-                onClick={() => onOffsetChange(Math.max(0, offset - USERS_PAGE_SIZE))}
-              >
-                <ChevronLeft size={14} />
-                <span>Sebelumnya</span>
-              </button>
-              <button
-                type="button"
-                className="cluv-btn is-outline is-sm"
-                disabled={isLoading || !hasNext}
-                onClick={() => onOffsetChange(offset + USERS_PAGE_SIZE)}
-              >
-                <span>Berikutnya</span>
-                <ChevronRight size={14} />
-              </button>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" disabled={isLoading || !hasPrev} onClick={() => onOffsetChange(Math.max(0, offset - USERS_PAGE_SIZE))} iconLeft={<ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />}>
+                Sebelumnya
+              </Button>
+              <Button variant="outline" size="sm" disabled={isLoading || !hasNext} onClick={() => onOffsetChange(offset + USERS_PAGE_SIZE)} iconRight={<ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />}>
+                Berikutnya
+              </Button>
             </div>
           )}
         </div>

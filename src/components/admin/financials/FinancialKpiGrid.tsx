@@ -1,4 +1,5 @@
 import { ArrowDownRight, ArrowUpRight, Cpu, DollarSign, Percent, Sparkles } from 'lucide-react'
+import { Badge, Card, type BadgeVariant } from '@/components/ui'
 import { formatIdrCurrency } from '@/utils/ledgerFormatters'
 import { formatUsd, type MacroFinancialsResult } from './financialCalculations'
 import type { DeltaResult } from './types'
@@ -18,116 +19,141 @@ function DeltaPill({
 }) {
   if (!delta) return null
 
-  let tone = 'is-neutral'
-  if (delta.direction === 'up') tone = invertMeaning ? 'is-warning' : 'is-positive'
-  else if (delta.direction === 'down') tone = invertMeaning ? 'is-positive' : 'is-negative'
+  let variant: BadgeVariant = 'neutral'
+  if (delta.direction === 'up') variant = invertMeaning ? 'gold' : 'teal'
+  else if (delta.direction === 'down') variant = invertMeaning ? 'teal' : 'rose'
 
   return (
-    <span className={`fin-delta-pill cluv-tabular-nums ${tone}`}>
-      {delta.direction === 'up' ? (
-        <ArrowUpRight size={12} aria-hidden="true" />
-      ) : delta.direction === 'down' ? (
-        <ArrowDownRight size={12} aria-hidden="true" />
-      ) : null}
+    <Badge
+      size="sm"
+      variant={variant}
+      className="tabular-nums"
+      icon={
+        delta.direction === 'up' ? (
+          <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+        ) : delta.direction === 'down' ? (
+          <ArrowDownRight className="h-3 w-3" aria-hidden="true" />
+        ) : undefined
+      }
+    >
       {delta.text} {suffix}
-    </span>
+    </Badge>
   )
 }
 
 export function FinancialKpiGrid({ financials }: FinancialKpiGridProps) {
   return (
-    <section className="fin-kpi-grid" aria-label="Ringkasan KPI finansial">
-      <div className="fin-kpi-card">
-        <div className="fin-kpi-icon is-revenue" aria-hidden="true">
-          <DollarSign size={20} />
-        </div>
-        <div className="fin-kpi-body">
-          <div className="fin-kpi-top">
-            <span className="fin-kpi-label">Total Omzet Penjualan</span>
+    <section
+      className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      aria-label="Ringkasan KPI finansial"
+    >
+      <Card size="sm" className="flex items-start gap-3">
+        <span
+          aria-hidden="true"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-brand-line/70 bg-brand-soft text-brand-foreground"
+        >
+          <DollarSign className="h-5 w-5" />
+        </span>
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            <span className="text-xs font-semibold text-muted-foreground">
+              Total Omzet Penjualan
+            </span>
             <DeltaPill delta={financials.deltaRevenue} />
           </div>
-          <span className="fin-kpi-value cluv-tabular-nums">
+          <span className="block text-xl font-bold tracking-tight text-foreground tabular-nums">
             {formatIdrCurrency(Math.round(financials.totalRevenueIdr))}
           </span>
-          <span className="fin-kpi-sub cluv-tabular-nums">
+          <span className="block text-[11px] leading-relaxed text-muted-foreground tabular-nums">
             Dari {financials.paidInvoicesCount.toLocaleString('id-ID')} tagihan lunas
             {financials.prevRevenueIdr !== null && (
-              <span className="fin-kpi-prev">
+              <span>
                 {' '}
                 (vs {formatIdrCurrency(Math.round(financials.prevRevenueIdr))} periode lalu)
               </span>
             )}
           </span>
         </div>
-      </div>
+      </Card>
 
-      <div className="fin-kpi-card">
-        <div className="fin-kpi-icon is-cost" aria-hidden="true">
-          <Cpu size={20} />
-        </div>
-        <div className="fin-kpi-body">
-          <div className="fin-kpi-top">
-            <span className="fin-kpi-label">Biaya Konsumsi Akrual (COGS)</span>
+      <Card size="sm" className="flex items-start gap-3">
+        <span
+          aria-hidden="true"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gold-line bg-gold-soft text-gold"
+        >
+          <Cpu className="h-5 w-5" />
+        </span>
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            <span className="text-xs font-semibold text-muted-foreground">
+              Biaya Konsumsi Akrual (COGS)
+            </span>
             <DeltaPill delta={financials.deltaCost} invertMeaning />
           </div>
-          <span className="fin-kpi-value cluv-tabular-nums">
+          <span className="block text-xl font-bold tracking-tight text-foreground tabular-nums">
             {formatIdrCurrency(Math.round(financials.totalCostIdr))}
           </span>
-          <span className="fin-kpi-sub cluv-tabular-nums">
+          <span className="block text-[11px] leading-relaxed text-muted-foreground tabular-nums">
             {formatUsd(financials.totalCostUsd, 4)} ({financials.totalTokens.toLocaleString('id-ID')}{' '}
             tokens)
             {financials.prevCostUsd !== null && (
-              <span className="fin-kpi-prev">
-                {' '}
-                (vs {formatUsd(financials.prevCostUsd, 4)} periode lalu)
-              </span>
+              <span> (vs {formatUsd(financials.prevCostUsd, 4)} periode lalu)</span>
             )}
           </span>
         </div>
-      </div>
+      </Card>
 
-      <div className="fin-kpi-card">
-        <div className="fin-kpi-icon is-profit" aria-hidden="true">
-          <Sparkles size={20} />
-        </div>
-        <div className="fin-kpi-body">
-          <div className="fin-kpi-top">
-            <span className="fin-kpi-label">Laba Kotor AI (Gross Profit)</span>
+      <Card size="sm" className="flex items-start gap-3">
+        <span
+          aria-hidden="true"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-success/25 bg-success-soft text-brand-foreground"
+        >
+          <Sparkles className="h-5 w-5" />
+        </span>
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            <span className="text-xs font-semibold text-muted-foreground">
+              Laba Kotor AI (Gross Profit)
+            </span>
             <DeltaPill delta={financials.deltaProfit} />
           </div>
-          <span className="fin-kpi-value cluv-tabular-nums">
+          <span className="block text-xl font-bold tracking-tight text-foreground tabular-nums">
             {formatIdrCurrency(Math.round(financials.grossProfitIdr))}
           </span>
-          <span className="fin-kpi-sub cluv-tabular-nums">
+          <span className="block text-[11px] leading-relaxed text-muted-foreground tabular-nums">
             {financials.grossMarginPercent === null
               ? 'Margin Bersih: N/A (Belum ada omzet)'
               : `Margin Bersih: ${financials.grossMarginPercent}%`}
             {financials.prevGrossProfitIdr !== null && (
-              <span className="fin-kpi-prev">
-                {' '}
-                (vs {formatIdrCurrency(Math.round(financials.prevGrossProfitIdr))})
-              </span>
+              <span> (vs {formatIdrCurrency(Math.round(financials.prevGrossProfitIdr))})</span>
             )}
           </span>
         </div>
-      </div>
+      </Card>
 
-      <div className="fin-kpi-card">
-        <div className="fin-kpi-icon is-unit" aria-hidden="true">
-          <Percent size={20} />
-        </div>
-        <div className="fin-kpi-body">
-          <div className="fin-kpi-top">
-            <span className="fin-kpi-label">Rata-Rata Biaya per Call</span>
+      <Card size="sm" className="flex items-start gap-3">
+        <span
+          aria-hidden="true"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-purple/25 bg-purple-soft text-purple"
+        >
+          <Percent className="h-5 w-5" />
+        </span>
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            <span className="text-xs font-semibold text-muted-foreground">
+              Rata-Rata Biaya per Call
+            </span>
             <DeltaPill delta={financials.deltaCalls} suffix="Call" invertMeaning />
           </div>
-          <span className="fin-kpi-value cluv-tabular-nums">Rp {financials.avgCostPerCallIdr}</span>
-          <span className="fin-kpi-sub cluv-tabular-nums">
+          <span className="block text-xl font-bold tracking-tight text-foreground tabular-nums">
+            Rp {financials.avgCostPerCallIdr}
+          </span>
+          <span className="block text-[11px] leading-relaxed text-muted-foreground tabular-nums">
             ~{financials.avgTokenPerCall.toLocaleString('id-ID')} tokens per eksekusi (
             {financials.totalCalls.toLocaleString('id-ID')} total call)
           </span>
         </div>
-      </div>
+      </Card>
     </section>
   )
 }

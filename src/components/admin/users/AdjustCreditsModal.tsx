@@ -32,7 +32,9 @@ export function AdjustCreditsModal({
   const trimmed = amountInput.trim()
   const parsedAmount = /^-?\d+$/.test(trimmed) ? Number.parseInt(trimmed, 10) : null
   const isZeroOrInvalid = parsedAmount === null || parsedAmount === 0
-  const isZeroFloorBlocked = Boolean(user && user.balance === 0 && parsedAmount !== null && parsedAmount < 0)
+  const isZeroFloorBlocked = Boolean(
+    user && user.balance === 0 && parsedAmount !== null && parsedAmount < 0
+  )
   const simulatedBalance = user
     ? parsedAmount !== null
       ? Math.max(0, user.balance + parsedAmount)
@@ -59,8 +61,8 @@ export function AdjustCreditsModal({
       closeOnOutsideClick={!isSubmitting}
       size="sm"
       title={
-        <span className="admin-modal-header-title">
-          <Coins size={18} className="cluv-text-gold" aria-hidden="true" />
+        <span className="inline-flex items-center gap-2">
+          <Coins className="h-[18px] w-[18px] text-gold" aria-hidden="true" />
           <span>Koreksi Saldo AI Credits</span>
         </span>
       }
@@ -83,18 +85,21 @@ export function AdjustCreditsModal({
       }
     >
       {user && (
-        <form id={formId} onSubmit={handleFormSubmit} className="cluv-flex-col cluv-gap-4">
-          <div className="admin-user-target-banner">
-            <div className="admin-user-avatar sm" aria-hidden="true">
+        <form id={formId} onSubmit={handleFormSubmit} className="flex flex-col gap-4">
+          <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/50 p-3">
+            <div
+              aria-hidden="true"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-bold text-brand-foreground"
+            >
               {user.full_name?.charAt(0).toUpperCase() || 'U'}
             </div>
-            <div>
-              <span className="admin-user-name">
+            <div className="min-w-0">
+              <span className="block truncate text-sm font-bold text-foreground">
                 {user.full_name || user.username || 'Pelanggan Skincluv'}
               </span>
-              <span className="cluv-caption cluv-text-muted">
+              <span className="block text-xs text-muted-foreground">
                 Saldo saat ini:{' '}
-                <strong className="cluv-text-teal cluv-tabular-nums">
+                <strong className="font-semibold text-brand-foreground tabular-nums">
                   {user.balance.toLocaleString('id-ID')} AI Credits
                 </strong>
               </span>
@@ -112,15 +117,16 @@ export function AdjustCreditsModal({
             label="Jumlah AI Credits Ditambahkan / Dikurangkan"
             hint="Gunakan angka positif untuk menambah, atau awalan minus (-) untuk mengurangi."
           >
-            <div className="admin-amount-input-wrap">
-              <button
-                type="button"
-                className="admin-amount-quick-btn is-neg"
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => handleStep(-5)}
                 disabled={isSubmitting}
+                className="h-10 shrink-0 border-destructive/30 px-3 text-destructive hover:bg-danger-soft"
               >
                 -5
-              </button>
+              </Button>
               <Input
                 id={amountFieldId}
                 type="text"
@@ -131,16 +137,17 @@ export function AdjustCreditsModal({
                   if (/^-?\d*$/.test(val)) setAmountInput(val)
                 }}
                 placeholder="Contoh: 10 atau -5"
-                className="admin-credits-input cluv-tabular-nums"
+                className="text-center font-bold tabular-nums"
               />
-              <button
-                type="button"
-                className="admin-amount-quick-btn is-pos"
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => handleStep(5)}
                 disabled={isSubmitting}
+                className="h-10 shrink-0 border-brand-line px-3 text-brand-foreground hover:bg-brand-soft"
               >
                 +5
-              </button>
+              </Button>
             </div>
           </Field>
 
@@ -154,9 +161,9 @@ export function AdjustCreditsModal({
             />
           </Field>
 
-          <div className="admin-calc-preview">
-            <span>Simulasi Saldo Akhir:</span>
-            <strong className="cluv-tabular-nums">
+          <div className="flex items-center justify-between rounded-xl border border-brand-line/70 bg-brand-soft/60 px-3.5 py-2.5 text-sm">
+            <span className="font-medium text-muted-foreground">Simulasi Saldo Akhir:</span>
+            <strong className="font-bold text-foreground tabular-nums">
               {simulatedBalance.toLocaleString('id-ID')} AI Credits
             </strong>
           </div>

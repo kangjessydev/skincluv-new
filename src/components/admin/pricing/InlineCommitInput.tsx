@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { cn } from '@/lib/utils'
 
 interface InlineCommitInputProps {
   value: string | number
@@ -85,7 +86,14 @@ export function InlineCommitInput({
       onChange={(e) => setDraft(e.target.value)}
       onBlur={() => void handleBlur()}
       onKeyDown={handleKeyDown}
-      className={`admin-pricing-input ${isSaving ? 'is-saving' : ''} ${className}`.trim()}
+      className={cn(
+        'h-8.5 rounded-lg border border-input bg-card px-2.5 text-xs font-medium text-foreground outline-none transition-[border-color,box-shadow] duration-150',
+        'focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30',
+        'disabled:cursor-not-allowed disabled:bg-muted/70 disabled:text-muted-foreground',
+        type === 'number' && 'tabular-nums text-right',
+        isSaving && 'opacity-60 cursor-wait',
+        className
+      )}
     />
   )
 }

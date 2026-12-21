@@ -1,4 +1,7 @@
-import { BookOpen, Edit2, RefreshCw, Search, ShieldCheck, Trash2, X } from 'lucide-react'
+import { useMemo } from 'react'
+import { Edit2, Search, ShieldCheck, Trash2, X } from 'lucide-react'
+import { Badge, Button, Card, DataTable, Input, Select, type BadgeVariant, type DataTableColumn } from '@/components/ui'
+import { cn } from '@/lib/utils'
 import type { SkincareIngredient } from '@/types/database'
 import { INGREDIENT_CATEGORIES, getSafetyBadgeMeta } from './types'
 
@@ -15,9 +18,11 @@ interface IngredientsSectionProps {
   onRequestDelete: (item: SkincareIngredient) => void
 }
 
-function SafetyBadge({ rating }: { rating: string }) {
-  const meta = getSafetyBadgeMeta(rating)
-  return <span className={`cluv-badge ${meta.badgeClass}`}>{meta.label}</span>
+function mapBadgeVariant(cls: string): BadgeVariant {
+  if (cls.includes('teal')) return 'teal'
+  if (cls.includes('gold')) return 'gold'
+  if (cls.includes('rose') || cls.includes('danger')) return 'rose'
+  return 'neutral'
 }
 
 function usageTimeLabel(usageTime: string | null | undefined): string {
@@ -38,182 +43,256 @@ export function IngredientsSection({
   onEdit,
   onRequestDelete,
 }: IngredientsSectionProps) {
-  return (
-    <>
-      <div className="cluv-card akb-filter-card">
-        <div className="akb-search-wrap">
-          <Search size={16} className="akb-search-icon" />
-          <input
-            type="text"
-            placeholder="Cari nama bahan, nama INCI, alias, atau deskripsi bahan..."
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            className="akb-search-input"
-            aria-label="Cari kamus bahan skincare"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => onSearchChange('')}
-              className="cluv-link is-muted"
-              aria-label="Bersihkan pencarian bahan"
-            >
-              <X size={14} />
-            </button>
-          )}
-        </div>
+  const renderActions = (item: SkincareIngredient) => (
+    <div className="flex flex-row items-center justify-end gap-1.5 whitespace-nowrap">
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => onEdit(item)}
+        iconLeft={<Edit2 className="h-3 w-3" aria-hidden="true" />}
+      >
+        Edit
+      </Button>
+      <Button
+        variant="danger-outline"
+        size="icon-sm"
+        onClick={() => onRequestDelete(item)}
+        aria-label={`Hapus bahan ${item.canonical_name}`}
+        title="Hapus bahan"
+      >
+        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+      </Button>
+    </div>
+  )
 
-        <div className="akb-filter-group">
-          <select
-            value={categoryFilter}
-            onChange={(e) => onCategoryChange(e.target.value)}
-            className="akb-filter-select"
-            aria-label="Filter kategori bahan"
-          >
-            <option value="all">Semua Kategori</option>
-            {INGREDIENT_CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={safetyFilter}
-            onChange={(e) => onSafetyChange(e.target.value)}
-            className="akb-filter-select"
-            aria-label="Filter tingkat keamanan bahan"
-          >
-            <option value="all">Semua Rating Keamanan</option>
-            <option value="aman">Ramah / Risiko Rendah</option>
-            <option value="hati">Perlu Perhatian</option>
-            <option value="hindari">Hindari</option>
-          </select>
-        </div>
-      </div>
-
-      <div className="cluv-card akb-table-card">
-        <div className="admin-table-wrap">
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th className="akb-th-left">Nama Bahan, INCI &amp; Regulasi</th>
-                <th className="akb-th-center">Kategori</th>
-                <th className="akb-th-center">Keamanan</th>
-                <th className="akb-th-center">Komedogenik</th>
-                <th className="akb-th-center">Deteksi</th>
-                <th className="akb-th-center">Status Ahli</th>
-                <th className="akb-th-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
-              {isLoading ? (
-                <tr>
-                  <td colSpan={7} className="akb-empty-cell">
-                    <RefreshCw size={24} className="cluv-animate-spin akb-empty-icon" />
-                    <div>Memuat kamus bahan skincare...</div>
-                  </td>
-                </tr>
-              ) : ingredients.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="akb-empty-cell">
-                    <BookOpen size={32} className="akb-empty-icon is-muted" />
-                    <div className="akb-empty-title">Kamus bahan tidak ditemukan</div>
-                    <div className="akb-empty-sub">
-                      {searchQuery
-                        ? 'Coba ubah kata kunci atau reset filter pencarian.'
-                        : 'Tambahkan entri baru atau tunggu hasil pemindaian pengguna.'}
-                    </div>
-                  </td>
-                </tr>
-              ) : (
-                ingredients.map((item) => (
-                  <tr key={item.id}>
-                    <td>
-                      <div className="akb-ingredient-name">{item.canonical_name}</div>
-                      {item.inci_name && <div className="akb-inci-name">INCI: {item.inci_name}</div>}
-                      {item.aliases.length > 0 && (
-                        <div className="akb-aliases-text">Alias: {item.aliases.join(', ')}</div>
-                      )}
-                      {item.description && <div className="akb-desc-text">{item.description}</div>}
-                      <div className="akb-flag-row">
-                        <span className="akb-reg-pill">{usageTimeLabel(item.usage_time)}</span>
-                        {item.is_banned_substance && (
-                          <span className="akb-reg-pill is-danger">Terlarang BPOM</span>
-                        )}
-                        {item.is_drug_only && (
-                          <span className="akb-reg-pill is-danger">Obat Keras / Resep</span>
-                        )}
-                        {item.photosensitizing && (
-                          <span className="akb-reg-pill is-warn">Fotosensitif UV</span>
-                        )}
-                        {item.pregnancy_safe === false && (
-                          <span className="akb-reg-pill is-warn">Hindari Ibu Hamil</span>
-                        )}
-                      </div>
-                    </td>
-
-                    <td className="akb-td-center">
-                      <span className="cluv-badge is-neutral">{item.category}</span>
-                    </td>
-
-                    <td className="akb-td-center">
-                      <SafetyBadge rating={item.safety_rating} />
-                    </td>
-
-                    <td className="akb-td-center">
-                      <span
-                        className={`akb-comedo-val cluv-tabular-nums ${
-                          item.comedogenic_rating > 2 ? 'is-high' : ''
-                        }`}
-                      >
-                        {item.comedogenic_rating} / 5
-                      </span>
-                    </td>
-
-                    <td className="akb-td-center">
-                      <span className="akb-scan-count-pill cluv-tabular-nums">
-                        {item.occurrence_count}x
-                      </span>
-                    </td>
-
-                    <td className="akb-td-center">
-                      {item.is_verified ? (
-                        <span className="akb-verified-badge">
-                          <ShieldCheck size={14} /> Terverifikasi
-                        </span>
-                      ) : (
-                        <span className="akb-auto-badge">Auto-Learned</span>
-                      )}
-                    </td>
-
-                    <td className="akb-td-right">
-                      <div className="akb-row-actions">
-                        <button
-                          type="button"
-                          onClick={() => onEdit(item)}
-                          className="cluv-btn is-outline is-sm"
-                        >
-                          <Edit2 size={13} /> Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onRequestDelete(item)}
-                          className="cluv-btn is-outline is-sm akb-btn-danger-outline"
-                          aria-label={`Hapus bahan ${item.canonical_name}`}
-                          title="Hapus bahan"
-                        >
-                          <Trash2 size={13} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
+  const columns = useMemo<readonly DataTableColumn<SkincareIngredient>[]>(
+    () => [
+      {
+        key: 'name',
+        header: 'Nama Bahan, INCI & Regulasi',
+        render: (item) => (
+          <div className="space-y-1">
+            <div className="font-semibold text-foreground">{item.canonical_name}</div>
+            {item.inci_name && (
+              <div className="text-xs text-muted-foreground">INCI: {item.inci_name}</div>
+            )}
+            {item.aliases.length > 0 && (
+              <div className="text-[11px] text-muted-foreground">
+                Alias: {item.aliases.join(', ')}
+              </div>
+            )}
+            {item.description && (
+              <div className="max-w-md text-xs text-muted-foreground line-clamp-2">
+                {item.description}
+              </div>
+            )}
+            <div className="flex flex-wrap gap-1 pt-0.5">
+              <Badge size="sm" variant="neutral">
+                {usageTimeLabel(item.usage_time)}
+              </Badge>
+              {item.is_banned_substance && (
+                <Badge size="sm" variant="rose">
+                  Terlarang BPOM
+                </Badge>
               )}
-            </tbody>
-          </table>
+              {item.is_drug_only && (
+                <Badge size="sm" variant="rose">
+                  Obat Keras / Resep
+                </Badge>
+              )}
+              {item.photosensitizing && (
+                <Badge size="sm" variant="gold">
+                  Fotosensitif UV
+                </Badge>
+              )}
+              {item.pregnancy_safe === false && (
+                <Badge size="sm" variant="gold">
+                  Hindari Ibu Hamil
+                </Badge>
+              )}
+            </div>
+          </div>
+        ),
+      },
+      {
+        key: 'category',
+        header: 'Kategori',
+        align: 'center',
+        render: (item) => (
+          <Badge size="sm" variant="neutral">
+            {item.category}
+          </Badge>
+        ),
+      },
+      {
+        key: 'safety',
+        header: 'Keamanan',
+        align: 'center',
+        render: (item) => {
+          const meta = getSafetyBadgeMeta(item.safety_rating)
+          return (
+            <Badge size="sm" variant={mapBadgeVariant(meta.badgeClass)}>
+              {meta.label}
+            </Badge>
+          )
+        },
+      },
+      {
+        key: 'comedo',
+        header: 'Komedogenik',
+        align: 'center',
+        numeric: true,
+        render: (item) => (
+          <span
+            className={cn(
+              'font-semibold tabular-nums',
+              item.comedogenic_rating > 2 ? 'text-destructive' : 'text-foreground'
+            )}
+          >
+            {item.comedogenic_rating} / 5
+          </span>
+        ),
+      },
+      {
+        key: 'count',
+        header: 'Deteksi',
+        align: 'center',
+        numeric: true,
+        render: (item) => (
+          <Badge size="sm" variant="neutral" className="tabular-nums">
+            {item.occurrence_count}x
+          </Badge>
+        ),
+      },
+      {
+        key: 'verified',
+        header: 'Status Ahli',
+        align: 'center',
+        render: (item) =>
+          item.is_verified ? (
+            <Badge
+              size="sm"
+              variant="teal"
+              icon={<ShieldCheck className="h-3 w-3" aria-hidden="true" />}
+            >
+              Terverifikasi
+            </Badge>
+          ) : (
+            <Badge size="sm" variant="neutral">
+              Auto-Learned
+            </Badge>
+          ),
+      },
+      {
+        key: 'actions',
+        header: 'Aksi',
+        align: 'right',
+        className: 'whitespace-nowrap',
+        render: renderActions,
+      },
+    ],
+    [onEdit, onRequestDelete]
+  )
+
+  return (
+    <div className="space-y-4">
+      <Card size="sm">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center">
+          <div className="min-w-0 flex-1">
+            <Input
+              type="text"
+              placeholder="Cari nama bahan, nama INCI, alias, atau deskripsi bahan..."
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              aria-label="Cari kamus bahan skincare"
+              leadingIcon={<Search className="h-4 w-4" />}
+              trailingIcon={
+                searchQuery ? (
+                  <button
+                    type="button"
+                    onClick={() => onSearchChange('')}
+                    aria-label="Bersihkan pencarian bahan"
+                    className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                ) : undefined
+              }
+            />
+          </div>
+
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <Select
+              value={categoryFilter}
+              onChange={(e) => onCategoryChange(e.target.value)}
+              aria-label="Filter kategori bahan"
+              className="md:w-48"
+            >
+              <option value="all">Semua Kategori</option>
+              {INGREDIENT_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </Select>
+
+            <Select
+              value={safetyFilter}
+              onChange={(e) => onSafetyChange(e.target.value)}
+              aria-label="Filter tingkat keamanan bahan"
+              className="md:w-48"
+            >
+              <option value="all">Semua Rating Keamanan</option>
+              <option value="aman">Ramah / Risiko Rendah</option>
+              <option value="hati">Perlu Perhatian</option>
+              <option value="hindari">Hindari</option>
+            </Select>
+          </div>
         </div>
-      </div>
-    </>
+      </Card>
+
+      <DataTable
+        caption="Daftar kamus bahan skincare"
+        columns={columns}
+        data={ingredients}
+        rowKey={(item) => item.id}
+        loading={isLoading}
+        emptyState={
+          searchQuery
+            ? 'Coba ubah kata kunci atau reset filter pencarian.'
+            : 'Tambahkan entri baru atau tunggu hasil pemindaian pengguna.'
+        }
+        mobileCardRender={(item) => {
+          const meta = getSafetyBadgeMeta(item.safety_rating)
+          return (
+            <div className="space-y-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-sm font-bold text-foreground">{item.canonical_name}</div>
+                  {item.inci_name && (
+                    <div className="text-xs text-muted-foreground">INCI: {item.inci_name}</div>
+                  )}
+                </div>
+                <Badge size="sm" variant={mapBadgeVariant(meta.badgeClass)}>
+                  {meta.label}
+                </Badge>
+              </div>
+              <div className="flex flex-wrap gap-1">
+                <Badge size="sm" variant="neutral">
+                  {item.category}
+                </Badge>
+                <Badge size="sm" variant="neutral" className="tabular-nums">
+                  Komedo {item.comedogenic_rating}/5
+                </Badge>
+                <Badge size="sm" variant="neutral" className="tabular-nums">
+                  {item.occurrence_count}x
+                </Badge>
+              </div>
+              <div className="flex items-center justify-end gap-1.5">{renderActions(item)}</div>
+            </div>
+          )
+        }}
+      />
+    </div>
   )
 }

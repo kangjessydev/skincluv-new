@@ -48,7 +48,7 @@ export default function AdminSettingsPage() {
   if (tabItems.length === 0) return null
 
   return (
-    <div className="admin-page-container cluv-animate-fade">
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <PageHeader
         title="Pengaturan AI & Pesan CS"
         subtitle="Kelola model AI, instruksi prompt, dan pesan masuk pelanggan sesuai hak akses peran Anda."

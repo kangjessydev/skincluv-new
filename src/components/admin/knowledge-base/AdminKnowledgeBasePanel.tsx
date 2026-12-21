@@ -1,5 +1,5 @@
 import { AlertTriangle, BookOpen, GitCompare, Plus, RefreshCw, ShieldAlert } from 'lucide-react'
-import { Alert, Button } from '@/components/ui'
+import { Alert, Button, Card, Tabs, type TabItem } from '@/components/ui'
 import { useAdminKnowledgeBase } from '@/hooks/useAdminKnowledgeBase'
 import { ConditionRuleEditorModal } from './ConditionRuleEditorModal'
 import { ConditionRulesSection } from './ConditionRulesSection'
@@ -8,7 +8,7 @@ import { IngredientsSection } from './IngredientsSection'
 import { InteractionEditorModal } from './InteractionEditorModal'
 import { InteractionsSection } from './InteractionsSection'
 import { KnowledgeDeleteModal } from './KnowledgeDeleteModal'
-import '@/styles/admin-knowledge-base.css'
+import type { KnowledgeTab } from './types'
 
 export function AdminKnowledgeBasePanel() {
   const kb = useAdminKnowledgeBase()
@@ -20,24 +20,47 @@ export function AdminKnowledgeBasePanel() {
         ? 'Aturan Interaksi Baru'
         : 'Aturan Kondisi Baru'
 
+  const tabItems: readonly TabItem<KnowledgeTab>[] = [
+    {
+      value: 'ingredients',
+      label: 'Kamus Bahan',
+      icon: <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />,
+      count: kb.metrics.totalIngredients,
+    },
+    {
+      value: 'interactions',
+      label: 'Interaksi Bahan',
+      icon: <GitCompare className="h-3.5 w-3.5" aria-hidden="true" />,
+      count: kb.metrics.totalInteractions,
+    },
+    {
+      value: 'rules',
+      label: 'Aturan Kondisi Kulit',
+      icon: <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />,
+      count: kb.metrics.totalRules,
+    },
+  ]
+
   return (
-    <div className="akb-page-container cluv-flex-col cluv-gap-4">
-      <div className="cluv-flex cluv-items-center cluv-justify-between cluv-gap-3 cluv-flex-wrap">
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="cluv-title-card cluv-m-0">Kamus Bahan &amp; Aturan Kombinasi</h2>
-          <p className="cluv-caption cluv-text-muted cluv-m-0">
+          <h2 className="text-base font-bold text-foreground">
+            Kamus Bahan &amp; Aturan Kombinasi
+          </h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">
             Referensi bahan kosmetik, interaksi layering, dan aturan kondisi kulit berbasis data
             terverifikasi.
           </p>
         </div>
 
-        <div className="admin-header-actions">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             size="sm"
             onClick={() => void kb.reload()}
             loading={kb.isLoading}
-            iconLeft={!kb.isLoading ? <RefreshCw size={14} aria-hidden="true" /> : undefined}
+            iconLeft={!kb.isLoading ? <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> : undefined}
           >
             Segarkan
           </Button>
@@ -45,7 +68,7 @@ export function AdminKnowledgeBasePanel() {
             variant="primary"
             size="sm"
             onClick={kb.openNewModal}
-            iconLeft={<Plus size={16} aria-hidden="true" />}
+            iconLeft={<Plus className="h-4 w-4" aria-hidden="true" />}
           >
             {addLabel}
           </Button>
@@ -58,91 +81,83 @@ export function AdminKnowledgeBasePanel() {
         </Alert>
       )}
 
-      <div className="cluv-stat-grid cols-4">
-        <div className="cluv-stat-card">
-          <div className="cluv-stat-header">
-            <span className="cluv-stat-label">Bahan Terindeks</span>
-            <div className="cluv-stat-icon is-teal">
-              <BookOpen size={18} aria-hidden="true" />
-            </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Card size="sm" className="flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-muted-foreground">Bahan Terindeks</span>
+            <span
+              aria-hidden="true"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-brand-line/70 bg-brand-soft text-brand-foreground"
+            >
+              <BookOpen className="h-4 w-4" />
+            </span>
           </div>
-          <div className="cluv-stat-val cluv-tabular-nums">{kb.metrics.totalIngredients}</div>
-          <div className="cluv-stat-meta">kamus bahan skincare</div>
-        </div>
+          <div className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
+            {kb.metrics.totalIngredients}
+          </div>
+          <div className="text-xs text-muted-foreground">kamus bahan skincare</div>
+        </Card>
 
-        <div className="cluv-stat-card">
-          <div className="cluv-stat-header">
-            <span className="cluv-stat-label">Terlarang / Obat Keras</span>
-            <div className="cluv-stat-icon is-rose">
-              <AlertTriangle size={18} aria-hidden="true" />
-            </div>
+        <Card size="sm" className="flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-muted-foreground">
+              Terlarang / Obat Keras
+            </span>
+            <span
+              aria-hidden="true"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-destructive/25 bg-danger-soft text-destructive"
+            >
+              <AlertTriangle className="h-4 w-4" />
+            </span>
           </div>
-          <div className="cluv-stat-val cluv-tabular-nums">{kb.metrics.regulatoryFlagged}</div>
-          <div className="cluv-stat-meta">penanda regulasi BPOM</div>
-        </div>
+          <div className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
+            {kb.metrics.regulatoryFlagged}
+          </div>
+          <div className="text-xs text-muted-foreground">penanda regulasi BPOM</div>
+        </Card>
 
-        <div className="cluv-stat-card">
-          <div className="cluv-stat-header">
-            <span className="cluv-stat-label">Matriks Interaksi</span>
-            <div className="cluv-stat-icon is-gold">
-              <GitCompare size={18} aria-hidden="true" />
-            </div>
+        <Card size="sm" className="flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-muted-foreground">Matriks Interaksi</span>
+            <span
+              aria-hidden="true"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-gold-line bg-gold-soft text-gold"
+            >
+              <GitCompare className="h-4 w-4" />
+            </span>
           </div>
-          <div className="cluv-stat-val cluv-tabular-nums">{kb.metrics.totalInteractions}</div>
-          <div className="cluv-stat-meta">pasangan bahan aktif</div>
-        </div>
+          <div className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
+            {kb.metrics.totalInteractions}
+          </div>
+          <div className="text-xs text-muted-foreground">pasangan bahan aktif</div>
+        </Card>
 
-        <div className="cluv-stat-card">
-          <div className="cluv-stat-header">
-            <span className="cluv-stat-label">Aturan Kondisi Aktif</span>
-            <div className="cluv-stat-icon is-teal">
-              <ShieldAlert size={18} aria-hidden="true" />
-            </div>
+        <Card size="sm" className="flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-muted-foreground">
+              Aturan Kondisi Aktif
+            </span>
+            <span
+              aria-hidden="true"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-brand-line/70 bg-brand-soft text-brand-foreground"
+            >
+              <ShieldAlert className="h-4 w-4" />
+            </span>
           </div>
-          <div className="cluv-stat-val cluv-tabular-nums">
+          <div className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
             {kb.metrics.activeRules} / {kb.metrics.totalRules}
           </div>
-          <div className="cluv-stat-meta">aturan aktif terverifikasi</div>
-        </div>
+          <div className="text-xs text-muted-foreground">aturan aktif terverifikasi</div>
+        </Card>
       </div>
 
-      <div className="akb-tabs-row" role="tablist" aria-label="Kategori Kamus Bahan">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={kb.activeTab === 'ingredients'}
-          onClick={() => kb.setActiveTab('ingredients')}
-          className={`akb-tab-btn ${kb.activeTab === 'ingredients' ? 'is-active' : ''}`}
-        >
-          <BookOpen size={15} aria-hidden="true" />
-          <span>Kamus Bahan</span>
-          <span className="akb-tab-count cluv-tabular-nums">{kb.metrics.totalIngredients}</span>
-        </button>
-
-        <button
-          type="button"
-          role="tab"
-          aria-selected={kb.activeTab === 'interactions'}
-          onClick={() => kb.setActiveTab('interactions')}
-          className={`akb-tab-btn ${kb.activeTab === 'interactions' ? 'is-active' : ''}`}
-        >
-          <GitCompare size={15} aria-hidden="true" />
-          <span>Interaksi Bahan</span>
-          <span className="akb-tab-count cluv-tabular-nums">{kb.metrics.totalInteractions}</span>
-        </button>
-
-        <button
-          type="button"
-          role="tab"
-          aria-selected={kb.activeTab === 'rules'}
-          onClick={() => kb.setActiveTab('rules')}
-          className={`akb-tab-btn ${kb.activeTab === 'rules' ? 'is-active' : ''}`}
-        >
-          <ShieldAlert size={15} aria-hidden="true" />
-          <span>Aturan Kondisi Kulit</span>
-          <span className="akb-tab-count cluv-tabular-nums">{kb.metrics.totalRules}</span>
-        </button>
-      </div>
+      <Tabs
+        items={tabItems}
+        value={kb.activeTab}
+        onValueChange={kb.setActiveTab}
+        variant="underline"
+        ariaLabel="Kategori Kamus Bahan"
+      />
 
       {kb.activeTab === 'ingredients' && (
         <IngredientsSection

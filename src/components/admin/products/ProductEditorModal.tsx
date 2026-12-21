@@ -1,5 +1,6 @@
-import { AlertCircle, Package, Save } from 'lucide-react'
+import { Package, Save } from 'lucide-react'
 import { Alert, Button, Field, Input, Modal, Select } from '@/components/ui'
+import { cn } from '@/lib/utils'
 import {
   CANONICAL_SKIN_FIT_IDS,
   PRODUCT_CATEGORIES,
@@ -34,6 +35,14 @@ export function ProductEditorModal({
   )
   const formId = 'admin-product-editor-form'
 
+  const chipClass = (active: boolean) =>
+    cn(
+      'inline-flex h-8 cursor-pointer items-center rounded-full border px-3 text-xs font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
+      active
+        ? 'border-brand-line bg-brand-soft text-brand-foreground'
+        : 'border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground'
+    )
+
   return (
     <Modal
       open={isOpen}
@@ -43,8 +52,8 @@ export function ProductEditorModal({
       closeOnOutsideClick={!isSaving}
       size="lg"
       title={
-        <span className="admin-modal-header-title">
-          <Package size={18} className="cluv-text-teal" aria-hidden="true" />
+        <span className="inline-flex items-center gap-2">
+          <Package className="h-[18px] w-[18px] text-primary" aria-hidden="true" />
           <span>{form.id ? 'Edit Produk Katalog' : 'Tambah Produk ke Katalog'}</span>
         </span>
       }
@@ -60,24 +69,21 @@ export function ProductEditorModal({
             variant="primary"
             size="sm"
             loading={isSaving}
-            iconLeft={!isSaving ? <Save size={14} aria-hidden="true" /> : undefined}
+            iconLeft={!isSaving ? <Save className="h-3.5 w-3.5" aria-hidden="true" /> : undefined}
           >
             Simpan Produk
           </Button>
         </>
       }
     >
-      <form id={formId} onSubmit={onSubmit} className="cluv-flex-col cluv-gap-4">
+      <form id={formId} onSubmit={onSubmit} className="flex flex-col gap-4">
         {formError && (
           <Alert variant="danger" compact>
-            <span className="cluv-flex cluv-items-center cluv-gap-2">
-              <AlertCircle size={16} aria-hidden="true" />
-              <span>{formError}</span>
-            </span>
+            {formError}
           </Alert>
         )}
 
-        <div className="admin-grid-3col">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <Field id="ap-name" label="Nama Produk" required>
             <Input
               id="ap-name"
@@ -131,9 +137,11 @@ export function ProductEditorModal({
           />
         </Field>
 
-        <div>
-          <span className="admin-field-label">Kecocokan Tipe Kulit</span>
-          <div className="cluv-chip-group">
+        <div className="space-y-2">
+          <span className="block text-xs font-semibold text-foreground sm:text-sm">
+            Kecocokan Tipe Kulit
+          </span>
+          <div className="flex flex-wrap gap-1.5">
             {SKIN_TYPE_FIT_OPTIONS.map((option) => {
               const selected = form.skin_type_fit.some(
                 (item) => item.toLowerCase() === option.id.toLowerCase()
@@ -143,7 +151,7 @@ export function ProductEditorModal({
                   key={option.id}
                   type="button"
                   onClick={() => onToggleSkinFit(option.id)}
-                  className={`cluv-chip ${selected ? 'is-active' : ''}`}
+                  className={chipClass(selected)}
                   aria-pressed={selected}
                 >
                   {option.label}
@@ -155,7 +163,7 @@ export function ProductEditorModal({
                 key={`custom-${tag}`}
                 type="button"
                 onClick={() => onToggleSkinFit(tag)}
-                className="cluv-chip is-active"
+                className={chipClass(true)}
                 aria-pressed="true"
                 title="Klik untuk menghapus tag lama ini"
               >
@@ -165,7 +173,7 @@ export function ProductEditorModal({
           </div>
         </div>
 
-        <div className="admin-grid-2col">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field id="ap-price" label="Estimasi Harga">
             <Input
               id="ap-price"
@@ -197,7 +205,7 @@ export function ProductEditorModal({
           />
         </Field>
 
-        <div className="admin-grid-3col">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <Field id="ap-listing-type" label="Tipe Listing">
             <Select
               id="ap-listing-type"
@@ -225,18 +233,21 @@ export function ProductEditorModal({
               step={1}
               value={form.sponsor_weight}
               onChange={(e) => onChange((prev) => ({ ...prev, sponsor_weight: e.target.value }))}
-              className="cluv-tabular-nums"
+              className="tabular-nums"
             />
           </Field>
 
-          <div className="ap-checkbox-col">
-            <label htmlFor="ap-is-active" className="ap-checkbox-label">
+          <div className="flex items-end pb-2">
+            <label
+              htmlFor="ap-is-active"
+              className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-foreground"
+            >
               <input
                 id="ap-is-active"
                 type="checkbox"
                 checked={form.is_active}
                 onChange={(e) => onChange((prev) => ({ ...prev, is_active: e.target.checked }))}
-                className="ap-checkbox-input"
+                className="h-4 w-4 cursor-pointer accent-primary"
               />
               <span>Status Produk Aktif</span>
             </label>

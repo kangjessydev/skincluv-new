@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Check, Copy, CreditCard } from 'lucide-react'
-import { Button, Modal } from '@/components/ui'
+import { Badge, Button, Modal, type BadgeVariant } from '@/components/ui'
 import { formatIdrCurrency, formatWibBriefDate } from '@/utils/ledgerFormatters'
 import { isSafeTripayUrl } from '@/utils/tripayHelpers'
 import { InvoiceResolutionBox } from './InvoiceResolutionBox'
@@ -24,6 +24,27 @@ interface InvoiceDetailModalProps {
   onSettleNotesChange: (val: string) => void
   onCancelSettleConfirm: () => void
   onSubmitManualSettle: () => void
+}
+
+function getStatusVariant(kind: 'paid' | 'unpaid' | 'expired' | 'refund' | 'failed'): BadgeVariant {
+  switch (kind) {
+    case 'paid':
+      return 'teal'
+    case 'unpaid':
+      return 'gold'
+    case 'expired':
+      return 'neutral'
+    case 'refund':
+      return 'purple'
+    default:
+      return 'rose'
+  }
+}
+
+function getSettleVariant(cls: string): BadgeVariant {
+  if (cls.includes('manual')) return 'purple'
+  if (cls.includes('sync')) return 'info'
+  return 'neutral'
 }
 
 export function InvoiceDetailModal({
@@ -87,8 +108,8 @@ export function InvoiceDetailModal({
       closeOnOutsideClick={!isBusy}
       size="lg"
       title={
-        <span className="admin-modal-header-title">
-          <CreditCard size={18} className="cluv-text-teal" aria-hidden="true" />
+        <span className="inline-flex items-center gap-2">
+          <CreditCard className="h-[18px] w-[18px] text-primary" aria-hidden="true" />
           <span>Detail Tagihan Transaksi</span>
         </span>
       }
@@ -99,24 +120,24 @@ export function InvoiceDetailModal({
       }
     >
       {invoice && badgeMeta && (
-        <div className="cluv-flex-col cluv-gap-4">
-          <div className="admin-modal-hero-box">
-            <div className="admin-modal-hero-top">
-              <span className="admin-meta-label">Status Invoice</span>
-              <div className="cluv-flex cluv-items-center cluv-gap-2">
-                <span className={`admin-status-badge ${badgeMeta.className}`}>
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3 rounded-xl border border-border bg-muted/50 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-muted-foreground">Status Invoice</span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Badge size="sm" variant={getStatusVariant(badgeMeta.kind)}>
                   {badgeMeta.label}
-                </span>
+                </Badge>
                 {settleMeta && (
-                  <span className={`admin-settle-badge ${settleMeta.className}`}>
+                  <Badge size="sm" variant={getSettleVariant(settleMeta.className)}>
                     {settleMeta.longLabel}
-                  </span>
+                  </Badge>
                 )}
               </div>
             </div>
             <div>
-              <span className="cluv-caption cluv-text-muted">Total Tagihan:</span>
-              <div className="admin-amount-hero cluv-tabular-nums">
+              <span className="text-xs text-muted-foreground">Total Tagihan:</span>
+              <div className="mt-0.5 text-2xl font-bold tracking-tight text-foreground tabular-nums">
                 {formatIdrCurrency(invoice.total_amount_idr ?? invoice.amount_idr)}
               </div>
             </div>
@@ -136,68 +157,92 @@ export function InvoiceDetailModal({
             onSubmitManualSettle={onSubmitManualSettle}
           />
 
-          <div className="admin-detail-grid">
-            <div className="admin-detail-item">
-              <span className="admin-meta-label">Merchant Ref (Invoice ID):</span>
-              <div className="cluv-flex cluv-items-center cluv-gap-1">
-                <span className="admin-mono">{invoice.merchant_ref}</span>
+          <div className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2">
+            <div className="space-y-1">
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Merchant Ref (Invoice ID)
+              </span>
+              <div className="flex items-center gap-1.5">
+                <span className="font-mono text-xs font-semibold text-foreground break-all">
+                  {invoice.merchant_ref}
+                </span>
                 <button
                   type="button"
-                  className="cluv-btn is-ghost is-sm admin-tx-copy-btn"
                   onClick={() => void handleCopy(invoice.merchant_ref)}
                   title="Salin Merchant Ref"
                   aria-label="Salin Merchant Ref"
+                  className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {copiedText ? (
-                    <Check size={13} className="cluv-text-teal" aria-hidden="true" />
+                    <Check className="h-3.5 w-3.5 text-brand-foreground" aria-hidden="true" />
                   ) : (
-                    <Copy size={13} aria-hidden="true" />
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                   )}
                 </button>
               </div>
             </div>
 
-            <div className="admin-detail-item">
-              <span className="admin-meta-label">Tripay Ref:</span>
-              <span className="admin-mono">{invoice.reference || '-'}</span>
-            </div>
-
-            <div className="admin-detail-item">
-              <span className="admin-meta-label">Nama Pelanggan:</span>
-              <span className="admin-user-name">
-                {isDeletedUser ? 'Akun Dihapus (UU PDP)' : invoice.customerProfile?.full_name || '-'}
+            <div className="space-y-1">
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Tripay Ref
+              </span>
+              <span className="font-mono text-xs font-semibold text-foreground">
+                {invoice.reference || '-'}
               </span>
             </div>
 
-            <div className="admin-detail-item">
-              <span className="admin-meta-label">Username:</span>
-              <span className="admin-td-muted">
+            <div className="space-y-1">
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Nama Pelanggan
+              </span>
+              <span className="text-sm font-semibold text-foreground">
+                {isDeletedUser
+                  ? 'Akun Dihapus (UU PDP)'
+                  : invoice.customerProfile?.full_name || '-'}
+              </span>
+            </div>
+
+            <div className="space-y-1">
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Username
+              </span>
+              <span className="text-sm text-muted-foreground">
                 {isDeletedUser ? '@deleted' : `@${invoice.customerProfile?.username || '-'}`}
               </span>
             </div>
 
-            <div className="admin-detail-item">
-              <span className="admin-meta-label">Paket Akses:</span>
-              <span className="admin-tx-plan-highlight">{invoice.plan}</span>
+            <div className="space-y-1">
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Paket Akses
+              </span>
+              <span className="text-sm font-bold text-brand-foreground">{invoice.plan}</span>
             </div>
 
-            <div className="admin-detail-item">
-              <span className="admin-meta-label">Waktu Dibuat:</span>
-              <span className="cluv-body cluv-tabular-nums">
+            <div className="space-y-1">
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Waktu Dibuat
+              </span>
+              <span className="text-sm text-foreground tabular-nums">
                 {formatWibBriefDate(invoice.created_at)}
               </span>
             </div>
 
-            <div className="admin-detail-item">
-              <span className="admin-meta-label">Terakhir Diperbarui:</span>
-              <span className="cluv-body cluv-tabular-nums">
+            <div className="space-y-1">
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Terakhir Diperbarui
+              </span>
+              <span className="text-sm text-foreground tabular-nums">
                 {formatWibBriefDate(invoice.updated_at)}
               </span>
             </div>
 
-            <div className="admin-detail-item">
-              <span className="admin-meta-label">User UID:</span>
-              <span className="admin-mono-xs">{invoice.user_id || 'NULL (Akun Dihapus)'}</span>
+            <div className="space-y-1">
+              <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                User UID
+              </span>
+              <span className="font-mono text-[11px] text-muted-foreground break-all">
+                {invoice.user_id || 'NULL (Akun Dihapus)'}
+              </span>
             </div>
           </div>
 
@@ -209,7 +254,7 @@ export function InvoiceDetailModal({
               variant="outline"
               size="sm"
               block
-              iconLeft={<ArrowUpRight size={14} aria-hidden="true" />}
+              iconLeft={<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />}
             >
               Buka Halaman Checkout Tripay
             </Button>

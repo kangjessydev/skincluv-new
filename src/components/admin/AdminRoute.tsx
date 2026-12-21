@@ -2,7 +2,7 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/store/authStore'
 import { getMainAppDashboardHref, isAdminOnlySurface } from '@/utils/appSurface'
-
+import { Button, Card } from '@/components/ui'
 import LoadingScreen from '@/components/ui/LoadingScreen'
 
 const ADMIN_ALL_STAFF_ROLES = [
@@ -58,25 +58,27 @@ export default function AdminRoute({
     if (isAdminSurface && !allowedRoles && !roleGroup && !unauthorizedRedirectTo) {
       const mainApp = getMainAppDashboardHref()
       return (
-        <div className="cluv-page is-centered cluv-p-6">
-          <div className="cluv-card cluv-container is-narrow cluv-flex-col cluv-gap-4 cluv-text-center">
-            <h1 className="cluv-title-card">Akses Portal Admin Ditolak</h1>
-            <p className="cluv-body cluv-text-muted">
+        <div className="flex min-h-dvh w-full items-center justify-center bg-muted/40 p-6 font-[family-name:var(--font-admin)]">
+          <Card size="lg" className="w-full max-w-md space-y-4 text-center">
+            <h1 className="text-xl font-bold tracking-tight text-foreground">
+              Akses Portal Admin Ditolak
+            </h1>
+            <p className="text-sm leading-relaxed text-muted-foreground">
               Akun yang sedang masuk tidak memiliki hak akses staf pengelola Skincluv.
             </p>
-            <div className="cluv-btn-group is-center is-stack-mobile">
-              <a href={mainApp.href} className="cluv-btn is-primary is-md">
+            <div className="flex flex-col justify-center gap-2 sm:flex-row">
+              <Button href={mainApp.href} variant="primary" size="md">
                 Kembali ke Aplikasi Utama
-              </a>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="outline"
+                size="md"
                 onClick={() => void supabase.auth.signOut()}
-                className="cluv-btn is-outline is-md"
               >
                 Keluar &amp; Ganti Akun
-              </button>
+              </Button>
             </div>
-          </div>
+          </Card>
         </div>
       )
     }

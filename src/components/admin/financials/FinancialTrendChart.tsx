@@ -1,4 +1,5 @@
 import { BarChart3 } from 'lucide-react'
+import { Card } from '@/components/ui'
 import { formatIdrCurrency } from '@/utils/ledgerFormatters'
 import type { DailySeriesPoint } from './types'
 
@@ -26,10 +27,7 @@ export function FinancialTrendChart({ dailySeries, wacRate }: FinancialTrendChar
   }))
 
   const hasAnyActivity = points.some((p) => p.revenueIdr > 0 || p.accrualCostIdr > 0 || p.calls > 0)
-  const maxVal = Math.max(
-    1,
-    ...points.map((p) => Math.max(p.revenueIdr, p.accrualCostIdr))
-  )
+  const maxVal = Math.max(1, ...points.map((p) => Math.max(p.revenueIdr, p.accrualCostIdr)))
 
   const plotW = CHART_W - PAD_L - PAD_R
   const plotH = CHART_H - PAD_T - PAD_B
@@ -43,40 +41,40 @@ export function FinancialTrendChart({ dailySeries, wacRate }: FinancialTrendChar
   const labelStep = points.length > 14 ? 5 : points.length > 7 ? 2 : 1
 
   return (
-    <section className="fin-section-card" aria-label="Grafik tren harian biaya akrual dan omzet">
-      <div className="fin-section-head">
-        <div>
-          <h2 className="fin-section-title">
-            <BarChart3 size={18} className="cluv-text-teal" aria-hidden="true" />
+    <Card size="md" className="space-y-4" aria-label="Grafik tren harian biaya akrual dan omzet">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <h2 className="flex items-center gap-2 text-sm font-bold text-foreground sm:text-base">
+            <BarChart3 className="h-[18px] w-[18px] shrink-0 text-primary" aria-hidden="true" />
             <span>Tren Harian Akrual: Omzet vs Konsumsi Biaya AI (WIB)</span>
           </h2>
-          <p className="fin-section-desc">
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             Mem-plot konsumsi biaya token riil berbasis akrual (bukan setoran kas deposit) terhadap
             omzet harian.{isTrimmed ? ` Menampilkan ${recent.length} hari terakhir.` : ''}
           </p>
         </div>
 
-        <div className="fin-trend-legend">
-          <span className="fin-legend-item">
-            <span className="fin-legend-dot is-rev" aria-hidden="true" />
+        <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-sm bg-primary" aria-hidden="true" />
             Omzet Lunas (IDR)
           </span>
-          <span className="fin-legend-item">
-            <span className="fin-legend-dot is-cost" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-sm bg-gold" aria-hidden="true" />
             Konsumsi Akrual COGS (IDR)
           </span>
         </div>
       </div>
 
       {!hasAnyActivity ? (
-        <div className="fin-trend-empty">
+        <div className="rounded-xl border border-dashed border-border bg-muted/30 px-4 py-10 text-center text-xs text-muted-foreground">
           Belum ada aktivitas omzet maupun panggilan AI pada rentang waktu ini.
         </div>
       ) : (
         <>
-          <div className="fin-trend-svg-wrap">
+          <div className="w-full overflow-x-auto">
             <svg
-              className="fin-trend-svg"
+              className="h-auto w-full min-w-[520px]"
               viewBox={`0 0 ${CHART_W} ${CHART_H}`}
               role="img"
               aria-label={`Grafik batang harian ${points.length} hari membandingkan omzet dan biaya konsumsi akrual`}
@@ -92,8 +90,21 @@ export function FinancialTrendChart({ dailySeries, wacRate }: FinancialTrendChar
                       : `${tickVal}`
                 return (
                   <g key={ratio}>
-                    <line x1={PAD_L} y1={y} x2={CHART_W - PAD_R} y2={y} className="fin-trend-gridline" />
-                    <text x={PAD_L - 6} y={y + 3} textAnchor="end" className="fin-trend-axis-label">
+                    <line
+                      x1={PAD_L}
+                      y1={y}
+                      x2={CHART_W - PAD_R}
+                      y2={y}
+                      stroke="var(--border)"
+                      strokeDasharray="3 3"
+                    />
+                    <text
+                      x={PAD_L - 6}
+                      y={y + 3}
+                      textAnchor="end"
+                      fill="var(--muted-foreground)"
+                      fontSize="10"
+                    >
                       {compactLabel}
                     </text>
                   </g>
@@ -117,7 +128,7 @@ export function FinancialTrendChart({ dailySeries, wacRate }: FinancialTrendChar
                       width={barW}
                       height={revH}
                       rx={2}
-                      className="fin-trend-bar-rev"
+                      fill="var(--primary)"
                     >
                       <title>
                         {`${pt.date} — Omzet: ${formatIdrCurrency(Math.round(pt.revenueIdr))}`}
@@ -129,7 +140,7 @@ export function FinancialTrendChart({ dailySeries, wacRate }: FinancialTrendChar
                       width={barW}
                       height={costH}
                       rx={2}
-                      className="fin-trend-bar-cost"
+                      fill="var(--gold)"
                     >
                       <title>
                         {`${pt.date} — Konsumsi Akrual: ${formatIdrCurrency(Math.round(pt.accrualCostIdr))} (${pt.calls} calls)`}
@@ -140,7 +151,8 @@ export function FinancialTrendChart({ dailySeries, wacRate }: FinancialTrendChar
                         x={centerX}
                         y={CHART_H - 8}
                         textAnchor="middle"
-                        className="fin-trend-axis-label"
+                        fill="var(--muted-foreground)"
+                        fontSize="10"
                       >
                         {shortDate}
                       </text>
@@ -151,20 +163,28 @@ export function FinancialTrendChart({ dailySeries, wacRate }: FinancialTrendChar
             </svg>
           </div>
 
-          <div className="fin-trend-summary cluv-tabular-nums">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted-foreground tabular-nums">
             <span>
               Total Omzet ({points.length} hari):{' '}
-              <strong>{formatIdrCurrency(Math.round(totalSeriesRev))}</strong>
+              <strong className="font-semibold text-foreground">
+                {formatIdrCurrency(Math.round(totalSeriesRev))}
+              </strong>
             </span>
             <span>
-              Total Konsumsi Akrual: <strong>{formatIdrCurrency(Math.round(totalSeriesCost))}</strong>
+              Total Konsumsi Akrual:{' '}
+              <strong className="font-semibold text-foreground">
+                {formatIdrCurrency(Math.round(totalSeriesCost))}
+              </strong>
             </span>
             <span>
-              Total Eksekusi AI: <strong>{totalSeriesCalls.toLocaleString('id-ID')} calls</strong>
+              Total Eksekusi AI:{' '}
+              <strong className="font-semibold text-foreground">
+                {totalSeriesCalls.toLocaleString('id-ID')} calls
+              </strong>
             </span>
           </div>
         </>
       )}
-    </section>
+    </Card>
   )
 }

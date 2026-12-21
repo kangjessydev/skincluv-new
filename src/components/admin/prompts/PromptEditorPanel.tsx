@@ -1,5 +1,7 @@
 import { useId } from 'react'
 import { History, Sparkles } from 'lucide-react'
+import { Badge, Button, Card, Field, Input, Textarea } from '@/components/ui'
+import { cn } from '@/lib/utils'
 import { formatWibBriefDate } from '@/utils/ledgerFormatters'
 import type { PromptFeatureItem, PromptVersionRecord } from './types'
 
@@ -37,135 +39,150 @@ export function PromptEditorPanel({
 
   if (!selectedFeature) {
     return (
-      <div className="admin-prompts-editor-panel">
-        <div className="admin-prompts-empty-state">
-          {isLoading
-            ? 'Memuat daftar fitur AI...'
-            : 'Pilih fitur di panel kiri untuk melihat dan menyunting system prompt.'}
-        </div>
-      </div>
+      <Card size="lg" className="text-center text-sm text-muted-foreground">
+        {isLoading
+          ? 'Memuat daftar fitur AI...'
+          : 'Pilih fitur di panel kiri untuk melihat dan menyunting instruksi sistem.'}
+      </Card>
     )
   }
 
   return (
-    <section className="admin-prompts-editor-panel" aria-label={`Editor prompt ${selectedFeature.name}`}>
-      <div className="admin-prompts-editor-header">
-        <div>
-          <h2 className="admin-prompts-selected-title">{selectedFeature.name}</h2>
-          <p className="admin-prompts-selected-slug">
-            Slug: <code className="admin-prompts-slug-badge">{selectedFeature.slug}</code>
+    <Card
+      size="md"
+      className="space-y-5"
+      aria-label={`Editor prompt ${selectedFeature.name}`}
+    >
+      <div className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <h2 className="text-base font-bold text-foreground sm:text-lg">
+            {selectedFeature.name}
+          </h2>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            Slug:{' '}
+            <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground">
+              {selectedFeature.slug}
+            </code>
             {selectedFeature.description && ` — ${selectedFeature.description}`}
           </p>
         </div>
 
         {currentActivePrompt && (
-          <div className="admin-prompts-active-meta">
-            <span className="admin-prompts-active-tag cluv-tabular-nums">
-              <Sparkles size={13} aria-hidden="true" />
+          <div className="flex shrink-0 flex-col items-start gap-1 sm:items-end">
+            <Badge
+              variant="teal"
+              size="sm"
+              className="tabular-nums"
+              icon={<Sparkles className="h-3 w-3" aria-hidden="true" />}
+            >
               Aktif: v{currentActivePrompt.version}
-            </span>
-            <div className="admin-prompts-active-date cluv-tabular-nums">
+            </Badge>
+            <span className="text-[11px] text-muted-foreground tabular-nums">
               {formatWibBriefDate(currentActivePrompt.created_at)}
-            </div>
+            </span>
           </div>
         )}
       </div>
 
-      <div className="admin-prompts-field">
-        <div className="admin-prompts-textarea-head">
-          <label htmlFor={promptTextareaId} className="admin-field-label cluv-m-0">
-            System Prompt
-          </label>
-          <span className="admin-prompts-textarea-meta cluv-tabular-nums">
+      <Field
+        id={promptTextareaId}
+        label="Instruksi Sistem"
+        labelAction={
+          <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
             {draftPrompt.trim().length.toLocaleString('id-ID')} karakter
           </span>
-        </div>
-        <textarea
+        }
+      >
+        <Textarea
           id={promptTextareaId}
           value={draftPrompt}
           onChange={(e) => onDraftPromptChange(e.target.value)}
           rows={15}
-          className="admin-prompts-textarea"
-          placeholder="Ketik system prompt untuk fitur AI ini..."
+          className="min-h-[300px] font-mono text-xs leading-relaxed"
+          placeholder="Ketik instruksi sistem untuk fitur AI ini..."
         />
-      </div>
+      </Field>
 
-      <div className="admin-prompts-field">
-        <label htmlFor={notesInputId} className="admin-field-label">
-          Catatan Versi (Opsional)
-        </label>
-        <input
+      <Field id={notesInputId} label="Catatan Versi (Opsional)">
+        <Input
           id={notesInputId}
           type="text"
           placeholder="Contoh: Kalibrasi panjang jawaban, perketat format output"
           value={draftNotes}
           onChange={(e) => onDraftNotesChange(e.target.value)}
-          className="admin-input admin-prompts-notes-input"
         />
-      </div>
+      </Field>
 
-      <div className="admin-prompts-actions">
-        <button
-          type="button"
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          variant="primary"
+          size="sm"
           onClick={onSavePrompt}
-          disabled={isSaving || draftPrompt.trim().length < 10}
-          className="cluv-btn is-primary is-sm"
+          loading={isSaving}
+          disabled={draftPrompt.trim().length < 10}
         >
           {isSaving ? 'Menyimpan ke Database...' : 'Simpan & Aktifkan Versi Baru'}
-        </button>
+        </Button>
 
-        <span className="admin-prompts-save-hint">
+        <span className="text-xs text-muted-foreground">
           Versi baru otomatis diberi nomor berurutan oleh database dan langsung diaktifkan.
         </span>
       </div>
 
       {selectedHistory.length > 0 && (
-        <div className="admin-prompts-history-section">
-          <div className="admin-prompts-history-title">
-            <History size={16} className="cluv-text-teal" aria-hidden="true" />
+        <div className="space-y-3 border-t border-border pt-4">
+          <div className="flex items-center gap-2 text-sm font-bold text-foreground">
+            <History className="h-4 w-4 text-primary" aria-hidden="true" />
             <span>Riwayat Versi ({selectedHistory.length})</span>
           </div>
 
-          <div>
+          <div className="flex flex-col gap-2">
             {selectedHistory.map((ver) => (
               <div
                 key={ver.id}
-                className={`admin-prompts-history-card ${ver.is_active ? 'is-active' : ''}`}
+                className={cn(
+                  'flex flex-col gap-2 rounded-xl border p-3 sm:flex-row sm:items-center sm:justify-between',
+                  ver.is_active
+                    ? 'border-brand-line bg-brand-soft/45'
+                    : 'border-border bg-card'
+                )}
               >
-                <div className="admin-prompts-history-left">
-                  <span className="admin-prompts-history-ver cluv-tabular-nums">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  <span className="font-mono text-xs font-bold text-foreground tabular-nums">
                     v{ver.version}
                   </span>
                   {ver.is_active && (
-                    <span className="cluv-badge is-teal is-sm">Sedang Aktif</span>
+                    <Badge variant="teal" size="sm">
+                      Sedang Aktif
+                    </Badge>
                   )}
-                  <span className="admin-prompts-history-note">
+                  <span className="truncate text-xs text-muted-foreground">
                     {ver.notes || 'Tanpa catatan'}
                   </span>
                 </div>
 
-                <div className="admin-prompts-history-right">
-                  <span className="admin-prompts-history-date cluv-tabular-nums">
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                  <span className="text-[11px] text-muted-foreground tabular-nums">
                     {formatWibBriefDate(ver.created_at)}
                   </span>
 
                   {!ver.is_active && (
-                    <div className="admin-prompts-history-btns">
-                      <button
-                        type="button"
+                    <div className="flex flex-row items-center gap-1.5 whitespace-nowrap">
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => onActivateVersion(ver.id, ver.version)}
                         disabled={isSaving}
-                        className="cluv-btn is-outline is-sm admin-btn-compact"
                       >
                         Aktifkan Langsung
-                      </button>
-                      <button
-                        type="button"
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => onCopyToEditor(ver)}
-                        className="cluv-btn is-outline is-sm admin-btn-compact"
                       >
                         Salin ke Editor
-                      </button>
+                      </Button>
                     </div>
                   )}
                 </div>
@@ -174,6 +191,6 @@ export function PromptEditorPanel({
           </div>
         </div>
       )}
-    </section>
+    </Card>
   )
 }

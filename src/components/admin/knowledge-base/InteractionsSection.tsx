@@ -1,4 +1,6 @@
-import { Edit2, GitCompare, RefreshCw, Search, ShieldCheck, Trash2, X } from 'lucide-react'
+import { useMemo } from 'react'
+import { Edit2, Search, ShieldCheck, Trash2, X } from 'lucide-react'
+import { Badge, Button, Card, DataTable, Input, Select, type BadgeVariant, type DataTableColumn } from '@/components/ui'
 import { formatWibShortDate } from '@/utils/ledgerFormatters'
 import { getInteractionSeverityMeta, type IngredientInteraction } from './types'
 
@@ -13,9 +15,11 @@ interface InteractionsSectionProps {
   onRequestDelete: (item: IngredientInteraction) => void
 }
 
-function InteractionSeverityBadge({ severity }: { severity: string }) {
-  const meta = getInteractionSeverityMeta(severity)
-  return <span className={`cluv-badge ${meta.badgeClass}`}>{meta.label}</span>
+function mapBadgeVariant(cls: string): BadgeVariant {
+  if (cls.includes('teal')) return 'teal'
+  if (cls.includes('gold')) return 'gold'
+  if (cls.includes('rose') || cls.includes('danger')) return 'rose'
+  return 'neutral'
 }
 
 export function InteractionsSection({
@@ -28,148 +32,178 @@ export function InteractionsSection({
   onEdit,
   onRequestDelete,
 }: InteractionsSectionProps) {
-  return (
-    <>
-      <div className="cluv-card akb-filter-card">
-        <div className="akb-search-wrap">
-          <Search size={16} className="akb-search-icon" />
-          <input
-            type="text"
-            placeholder="Cari pasangan bahan aktif, judul risiko, atau deskripsi..."
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            className="akb-search-input"
-            aria-label="Cari matriks interaksi bahan"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => onSearchChange('')}
-              className="cluv-link is-muted"
-              aria-label="Bersihkan pencarian interaksi"
-            >
-              <X size={14} />
-            </button>
-          )}
-        </div>
+  const renderActions = (item: IngredientInteraction) => (
+    <div className="flex flex-row items-center justify-end gap-1.5 whitespace-nowrap">
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => onEdit(item)}
+        iconLeft={<Edit2 className="h-3 w-3" aria-hidden="true" />}
+      >
+        Edit
+      </Button>
+      <Button
+        variant="danger-outline"
+        size="icon-sm"
+        onClick={() => onRequestDelete(item)}
+        aria-label={`Hapus interaksi ${item.ingredient_a} dan ${item.ingredient_b}`}
+        title="Hapus interaksi"
+      >
+        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+      </Button>
+    </div>
+  )
 
-        <div className="akb-filter-group">
-          <select
+  const columns = useMemo<readonly DataTableColumn<IngredientInteraction>[]>(
+    () => [
+      {
+        key: 'pair',
+        header: 'Pasangan Bahan',
+        render: (item) => (
+          <div className="space-y-1">
+            <div className="font-semibold text-foreground">
+              {item.ingredient_a} × {item.ingredient_b}
+            </div>
+            {item.bpom_warning && (
+              <Badge size="sm" variant="gold">
+                Ada Catatan BPOM
+              </Badge>
+            )}
+          </div>
+        ),
+      },
+      {
+        key: 'severity',
+        header: 'Tingkat',
+        align: 'center',
+        render: (item) => {
+          const meta = getInteractionSeverityMeta(item.severity)
+          return (
+            <Badge size="sm" variant={mapBadgeVariant(meta.badgeClass)}>
+              {meta.label}
+            </Badge>
+          )
+        },
+      },
+      {
+        key: 'risk',
+        header: 'Judul Risiko & Panduan Layering',
+        render: (item) => (
+          <div className="space-y-1">
+            <div className="font-semibold text-foreground">{item.risk_title}</div>
+            <div className="max-w-md text-xs text-muted-foreground" title={item.risk_description}>
+              {item.risk_description}
+            </div>
+            <div className="text-[11px] text-muted-foreground" title={item.clinical_action}>
+              Tindakan: {item.clinical_action}
+            </div>
+          </div>
+        ),
+      },
+      {
+        key: 'verified',
+        header: 'Verifikasi',
+        align: 'center',
+        render: (item) =>
+          item.is_verified ? (
+            <Badge
+              size="sm"
+              variant="teal"
+              icon={<ShieldCheck className="h-3 w-3" aria-hidden="true" />}
+            >
+              Terverifikasi
+            </Badge>
+          ) : (
+            <Badge size="sm" variant="neutral">
+              Draft
+            </Badge>
+          ),
+      },
+      {
+        key: 'updated_at',
+        header: 'Diperbarui (WIB)',
+        numeric: true,
+        className: 'text-xs text-muted-foreground whitespace-nowrap',
+        render: (item) => formatWibShortDate(item.updated_at),
+      },
+      {
+        key: 'actions',
+        header: 'Aksi',
+        align: 'right',
+        className: 'whitespace-nowrap',
+        render: renderActions,
+      },
+    ],
+    [onEdit, onRequestDelete]
+  )
+
+  return (
+    <div className="space-y-4">
+      <Card size="sm">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center">
+          <div className="min-w-0 flex-1">
+            <Input
+              type="text"
+              placeholder="Cari pasangan bahan aktif, judul risiko, atau deskripsi..."
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              aria-label="Cari matriks interaksi bahan"
+              leadingIcon={<Search className="h-4 w-4" />}
+              trailingIcon={
+                searchQuery ? (
+                  <button
+                    type="button"
+                    onClick={() => onSearchChange('')}
+                    aria-label="Bersihkan pencarian interaksi"
+                    className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                ) : undefined
+              }
+            />
+          </div>
+
+          <Select
             value={severityFilter}
             onChange={(e) => onSeverityChange(e.target.value)}
-            className="akb-filter-select"
             aria-label="Filter tingkat keparahan interaksi"
+            className="md:w-64"
           >
             <option value="all">Semua Tingkat Interaksi</option>
             <option value="fatal">Kontraindikasi Berat (fatal)</option>
             <option value="caution">Perlu Jeda (caution)</option>
             <option value="synergistic">Sinergis (synergistic)</option>
-          </select>
+          </Select>
         </div>
-      </div>
+      </Card>
 
-      <div className="cluv-card akb-table-card">
-        <div className="admin-table-wrap">
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th className="akb-th-left">Pasangan Bahan</th>
-                <th className="akb-th-center">Tingkat</th>
-                <th className="akb-th-left">Judul Risiko &amp; Panduan Layering</th>
-                <th className="akb-th-center">Verifikasi</th>
-                <th className="akb-th-left">Diperbarui (WIB)</th>
-                <th className="akb-th-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
-              {isLoading ? (
-                <tr>
-                  <td colSpan={6} className="akb-empty-cell">
-                    <RefreshCw size={24} className="cluv-animate-spin akb-empty-icon" />
-                    <div>Memuat matriks interaksi bahan...</div>
-                  </td>
-                </tr>
-              ) : interactions.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="akb-empty-cell">
-                    <GitCompare size={32} className="akb-empty-icon is-muted" />
-                    <div className="akb-empty-title">Belum ada aturan interaksi yang cocok</div>
-                    <div className="akb-empty-sub">
-                      Tambahkan pasangan bahan baru untuk memperkuat guardrail deterministik.
-                    </div>
-                  </td>
-                </tr>
-              ) : (
-                interactions.map((item) => (
-                  <tr key={item.id}>
-                    <td>
-                      <div className="akb-ingredient-name">
-                        {item.ingredient_a} × {item.ingredient_b}
-                      </div>
-                      {item.bpom_warning && (
-                        <div className="akb-flag-row">
-                          <span className="akb-reg-pill is-warn">Ada Catatan BPOM</span>
-                        </div>
-                      )}
-                    </td>
-
-                    <td className="akb-td-center">
-                      <InteractionSeverityBadge severity={item.severity} />
-                    </td>
-
-                    <td>
-                      <div className="akb-ingredient-name">{item.risk_title}</div>
-                      <div className="akb-desc-text" title={item.risk_description}>
-                        {item.risk_description}
-                      </div>
-                      <div className="akb-aliases-text" title={item.clinical_action}>
-                        Tindakan: {item.clinical_action}
-                      </div>
-                    </td>
-
-                    <td className="akb-td-center">
-                      {item.is_verified ? (
-                        <span className="akb-verified-badge">
-                          <ShieldCheck size={14} /> Terverifikasi
-                        </span>
-                      ) : (
-                        <span className="akb-auto-badge">Draft</span>
-                      )}
-                    </td>
-
-                    <td className="cluv-tabular-nums">
-                      <span className="akb-aliases-text">
-                        {formatWibShortDate(item.updated_at)}
-                      </span>
-                    </td>
-
-                    <td className="akb-td-right">
-                      <div className="akb-row-actions">
-                        <button
-                          type="button"
-                          onClick={() => onEdit(item)}
-                          className="cluv-btn is-outline is-sm"
-                        >
-                          <Edit2 size={13} /> Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onRequestDelete(item)}
-                          className="cluv-btn is-outline is-sm akb-btn-danger-outline"
-                          aria-label={`Hapus interaksi ${item.ingredient_a} dan ${item.ingredient_b}`}
-                          title="Hapus interaksi"
-                        >
-                          <Trash2 size={13} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </>
+      <DataTable
+        caption="Matriks interaksi bahan"
+        columns={columns}
+        data={interactions}
+        rowKey={(item) => item.id}
+        loading={isLoading}
+        emptyState="Tambahkan pasangan bahan baru untuk memperkuat guardrail deterministik."
+        mobileCardRender={(item) => {
+          const meta = getInteractionSeverityMeta(item.severity)
+          return (
+            <div className="space-y-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="text-sm font-bold text-foreground">
+                  {item.ingredient_a} × {item.ingredient_b}
+                </div>
+                <Badge size="sm" variant={mapBadgeVariant(meta.badgeClass)}>
+                  {meta.label}
+                </Badge>
+              </div>
+              <div className="text-xs font-semibold text-foreground">{item.risk_title}</div>
+              <p className="text-xs text-muted-foreground">{item.risk_description}</p>
+              <div className="flex items-center justify-end gap-1.5">{renderActions(item)}</div>
+            </div>
+          )
+        }}
+      />
+    </div>
   )
 }

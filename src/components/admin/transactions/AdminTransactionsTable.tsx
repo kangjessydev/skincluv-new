@@ -1,4 +1,6 @@
-import { CheckCircle2, Clock, Eye, RefreshCw, RotateCcw, TimerOff, User, XCircle } from 'lucide-react'
+import { useMemo } from 'react'
+import { CheckCircle2, Clock, Eye, RotateCcw, TimerOff, User, XCircle } from 'lucide-react'
+import { Badge, Button, DataTable, type BadgeVariant, type DataTableColumn } from '@/components/ui'
 import { formatIdrCurrency, formatWibBriefDate } from '@/utils/ledgerFormatters'
 import { INVOICES_PAGE_SIZE } from '@/hooks/useAdminTransactions'
 import {
@@ -17,19 +19,40 @@ interface AdminTransactionsTableProps {
   onSelectInvoice: (invoice: AdminInvoiceRecord) => void
 }
 
+function getStatusVariant(kind: 'paid' | 'unpaid' | 'expired' | 'refund' | 'failed'): BadgeVariant {
+  switch (kind) {
+    case 'paid':
+      return 'teal'
+    case 'unpaid':
+      return 'gold'
+    case 'expired':
+      return 'neutral'
+    case 'refund':
+      return 'purple'
+    default:
+      return 'rose'
+  }
+}
+
 function renderStatusIcon(kind: 'paid' | 'unpaid' | 'expired' | 'refund' | 'failed') {
   switch (kind) {
     case 'paid':
-      return <CheckCircle2 size={12} />
+      return <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
     case 'unpaid':
-      return <Clock size={12} />
+      return <Clock className="h-3 w-3" aria-hidden="true" />
     case 'expired':
-      return <TimerOff size={12} />
+      return <TimerOff className="h-3 w-3" aria-hidden="true" />
     case 'refund':
-      return <RotateCcw size={12} />
+      return <RotateCcw className="h-3 w-3" aria-hidden="true" />
     default:
-      return <XCircle size={12} />
+      return <XCircle className="h-3 w-3" aria-hidden="true" />
   }
+}
+
+function getSettleVariant(cls: string): BadgeVariant {
+  if (cls.includes('manual')) return 'purple'
+  if (cls.includes('sync')) return 'info'
+  return 'neutral'
 }
 
 export function AdminTransactionsTable({
@@ -41,129 +64,189 @@ export function AdminTransactionsTable({
   onLoadMore,
   onSelectInvoice,
 }: AdminTransactionsTableProps) {
-  return (
-    <div className="cluv-card admin-table-card-body">
-      <div className="admin-table-container">
-        <table className="admin-table">
-          <thead>
-            <tr>
-              <th>WAKTU &amp; TANGGAL</th>
-              <th>INVOICE REF</th>
-              <th>PENGGUNA</th>
-              <th>PAKET AKSES</th>
-              <th>NOMINAL (RP)</th>
-              <th>STATUS</th>
-              <th className="admin-th-right">AKSI</th>
-            </tr>
-          </thead>
-          <tbody>
-            {isLoading ? (
-              <tr>
-                <td colSpan={7} className="admin-loading-cell">
-                  <RefreshCw size={20} className="cluv-animate-spin cluv-text-teal" />
-                  <div className="cluv-mt-2">Memuat daftar tagihan...</div>
-                </td>
-              </tr>
-            ) : invoices.length === 0 ? (
-              <tr>
-                <td colSpan={7} className="admin-empty-cell">
-                  Tidak ada tagihan yang cocok dengan filter saat ini.
-                </td>
-              </tr>
-            ) : (
-              invoices.map((inv) => {
-                const isGlow = inv.plan.toUpperCase() === 'GLOW'
-                const badgeMeta = getInvoiceStatusBadgeMeta(inv.status)
-                const settleMeta =
-                  inv.status === 'PAID' && inv.settlement_type
-                    ? getSettlementLabelMeta(inv.settlement_type)
-                    : null
-                const isDeletedUser = inv.user_id === null
-                const displayName = isDeletedUser
-                  ? 'Akun Dihapus (UU PDP)'
-                  : inv.customerProfile?.full_name || 'Pelanggan Skincluv'
-                const displayHandle = isDeletedUser
-                  ? '@deleted'
-                  : `@${inv.customerProfile?.username || 'user'}`
-
-                return (
-                  <tr key={inv.id} className="admin-table-row">
-                    <td className="admin-td-muted cluv-tabular-nums">
-                      {formatWibBriefDate(inv.created_at)}
-                    </td>
-                    <td>
-                      <div className="admin-mono">{inv.merchant_ref}</div>
-                      {inv.reference && (
-                        <div className="admin-mono-xs">Ref: {inv.reference}</div>
-                      )}
-                    </td>
-                    <td>
-                      <div className="admin-user-cell">
-                        <div className="admin-avatar-mini" aria-hidden="true">
-                          <User size={13} />
-                        </div>
-                        <div>
-                          <span className="admin-user-name">{displayName}</span>
-                          <span className="admin-user-handle">{displayHandle}</span>
-                        </div>
-                      </div>
-                    </td>
-                    <td>
-                      <span className={`admin-plan-badge ${isGlow ? 'is-glow' : 'is-pro'}`}>
-                        {inv.plan}
-                      </span>
-                    </td>
-                    <td>
-                      <span className="admin-tx-amount-val cluv-tabular-nums">
-                        {formatIdrCurrency(inv.total_amount_idr ?? inv.amount_idr)}
-                      </span>
-                    </td>
-                    <td>
-                      <div className="admin-tx-status-cell">
-                        <span className={`admin-status-badge ${badgeMeta.className}`}>
-                          {renderStatusIcon(badgeMeta.kind)}
-                          {badgeMeta.label}
-                        </span>
-                        {settleMeta && (
-                          <span className={`admin-settle-badge ${settleMeta.className}`}>
-                            {settleMeta.shortLabel}
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="admin-td-right">
-                      <button
-                        type="button"
-                        className="cluv-btn is-outline is-sm admin-btn-compact"
-                        onClick={() => onSelectInvoice(inv)}
-                      >
-                        <Eye size={13} />
-                        <span>Rincian</span>
-                      </button>
-                    </td>
-                  </tr>
-                )
-              })
+  const columns = useMemo<readonly DataTableColumn<AdminInvoiceRecord>[]>(
+    () => [
+      {
+        key: 'created_at',
+        header: 'Waktu & Tanggal',
+        numeric: true,
+        className: 'text-muted-foreground whitespace-nowrap',
+        render: (inv) => formatWibBriefDate(inv.created_at),
+      },
+      {
+        key: 'merchant_ref',
+        header: 'Invoice Ref',
+        render: (inv) => (
+          <div>
+            <div className="font-mono text-xs font-semibold text-foreground">{inv.merchant_ref}</div>
+            {inv.reference && (
+              <div className="font-mono text-[11px] text-muted-foreground">
+                Ref: {inv.reference}
+              </div>
             )}
-          </tbody>
-        </table>
-      </div>
+          </div>
+        ),
+      },
+      {
+        key: 'customer',
+        header: 'Pengguna',
+        render: (inv) => {
+          const isDeletedUser = inv.user_id === null
+          const displayName = isDeletedUser
+            ? 'Akun Dihapus (UU PDP)'
+            : inv.customerProfile?.full_name || 'Pelanggan Skincluv'
+          const displayHandle = isDeletedUser
+            ? '@deleted'
+            : `@${inv.customerProfile?.username || 'user'}`
+          return (
+            <div className="flex items-center gap-2.5">
+              <span
+                aria-hidden="true"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"
+              >
+                <User className="h-3.5 w-3.5" />
+              </span>
+              <div className="min-w-0">
+                <span className="block truncate font-semibold text-foreground">{displayName}</span>
+                <span className="block truncate text-xs text-muted-foreground">{displayHandle}</span>
+              </div>
+            </div>
+          )
+        },
+      },
+      {
+        key: 'plan',
+        header: 'Paket Akses',
+        render: (inv) => {
+          const isGlow = inv.plan.toUpperCase() === 'GLOW'
+          return (
+            <Badge size="sm" variant={isGlow ? 'gold' : 'purple'}>
+              {inv.plan}
+            </Badge>
+          )
+        },
+      },
+      {
+        key: 'amount',
+        header: 'Nominal (Rp)',
+        numeric: true,
+        className: 'font-bold whitespace-nowrap',
+        render: (inv) => formatIdrCurrency(inv.total_amount_idr ?? inv.amount_idr),
+      },
+      {
+        key: 'status',
+        header: 'Status',
+        render: (inv) => {
+          const badgeMeta = getInvoiceStatusBadgeMeta(inv.status)
+          const settleMeta =
+            inv.status === 'PAID' && inv.settlement_type
+              ? getSettlementLabelMeta(inv.settlement_type)
+              : null
+          return (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge
+                size="sm"
+                variant={getStatusVariant(badgeMeta.kind)}
+                icon={renderStatusIcon(badgeMeta.kind)}
+              >
+                {badgeMeta.label}
+              </Badge>
+              {settleMeta && (
+                <Badge size="sm" variant={getSettleVariant(settleMeta.className)}>
+                  {settleMeta.shortLabel}
+                </Badge>
+              )}
+            </div>
+          )
+        },
+      },
+      {
+        key: 'actions',
+        header: 'Aksi',
+        align: 'right',
+        className: 'whitespace-nowrap',
+        render: (inv) => (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onSelectInvoice(inv)}
+            iconLeft={<Eye className="h-3.5 w-3.5" aria-hidden="true" />}
+          >
+            Rincian
+          </Button>
+        ),
+      },
+    ],
+    [onSelectInvoice]
+  )
+
+  return (
+    <div className="space-y-3">
+      <DataTable
+        caption="Daftar tagihan Tripay"
+        columns={columns}
+        data={invoices}
+        rowKey={(inv) => inv.id}
+        loading={isLoading}
+        emptyState="Tidak ada tagihan yang cocok dengan filter saat ini."
+        mobileCardRender={(inv) => {
+          const badgeMeta = getInvoiceStatusBadgeMeta(inv.status)
+          const isGlow = inv.plan.toUpperCase() === 'GLOW'
+          const isDeletedUser = inv.user_id === null
+          const displayName = isDeletedUser
+            ? 'Akun Dihapus (UU PDP)'
+            : inv.customerProfile?.full_name || 'Pelanggan Skincluv'
+          return (
+            <div className="space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-bold text-foreground">{displayName}</div>
+                  <div className="font-mono text-xs text-muted-foreground">{inv.merchant_ref}</div>
+                </div>
+                <Badge
+                  size="sm"
+                  variant={getStatusVariant(badgeMeta.kind)}
+                  icon={renderStatusIcon(badgeMeta.kind)}
+                >
+                  {badgeMeta.label}
+                </Badge>
+              </div>
+              <div className="flex items-center justify-between gap-2 rounded-xl bg-muted/50 px-3 py-2 text-xs">
+                <Badge size="sm" variant={isGlow ? 'gold' : 'purple'}>
+                  {inv.plan}
+                </Badge>
+                <span className="font-bold text-foreground tabular-nums">
+                  {formatIdrCurrency(inv.total_amount_idr ?? inv.amount_idr)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  {formatWibBriefDate(inv.created_at)}
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onSelectInvoice(inv)}
+                  iconLeft={<Eye className="h-3.5 w-3.5" aria-hidden="true" />}
+                >
+                  Rincian
+                </Button>
+              </div>
+            </div>
+          )
+        }}
+      />
 
       {totalCount !== null && totalCount > 0 && (
-        <div className="admin-table-footer">
-          <span className="cluv-caption cluv-text-muted cluv-tabular-nums">
+        <div className="flex flex-col gap-2 rounded-2xl border border-border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <span className="text-xs text-muted-foreground tabular-nums">
             Menampilkan {invoices.length} dari {loadedCount} tagihan dimuat (total{' '}
             {totalCount.toLocaleString('id-ID')})
           </span>
           {hasMoreInvoices && (
-            <button
-              type="button"
-              className="cluv-btn is-outline is-sm"
-              disabled={isLoading}
-              onClick={onLoadMore}
-            >
+            <Button variant="outline" size="sm" disabled={isLoading} onClick={onLoadMore}>
               Muat {INVOICES_PAGE_SIZE} Tagihan Lagi
-            </button>
+            </Button>
           )}
         </div>
       )}

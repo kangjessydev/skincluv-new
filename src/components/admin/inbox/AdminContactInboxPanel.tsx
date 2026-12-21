@@ -1,5 +1,5 @@
 import { CheckCircle2, Clock, Inbox, MessageSquare, RefreshCw, Search } from 'lucide-react'
-import { Alert, Badge, Button, Input, Select } from '@/components/ui'
+import { Alert, Badge, Button, Card, Input, Select, Skeleton, type BadgeVariant } from '@/components/ui'
 import { useAdminContactInbox } from '@/hooks/useAdminContactInbox'
 import {
   CONTACT_CATEGORY_LABELS,
@@ -8,15 +8,23 @@ import {
 } from './contactInboxTypes'
 import { ContactMessageDetailModal } from './ContactMessageDetailModal'
 
+function mapStatusVariant(cls: string): BadgeVariant {
+  if (cls.includes('teal')) return 'teal'
+  if (cls.includes('gold')) return 'gold'
+  if (cls.includes('blue') || cls.includes('info')) return 'info'
+  if (cls.includes('purple')) return 'purple'
+  return 'neutral'
+}
+
 export function AdminContactInboxPanel() {
   const inbox = useAdminContactInbox()
 
   return (
-    <div className="cluv-flex-col cluv-gap-4">
-      <div className="cluv-flex cluv-items-center cluv-justify-between cluv-gap-3 cluv-flex-wrap">
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="cluv-title-card cluv-m-0">Pesan Masuk CS</h2>
-          <p className="cluv-caption cluv-text-muted cluv-m-0">
+          <h2 className="text-base font-bold text-foreground">Pesan Masuk CS</h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">
             Kelola pesan dari formulir kontak publik, pantau kendala tagihan Tripay, dan catat
             tindak lanjut tim CS.
           </p>
@@ -27,56 +35,76 @@ export function AdminContactInboxPanel() {
           size="sm"
           onClick={() => void inbox.reload()}
           loading={inbox.isLoading}
-          iconLeft={!inbox.isLoading ? <RefreshCw size={14} aria-hidden="true" /> : undefined}
+          iconLeft={!inbox.isLoading ? <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> : undefined}
         >
           Segarkan
         </Button>
       </div>
 
-      <div className="cluv-stat-grid cols-4">
-        <div className="cluv-stat-card">
-          <div className="cluv-stat-header">
-            <span className="cluv-stat-label">Total Pesan</span>
-            <span className="cluv-stat-icon is-teal" aria-hidden="true">
-              <Inbox size={18} />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Card size="sm" className="flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-muted-foreground">Total Pesan</span>
+            <span
+              aria-hidden="true"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-brand-line/70 bg-brand-soft text-brand-foreground"
+            >
+              <Inbox className="h-4 w-4" />
             </span>
           </div>
-          <div className="cluv-stat-val cluv-tabular-nums">{inbox.stats.total}</div>
-          <div className="cluv-stat-meta">200 pesan terbaru</div>
-        </div>
+          <div className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
+            {inbox.stats.total}
+          </div>
+          <div className="text-xs text-muted-foreground">200 pesan terbaru</div>
+        </Card>
 
-        <div className="cluv-stat-card">
-          <div className="cluv-stat-header">
-            <span className="cluv-stat-label">Menunggu</span>
-            <span className="cluv-stat-icon is-gold" aria-hidden="true">
-              <Clock size={18} />
+        <Card size="sm" className="flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-muted-foreground">Menunggu</span>
+            <span
+              aria-hidden="true"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-gold-line bg-gold-soft text-gold"
+            >
+              <Clock className="h-4 w-4" />
             </span>
           </div>
-          <div className="cluv-stat-val cluv-tabular-nums">{inbox.stats.open}</div>
-          <div className="cluv-stat-meta">Perlu ditindaklanjuti</div>
-        </div>
+          <div className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
+            {inbox.stats.open}
+          </div>
+          <div className="text-xs text-muted-foreground">Perlu ditindaklanjuti</div>
+        </Card>
 
-        <div className="cluv-stat-card">
-          <div className="cluv-stat-header">
-            <span className="cluv-stat-label">Diproses</span>
-            <span className="cluv-stat-icon is-blue" aria-hidden="true">
-              <MessageSquare size={18} />
+        <Card size="sm" className="flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-muted-foreground">Diproses</span>
+            <span
+              aria-hidden="true"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-info/25 bg-info-soft text-info"
+            >
+              <MessageSquare className="h-4 w-4" />
             </span>
           </div>
-          <div className="cluv-stat-val cluv-tabular-nums">{inbox.stats.inProgress}</div>
-          <div className="cluv-stat-meta">Sedang dalam pengecekan</div>
-        </div>
+          <div className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
+            {inbox.stats.inProgress}
+          </div>
+          <div className="text-xs text-muted-foreground">Sedang dalam pengecekan</div>
+        </Card>
 
-        <div className="cluv-stat-card">
-          <div className="cluv-stat-header">
-            <span className="cluv-stat-label">Selesai</span>
-            <span className="cluv-stat-icon is-purple" aria-hidden="true">
-              <CheckCircle2 size={18} />
+        <Card size="sm" className="flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-muted-foreground">Selesai</span>
+            <span
+              aria-hidden="true"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-purple/25 bg-purple-soft text-purple"
+            >
+              <CheckCircle2 className="h-4 w-4" />
             </span>
           </div>
-          <div className="cluv-stat-val cluv-tabular-nums">{inbox.stats.resolved}</div>
-          <div className="cluv-stat-meta">Kasus telah ditutup</div>
-        </div>
+          <div className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
+            {inbox.stats.resolved}
+          </div>
+          <div className="text-xs text-muted-foreground">Kasus telah ditutup</div>
+        </Card>
       </div>
 
       {inbox.errorMessage && <Alert variant="danger">{inbox.errorMessage}</Alert>}
@@ -87,18 +115,16 @@ export function AdminContactInboxPanel() {
         </Alert>
       )}
 
-      <div className="cluv-card cluv-flex-col cluv-gap-4">
-        <div className="admin-grid-3col">
-          <div className="cluv-input-wrap has-leading-icon">
-            <Search size={16} className="cluv-input-icon is-leading" aria-hidden="true" />
-            <Input
-              type="search"
-              aria-label="Cari nama, email, atau pesan"
-              placeholder="Cari nama, email, pesan…"
-              value={inbox.searchQuery}
-              onChange={(e) => inbox.setSearchQuery(e.target.value)}
-            />
-          </div>
+      <Card size="md" className="space-y-4">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <Input
+            type="search"
+            aria-label="Cari nama, email, atau pesan"
+            placeholder="Cari nama, email, pesan…"
+            value={inbox.searchQuery}
+            onChange={(e) => inbox.setSearchQuery(e.target.value)}
+            leadingIcon={<Search className="h-4 w-4" />}
+          />
 
           <Select
             aria-label="Filter status pesan"
@@ -126,20 +152,20 @@ export function AdminContactInboxPanel() {
         </div>
 
         {inbox.isLoading ? (
-          <div className="cluv-flex-col cluv-gap-3">
-            <div className="cluv-skeleton is-title" />
-            <div className="cluv-skeleton is-text" />
-            <div className="cluv-skeleton is-text" />
+          <div className="space-y-2.5">
+            <Skeleton className="h-5 w-48" />
+            <Skeleton className="h-16 w-full rounded-xl" />
+            <Skeleton className="h-16 w-full rounded-xl" />
           </div>
         ) : inbox.filteredMessages.length === 0 ? (
-          <div className="cluv-text-center cluv-py-6">
-            <Inbox size={32} className="cluv-text-muted cluv-mx-auto cluv-mb-2" aria-hidden="true" />
-            <p className="cluv-body cluv-text-muted cluv-m-0">
+          <div className="flex flex-col items-center justify-center gap-2 py-8 text-center">
+            <Inbox className="h-8 w-8 text-muted-foreground" aria-hidden="true" />
+            <p className="text-sm text-muted-foreground">
               Belum ada pesan pelanggan yang cocok dengan filter saat ini.
             </p>
           </div>
         ) : (
-          <div className="cluv-flex-col cluv-gap-3">
+          <div className="flex flex-col gap-2.5">
             {inbox.filteredMessages.map((row) => {
               const statusMeta = CONTACT_STATUS_META[row.status]
               const categoryLabel = CONTACT_CATEGORY_LABELS[row.category] ?? row.category
@@ -147,29 +173,36 @@ export function AdminContactInboxPanel() {
                 <button
                   key={row.id}
                   type="button"
-                  className="cluv-card-strip is-neutral is-interactive cluv-text-left"
                   onClick={() => inbox.setSelectedMessage(row)}
+                  className="flex w-full cursor-pointer flex-col gap-3 rounded-xl border border-border bg-card p-3.5 text-left transition-colors hover:border-brand-line hover:bg-muted/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-row sm:items-center sm:justify-between"
                 >
-                  <div className="cluv-card-strip-main">
-                    <div className="cluv-card-icon-wrap is-sm is-teal" aria-hidden="true">
-                      <MessageSquare size={16} />
-                    </div>
-                    <div className="cluv-card-strip-body">
-                      <div className="cluv-flex-row cluv-items-center cluv-flex-wrap cluv-gap-2">
-                        <span className="cluv-card-strip-title">{row.name}</span>
-                        <span className="cluv-caption cluv-text-muted">{row.email}</span>
+                  <div className="flex min-w-0 items-start gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brand-line/70 bg-brand-soft text-brand-foreground"
+                    >
+                      <MessageSquare className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-bold text-foreground">{row.name}</span>
+                        <span className="text-xs text-muted-foreground">{row.email}</span>
                       </div>
-                      <p className="cluv-card-strip-desc">
+                      <p className="text-xs leading-relaxed text-muted-foreground">
                         {row.message.length > 140 ? `${row.message.slice(0, 140)}…` : row.message}
                       </p>
                     </div>
                   </div>
-                  <div className="cluv-flex-col cluv-items-end cluv-gap-1 cluv-flex-shrink-0">
-                    <div className="cluv-flex-row cluv-gap-1">
-                      <Badge className="is-sm is-slate">{categoryLabel}</Badge>
-                      <Badge className={`is-sm ${statusMeta.badgeClass}`}>{statusMeta.label}</Badge>
+                  <div className="flex shrink-0 flex-row items-center justify-between gap-2 sm:flex-col sm:items-end sm:gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Badge size="sm" variant="slate">
+                        {categoryLabel}
+                      </Badge>
+                      <Badge size="sm" variant={mapStatusVariant(statusMeta.badgeClass)}>
+                        {statusMeta.label}
+                      </Badge>
                     </div>
-                    <span className="cluv-micro cluv-text-muted cluv-tabular-nums">
+                    <span className="text-[11px] text-muted-foreground tabular-nums">
                       {formatInboxWibDate(row.created_at)} WIB
                     </span>
                   </div>
@@ -178,7 +211,7 @@ export function AdminContactInboxPanel() {
             })}
           </div>
         )}
-      </div>
+      </Card>
 
       <ContactMessageDetailModal
         message={inbox.selectedMessage}

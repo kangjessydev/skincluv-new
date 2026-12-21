@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import { AlertTriangle, RefreshCw, ShieldCheck, Zap } from 'lucide-react'
-import { Alert } from '@/components/ui'
+import { Alert, Button, Field, Input } from '@/components/ui'
 import { formatWibBriefDate } from '@/utils/ledgerFormatters'
 import type { ActionNotice, AdminInvoiceRecord } from './types'
 
@@ -35,17 +35,20 @@ export function InvoiceResolutionBox({
 
   if (invoice.status === 'PAID') {
     return (
-      <div className="admin-settlement-box is-paid">
-        <div className="cluv-flex cluv-items-center cluv-gap-2 cluv-mb-1">
-          <ShieldCheck size={18} className="cluv-text-teal" />
-          <span className="admin-settlement-title">Transaksi Terverifikasi Lunas</span>
+      <div className="rounded-xl border border-brand-line bg-brand-soft/60 p-4 space-y-1.5">
+        <div className="flex items-center gap-2 text-brand-foreground">
+          <ShieldCheck className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+          <span className="text-sm font-bold text-foreground">Transaksi Terverifikasi Lunas</span>
         </div>
-        <div className="admin-settlement-sub cluv-tabular-nums">
-          Metode Settle: <strong>{invoice.settlement_type || 'GATEWAY_WEBHOOK'}</strong>
+        <div className="text-xs text-muted-foreground tabular-nums">
+          Metode Settle:{' '}
+          <strong className="font-semibold text-foreground">
+            {invoice.settlement_type || 'GATEWAY_WEBHOOK'}
+          </strong>
           {invoice.paid_at ? ` · ${formatWibBriefDate(invoice.paid_at)}` : ''}
         </div>
         {invoice.admin_notes && (
-          <div className="admin-note-quote">
+          <div className="mt-2 rounded-lg border border-brand-line/70 bg-card px-3 py-2 text-xs text-foreground">
             <strong>Catatan Admin:</strong> {invoice.admin_notes}
           </div>
         )}
@@ -55,14 +58,14 @@ export function InvoiceResolutionBox({
 
   if (invoice.status !== 'UNPAID') {
     return (
-      <div className="admin-settlement-box is-terminal">
-        <div className="cluv-flex cluv-items-center cluv-gap-2 cluv-mb-1">
-          <AlertTriangle size={18} className="cluv-text-muted" />
-          <span className="admin-settlement-title">
+      <div className="rounded-xl border border-border bg-muted/60 p-4 space-y-1.5">
+        <div className="flex items-center gap-2 text-muted-foreground">
+          <AlertTriangle className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+          <span className="text-sm font-bold text-foreground">
             Status Terminal ({invoice.status})
           </span>
         </div>
-        <p className="admin-settlement-sub cluv-m-0">
+        <p className="text-xs leading-relaxed text-muted-foreground">
           Tagihan berstatus {invoice.status} bersifat final dan tidak dapat diaktivasi manual. Bila
           pengguna tetap menyelesaikan pembayaran transfer manual di luar tagihan ini, terbitkan
           paket baru melalui tombol &ldquo;Aktifkan Paket Manual&rdquo;.
@@ -74,93 +77,104 @@ export function InvoiceResolutionBox({
   const notesValid = settleNotes.trim().length >= 3
 
   return (
-    <div className="admin-settlement-box is-pending">
-      <div className="cluv-flex cluv-items-center cluv-gap-2 cluv-mb-1">
-        <AlertTriangle size={18} className="cluv-text-gold" />
-        <span className="admin-settlement-title">Resolusi Tagihan Menunggu Pembayaran</span>
+    <div className="rounded-xl border border-gold-line bg-gold-soft/70 p-4 space-y-3">
+      <div className="space-y-1">
+        <div className="flex items-center gap-2 text-gold">
+          <AlertTriangle className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+          <span className="text-sm font-bold text-foreground">
+            Resolusi Tagihan Menunggu Pembayaran
+          </span>
+        </div>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          Sinkronkan status ke server Tripay bila webhook tertunda, atau lakukan aktivasi manual
+          setelah verifikasi bukti transfer.
+        </p>
       </div>
-      <p className="admin-settlement-sub cluv-mb-3">
-        Sinkronkan status ke server Tripay bila webhook tertunda, atau lakukan aktivasi manual
-        setelah verifikasi bukti transfer.
-      </p>
 
       {actionNotice && (
-        <div className="cluv-mb-3">
-          <Alert
-            variant={
-              actionNotice.type === 'success'
-                ? 'success'
-                : actionNotice.type === 'error'
-                  ? 'danger'
-                  : 'info'
-            }
-            compact
-          >
-            {actionNotice.text}
-          </Alert>
-        </div>
+        <Alert
+          variant={
+            actionNotice.type === 'success'
+              ? 'success'
+              : actionNotice.type === 'error'
+                ? 'danger'
+                : 'info'
+          }
+          compact
+        >
+          {actionNotice.text}
+        </Alert>
       )}
 
-      <div className="cluv-btn-group">
-        <button
-          type="button"
-          className="cluv-btn is-outline is-sm"
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          variant="outline"
+          size="sm"
           onClick={onSyncTripay}
           disabled={isSyncingTripay || isSubmittingSettle}
+          loading={isSyncingTripay}
+          iconLeft={!isSyncingTripay ? <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> : undefined}
         >
-          <RefreshCw size={14} className={isSyncingTripay ? 'cluv-animate-spin' : ''} />
-          <span>{isSyncingTripay ? 'Menghubungi Tripay...' : 'Sinkronkan ke Tripay'}</span>
-        </button>
+          {isSyncingTripay ? 'Menghubungi Tripay...' : 'Sinkronkan ke Tripay'}
+        </Button>
 
-        <button
-          type="button"
-          className="cluv-btn is-primary is-sm"
+        <Button
+          variant="primary"
+          size="sm"
           onClick={onToggleSettleConfirm}
           disabled={isSyncingTripay || isSubmittingSettle}
+          iconLeft={<Zap className="h-3.5 w-3.5" aria-hidden="true" />}
         >
-          <Zap size={14} />
-          <span>Aktivasi Manual</span>
-        </button>
+          Aktivasi Manual
+        </Button>
       </div>
 
       {showSettleConfirm && (
-        <div className="admin-settle-confirm-box">
-          <span className="admin-settlement-title cluv-mb-1">Konfirmasi Settle Manual:</span>
-          <p className="cluv-caption cluv-text-muted cluv-mt-1 cluv-mb-3">
-            Tindakan ini mengaktifkan paket akses 30 hari <strong>{invoice.plan}</strong> dan
-            menandai tagihan sebagai LUNAS.
-          </p>
+        <div className="rounded-xl border border-border bg-card p-3.5 space-y-3">
+          <div>
+            <span className="block text-sm font-bold text-foreground">
+              Konfirmasi Settle Manual
+            </span>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Tindakan ini mengaktifkan paket akses 30 hari{' '}
+              <strong className="text-foreground">{invoice.plan}</strong> dan menandai tagihan
+              sebagai LUNAS.
+            </p>
+          </div>
 
-          <label htmlFor={notesFieldId} className="admin-field-label">
-            Catatan Verifikasi / Referensi Transfer (Wajib min. 3 karakter):
-          </label>
-          <input
+          <Field
             id={notesFieldId}
-            type="text"
-            className="cluv-input"
-            placeholder="Contoh: Mutasi BCA a.n. pelanggan sudah terverifikasi"
-            value={settleNotes}
-            onChange={(e) => onSettleNotesChange(e.target.value)}
-            disabled={isSubmittingSettle}
-          />
+            label="Catatan Verifikasi / Referensi Transfer (Wajib min. 3 karakter)"
+            required
+          >
+            <Input
+              id={notesFieldId}
+              type="text"
+              placeholder="Contoh: Mutasi BCA a.n. pelanggan sudah terverifikasi"
+              value={settleNotes}
+              onChange={(e) => onSettleNotesChange(e.target.value)}
+              disabled={isSubmittingSettle}
+            />
+          </Field>
 
-          <div className="cluv-btn-group is-right cluv-mt-3">
-            <button
-              type="button"
-              className="cluv-btn is-secondary is-sm"
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
               onClick={onCancelSettleConfirm}
               disabled={isSubmittingSettle}
             >
               Batal
-            </button>
-            <button
-              type="button"
-              className="cluv-btn is-primary is-sm"
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
               onClick={onSubmitManualSettle}
-              disabled={isSubmittingSettle || !notesValid}
+              loading={isSubmittingSettle}
+              disabled={!notesValid}
             >
-              {isSubmittingSettle ? 'Memproses...' : 'Ya, Aktifkan Pass'}
-            </button>
+              Ya, Aktifkan Paket
+            </Button>
           </div>
         </div>
       )}

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ChevronDown, ChevronUp, Layers } from 'lucide-react'
+import { Badge, Button, Card } from '@/components/ui'
 import { formatIdrCurrency } from '@/utils/ledgerFormatters'
 import { InlineCommitInput } from './InlineCommitInput'
 import type { AdminFeature, AdminTier, QuotaConfigRecord } from './types'
@@ -24,11 +25,16 @@ export function QuotaMatrixTable({
 
   const renderTierHeaders = () => (
     <tr>
-      <th className="admin-pricing-col-lg">Fitur AI</th>
+      <th className="min-w-[220px] px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+        Fitur AI
+      </th>
       {tiers.map((t) => (
-        <th key={t.id} className="admin-matrix-tier-head">
-          <span className="admin-matrix-tier-name">{t.name}</span>
-          <span className="admin-matrix-tier-price cluv-tabular-nums">
+        <th
+          key={t.id}
+          className="px-4 py-3 text-center text-xs font-bold text-foreground whitespace-nowrap"
+        >
+          <span className="block">{t.name}</span>
+          <span className="mt-0.5 block text-[11px] font-medium text-muted-foreground tabular-nums">
             {t.price_idr === 0 ? 'Gratis' : formatIdrCurrency(t.price_idr)}
           </span>
         </th>
@@ -39,15 +45,20 @@ export function QuotaMatrixTable({
   const renderFeatureRow = (f: AdminFeature, isUniversalRow: boolean) => {
     const isGatekeeper = f.slug === 'face_validation'
     return (
-      <tr key={f.id} className={isUniversalRow ? 'admin-matrix-universal-row' : undefined}>
-        <td>
-          <div className="admin-pricing-name">{f.name}</div>
-          <code className="admin-pricing-slug">{f.slug}</code>
+      <tr
+        key={f.id}
+        className={isUniversalRow ? 'border-t border-border bg-brand-soft/30' : 'border-t border-border'}
+      >
+        <td className="px-4 py-3">
+          <div className="text-sm font-semibold text-foreground">{f.name}</div>
+          <code className="mt-0.5 inline-block rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+            {f.slug}
+          </code>
           {isUniversalRow && (
-            <div className="cluv-mt-1">
-              <span className="cluv-badge is-teal is-sm">
+            <div className="mt-1.5">
+              <Badge variant="teal" size="sm">
                 Kuota Utama Aktif (Sumber Hitungan Bulanan)
-              </span>
+              </Badge>
             </div>
           )}
         </td>
@@ -55,8 +66,10 @@ export function QuotaMatrixTable({
         {tiers.map((t) => {
           if (isGatekeeper) {
             return (
-              <td key={t.id} className="admin-pricing-cell-center">
-                <span className="cluv-badge is-neutral is-sm">0-Credit Gratis</span>
+              <td key={t.id} className="px-4 py-3 text-center">
+                <Badge variant="neutral" size="sm">
+                  0-Credit Gratis
+                </Badge>
               </td>
             )
           }
@@ -66,15 +79,15 @@ export function QuotaMatrixTable({
           const isUnlimited = currentVal === -1
 
           return (
-            <td key={t.id} className="admin-pricing-cell-center">
-              <div className="admin-pricing-quota-wrap">
+            <td key={t.id} className="px-4 py-3 text-center">
+              <div className="inline-flex items-center justify-center gap-1.5">
                 <InlineCommitInput
                   type="number"
                   min={-1}
                   step={1}
                   value={currentVal}
                   ariaLabel={`Kuota bulanan ${f.name} untuk paket ${t.name}`}
-                  className="is-number is-w-quota"
+                  className="w-20 font-bold"
                   onCommit={async (raw) => {
                     const val = Number.parseInt(raw, 10)
                     if (Number.isNaN(val)) return false
@@ -82,9 +95,11 @@ export function QuotaMatrixTable({
                   }}
                 />
                 {isUnlimited ? (
-                  <span className="admin-matrix-unlimited-tag">Unlimited</span>
+                  <Badge variant="teal" size="sm">
+                    Unlimited
+                  </Badge>
                 ) : (
-                  <span className="admin-pricing-unit">req</span>
+                  <span className="text-xs text-muted-foreground">req</span>
                 )}
               </div>
             </td>
@@ -95,38 +110,49 @@ export function QuotaMatrixTable({
   }
 
   return (
-    <section className="cluv-card admin-pricing-card" aria-label="Matriks kuota bulanan AI">
-      <div className="admin-pricing-card-header">
-        <div className="cluv-card-icon-wrap is-teal" aria-hidden="true">
-          <Layers size={18} />
-        </div>
-        <div>
-          <h2 className="admin-pricing-card-title">
+    <Card size="none" className="overflow-hidden" aria-label="Matriks kuota bulanan AI">
+      <div className="flex items-start gap-3 border-b border-border p-5">
+        <span
+          aria-hidden="true"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-brand-line/70 bg-brand-soft text-brand-foreground"
+        >
+          <Layers className="h-[18px] w-[18px]" />
+        </span>
+        <div className="min-w-0">
+          <h2 className="text-sm font-bold text-foreground sm:text-base">
             Matriks Kuota Bulanan (Batas Panggilan AI / Bulan)
           </h2>
-          <p className="admin-pricing-card-desc">
-            Kuota langganan aktif dihitung terpusat lewat <strong>universal_ai</strong>. Ketik nilai
-            lalu tekan Enter atau keluar kolom untuk menyimpan.
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            Kuota langganan aktif dihitung terpusat lewat{' '}
+            <strong className="text-foreground">universal_ai</strong>. Ketik nilai lalu tekan Enter
+            atau keluar kolom untuk menyimpan.
           </p>
         </div>
       </div>
 
-      <div className="admin-matrix-legend">
-        <strong>Panduan Nilai Kuota:</strong>
-        <span className="admin-matrix-unlimited-tag">-1 = Unlimited (Tanpa Batas Bulanan)</span>
-        <span className="cluv-badge is-neutral is-sm">0 = Nonaktif / Pakai Saldo AI Credits</span>
+      <div className="flex flex-wrap items-center gap-2 border-b border-border bg-muted/35 px-5 py-2.5 text-xs text-muted-foreground">
+        <strong className="text-foreground">Panduan Nilai Kuota:</strong>
+        <Badge variant="teal" size="sm">
+          -1 = Unlimited (Tanpa Batas Bulanan)
+        </Badge>
+        <Badge variant="neutral" size="sm">
+          0 = Nonaktif / Pakai Saldo AI Credits
+        </Badge>
         <span>&gt;= 1 = Batas panggilan bulanan per siklus</span>
       </div>
 
-      <div className="admin-table-container">
-        <table className="admin-table">
-          <thead>{renderTierHeaders()}</thead>
+      <div className="w-full overflow-x-auto">
+        <table className="w-full border-collapse">
+          <thead className="bg-muted/55">{renderTierHeaders()}</thead>
           <tbody>
             {universalFeature ? (
               renderFeatureRow(universalFeature, true)
             ) : (
-              <tr>
-                <td colSpan={Math.max(2, tiers.length + 1)} className="admin-empty-cell">
+              <tr className="border-t border-border">
+                <td
+                  colSpan={Math.max(2, tiers.length + 1)}
+                  className="px-4 py-8 text-center text-sm text-muted-foreground"
+                >
                   Fitur jangkar <code>universal_ai</code> tidak ditemukan.
                 </td>
               </tr>
@@ -136,41 +162,43 @@ export function QuotaMatrixTable({
       </div>
 
       {legacyFeatures.length > 0 && (
-        <div className="admin-matrix-legacy-wrap">
-          <button
-            type="button"
+        <div className="border-t border-border p-4 space-y-3">
+          <Button
+            variant="outline"
+            size="sm"
             aria-expanded={showLegacyRows}
             onClick={() => setShowLegacyRows((prev) => !prev)}
-            className="cluv-btn is-outline is-sm admin-matrix-legacy-toggle"
+            iconLeft={
+              showLegacyRows ? (
+                <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+              )
+            }
           >
-            {showLegacyRows ? (
-              <ChevronUp size={14} aria-hidden="true" />
-            ) : (
-              <ChevronDown size={14} aria-hidden="true" />
-            )}
-            <span>
-              Konfigurasi Per-Fitur Legacy ({legacyFeatures.length} fitur — Tidak Dipakai Runtime
-              Universal AI)
-            </span>
-          </button>
+            Konfigurasi Per-Fitur Legacy ({legacyFeatures.length} fitur — Tidak Dipakai Runtime
+            Universal AI)
+          </Button>
 
           {showLegacyRows && (
-            <>
-              <p className="admin-matrix-legacy-note">
+            <div className="space-y-3">
+              <p className="text-xs leading-relaxed text-muted-foreground">
                 Catatan Sistem: Pemotongan kuota langganan dilakukan terpusat melalui{' '}
-                <code>universal_ai</code>. Baris di bawah hanya disimpan untuk arsip dan
-                kompatibilitas riwayat.
+                <code className="rounded bg-muted px-1 py-0.5 font-mono text-[11px]">
+                  universal_ai
+                </code>
+                . Baris di bawah hanya disimpan untuk arsip dan kompatibilitas riwayat.
               </p>
-              <div className="admin-table-container">
-                <table className="admin-table">
-                  <thead>{renderTierHeaders()}</thead>
+              <div className="w-full overflow-x-auto rounded-xl border border-border">
+                <table className="w-full border-collapse">
+                  <thead className="bg-muted/55">{renderTierHeaders()}</thead>
                   <tbody>{legacyFeatures.map((f) => renderFeatureRow(f, false))}</tbody>
                 </table>
               </div>
-            </>
+            </div>
           )}
         </div>
       )}
-    </section>
+    </Card>
   )
 }

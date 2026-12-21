@@ -33,29 +33,31 @@ export function DeleteDepositModal({
       loading={isDeleting}
     >
       {deposit && (
-        <div className="fin-form-stack">
-          <div className="fin-delete-summary cluv-tabular-nums">
-            <div className="fin-delete-row">
-              <span>Nominal Kas (IDR):</span>
-              <strong>{formatIdrCurrency(Math.round(deposit.amount_paid_idr))}</strong>
+        <div className="flex flex-col gap-3">
+          <div className="space-y-1.5 rounded-xl border border-border bg-muted/50 p-3.5 text-xs tabular-nums">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted-foreground">Nominal Kas (IDR):</span>
+              <strong className="font-semibold text-foreground">
+                {formatIdrCurrency(Math.round(deposit.amount_paid_idr))}
+              </strong>
             </div>
-            <div className="fin-delete-row">
-              <span>Kredit Masuk:</span>
-              <strong>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted-foreground">Kredit Masuk:</span>
+              <strong className="font-semibold text-foreground">
                 {deposit.credited_amount_usd > 0
                   ? `${formatUsd(deposit.credited_amount_usd)} USD`
                   : `${deposit.credited_tokens.toLocaleString('id-ID')} Token`}
               </strong>
             </div>
             {deposit.invoice_number && (
-              <div className="fin-delete-row">
-                <span>No. Invoice:</span>
-                <span className="admin-mono">{deposit.invoice_number}</span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-muted-foreground">No. Invoice:</span>
+                <span className="font-mono text-foreground">{deposit.invoice_number}</span>
               </div>
             )}
-            <div className="fin-delete-row">
-              <span>Tanggal (WIB):</span>
-              <span>{formatWibBriefDate(deposit.deposited_at)}</span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted-foreground">Tanggal (WIB):</span>
+              <span className="text-foreground">{formatWibBriefDate(deposit.deposited_at)}</span>
             </div>
           </div>
 

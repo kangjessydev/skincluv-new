@@ -4,7 +4,6 @@ import { useAdminModels } from '@/hooks/useAdminModels'
 import { ModelTestResultBanner } from './ModelTestResultBanner'
 import { ModelConfigsTable } from './ModelConfigsTable'
 import { ModelConfigForm } from './ModelConfigForm'
-import '@/styles/admin-models.css'
 
 export function AdminModelsPanel() {
   const {
@@ -27,12 +26,12 @@ export function AdminModelsPanel() {
   } = useAdminModels()
 
   return (
-    <div className="admin-models-page cluv-flex-col cluv-gap-4">
-      <div className="cluv-flex cluv-items-center cluv-justify-between cluv-gap-3 cluv-flex-wrap">
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="cluv-title-card cluv-m-0">Model AI &amp; API Key</h2>
-          <p className="cluv-caption cluv-text-muted cluv-m-0">
-            Atur provider AI, parameter model per fitur, dan API key terenkripsi di Supabase Vault.
+          <h2 className="text-base font-bold text-foreground">Model AI &amp; Kunci API</h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Atur provider AI, parameter model per fitur, dan Kunci API terenkripsi di server.
           </p>
         </div>
 
@@ -41,7 +40,7 @@ export function AdminModelsPanel() {
           size="sm"
           onClick={() => void loadData()}
           loading={isLoading}
-          iconLeft={!isLoading ? <RefreshCw size={14} aria-hidden="true" /> : undefined}
+          iconLeft={!isLoading ? <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> : undefined}
         >
           Segarkan
         </Button>

@@ -7,7 +7,6 @@ import { SubscriptionTiersTable } from './SubscriptionTiersTable'
 import { FeatureCreditsTable } from './FeatureCreditsTable'
 import { QuotaMatrixTable } from './QuotaMatrixTable'
 import { TierBulletsModal } from './TierBulletsModal'
-import '@/styles/admin-pricing.css'
 
 export function AdminPricingPanel() {
   const {
@@ -37,11 +36,13 @@ export function AdminPricingPanel() {
   }
 
   return (
-    <div className="cluv-flex-col cluv-gap-4">
-      <div className="cluv-flex cluv-items-center cluv-justify-between cluv-gap-3 cluv-flex-wrap">
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="cluv-title-card cluv-m-0">Paket Akses, Promo &amp; Kuota AI</h2>
-          <p className="cluv-caption cluv-text-muted cluv-m-0">
+          <h2 className="text-base font-bold text-foreground">
+            Paket Akses, Promo &amp; Kuota AI
+          </h2>
+          <p className="mt-0.5 text-xs text-muted-foreground">
             Atur harga tagih aktual Tripay, harga normal coret, biaya AI Credits, dan kuota bulanan
             per paket.
           </p>
