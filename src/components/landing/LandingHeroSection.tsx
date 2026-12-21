@@ -86,19 +86,19 @@ export function LandingHeroSection({ isLoggedIn }: LandingHeroSectionProps) {
               </Button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pt-2 text-xs font-semibold text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 text-xs font-semibold text-muted-foreground sm:gap-x-3">
               <span className="inline-flex items-center gap-1.5">
                 <Heart className="h-3.5 w-3.5 text-destructive" aria-hidden="true" />
                 <span>Panduan Skor Jelas</span>
               </span>
-              <span className="text-border" aria-hidden="true">
+              <span className="hidden text-border sm:inline" aria-hidden="true">
                 •
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Gift className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                 <span>Gratis AI Credits Awal</span>
               </span>
-              <span className="text-border" aria-hidden="true">
+              <span className="hidden text-border sm:inline" aria-hidden="true">
                 •
               </span>
               <span className="inline-flex items-center gap-1.5">

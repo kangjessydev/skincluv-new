@@ -66,7 +66,6 @@ describe('Repository Static Invariants & Regression Guards', () => {
     const excludedSrc = new Set([
       'src/types/database.types.ts',
       'src/types/database.ts',
-      'src/pages/DesignSystemPage.tsx',
     ])
 
     const oversizedSrc = srcFiles
@@ -196,7 +195,8 @@ describe('Repository Static Invariants & Regression Guards', () => {
 
     const consumerRouter = readRepoFile('src/routes/ConsumerSubRouter.tsx')
     expect(consumerRouter).not.toMatch(/import\s+AdminRoute\b/)
-    expect(consumerRouter).toContain('import.meta.env.DEV && DesignSystemPage')
+    expect(fs.existsSync(path.join(ROOT_DIR, 'src/pages/DesignSystemPage.tsx'))).toBe(false)
+    expect(consumerRouter).not.toContain('DesignSystemPage')
 
     const mig101 = readRepoFile(
       'supabase/migrations/20240001000101_batch_a_security_consent_and_ai_tuning.sql'
@@ -208,22 +208,23 @@ describe('Repository Static Invariants & Regression Guards', () => {
     expect(mig101).toContain('revoke_refunded_tripay_subscription')
   })
 
-  it('menjaga kebersihan Batch C: file yatim CSS/komponen terhapus, dashboard.css bebas duplikat cards.css, dan _shared/http.ts dipakai bersama', () => {
+  it('menjaga kebersihan Tahap 2: nol file CSS legacy di src/, hanya src/index.css, dan _shared/http.ts dipakai bersama', () => {
     for (const removed of [
       'src/styles/auth.css',
       'src/components/ui/SkinRegionCropper.tsx',
       'src/styles/public/index.css',
+      'src/styles/cluv/app/dashboard.css',
+      'src/styles',
     ]) {
       expect(fs.existsSync(path.join(ROOT_DIR, removed))).toBe(false)
     }
 
+    expect(walkFiles('src', ['.css'])).toEqual(['src/index.css'])
+
     const indexCss = readRepoFile('src/index.css')
     expect(indexCss).not.toContain('./styles/public/index.css')
-    expect(countLines(indexCss)).toBeLessThan(200)
-
-    const dashboardCss = readRepoFile('src/styles/cluv/app/dashboard.css')
-    expect(dashboardCss).not.toContain('.cluv-avatar-ring')
-    expect(dashboardCss).not.toContain('.cluv-credit-capsule')
+    expect(indexCss).not.toContain('@layer legacy')
+    expect(countLines(indexCss)).toBeLessThan(150)
 
     for (const fnFile of [
       'supabase/functions/admin-set-api-key/index.ts',

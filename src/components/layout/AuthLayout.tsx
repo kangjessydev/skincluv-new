@@ -17,6 +17,8 @@ export default function AuthLayout() {
           <img
             src="/images/skincare-routine-warmth.webp"
             alt="Meja Rias Skincluv"
+            width={800}
+            height={1000}
             className="absolute inset-0 h-full w-full object-cover opacity-55"
             decoding="async"
           />
@@ -73,6 +75,8 @@ export default function AuthLayout() {
             <img
               src="/images/skincare-routine-warmth.webp"
               alt="Meja Rias Skincluv"
+              width={800}
+              height={360}
               className="absolute inset-0 h-full w-full object-cover opacity-50"
               decoding="async"
             />

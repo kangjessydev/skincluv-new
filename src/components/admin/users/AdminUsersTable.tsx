@@ -100,9 +100,9 @@ export function AdminUsersTable({
         : 'Ubah Hak Akses Role'
 
     return (
-      <div className="flex flex-row items-center justify-end gap-1.5 whitespace-nowrap">
+      <div className="flex flex-row items-center justify-end gap-1 whitespace-nowrap">
         <Button variant="outline" size="sm" onClick={() => onOpenCsSummary(u)} title="Ringkasan Bantuan CS" iconLeft={<UserCheck className="h-3.5 w-3.5" aria-hidden="true" />}>
-          Detail CS
+          Detail
         </Button>
         <Button variant="outline" size="sm" onClick={() => onOpenAdjustCredits(u)} title="Koreksi / Berikan AI Credits" iconLeft={<Coins className="h-3.5 w-3.5" aria-hidden="true" />}>
           Credits
@@ -121,34 +121,34 @@ export function AdminUsersTable({
       {
         key: 'user',
         header: 'Pengguna',
+        className: 'max-w-[200px]',
         render: (u) => (
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <UserAvatar user={u} />
             <div className="min-w-0">
               <span className="block truncate font-semibold text-foreground">{u.full_name || 'Pelanggan Skincluv'}</span>
               <span className="block truncate text-xs text-muted-foreground">
-                @{u.username || 'user'} · <span className="font-mono text-[11px]">{u.id.slice(0, 8)}...</span>
+                @{u.username || 'user'} · <span className="font-mono text-[11px]">{u.id.slice(0, 8)}</span>
               </span>
             </div>
           </div>
         ),
       },
-      { key: 'tier', header: 'Paket Akses', render: renderTierBadge },
+      { key: 'tier', header: 'Paket', render: renderTierBadge },
       {
         key: 'balance',
-        header: 'Saldo AI Credits',
+        header: 'Credits',
         numeric: true,
         render: (u) => (
-          <div className="inline-flex items-center gap-1.5 whitespace-nowrap">
+          <div className="inline-flex items-center gap-1 whitespace-nowrap">
             <Coins className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
             <span className="font-bold text-foreground tabular-nums">{u.balance.toLocaleString('id-ID')}</span>
-            <span className="text-xs text-muted-foreground">Credits</span>
           </div>
         ),
       },
       {
         key: 'role',
-        header: 'Hak Akses Role',
+        header: 'Role',
         render: (u) => {
           const meta = getCsRoleBadgeMeta(u.role)
           return (
@@ -162,12 +162,12 @@ export function AdminUsersTable({
         key: 'created_at',
         header: 'Bergabung',
         numeric: true,
-        className: 'text-muted-foreground whitespace-nowrap',
+        className: 'text-xs text-muted-foreground whitespace-nowrap',
         render: (u) => formatDate(u.created_at),
       },
       {
         key: 'actions',
-        header: 'Aksi CS / Admin',
+        header: 'Aksi',
         align: 'right',
         className: 'whitespace-nowrap',
         render: renderActions,

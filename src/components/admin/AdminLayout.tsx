@@ -112,7 +112,7 @@ export default function AdminLayout() {
   )
 
   return (
-    <div className="flex min-h-dvh w-full flex-col bg-muted/40 text-foreground font-[family-name:var(--font-admin)] lg:flex-row">
+    <div className="flex min-h-dvh w-full flex-col bg-muted/40 text-foreground font-[family-name:var(--font-admin)] [--font-display:var(--font-admin)] lg:flex-row">
       <aside
         aria-label="Sidebar Admin"
         className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-border bg-card lg:flex"

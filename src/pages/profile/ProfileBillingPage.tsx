@@ -42,7 +42,7 @@ export default function ProfileBillingPage() {
   const tabs: TabItem<BillingTabKey>[] = [
     {
       value: 'paket',
-      label: 'Paket & Tagihan',
+      label: 'Paket',
       icon: <Crown className="h-3.5 w-3.5" aria-hidden="true" />,
       content: (
         <div className="flex flex-col gap-4">
@@ -66,13 +66,13 @@ export default function ProfileBillingPage() {
     },
     {
       value: 'tagihan',
-      label: 'Riwayat Tagihan',
+      label: 'Tagihan',
       icon: <Receipt className="h-3.5 w-3.5" aria-hidden="true" />,
       content: <TransactionHistoryTab />,
     },
     {
       value: 'credits',
-      label: 'AI Credits',
+      label: 'Credits',
       icon: <Coins className="h-3.5 w-3.5" aria-hidden="true" />,
       content: <CoinHistoryTab />,
     },

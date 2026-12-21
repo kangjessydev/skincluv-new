@@ -68,7 +68,7 @@ function Badge({
         />
       )}
       {icon && <span className="inline-flex shrink-0 items-center">{icon}</span>}
-      <span>{children}</span>
+      {children}
     </span>
   )
 }

@@ -455,9 +455,10 @@ describe('Phase A: Motion & bundle invariant guards', () => {
     expect(violations).toEqual([])
   })
 
-  it('src/styles/cluv/ and src/index.css have zero transition: all declarations', () => {
-    const cssFiles = [...listFilesRecursive('src/styles/cluv', /\.css$/), 'src/index.css']
-    expect(cssFiles.length).toBeGreaterThan(10)
+  it('src/index.css and src/**/*.{ts,tsx} have zero transition: all / transition-all declarations', () => {
+    expect(existsSync(path.join(ROOT, 'src/styles/cluv'))).toBe(false)
+    const cssFiles = [...listFilesRecursive('src', /\.css$/)]
+    expect(cssFiles).toEqual(['src/index.css'])
 
     const violations: string[] = []
     for (const rel of cssFiles) {
@@ -466,32 +467,37 @@ describe('Phase A: Motion & bundle invariant guards', () => {
         violations.push(rel)
       }
     }
+    for (const rel of listFilesRecursive('src', /\.(ts|tsx)$/)) {
+      const code = readText(rel)
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .split(/\r?\n/)
+        .filter((line) => !line.trimStart().startsWith('//'))
+        .join('\n')
+      if (/\btransition-all\b|transition\s*:\s*all\b/i.test(code)) {
+        violations.push(rel)
+      }
+    }
 
     expect(violations).toEqual([])
   })
 
-  it('animations.css includes global prefers-reduced-motion guard targeting *, *::before, *::after', () => {
-    const css = stripCssComments(readText('src/styles/cluv/animations.css'))
+  it('src/index.css includes global prefers-reduced-motion guard targeting *, *::before, *::after', () => {
+    expect(existsSync(path.join(ROOT, 'src/styles/cluv/animations.css'))).toBe(false)
+    const css = stripCssComments(readText('src/index.css'))
     expect(css).toMatch(
       /@media\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)\s*\{[\s\S]*?\*\s*,\s*\*::before\s*,\s*\*::after\s*\{[\s\S]*?animation-duration\s*:\s*0\.01ms\s*!important[\s\S]*?transition-duration\s*:\s*0\.01ms\s*!important/
     )
   })
 
-  it('modals.css does not animate height/max-height and enforces overscroll-behavior: contain', () => {
-    const css = stripCssComments(readText('src/styles/cluv/components/modals.css'))
-    const transitionDecls = css.match(/transition\s*:[^;]+;/gi) ?? []
-    expect(transitionDecls.length).toBeGreaterThan(0)
-    for (const decl of transitionDecls) {
-      expect(decl).not.toMatch(/\b(max-)?height\b/i)
-    }
+  it('Modal & BottomSheet replace deleted modals.css with overscroll-contain (and Modal avoids height/max-height transitions)', () => {
+    expect(existsSync(path.join(ROOT, 'src/styles/cluv/components/modals.css'))).toBe(false)
+    const modal = stripJsComments(readText('src/components/ui/Modal.tsx'))
+    expect(modal).toContain('overscroll-contain')
+    expect(modal).not.toMatch(/transition-\[[^\]]*(?:max-)?height/i)
 
-    const keyframeBlocks = css.match(/@keyframes\s+[^{]+\{(?:[^{}]|\{[^{}]*\})*\}/gi) ?? []
-    for (const block of keyframeBlocks) {
-      expect(block).not.toMatch(/\b(max-)?height\s*:/i)
-    }
-
-    expect(css).toMatch(/\.cluv-modal-body\s*\{[\s\S]*?overscroll-behavior\s*:\s*contain/)
-    expect(css).toMatch(/\.cluv-sheet-body\s*\{[\s\S]*?overscroll-behavior\s*:\s*contain/)
+    const bottomSheet = stripJsComments(readText('src/components/ui/BottomSheet.tsx'))
+    expect(bottomSheet).toContain('overscroll-contain')
+    expect(bottomSheet).not.toMatch(/transition-\[[^\]]*(?:max-)?height/i)
   })
 })
 
@@ -542,9 +548,13 @@ describe('Phase A: Primitives, font hygiene, specificity & isolation guards', ()
       'src/components/ui/BottomSheet.tsx',
       'src/components/ui/Button.tsx',
       'src/components/ui/Card.tsx',
+      'src/components/ui/Badge.tsx',
+      'src/components/ui/Separator.tsx',
+      'src/components/ui/Sheet.tsx',
+      'src/components/ui/SkeletonLoader.tsx',
+      'src/components/ui/Alert.tsx',
       'src/components/ui/Toast.tsx',
       'src/components/ui/index.ts',
-      'src/components/design-system/PrimitivesShowcaseSection.tsx',
     ]
     const supportTsFiles = [
       'src/utils/overlayBackStack.ts',
@@ -573,19 +583,18 @@ describe('Phase A: Primitives, font hygiene, specificity & isolation guards', ()
       }
     }
 
-    const primitivesCss = stripCssComments(readText('src/styles/cluv/components/primitives.css'))
-    if (/#[0-9a-fA-F]{3,8}\b|\brgba?\s*\(/i.test(primitivesCss)) {
-      violations.push('src/styles/cluv/components/primitives.css: contains hardcoded #hex or rgb/rgba literal')
-    }
+    expect(existsSync(path.join(ROOT, 'src/styles/cluv/components/primitives.css'))).toBe(false)
 
     expect(violations).toEqual([])
   })
 
-  it('buttons.css fixes md specificity with :where(...) and applies :active scale(0.97)', () => {
-    const css = stripCssComments(readText('src/styles/cluv/components/buttons.css'))
-    expect(css).toContain('.cluv-btn:where(:not(.is-sm):not(.sm):not(.is-lg):not(.lg))')
-    expect(css).not.toContain('.cluv-btn:not(.is-sm):not(.sm):not(.is-lg):not(.lg)')
-    expect(css).toMatch(/\.cluv-btn[^{]*:active\s*\{[\s\S]*?transform\s*:\s*scale\(0\.97\)/)
+  it('Button.tsx uses CVA md size without CSS specificity hacks and applies active:scale-[0.97]', () => {
+    expect(existsSync(path.join(ROOT, 'src/styles/cluv/components/buttons.css'))).toBe(false)
+    const code = stripJsComments(readText('src/components/ui/Button.tsx'))
+    expect(code).toContain('cva(')
+    expect(code).toContain('active:scale-[0.97]')
+    expect(code).toMatch(/md:\s*'h-10 rounded-xl px-4 text-sm'/)
+    expect(code).toMatch(/size:\s*'md'/)
   })
 
   it('index.html uses #1f9d97 theme-color and removes Fraunces & Plus Jakarta Sans', () => {
@@ -602,35 +611,36 @@ describe('Phase A: Primitives, font hygiene, specificity & isolation guards', ()
     )
   })
 
-  it('BottomSheet.tsx preserves .cluv-sheet-overlay and .cluv-sheet-panel when open', () => {
+  it('BottomSheet.tsx wraps Radix Sheet bottom drawer with 3-zone structure and back-close guard', () => {
     const code = stripJsComments(readText('src/components/ui/BottomSheet.tsx'))
-    expect(code).toContain('className="cluv-sheet-overlay"')
-    expect(code).toContain('cluv-sheet-panel')
+    expect(code).toContain("from './Sheet'")
+    expect(code).toContain('<Sheet')
+    expect(code).toContain('side="bottom"')
+    expect(code).toContain('overscroll-contain')
     expect(code).toContain('useOverlayBackClose(isOpen, onClose)')
   })
 
-  it('ConsumerSubRouter isolates DesignSystemPage behind import.meta.env.DEV and showcase is dev-only', () => {
+  it('DesignSystemPage and PrimitivesShowcaseSection are physically deleted with zero leaks in src/ or dist/', () => {
+    expect(existsSync(path.join(ROOT, 'src/pages/DesignSystemPage.tsx'))).toBe(false)
+    expect(
+      existsSync(path.join(ROOT, 'src/components/design-system/PrimitivesShowcaseSection.tsx'))
+    ).toBe(false)
+
     const router = stripJsComments(readText('src/routes/ConsumerSubRouter.tsx'))
-    expect(router).toMatch(
-      /const\s+DesignSystemPage\s*=\s*import\.meta\.env\.DEV\s*\?\s*lazy\(\(\)\s*=>\s*import\(['"]@\/pages\/DesignSystemPage['"]\)\)\s*:\s*null/
-    )
-    expect(router).toMatch(/\{import\.meta\.env\.DEV\s*&&\s*DesignSystemPage\s*&&/)
+    expect(router).not.toContain('DesignSystemPage')
 
-    // Verify PrimitivesShowcaseSection is imported ONLY by DesignSystemPage.tsx
-    const importers: string[] = []
+    const staleRefs: string[] = []
     for (const rel of listFilesRecursive('src', /\.(ts|tsx)$/)) {
-      if (rel.endsWith('PrimitivesShowcaseSection.tsx')) continue
       const code = stripJsComments(readText(rel))
-      if (code.includes('PrimitivesShowcaseSection')) importers.push(rel)
+      if (/PrimitivesShowcaseSection|DesignSystemPage/.test(code)) staleRefs.push(rel)
     }
-    expect(importers).toEqual([path.join('src', 'pages', 'DesignSystemPage.tsx')])
+    expect(staleRefs).toEqual([])
 
-    // When dist/assets exists from production build, verify neither chunk nor symbol leaks into bundle
     const distAssetsDir = path.join(ROOT, 'dist', 'assets')
     if (existsSync(distAssetsDir)) {
       const assetFiles = readdirSync(distAssetsDir)
-      const chunkLeaks = assetFiles.filter(
-        (name) => /PrimitivesShowcaseSection|DesignSystemPage/i.test(name)
+      const chunkLeaks = assetFiles.filter((name) =>
+        /PrimitivesShowcaseSection|DesignSystemPage/i.test(name)
       )
       expect(chunkLeaks).toEqual([])
       for (const name of assetFiles.filter((f) => f.endsWith('.js'))) {
@@ -661,13 +671,12 @@ describe('Phase A: Primitives, font hygiene, specificity & isolation guards', ()
     expect(code).toMatch(/children\.props\['aria-invalid'\]\s*===\s*undefined/)
   })
 
-  it('Batch A.1: .cluv-showcase-* selectors live in docs.css only and never leak into primitives.css or prod index CSS', () => {
-    const primitivesCss = stripCssComments(readText('src/styles/cluv/components/primitives.css'))
-    const docsCss = stripCssComments(readText('src/styles/cluv/docs.css'))
+  it('Batch A.1: docs.css & primitives.css are deleted and zero cluv-showcase- selectors exist in src/ or prod CSS', () => {
+    expect(existsSync(path.join(ROOT, 'src/styles/cluv/components/primitives.css'))).toBe(false)
+    expect(existsSync(path.join(ROOT, 'src/styles/cluv/docs.css'))).toBe(false)
 
-    expect(primitivesCss).not.toContain('cluv-showcase-')
-    expect(docsCss).toContain('.cluv-showcase-stack')
-    expect(docsCss).toContain('.cluv-showcase-grid')
+    const indexCss = stripCssComments(readText('src/index.css'))
+    expect(indexCss).not.toContain('cluv-showcase-')
 
     const distAssetsDir = path.join(ROOT, 'dist', 'assets')
     if (existsSync(distAssetsDir)) {
@@ -690,10 +699,9 @@ describe('Phase A: Primitives, font hygiene, specificity & isolation guards', ()
     expect(code).not.toContain('role="alert"')
   })
 
-  it('Batch A.1: .cluv-modal-header aligns multi-line titles to flex-start', () => {
-    const css = stripCssComments(readText('src/styles/cluv/components/modals.css'))
-    const headerBlock = css.match(/\.cluv-modal-header\s*\{[^}]*\}/)?.[0] ?? ''
-    expect(headerBlock).toContain('align-items: flex-start')
-    expect(headerBlock).not.toContain('align-items: center')
+  it('Batch A.1: Modal.tsx header aligns multi-line titles to items-start', () => {
+    const code = stripJsComments(readText('src/components/ui/Modal.tsx'))
+    expect(code).toMatch(/flex shrink-0 items-start justify-between gap-3 border-b border-border/)
+    expect(code).not.toMatch(/flex shrink-0 items-center justify-between gap-3 border-b border-border/)
   })
 })

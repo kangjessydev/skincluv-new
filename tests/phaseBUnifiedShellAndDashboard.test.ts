@@ -120,14 +120,13 @@ describe('Phase B — shouldShowMobileBottomNav behavioral truth table', () => {
   const SUBPAGE_HIDDEN_PATHS = [
     '/profile/skin',
     '/profile/billing',
+    '/profile/billing?tab=tagihan',
+    '/profile/billing?tab=credits',
     '/checkout',
     '/checkout/ref',
     '/checkout/INV-2026-001',
     '/payment-success',
     '/privacy-center',
-    '/notifications',
-    '/transactions',
-    '/coin-history',
   ]
 
   it('menampilkan bottom nav pada 8 rute jelajah & alat utama saat isImmersive false/default', () => {
@@ -264,8 +263,8 @@ describe('Phase B — Unified ConsumerShell Routing & 14 Legacy Files Cleanup', 
       expect(fs.existsSync(path.join(ROOT_DIR, rel)), `${rel} wajib sudah terhapus`).toBe(false)
     }
 
-    // shell.css must remain because it styles credit capsule, notifications & mobile bottom bar
-    expect(fs.existsSync(path.join(ROOT_DIR, 'src/styles/cluv/app/shell.css'))).toBe(true)
+    // Tahap 2 (ADR 004): seluruh legacy CSS termasuk shell.css sudah dihapus
+    expect(fs.existsSync(path.join(ROOT_DIR, 'src/styles/cluv/app/shell.css'))).toBe(false)
 
     const staleRefPattern =
       /\b(AppLayout|AppTopbar|ChatWorkspaceLayout|ChatWorkspaceSidebar|ChatWorkspaceTopbar|DashboardDesktopHero|DashboardMobileHero|DailyMissionsCard|CircadianCoachCard|ServiceMenuSheet|SkinTrendCard|SkinComparisonCard|DashboardBanners)\b|chat-shell\.css/
@@ -296,9 +295,10 @@ describe('Phase B — Unified ConsumerShell Routing & 14 Legacy Files Cleanup', 
     expect(shell).toContain('prev.rightActions === next.rightActions')
     expect(shell).toContain('prev.banner === next.banner')
 
-    const shellCss = stripCssComments(readRepo('src/styles/cluv/app/consumer-shell.css'))
-    expect(shellCss).not.toMatch(/transition\s*:[^;]*\bvisibility\b/i)
-    expect(shellCss).toContain('@media (prefers-reduced-motion: reduce)')
+    const sidebar = stripJsComments(readRepo('src/components/layout/ConsumerSidebar.tsx'))
+    expect(sidebar).not.toMatch(/transition-\[[^\]]*visibility|\btransition-all\b/i)
+    const indexCss = stripCssComments(readRepo('src/index.css'))
+    expect(indexCss).toContain('prefers-reduced-motion: reduce')
   })
 })
 
@@ -407,11 +407,12 @@ describe('Phase B — Consumer P1/P2 Bug Fixes & Primitive Migrations', () => {
     expect(ingUpload).toContain('Analisis Sekarang')
   })
 
-  it('NotificationsPage & CoinConfirmModal bebas <div role="button"> dan memakai native <button type="button">', () => {
-    for (const rel of [
-      'src/pages/app/NotificationsPage.tsx',
-      'src/components/ui/CoinConfirmModal.tsx',
-    ]) {
+  it('NotificationsPage terhapus & CoinConfirmModal bebas <div role="button"> serta memakai native <button type="button">', () => {
+    expect(fs.existsSync(path.join(ROOT_DIR, 'src/pages/app/NotificationsPage.tsx'))).toBe(false)
+    const router = stripJsComments(readRepo('src/routes/ConsumerSubRouter.tsx'))
+    expect(router).toMatch(/<Route\s+path="notifications"\s+element=\{<Navigate\s+to="\/profile"\s+replace\s*\/>\}\s*\/>/)
+
+    for (const rel of ['src/components/ui/CoinConfirmModal.tsx']) {
       const code = stripJsComments(readRepo(rel))
       expect(code, `${rel} masih memakai <div role="button">`).not.toMatch(DIV_ROLE_BUTTON_PATTERN)
       expect(code, `${rel} masih memakai <div onClick>`).not.toMatch(DIV_ONCLICK_PATTERN)
@@ -509,31 +510,36 @@ describe('Phase B — Anti-Regression (Size, Type, Tokens, Motion, CSS & Invaria
     }
   })
 
-  it('menjaga consumer-shell.css & dashboard.css 0 #hex/rgba() serta prefers-reduced-motion aktif', () => {
+  it('menjaga consumer-shell.css & dashboard.css terhapus, TSX 0 #hex/rgba(), dan prefers-reduced-motion aktif di index.css', () => {
     for (const cssPath of [
       'src/styles/cluv/app/consumer-shell.css',
       'src/styles/cluv/app/dashboard.css',
     ]) {
-      const css = stripCssComments(readRepo(cssPath))
-      expect(css, `${cssPath} mengandung warna literal #hex/rgba()`).not.toMatch(
+      expect(fs.existsSync(path.join(ROOT_DIR, cssPath))).toBe(false)
+    }
+
+    const indexCss = stripCssComments(readRepo('src/index.css'))
+    expect(indexCss).toContain('prefers-reduced-motion: reduce')
+
+    for (const rel of PHASE_B_NEW_TSX_TS) {
+      const code = stripJsComments(readRepo(rel))
+      expect(code, `${rel} mengandung warna literal #hex/rgba()`).not.toMatch(
         HARDCODED_COLOR_PATTERN
-      )
-      expect(css, `${cssPath} wajib memiliki prefers-reduced-motion`).toContain(
-        'prefers-reduced-motion: reduce'
       )
     }
   })
 
-  it('menjaga 0 transition: all di src/styles/cluv/, scan-modals.css & index.css', () => {
-    const cssFiles = [
-      ...walkFiles('src/styles/cluv', ['.css']),
-      'src/styles/scan-modals.css',
-      'src/index.css',
-    ]
+  it('menjaga 0 legacy CSS, 0 transition: all di index.css, dan 0 transition-all di seluruh src/', () => {
+    expect(fs.existsSync(path.join(ROOT_DIR, 'src/styles/cluv'))).toBe(false)
+    expect(fs.existsSync(path.join(ROOT_DIR, 'src/styles/scan-modals.css'))).toBe(false)
+
+    const indexCss = stripCssComments(readRepo('src/index.css'))
+    expect(TRANSITION_ALL_PATTERN.test(indexCss)).toBe(false)
+
     const offending: string[] = []
-    for (const rel of cssFiles) {
-      const css = stripCssComments(readRepo(rel))
-      if (TRANSITION_ALL_PATTERN.test(css)) offending.push(rel)
+    for (const rel of walkFiles('src', ['.ts', '.tsx'])) {
+      const code = stripJsComments(readRepo(rel))
+      if (/\btransition-all\b/.test(code) || TRANSITION_ALL_PATTERN.test(code)) offending.push(rel)
     }
     expect(offending).toEqual([])
   })

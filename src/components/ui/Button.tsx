@@ -137,7 +137,7 @@ const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(fu
       ) : (
         iconLeft && <span className="inline-flex shrink-0 items-center">{iconLeft}</span>
       )}
-      <span>{children}</span>
+      {children}
       {!loading && iconRight && (
         <span className="inline-flex shrink-0 items-center">{iconRight}</span>
       )}

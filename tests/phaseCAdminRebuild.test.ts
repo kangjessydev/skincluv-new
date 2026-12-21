@@ -481,63 +481,48 @@ describe('Phase C — Admin 5-Menu Rebuild (ADR 003)', () => {
       }
     })
 
-    it('menjaga kebersihan admin-responsive.css, admin-products.css, admin-financials.css, dan seluruh src/styles/admin-*.css', () => {
-      const responsiveCssRaw = readRepo('src/components/admin/admin-responsive.css')
-      const responsiveCss = stripCssComments(responsiveCssRaw)
-
-      expect(responsiveCss.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []).toEqual([])
-      expect(responsiveCss.match(/rgba?\s*\(/gi) ?? []).toEqual([])
-      expect(responsiveCss.match(/transition\s*:\s*all\b/gi) ?? []).toEqual([])
-      expect(responsiveCss).toContain('font-family: var(--cluv-font-admin);')
-      expect(responsiveCss).toMatch(/\.cluv-stat-value[\s\S]*?font-variant-numeric:\s*tabular-nums/)
-      expect(responsiveCss).toMatch(
-        /\.admin-page-container\s*\{[^}]*margin-left:\s*0;[^}]*margin-right:\s*auto;/
-      )
-      expect(responsiveCss).toContain('@media (prefers-reduced-motion: reduce)')
-      expect(responsiveCss).not.toContain('.admin-modal-overlay')
-      expect(responsiveCss).not.toContain('.admin-modal-card')
-
-      const tokensCss = stripCssComments(readRepo('src/styles/cluv/tokens.css'))
-      expect(tokensCss).toMatch(/--cluv-font-admin\s*:[^;]*'Inter'/)
-
-      // Fix bug filter toolbar /admin/products
-      const productsCss = stripCssComments(readRepo('src/styles/admin-products.css'))
-      const desktopToolbarBlock =
-        productsCss.match(/^\.ap-toolbar-card\s*\{([^}]*)\}/m)?.[1] ?? ''
-      expect(desktopToolbarBlock).toContain('flex-direction: row;')
-      expect(productsCss).toMatch(
-        /@media\s*\(max-width:\s*768px\)\s*\{[\s\S]*?\.ap-search-wrap\s*\{[^}]*flex:\s*none;[^}]*width:\s*100%;[^}]*min-width:\s*0;/
-      )
-
-      // P1-01: Grid KPI financials anti-tabrakan (default 2x2, >=1440px 4 col, <=640px 1 col) + flex-wrap & focus-visible
-      const finCss = stripCssComments(readRepo('src/styles/admin-financials.css'))
-      const defaultFinKpiGrid = finCss.match(/^\.fin-kpi-grid\s*\{([^}]*)\}/m)?.[1] ?? ''
-      expect(defaultFinKpiGrid).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))')
-      expect(finCss).toMatch(
-        /@media\s*\(min-width:\s*1440px\)\s*\{[\s\S]*?\.fin-kpi-grid\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/
-      )
-      expect(finCss).toMatch(
-        /@media\s*\(max-width:\s*640px\)\s*\{[\s\S]*?\.fin-kpi-grid\s*\{[^}]*grid-template-columns:\s*1fr;/
-      )
-      const finKpiTop = finCss.match(/^\.fin-kpi-top\s*\{([^}]*)\}/m)?.[1] ?? ''
-      expect(finKpiTop).toContain('flex-wrap: wrap;')
-      expect(finCss).toMatch(/\.fin-date-input:focus-visible\s*\{[^}]*outline:\s*2px\s+solid/)
-
-      // Nol #hex/rgba() & nol transition: all di seluruh src/styles/admin-*.css
-      const adminCssFiles = fs
-        .readdirSync(path.join(ROOT_DIR, 'src/styles'))
-        .filter((f) => f.startsWith('admin-') && f.endsWith('.css'))
-        .map((f) => `src/styles/${f}`)
-      expect(adminCssFiles.length).toBeGreaterThanOrEqual(8)
-
-      const violations: string[] = []
-      for (const rel of adminCssFiles) {
-        const clean = stripCssComments(readRepo(rel))
-        if (/#[0-9a-fA-F]{3,8}\b/.test(clean)) violations.push(`${rel}: #hex`)
-        if (/rgba?\s*\(/i.test(clean)) violations.push(`${rel}: rgb/rgba`)
-        if (/transition\s*:\s*all\b/i.test(clean)) violations.push(`${rel}: transition: all`)
+    it('menjaga legacy CSS admin terhapus penuh dan ekuivalen Tailwind token/layout/responsif tetap terjaga', () => {
+      for (const removed of [
+        'src/components/admin/admin-responsive.css',
+        'src/styles/admin-legacy-bridge.css',
+        'src/styles/admin-products.css',
+        'src/styles/admin-financials.css',
+        'src/styles/cluv/tokens.css',
+      ]) {
+        expect(fs.existsSync(path.join(ROOT_DIR, removed)), `${removed} wajib sudah terhapus`).toBe(
+          false
+        )
       }
-      expect(violations).toEqual([])
+      expect(fs.existsSync(path.join(ROOT_DIR, 'src/styles'))).toBe(false)
+
+      const indexCss = stripCssComments(readRepo('src/index.css'))
+      expect(indexCss).toMatch(/--font-admin\s*:[^;]*'Inter'/)
+      expect(indexCss).toContain('@media (prefers-reduced-motion: reduce)')
+
+      const adminLayout = stripJsComments(readRepo('src/components/admin/AdminLayout.tsx'))
+      expect(adminLayout).toContain('font-[family-name:var(--font-admin)]')
+
+      const adminKpiGrid = stripJsComments(readRepo('src/components/admin/dashboard/AdminKpiGrid.tsx'))
+      expect(adminKpiGrid).toContain('tabular-nums')
+
+      // Responsive toolbar /admin/products: stacked di mobile, flex-row di desktop, search min-w-0 flex-1
+      const productsPanel = stripJsComments(
+        readRepo('src/components/admin/products/AdminProductsPanel.tsx')
+      )
+      expect(productsPanel).toContain('flex flex-col gap-3 md:flex-row md:items-center')
+      expect(productsPanel).toContain('min-w-0 flex-1')
+
+      // P1-01: Grid KPI financials anti-tabrakan (1 col mobile, 2x2 sm, 4 col xl) + flex-wrap & focus-visible
+      const finKpi = stripJsComments(
+        readRepo('src/components/admin/financials/FinancialKpiGrid.tsx')
+      )
+      expect(finKpi).toContain('grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4')
+      expect(finKpi).toContain('flex-wrap')
+
+      const finPeriod = stripJsComments(
+        readRepo('src/components/admin/financials/FinancialPeriodBar.tsx')
+      )
+      expect(finPeriod).toContain('focus-visible:ring-2')
     })
   })
 
@@ -563,16 +548,16 @@ describe('Phase C — Admin 5-Menu Rebuild (ADR 003)', () => {
       )
       expect(anyHits).toEqual([])
 
-      // AdminLayout: 0 <div onClick>, ADR 004 Radix Sheet mobile drawer + useOverlayBackClose via shadcn/sheet.tsx
+      // AdminLayout: 0 <div onClick>, ADR 004 Radix Sheet mobile drawer + useOverlayBackClose via ui/Sheet.tsx
       const layout = stripJsComments(readRepo('src/components/admin/AdminLayout.tsx'))
-      const shadcnSheet = stripJsComments(readRepo('src/components/ui/shadcn/sheet.tsx'))
+      const unifiedSheet = stripJsComments(readRepo('src/components/ui/Sheet.tsx'))
       expect(layout).not.toMatch(/<div[^>]*onClick/)
       expect(layout).toContain('<Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>')
       expect(layout).toContain('side="left"')
       expect(layout).toContain('isOpen={isMobileOpen}')
       expect(layout).toContain('onBackClose={closeDrawer}')
       expect(layout).toContain('<SheetTitle className="sr-only">')
-      expect(shadcnSheet).toContain('useOverlayBackClose')
+      expect(unifiedSheet).toContain('useOverlayBackClose')
 
       // AdminDashboardPage: 0 slug mentah "unconfigured", label manusiawi lengkap, 0 panel 12 modul
       const dashboard = stripJsComments(readRepo('src/pages/admin/AdminDashboardPage.tsx'))
@@ -726,9 +711,15 @@ describe('Phase C — Admin 5-Menu Rebuild (ADR 003)', () => {
         'Aktifkan Paket Manual'
       )
       expect(readRepo('src/components/admin/models/ModelConfigForm.tsx')).toContain('Nama Kunci API')
-      expect(readRepo('src/components/admin/models/ModelConfigsTable.tsx')).toContain('KUNCI API')
+      expect(readRepo('src/components/admin/models/ModelConfigsTable.tsx')).toContain(
+        "header: 'Kunci API'"
+      )
+      // DataTable renders column headers with Tailwind uppercase styling
+      expect(readRepo('src/components/ui/DataTable.tsx')).toMatch(
+        /<th[\s\S]*?font-bold uppercase tracking-wider/
+      )
 
-      // P2-03: Label tab ringkas + aturan mobile compact .cluv-tabs-trigger
+      // P2-03: Label tab ringkas + aturan mobile compact di Tabs.tsx
       const txPage = stripJsComments(readRepo('src/pages/admin/AdminTransactionsPage.tsx'))
       expect(txPage).toContain("label: 'Paket'")
       expect(txPage).toContain("label: 'Biaya AI'")
@@ -740,10 +731,10 @@ describe('Phase C — Admin 5-Menu Rebuild (ADR 003)', () => {
       expect(setPage).toContain("label: 'Prompt'")
       expect(setPage).toContain("label: 'Pesan CS'")
 
-      const primitivesCss = stripCssComments(readRepo('src/styles/cluv/components/primitives.css'))
-      expect(primitivesCss).toMatch(
-        /@media\s*\(max-width:\s*640px\)\s*\{[\s\S]*?\.cluv-tabs-trigger\s*\{[^}]*min-width:\s*0;/
-      )
+      const tabsTsx = stripJsComments(readRepo('src/components/ui/Tabs.tsx'))
+      expect(tabsTsx).toContain('min-w-0')
+      expect(tabsTsx).toContain('px-2.5 py-2')
+      expect(tabsTsx).toContain('sm:px-3.5')
 
       // P2-04: AdminKpiGrid bebas kurung bersarang & hanya alert saat downCount > 0
       const kpiGrid = stripJsComments(readRepo('src/components/admin/dashboard/AdminKpiGrid.tsx'))

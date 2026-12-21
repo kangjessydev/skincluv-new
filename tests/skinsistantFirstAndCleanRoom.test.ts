@@ -105,32 +105,12 @@ function extractOpeningTags(source: string, tagName: string): string[] {
   return tags
 }
 
-function extractBraceBlock(text: string, openBraceIndex: number): string {
-  let depth = 0
-  for (let i = openBraceIndex; i < text.length; i++) {
-    if (text[i] === '{') depth += 1
-    else if (text[i] === '}') {
-      depth -= 1
-      if (depth === 0) return text.slice(openBraceIndex + 1, i)
-    }
-  }
-  return ''
-}
-
 function extractRouteBlock(source: string, elementExpr: string): string {
   const marker = `element={${elementExpr}}>`
   const start = source.indexOf(marker)
   if (start === -1) return ''
   const end = source.indexOf('</Route>', start)
   return end === -1 ? '' : source.slice(start, end)
-}
-
-function extractCssRuleBody(css: string, selector: string): string | null {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const match = css.match(new RegExp(`(?:^|\\})\\s*${escaped}\\s*\\{`))
-  if (!match || match.index === undefined) return null
-  const openIdx = css.indexOf('{', match.index)
-  return openIdx === -1 ? null : extractBraceBlock(css, openIdx)
 }
 
 describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', () => {
@@ -290,9 +270,17 @@ describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', (
     // Escape handler, focus return, focus trap & inert contracts (P1-02)
     const shellState = readRepo('src/components/layout/useConsumerShellState.ts')
     expect(shellState).toContain("if (event.key !== 'Escape' || event.defaultPrevented) return")
-    expect(shellState).toContain("document.querySelector('.cluv-sheet-overlay')")
-    expect(shellState).toContain("document.querySelector('.cluv-modal-overlay')")
-    expect(shellState).toContain("document.querySelector('.cluv-menu-content')")
+    expect(shellState).toContain("document.querySelector('[role=\"menu\"]')")
+    expect(shellState).toContain("document.querySelector('[data-slot=\"dropdown-menu-content\"]')")
+    expect(shellState).toContain("document.querySelector('[data-radix-popper-content-wrapper]')")
+    expect(shellState).toContain("document.querySelector('[role=\"alertdialog\"]')")
+    expect(shellState).toContain(
+      "document.querySelector('[data-slot=\"sheet-content\"][data-side=\"bottom\"]')"
+    )
+    expect(shellState).toContain(
+      "document.querySelector('[data-slot=\"sheet-content\"][data-side=\"right\"]')"
+    )
+    expect(shellState).toContain("document.querySelector('[data-slot=\"modal-content\"]')")
     expect(shellState).toContain('setIsMobileDrawerOpen(false)')
     expect(shellState).toContain('mobileTriggerRef.current?.focus()')
     expect(shellState).toContain('pendingDesktopFocusRef')
@@ -309,7 +297,7 @@ describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', (
 
     const sidebar = readRepo('src/components/layout/ConsumerSidebar.tsx')
     const sidebarItems = readRepo('src/components/layout/consumerSidebarItems.tsx')
-    expect(sidebar).toContain('id="cluv-consumer-sidebar"')
+    expect(sidebar).toContain('id="consumer-sidebar"')
     expect(sidebar).toContain('<DropdownMenu')
     expect(sidebar).toContain('side="top"')
     expect(sidebar).toContain('accountItems.map')
@@ -326,11 +314,11 @@ describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', (
     expect(sidebar).not.toContain('Paket &amp; Credits')
     expect(sidebar).not.toContain('Paket & Credits')
     expect(sidebar).toContain('icon: Crown')
-    expect(sidebarItems).toContain('<Lock size={15} aria-hidden="true" />')
+    expect(sidebarItems).toContain('<Lock className="h-4 w-4" aria-hidden="true" />')
 
     expect(topbar).toContain('ref={mobileMenuTriggerRef}')
     expect(topbar).toContain('ref={expandButtonRef}')
-    expect(topbar).toContain('aria-controls="cluv-consumer-sidebar"')
+    expect(topbar).toContain('aria-controls="consumer-sidebar"')
     expect(topbar).toContain('aria-expanded={isMobileDrawerOpen}')
 
     // P1-01: Confirmed session deletion via ChatConfirmSheet + ChatConfirmAction
@@ -375,9 +363,8 @@ describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', (
       '/missions',
       '/paket',
       '/profile',
-      '/transactions',
+      '/profile/billing?tab=tagihan',
       '/privacy-center',
-      '/notifications',
       '/faq',
     ]) {
       expect(reachableRoutes.has(target), `Tautan navigasi ${target} hilang dari ConsumerSidebar`).toBe(true)
@@ -386,76 +373,32 @@ describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', (
     // 4. ChatFeedbackBar exposes data-feedback-rating, aria-hidden icons & activeLogIdRef race guard (P2-06)
     const feedbackBar = readRepo('src/components/chat/ChatFeedbackBar.tsx')
     expect(feedbackBar).toContain('data-feedback-rating={rating}')
-    expect(feedbackBar).toContain('<ThumbsUp size={13} aria-hidden="true" />')
-    expect(feedbackBar).toContain('<ThumbsDown size={13} aria-hidden="true" />')
+    expect(feedbackBar).toContain('<ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" />')
+    expect(feedbackBar).toContain('<ThumbsDown className="h-3.5 w-3.5" aria-hidden="true" />')
     expect(feedbackBar).toContain('activeLogIdRef')
     expect(feedbackBar).toContain('activeLogIdRef.current !== requestLogId')
     expect(feedbackBar).toContain('activeLogIdRef.current === requestLogId')
 
-    // 5. consumer-shell.css uses pure var(--cluv-*) tokens, avoids grid-template-columns transition (P2-03), safe-area & 36px touch delete target
-    const consumerShellCss = readRepo('src/styles/cluv/app/consumer-shell.css').replace(
-      /\/\*[\s\S]*?\*\//g,
-      ''
-    )
-    expect(consumerShellCss).not.toMatch(HARDCODED_COLOR_PATTERN)
-    expect(consumerShellCss).not.toMatch(/transition\s*:[^;]*grid-template-columns/i)
-    expect(consumerShellCss).toContain('env(safe-area-inset-bottom')
-    expect(readRepo('src/styles/cluv/index.css')).toContain("@import './app/consumer-shell.css'")
+    // 5. Pure Tailwind ConsumerSidebar & ChatFeedbackBar replace deleted consumer-shell.css & chat.css
+    expect(fs.existsSync(path.join(ROOT_DIR, 'src/styles/cluv/app/consumer-shell.css'))).toBe(false)
+    expect(fs.existsSync(path.join(ROOT_DIR, 'src/styles/cluv/components/chat.css'))).toBe(false)
+    expect(sidebar).not.toMatch(/grid-template-columns/)
+    expect(sidebar).toMatch(/inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg/)
 
-    const tabletMediaMatch = consumerShellCss.match(/@media\s*\(\s*max-width\s*:\s*1024px\s*\)\s*\{/)
-    expect(tabletMediaMatch).not.toBeNull()
-    const tabletBlock = extractBraceBlock(
-      consumerShellCss,
-      consumerShellCss.indexOf('{', tabletMediaMatch?.index ?? 0)
-    )
-    const touchDeleteRule = extractCssRuleBody(tabletBlock, '.cluv-consumer-session-del')
-    expect(touchDeleteRule).not.toBeNull()
-    expect(touchDeleteRule).toMatch(/\bwidth\s*:\s*36px\b/)
-    expect(touchDeleteRule).toMatch(/\bheight\s*:\s*36px\b/)
+    const feedbackBarSrc = readRepo('src/components/chat/ChatFeedbackBar.tsx')
+    expect(feedbackBarSrc).toContain('gap-2')
+    expect(feedbackBarSrc).toContain('min-h-9 min-w-9')
 
-    // 6. chat.css removes .cluv-chat-feedback-btn::after overlay, uses real >=32px box (36px mobile/touch) & gap>=8px, stacks .cluv-chat-banner & keeps .cluv-chat-disclaimer visible on mobile
-    const chatCss = readRepo('src/styles/cluv/components/chat.css')
-    expect(chatCss).not.toContain('.cluv-chat-feedback-btn::after')
-    const feedbackRule = extractCssRuleBody(chatCss, '.cluv-chat-feedback')
-    const feedbackBtnRule = extractCssRuleBody(chatCss, '.cluv-chat-feedback-btn')
-    expect(feedbackRule, '.cluv-chat-feedback rule harus ada').not.toBeNull()
-    expect(feedbackBtnRule, '.cluv-chat-feedback-btn rule harus ada').not.toBeNull()
+    const slotElementsSrc = readRepo('src/components/chat/ChatShellSlotElements.tsx')
+    expect(slotElementsSrc).toContain('flex-col gap-3')
+    expect(slotElementsSrc).toContain('sm:flex-row')
 
-    const gapMatch = feedbackRule?.match(/\bgap\s*:\s*(\d+(?:\.\d+)?)px/i)
-    const gapPx = gapMatch ? Number(gapMatch[1]) : 0
-    const btnWidthMatch = feedbackBtnRule?.match(/\bwidth\s*:\s*(\d+(?:\.\d+)?)px/i)
-    const btnHeightMatch = feedbackBtnRule?.match(/\bheight\s*:\s*(\d+(?:\.\d+)?)px/i)
-    expect(gapPx).toBeGreaterThanOrEqual(8)
-    expect(btnWidthMatch ? Number(btnWidthMatch[1]) : 0).toBeGreaterThanOrEqual(32)
-    expect(btnHeightMatch ? Number(btnHeightMatch[1]) : 0).toBeGreaterThanOrEqual(32)
-
-    const feedbackTouchMedia = chatCss.match(
-      /@media\s*\(\s*max-width\s*:\s*768px\s*\)\s*,\s*\(\s*hover\s*:\s*none\s*\)\s*\{/
-    )
-    expect(feedbackTouchMedia).not.toBeNull()
-    const feedbackTouchBlock = extractBraceBlock(
-      chatCss,
-      chatCss.indexOf('{', feedbackTouchMedia?.index ?? 0)
-    )
-    const feedbackTouchBtnRule = extractCssRuleBody(feedbackTouchBlock, '.cluv-chat-feedback-btn')
-    expect(feedbackTouchBtnRule).toMatch(/\bwidth\s*:\s*36px\b/)
-    expect(feedbackTouchBtnRule).toMatch(/\bheight\s*:\s*36px\b/)
-
-    const mobileMediaMatch = chatCss.match(/@media\s*\(\s*max-width\s*:\s*768px\s*\)\s*\{/)
-    expect(mobileMediaMatch, '@media (max-width: 768px) harus ada di chat.css').not.toBeNull()
-    const mobileOpenBrace = chatCss.indexOf('{', mobileMediaMatch?.index ?? 0)
-    const mobileBlock = extractBraceBlock(chatCss, mobileOpenBrace)
-    const mobileBannerRule = extractCssRuleBody(mobileBlock, '.cluv-chat-banner')
-    expect(mobileBannerRule, '.cluv-chat-banner rule di mobile harus ada').not.toBeNull()
-    expect(mobileBannerRule).toMatch(/\bflex-direction\s*:\s*column\b/i)
-    const mobileDisclaimerRule = extractCssRuleBody(mobileBlock, '.cluv-chat-disclaimer')
-    expect(mobileDisclaimerRule, '.cluv-chat-disclaimer rule di mobile harus ada').not.toBeNull()
-    expect(mobileDisclaimerRule).not.toMatch(/\bdisplay\s*:\s*none\b/i)
+    const composerSrc = readRepo('src/components/chat/ChatComposer.tsx')
+    expect(composerSrc).toContain('env(safe-area-inset-bottom')
+    expect(composerSrc).not.toMatch(/<p[^>]*className="[^"]*\bhidden\b[^"]*"[^>]*>[\s\S]*?ShieldAlert/)
 
     // ChatComposer decorative warning icon hidden from AT
-    expect(readRepo('src/components/chat/ChatComposer.tsx')).toMatch(
-      /<ShieldAlert\s+[^>]*aria-hidden="true"\s*\/>/
-    )
+    expect(composerSrc).toMatch(/<ShieldAlert\s+[^>]*aria-hidden="true"\s*\/>/)
   })
 
   it('memvalidasi SUGGESTION_CHIPS, ChatWelcomeHero (Invarian 19, a11y, zero hex/style), dan ChatComposer', () => {
@@ -482,7 +425,7 @@ describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', (
     for (const btn of heroRawButtons) {
       expect(btn).toContain('type="button"')
     }
-    expect(readRepo('src/components/ui/shadcn/button.tsx')).toContain("type = 'button'")
+    expect(readRepo('src/components/ui/Button.tsx')).toContain("type = 'button'")
 
     const composer = readRepo('src/components/chat/ChatComposer.tsx')
     expect(composer).toContain('fileInputRef?: RefObject<HTMLInputElement | null>')

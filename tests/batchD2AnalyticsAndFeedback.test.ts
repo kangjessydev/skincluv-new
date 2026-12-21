@@ -355,12 +355,12 @@ describe('Batch D-2 Analytics Producers, Formula Cache & AI Feedback', () => {
     const feedbackBar = readFile('src/components/chat/ChatFeedbackBar.tsx')
     expect(feedbackBar).toContain('submitAiFeedbackRpc')
     expect(feedbackBar).toContain('aria-pressed')
-    expect(feedbackBar).not.toMatch(/#[0-9a-fA-F]{3,8}/)
-
-    const chatCss = readFile('src/styles/cluv/components/chat.css')
-    const feedbackBlock = chatCss.slice(chatCss.indexOf('/* AI Response Meta Row & Feedback Controls */'))
-    expect(feedbackBlock.length).toBeGreaterThan(50)
-    expect(feedbackBlock).not.toMatch(/#[0-9a-fA-F]{3,8}|rgba?\(/)
+    expect(feedbackBar).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\brgba?\s*\(/i)
+    expect(feedbackBar).toContain('border-brand-line')
+    expect(feedbackBar).toContain('bg-brand-soft')
+    expect(feedbackBar).toContain('border-destructive/35')
+    expect(feedbackBar).toContain('bg-danger-soft')
+    expect(fs.existsSync(path.join(ROOT_DIR, 'src/styles/cluv/components/chat.css'))).toBe(false)
   })
 
   it('P1-01 buildDangerCombos hanya memicu Retinol + AHA bila KEDUA bahan ada dalam formula cache', async () => {

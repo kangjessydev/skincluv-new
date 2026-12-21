@@ -17,7 +17,7 @@ import {
   Separator,
   Sheet,
   Skeleton,
-} from '@/components/ui/shadcn'
+} from '@/components/ui'
 import { getAdminPermissions } from '@/utils/adminPermissions'
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..')
@@ -87,14 +87,14 @@ function extractCssLayerBlocks(css: string): { topLevel: string; layered: string
 }
 
 const SHADCN_FILES = [
-  'src/components/ui/shadcn/index.ts',
-  'src/components/ui/shadcn/button.tsx',
-  'src/components/ui/shadcn/card.tsx',
-  'src/components/ui/shadcn/badge.tsx',
-  'src/components/ui/shadcn/separator.tsx',
-  'src/components/ui/shadcn/sheet.tsx',
-  'src/components/ui/shadcn/dropdown-menu.tsx',
-  'src/components/ui/shadcn/skeleton.tsx',
+  'src/components/ui/index.ts',
+  'src/components/ui/Button.tsx',
+  'src/components/ui/Card.tsx',
+  'src/components/ui/Badge.tsx',
+  'src/components/ui/Separator.tsx',
+  'src/components/ui/Sheet.tsx',
+  'src/components/ui/DropdownMenu.tsx',
+  'src/components/ui/SkeletonLoader.tsx',
 ]
 
 const TAHAP1_TS_FILES = [
@@ -131,22 +131,16 @@ describe('Tahap 1 — Fondasi Tailwind CSS v4 + shadcn/ui (ADR 004)', () => {
     expect(viteConfig).toMatch(/plugins:\s*\[\s*tailwindcss\(\)/)
   })
 
-  it('menjaga urutan cascade @layer di src/index.css, 0 unlayered wildcard reset, dan < 200 baris', () => {
+  it('menjaga pure Tailwind v4 di src/index.css (< 150 baris), 0 @layer legacy, dan 0 unlayered wildcard reset', () => {
     const raw = readRepo('src/index.css')
     const css = stripCssComments(raw)
-    expect(countLines(raw)).toBeLessThan(200)
+    expect(countLines(raw)).toBeLessThan(150)
 
-    // Urutan layer WAJIB: legacy di ATAS Tailwind Preflight `base` agar halaman belum termigrasi
-    // tetap mempertahankan padding/border/bg/heading aslinya, dan di BAWAH `components`/`utilities`
-    // agar kelas Tailwind selalu menang pada permukaan hasil rebuild.
-    const layerDeclIdx = css.indexOf('@layer theme, base, legacy, components, utilities;')
-    const tailwindImportIdx = css.indexOf('@import "tailwindcss";')
-    const cluvImportMatch = css.match(/@import\s+['"]\.\/styles\/cluv\/index\.css['"]\s+layer\(legacy\);/)
-
-    expect(layerDeclIdx).toBeGreaterThanOrEqual(0)
-    expect(tailwindImportIdx).toBeGreaterThan(layerDeclIdx)
-    expect(cluvImportMatch).not.toBeNull()
-    expect(cluvImportMatch?.index ?? -1).toBeGreaterThan(tailwindImportIdx)
+    expect(css).toContain('@import "tailwindcss";')
+    expect(css).toContain('@import "tw-animate-css";')
+    expect(css).not.toContain('@layer legacy')
+    expect(css).not.toContain('./styles/')
+    expect(css).not.toContain('--cluv-')
 
     // Tidak boleh ada unlayered wildcard reset di luar blok @layer
     const { topLevel } = extractCssLayerBlocks(css)
@@ -180,7 +174,7 @@ describe('Tahap 1 — Fondasi Tailwind CSS v4 + shadcn/ui (ADR 004)', () => {
     expect(DropdownMenu).toBeDefined()
     expect(Skeleton).toBeDefined()
 
-    const barrel = stripJsComments(readRepo('src/components/ui/shadcn/index.ts'))
+    const barrel = stripJsComments(readRepo('src/components/ui/index.ts'))
     for (const name of ['Button', 'Card', 'Badge', 'Separator', 'Sheet', 'DropdownMenu', 'Skeleton']) {
       expect(barrel).toContain(name)
     }
@@ -194,13 +188,13 @@ describe('Tahap 1 — Fondasi Tailwind CSS v4 + shadcn/ui (ADR 004)', () => {
     }
   })
 
-  it('membungkus admin-responsive.css dalam layer(legacy) lewat admin-legacy-bridge.css yang diimpor AdminSubRouter', () => {
-    const bridge = stripCssComments(readRepo('src/styles/admin-legacy-bridge.css'))
-    expect(bridge).toMatch(
-      /@import\s+['"]\.\.\/components\/admin\/admin-responsive\.css['"]\s+layer\(legacy\);/
+  it('menjamin admin-legacy-bridge.css & admin-responsive.css sudah terhapus dan AdminSubRouter bebas impor CSS', () => {
+    expect(fs.existsSync(path.join(ROOT_DIR, 'src/styles/admin-legacy-bridge.css'))).toBe(false)
+    expect(fs.existsSync(path.join(ROOT_DIR, 'src/components/admin/admin-responsive.css'))).toBe(
+      false
     )
     const adminRouter = stripJsComments(readRepo('src/routes/AdminSubRouter.tsx'))
-    expect(adminRouter).toMatch(/import\s+['"]@\/styles\/admin-legacy-bridge\.css['"]/)
+    expect(adminRouter).not.toMatch(/\.css/)
   })
 })
 
@@ -215,7 +209,7 @@ describe('Tahap 1 — Pola 1 Skinsistant-First Hub (ADR 004)', () => {
     expect(shouldShowMobileBottomNav('/chatbot', true, true)).toBe(false)
 
     // Subpages -> selalu false pada seluruh kombinasi
-    for (const subpage of ['/profile/skin', '/profile/billing', '/checkout', '/checkout/INV-1', '/transactions']) {
+    for (const subpage of ['/profile/skin', '/profile/billing', '/checkout', '/checkout/INV-1', '/privacy-center', '/payment-success']) {
       expect(shouldShowMobileBottomNav(subpage, false, false), `idle ${subpage}`).toBe(false)
       expect(shouldShowMobileBottomNav(subpage, false, true), `hidden ${subpage}`).toBe(false)
       expect(shouldShowMobileBottomNav(subpage, true, false), `immersive ${subpage}`).toBe(false)
@@ -312,7 +306,7 @@ describe('Tahap 1 — Admin shadcn Rebuild (ADR 004)', () => {
     }
 
     // AdminLayout menggunakan Radix Sheet tanpa manual <div onClick> backdrop
-    expect(adminLayout).toContain("from '@/components/ui/shadcn'")
+    expect(adminLayout).toContain("from '@/components/ui'")
     expect(adminLayout).toContain('<Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>')
     expect(adminLayout).toContain('<SheetContent')
     expect(adminLayout).not.toMatch(/<div\b[^>]*\bonClick=/)
@@ -325,10 +319,10 @@ describe('Tahap 1 — Admin shadcn Rebuild (ADR 004)', () => {
     expect(headerBlock).not.toContain('roleBadgeInfo')
     expect(headerBlock).not.toContain('<Badge')
     expect(adminDash).toContain('getAdminPermissions')
-    expect(adminDash).toContain("from '@/components/ui/shadcn'")
+    expect(adminDash).toContain("from '@/components/ui'")
 
-    // AdminKpiGrid memakai shadcn Card + Skeleton + RBAC flags
-    expect(adminKpi).toContain("from '@/components/ui/shadcn'")
+    // AdminKpiGrid memakai Card + Skeleton terpadu + RBAC flags
+    expect(adminKpi).toContain("from '@/components/ui'")
     expect(adminKpi).toContain('permissions.canSeeUsers')
     expect(adminKpi).toContain('permissions.canSeeBusiness')
     expect(adminKpi).toContain('permissions.isSuper')
@@ -394,7 +388,7 @@ describe('Tahap 1 — Motion, Type, Size & Token Hygiene', () => {
 })
 
 describe('Tahap 1 — Remediation Batch 1.1 Regression Guards', () => {
-  it('menjaga Escape guard overlay bersarang (Radix + legacy) di useConsumerShellState & atribut data-slot shadcn', () => {
+  it('menjaga Escape guard overlay bersarang (Radix/Modal) di useConsumerShellState & atribut data-slot UI', () => {
     const shellState = stripJsComments(readRepo('src/components/layout/useConsumerShellState.ts'))
     expect(shellState).toContain("if (event.key !== 'Escape' || event.defaultPrevented) return")
     for (const selector of [
@@ -404,19 +398,20 @@ describe('Tahap 1 — Remediation Batch 1.1 Regression Guards', () => {
       '[role="alertdialog"]',
       '[data-slot="sheet-content"][data-side="bottom"]',
       '[data-slot="sheet-content"][data-side="right"]',
-      '.cluv-sheet-overlay',
-      '.cluv-modal-overlay',
-      '.cluv-menu-content',
+      '[data-slot="modal-content"]',
     ]) {
       expect(shellState, `Missing Escape guard selector: ${selector}`).toContain(selector)
     }
 
-    const dropdownMenu = stripJsComments(readRepo('src/components/ui/shadcn/dropdown-menu.tsx'))
+    const dropdownMenu = stripJsComments(readRepo('src/components/ui/DropdownMenu.tsx'))
     expect(dropdownMenu).toContain('data-slot="dropdown-menu-content"')
 
-    const sheet = stripJsComments(readRepo('src/components/ui/shadcn/sheet.tsx'))
+    const sheet = stripJsComments(readRepo('src/components/ui/Sheet.tsx'))
     expect(sheet).toContain('data-slot="sheet-content"')
     expect(sheet).toContain('data-side={side}')
+
+    const modal = stripJsComments(readRepo('src/components/ui/Modal.tsx'))
+    expect(modal).toContain('data-slot="modal-content"')
   })
 
   it('menghapus double bottom padding mobile di DashboardPage dan ekstra tinggi +56px mobile di AdminLayout', () => {

@@ -67,11 +67,11 @@ export function DataTable<T>({
     if (loading) {
       return Array.from({ length: skeletonRows }, (_, idx) => (
         <tr key={`skeleton-${idx}`} className="border-t border-border">
-          {columns.map((col) => (
-            <td key={col.key} className="px-4 py-3.5">
-              <div className="h-4 w-3/4 animate-pulse rounded bg-muted" aria-hidden="true" />
-            </td>
-          ))}
+      {columns.map((col) => (
+        <td key={col.key} className="px-3 py-3">
+          <div className="h-4 w-3/4 animate-pulse rounded bg-muted" aria-hidden="true" />
+        </td>
+      ))}
         </tr>
       ))
     }
@@ -117,7 +117,7 @@ export function DataTable<T>({
             <td
               key={col.key}
               className={cn(
-                'px-4 py-3 text-sm text-foreground',
+                'px-3 py-2.5 text-sm text-foreground',
                 getAlignClass(col.align),
                 col.numeric && 'tabular-nums',
                 col.className
@@ -160,7 +160,7 @@ export function DataTable<T>({
                     scope="col"
                     aria-sort={ariaSort}
                     className={cn(
-                      'px-4 py-3 text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap',
+                      'px-3 py-2.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap',
                       getAlignClass(col.align),
                       col.className
                     )}

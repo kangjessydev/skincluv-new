@@ -113,7 +113,7 @@ export default function BottomSheet({
           onClose()
         }}
         className={cn(
-          'mx-auto w-full max-w-2xl overflow-hidden transition-[max-height] duration-200',
+          'mx-auto w-full max-w-2xl overflow-hidden transition-transform duration-200',
           isExpanded ? 'max-h-[94dvh] h-[92dvh]' : 'max-h-[85dvh]',
           isDragging && 'transition-none',
           className

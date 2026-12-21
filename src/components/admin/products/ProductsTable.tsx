@@ -38,7 +38,7 @@ export function ProductsTable({
     const isBusy = togglingId === product.id
 
     return (
-      <div className="flex flex-row items-center justify-end gap-1.5 whitespace-nowrap">
+      <div className="flex flex-row items-center justify-end gap-1 whitespace-nowrap">
         {safeImageUrl && (
           <Button
             href={safeImageUrl}
@@ -91,10 +91,11 @@ export function ProductsTable({
     () => [
       {
         key: 'name',
-        header: 'Produk & Brand',
+        header: 'Produk',
+        className: 'max-w-[190px]',
         render: (product) => (
-          <div className={cn('space-y-1', !product.is_active && 'opacity-65')}>
-            <div className="font-semibold text-foreground">{product.name}</div>
+          <div className={cn('min-w-0 space-y-1', !product.is_active && 'opacity-65')}>
+            <div className="line-clamp-2 text-xs font-semibold leading-snug text-foreground sm:text-sm">{product.name}</div>
             <div className="flex flex-wrap items-center gap-1.5">
               {product.brand && (
                 <Badge size="sm" variant="purple">
@@ -110,7 +111,8 @@ export function ProductsTable({
       },
       {
         key: 'category',
-        header: 'Kategori & Kecocokan Kulit',
+        header: 'Kategori',
+        className: 'max-w-[150px]',
         render: (product) => (
           <div className="space-y-1.5">
             <Badge size="sm" variant="neutral">
@@ -137,6 +139,7 @@ export function ProductsTable({
       {
         key: 'ingredients',
         header: 'Bahan Utama',
+        className: 'max-w-[155px]',
         render: (product) => (
           <div className="flex flex-wrap gap-1">
             {product.key_ingredients.length === 0 ? (
@@ -178,9 +181,9 @@ export function ProductsTable({
       },
       {
         key: 'price',
-        header: 'Estimasi Harga',
+        header: 'Harga',
         numeric: true,
-        className: 'whitespace-nowrap font-medium',
+        className: 'whitespace-nowrap text-xs font-medium',
         render: (product) => product.price_estimate || '—',
       },
       {

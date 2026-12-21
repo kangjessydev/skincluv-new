@@ -44,7 +44,7 @@ export function IngredientsSection({
   onRequestDelete,
 }: IngredientsSectionProps) {
   const renderActions = (item: SkincareIngredient) => (
-    <div className="flex flex-row items-center justify-end gap-1.5 whitespace-nowrap">
+    <div className="flex flex-row items-center justify-end gap-1 whitespace-nowrap">
       <Button
         variant="outline"
         size="sm"
@@ -69,20 +69,21 @@ export function IngredientsSection({
     () => [
       {
         key: 'name',
-        header: 'Nama Bahan, INCI & Regulasi',
+        header: 'Bahan & INCI',
+        className: 'max-w-[230px]',
         render: (item) => (
-          <div className="space-y-1">
-            <div className="font-semibold text-foreground">{item.canonical_name}</div>
+          <div className="min-w-0 space-y-1">
+            <div className="text-sm font-semibold text-foreground">{item.canonical_name}</div>
             {item.inci_name && (
-              <div className="text-xs text-muted-foreground">INCI: {item.inci_name}</div>
+              <div className="truncate text-xs text-muted-foreground">INCI: {item.inci_name}</div>
             )}
             {item.aliases.length > 0 && (
-              <div className="text-[11px] text-muted-foreground">
+              <div className="truncate text-[11px] text-muted-foreground">
                 Alias: {item.aliases.join(', ')}
               </div>
             )}
             {item.description && (
-              <div className="max-w-md text-xs text-muted-foreground line-clamp-2">
+              <div className="max-w-[220px] text-xs text-muted-foreground line-clamp-2">
                 {item.description}
               </div>
             )}
@@ -139,7 +140,7 @@ export function IngredientsSection({
       },
       {
         key: 'comedo',
-        header: 'Komedogenik',
+        header: 'Komedo',
         align: 'center',
         numeric: true,
         render: (item) => (
@@ -166,7 +167,7 @@ export function IngredientsSection({
       },
       {
         key: 'verified',
-        header: 'Status Ahli',
+        header: 'Status',
         align: 'center',
         render: (item) =>
           item.is_verified ? (
@@ -240,9 +241,9 @@ export function IngredientsSection({
               value={safetyFilter}
               onChange={(e) => onSafetyChange(e.target.value)}
               aria-label="Filter tingkat keamanan bahan"
-              className="md:w-48"
+              className="md:w-44"
             >
-              <option value="all">Semua Rating Keamanan</option>
+              <option value="all">Semua Rating</option>
               <option value="aman">Ramah / Risiko Rendah</option>
               <option value="hati">Perlu Perhatian</option>
               <option value="hindari">Hindari</option>
