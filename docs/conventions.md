@@ -1,14 +1,14 @@
 # Konvensi Proyek & Panduan Stack (Project Conventions)
 
 _Disintesis oleh `role-asisten` dari kerangka referensi arsitektur, anti-slop UI, dan database._  
-_Terakhir diverifikasi: 2026-11-08 | Stack Terpilih: `Supabase Edge Functions (Deno) + PostgreSQL RPC` + `React 19 + TypeScript + Vite 8` + `Cluv Framework (Vanilla CSS)`_
+_Terakhir diverifikasi: 2026-12-21 | Stack Terpilih: `Supabase Edge Functions (Deno) + PostgreSQL RPC` + `React 19 + TypeScript + Vite 8` + `Tailwind CSS v4 + unified @/components/ui`_
 
 ---
 
 ## 1. Stack & Versi Terverifikasi
 - **Backend & Edge Compute:** Supabase Edge Functions (Deno Runtime) + PostgreSQL 15+ Stored Procedures (RPC)
 - **Frontend:** React (`v19.2.8`) + TypeScript + React Router DOM (`v7.18.2`) + Zustand (`v5.0.15`) + TanStack Query (`v5.101.4`)
-- **Styling:** Cluv Micro-Framework (`src/styles/cluv/`, Pure Vanilla CSS dengan token `var(--cluv-*)`)
+- **Styling:** Tailwind CSS v4 + primitif terpadu `@/components/ui` (satu stylesheet `src/index.css` `< 130` baris, `ADR 004`)
 - **Database:** Supabase PostgreSQL (`@supabase/supabase-js` `v2.112.3`)
 - **Mobile Hybrid:** Capacitor Android + Cloud CI/CD GitHub Actions (`.github/workflows/build-apk.yml`)
 - **Arsitektur Dual-Environment (DEV vs PROD):**
@@ -43,38 +43,38 @@ Aturan peletakan kode untuk proyek ini:
   - `face_validation` wajib `credit_cost = 0` dan `thinking_budget = 0`.
   - Seluruh riwayat scan duplikat (`is_repeat = true`) wajib disaring (`WHERE is_repeat = false`) dari perhitungan tren baseline 28 hari.
 
-### C. Komponen Frontend & Standar Anti-AI Slop (Cluv Framework)
-- **Protokol Reuse → Extend → Create:** Wajib mengecek [docs/frontend/CLUV_FRAMEWORK_CHEATSHEET.md](file:///home/kangjessy/Documents/projects/skinscan/skincluv/docs/frontend/CLUV_FRAMEWORK_CHEATSHEET.md) sebelum menambah class CSS.
-- **Zero Hardcoded Hex & No Island `<style>`:** Dilarang menulis kode warna hex manual atau tag `<style>` di file `.tsx`; gunakan `var(--cluv-*)`.
-- **Semantik & Aksesibilitas:** Semua aksi interaktif wajib menggunakan `<button>` atau `<Link>`, memiliki `:focus-visible`, dan angka metrik menggunakan `font-variant-numeric: tabular-nums`.
+### C. Komponen Frontend & Standar Anti-AI Slop (Tailwind CSS v4 + `@/components/ui`)
+- **Single Styling Convention (`ADR 004`):** Seluruh antarmuka wajib memakai utilitas **Tailwind CSS v4**, token semantik dari `src/index.css` (`@theme inline` / `:root`), dan primitif terpadu **`@/components/ui`** (`Button`, `Card`, `Badge`, `Alert`, `Field`, `Input`/`Select`/`Textarea`, `Sheet`, `Modal`, `ConfirmDialog`, `BottomSheet`, `Tabs`, `DropdownMenu`, `DataTable`, `PageHeader`, `Skeleton`, `ScoreRing`, `Toast`).
+- **Larangan Mutlak:** Dilarang membuat file `.css` baru, dilarang memakai class `.cluv-*`, dilarang menulis literal `#hex`/`rgba()` di file `.tsx`, dilarang memakai `transition-all`, serta dilarang mengimpor `motion` penuh / `domMax` / `layoutId` di dalam `LazyMotion strict`.
+- **Disiplin Ukuran & Tipe:** Setiap berkas produksi `.ts`/`.tsx` di `src/` (selain `database.types.ts` & `database.ts`) wajib `<= 300` baris dengan `0` anotasi `any`.
+- **Semantik & Aksesibilitas:** Semua aksi interaktif wajib menggunakan `<button>` atau `<Link>`, memiliki `:focus-visible`, dan angka metrik menggunakan `tabular-nums`.
 
 ---
 
 ## 4. Cuplikan Kode Baku (Golden Code Sample)
 ```tsx
-// Contoh Komponen Standar Cluv Framework + Data Hook Nyata
+// Contoh Komponen Standar Tailwind CSS v4 + @/components/ui + Data Hook Nyata
 import { Sparkles } from 'lucide-react';
-import { useDashboardData } from '../../hooks/useDashboardData';
+import { Card, SkeletonCard } from '@/components/ui';
+import { useDashboardData } from '@/hooks/useDashboardData';
 
 export function AssessmentSummaryCard() {
   const { data, isLoading } = useDashboardData();
 
   if (isLoading) {
-    return <div className="cluv-card skincluv-skeleton" aria-busy="true" />;
+    return <SkeletonCard height={120} />;
   }
 
   return (
-    <div className="cluv-canvas-focused">
-      <div className="cluv-card">
-        <div className="cluv-card-icon-wrap is-teal">
-          <Sparkles size={20} aria-hidden="true" />
-        </div>
-        <h2 className="cluv-card-title">AI Skin Assessment</h2>
-        <p className="cluv-text-muted">
-          Total Pemindaian Wajah: {data?.scan_counts.face_total ?? 0}
-        </p>
+    <Card className="max-w-xl space-y-3">
+      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-primary">
+        <Sparkles className="h-5 w-5" aria-hidden="true" />
       </div>
-    </div>
+      <h2 className="text-base font-bold text-foreground">AI Skin Assessment</h2>
+      <p className="text-sm text-muted-foreground tabular-nums">
+        Total Pemindaian Wajah: {data?.scan_counts.face_total ?? 0}
+      </p>
+    </Card>
   );
 }
 ```

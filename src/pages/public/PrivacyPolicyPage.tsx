@@ -5,6 +5,7 @@ import { Database, EyeOff, HelpCircle, Lock, ShieldCheck, Trash2 } from 'lucide-
 import { Link } from 'react-router-dom'
 import { LegalDocumentShell } from '@/components/legal/LegalDocumentShell'
 import { PRIVACY_CLAUSES } from '@/components/legal/privacyPolicyClauses'
+import { Card } from '@/components/ui'
 
 const COMMITMENT_CARDS = [
   {
@@ -35,19 +36,19 @@ const COMMITMENT_CARDS = [
 
 export default function PrivacyPolicyPage() {
   const commitmentsSlot = (
-    <div className="cluv-grid cols-2 cluv-mb-6">
+    <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2">
       {COMMITMENT_CARDS.map((card) => {
         const Icon = card.icon
         return (
-          <div key={card.body} className="cluv-card is-row is-compact">
-            <div className="cluv-card-icon-wrap is-teal">
-              <Icon size={20} />
+          <Card key={card.body} padding="sm" className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-primary">
+              <Icon className="h-5 w-5" aria-hidden="true" />
             </div>
-            <div>
-              <h3 className="cluv-title-card is-sm">{card.title}</h3>
-              <p className="cluv-caption cluv-text-muted cluv-line-normal">{card.body}</p>
+            <div className="min-w-0 space-y-1">
+              <h3 className="text-sm font-bold text-foreground">{card.title}</h3>
+              <p className="text-xs leading-relaxed text-muted-foreground">{card.body}</p>
             </div>
-          </div>
+          </Card>
         )
       })}
     </div>
@@ -55,7 +56,7 @@ export default function PrivacyPolicyPage() {
 
   return (
     <LegalDocumentShell
-      badgeIcon={<ShieldCheck size={14} />}
+      badgeIcon={<ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />}
       badgeLabel="Kepatuhan UU PDP No. 27/2022"
       title="Kebijakan Privasi & Perlindungan Data Biometrik"
       lead="Standar tata kelola, pemrosesan, perlindungan data pribadi spesifik (data biometrik wajah), dan jaminan hak pengguna sesuai Undang-Undang Pelindungan Data Pribadi Republik Indonesia."
@@ -63,14 +64,14 @@ export default function PrivacyPolicyPage() {
       scopeText="Berlaku untuk seluruh pengguna Skincluv"
       tocTitle="Daftar Klausul"
       drawerPrompt="Pilih klausul untuk langsung melompat ke bagian yang dituju:"
-      drawerIcon={<ShieldCheck size={18} className="cluv-text-teal" />}
+      drawerIcon={<ShieldCheck className="h-[18px] w-[18px] text-primary" aria-hidden="true" />}
       clauses={PRIVACY_CLAUSES}
       beforeLayoutSlot={commitmentsSlot}
-      sidebarNoteIcon={<HelpCircle size={16} className="cluv-text-teal cluv-flex-shrink-0 cluv-mt-0.5" />}
+      sidebarNoteIcon={<HelpCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />}
       sidebarNote={
         <>
           Ingin mengajukan hak privasi? Hubungi tim DPO kami di{' '}
-          <Link to="/contact" className="cluv-link">Kontak Resmi</Link>.
+          <Link to="/contact">Kontak Resmi</Link>.
         </>
       }
     />

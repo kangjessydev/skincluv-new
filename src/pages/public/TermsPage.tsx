@@ -9,7 +9,7 @@ import { TERMS_CLAUSES } from '@/components/legal/termsClauses'
 export default function TermsPage() {
   return (
     <LegalDocumentShell
-      badgeIcon={<Scale size={14} />}
+      badgeIcon={<Scale className="h-3.5 w-3.5" aria-hidden="true" />}
       badgeLabel="Dokumen Perjanjian Pengguna"
       title="Syarat dan Ketentuan Layanan"
       lead="Perjanjian hukum yang mengikat antara Anda sebagai pengguna dengan pengembang platform Skincluv terkait akses, fitur komputasi AI, sistem pembayaran, dan batasan tanggung jawab."
@@ -17,11 +17,11 @@ export default function TermsPage() {
       scopeText="Berlaku untuk seluruh pengguna Skincluv"
       tocTitle="Daftar Bagian"
       drawerPrompt="Pilih bagian untuk langsung melompat ke konten yang dituju:"
-      drawerIcon={<Scale size={18} className="cluv-text-teal" />}
+      drawerIcon={<Scale className="h-[18px] w-[18px] text-primary" aria-hidden="true" />}
       clauses={TERMS_CLAUSES}
       calloutBanner={{
         variant: 'warning',
-        icon: <AlertCircle size={22} className="cluv-alert-icon" />,
+        icon: <AlertCircle className="h-5 w-5" aria-hidden="true" />,
         title: 'Pemberitahuan Non-Terapeutik & Batasan Layanan',
         expandLabel: 'Lihat ringkasan batasan',
         collapseLabel: 'Tutup ringkasan batasan',
@@ -30,15 +30,18 @@ export default function TermsPage() {
             Skincluv adalah software edukasi kosmetik berbasis kecerdasan buatan (AI), bukan fasilitas pelayanan
             kesehatan dan bukan penyedia telemedisin klinis. Seluruh hasil analisis BUKAN diagnosis medis. Baca
             selengkapnya di{' '}
-            <Link to="/medical-disclaimer" className="cluv-link is-underline">Penyangkalan Medis Resmi</Link>.
+            <Link to="/medical-disclaimer" className="underline">
+              Penyangkalan Medis Resmi
+            </Link>
+            .
           </>
         ),
       }}
-      sidebarNoteIcon={<HelpCircle size={16} className="cluv-text-teal cluv-flex-shrink-0 cluv-mt-0.5" />}
+      sidebarNoteIcon={<HelpCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />}
       sidebarNote={
         <>
           Pertanyaan seputar ketentuan hukum? Kunjungi menu{' '}
-          <Link to="/contact" className="cluv-link">Bantuan &amp; Kontak</Link>.
+          <Link to="/contact">Bantuan &amp; Kontak</Link>.
         </>
       }
     />

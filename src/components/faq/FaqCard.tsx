@@ -1,9 +1,10 @@
 // src/components/faq/FaqCard.tsx
-// Kartu bento FAQ aksesibel (button terpisah dari area jawaban agar teks & Link dapat dipilih/diklik).
+// Kartu bento FAQ aksesibel (Tailwind CSS v4 + unified @/components/ui).
 
 import { ChevronDown } from 'lucide-react'
-import { Badge } from '@/components/ui'
+import { Badge, Card } from '@/components/ui'
 import type { FaqItem } from '@/components/faq/appFaqData'
+import { cn } from '@/lib/utils'
 
 interface FaqCardProps {
   faq: FaqItem
@@ -15,25 +16,31 @@ export function FaqCard({ faq, isOpen, onToggle }: FaqCardProps) {
   const answerId = `faq-answer-${faq.id}`
 
   return (
-    <div
-      className={`cluv-card cluv-flex-col cluv-justify-between ${
-        faq.isPopular ? 'is-highlight' : ''
-      }`}
+    <Card
+      variant={faq.isPopular ? 'tinted' : 'default'}
+      className="flex flex-col justify-between gap-3"
     >
       <div>
         <button
           type="button"
-          className="cluv-faq-toggle-btn"
+          className="w-full cursor-pointer rounded-xl text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-expanded={isOpen}
           aria-controls={answerId}
           onClick={() => onToggle(faq.id)}
         >
-          <div className="cluv-flex-between cluv-items-center cluv-mb-3">
-            <div className={`cluv-card-icon-wrap is-sm ${faq.isPopular ? 'is-gold' : 'is-teal'}`}>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div
+              className={cn(
+                'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
+                faq.isPopular
+                  ? 'bg-gold-soft text-gold'
+                  : 'bg-brand-soft text-brand-foreground'
+              )}
+            >
               {faq.icon}
             </div>
 
-            <div className="cluv-flex-row cluv-items-center cluv-gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               {faq.isPopular && (
                 <Badge variant="gold" size="sm">
                   Topik Populer
@@ -45,13 +52,15 @@ export function FaqCard({ faq, isOpen, onToggle }: FaqCardProps) {
             </div>
           </div>
 
-          <h3 className="cluv-title-card cluv-m-0 cluv-mb-2">{faq.question}</h3>
+          <h3 className="text-sm font-bold leading-snug text-foreground sm:text-base">
+            {faq.question}
+          </h3>
         </button>
 
         {isOpen && (
           <div
             id={answerId}
-            className="cluv-faq-answer cluv-pt-4 cluv-mt-3 cluv-border-t cluv-animate-fade"
+            className="mt-3 border-t border-border/80 pt-3.5 animate-in fade-in duration-150"
           >
             {faq.answer}
           </div>
@@ -60,19 +69,27 @@ export function FaqCard({ faq, isOpen, onToggle }: FaqCardProps) {
 
       <button
         type="button"
-        className="cluv-faq-toggle-btn cluv-pt-4 cluv-mt-3 cluv-border-t cluv-flex-between cluv-items-center"
+        className="flex w-full cursor-pointer items-center justify-between border-t border-border/80 pt-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
         aria-expanded={isOpen}
         aria-controls={answerId}
         onClick={() => onToggle(faq.id)}
       >
-        <span className={`cluv-micro cluv-font-bold ${isOpen ? 'cluv-text-muted' : 'cluv-text-teal'}`}>
+        <span
+          className={cn(
+            'text-xs font-bold',
+            isOpen ? 'text-muted-foreground' : 'text-primary'
+          )}
+        >
           {isOpen ? 'Tutup Penjelasan' : 'Baca Penjelasan Lengkap'}
         </span>
         <ChevronDown
-          size={16}
-          className={`cluv-text-teal cluv-faq-chevron ${isOpen ? 'is-open' : ''}`}
+          className={cn(
+            'h-4 w-4 shrink-0 text-primary transition-transform duration-150',
+            isOpen && 'rotate-180'
+          )}
+          aria-hidden="true"
         />
       </button>
-    </div>
+    </Card>
   )
 }

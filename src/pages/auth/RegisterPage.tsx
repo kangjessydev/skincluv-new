@@ -1,16 +1,33 @@
 // src/pages/auth/RegisterPage.tsx
-// Halaman Pendaftaran Akun Skincluv (100% Cluv Micro-Framework)
+// Halaman Pendaftaran Akun Skincluv — Tailwind CSS v4 + unified @/components/ui
 
 import { useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Mail, Lock, User, Eye, EyeOff, Loader2, AlertCircle, CheckCircle2, ShieldCheck } from 'lucide-react'
+import { CheckCircle2, Eye, EyeOff, Lock, Mail, ShieldCheck, User } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { resolveCheckoutPlanParam } from '@/utils/tripayHelpers'
 import { TurnstileWidget, type TurnstileWidgetHandle } from '@/components/auth/TurnstileWidget'
+import { Alert, Button, Field, Input } from '@/components/ui'
 import {
-  buildAuthCaptchaOption, CAPTCHA_FAILED_MSG, CAPTCHA_REQUIRED_MSG,
-  isCaptchaAuthError, isTurnstileEnabled, isTurnstileUiError, TURNSTILE_ACTIONS,
+  buildAuthCaptchaOption,
+  CAPTCHA_FAILED_MSG,
+  CAPTCHA_REQUIRED_MSG,
+  isCaptchaAuthError,
+  isTurnstileEnabled,
+  isTurnstileUiError,
+  TURNSTILE_ACTIONS,
 } from '@/utils/turnstile'
+
+function GoogleMark() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true" className="text-foreground">
+      <path
+        fill="currentColor"
+        d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.9c1.7-1.56 2.7-3.87 2.7-6.62zM9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.96v2.33A9 9 0 0 0 9 18zM3.95 10.7A5.4 5.4 0 0 1 3.67 9c0-.59.1-1.17.28-1.7V4.97H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.03l2.99-2.33zM9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.97l2.99 2.33C4.66 5.17 6.65 3.58 9 3.58z"
+      />
+    </svg>
+  )
+}
 
 export default function RegisterPage() {
   const [searchParams] = useSearchParams()
@@ -47,7 +64,7 @@ export default function RegisterPage() {
       const emailRedirectTo = postAuthNext
         ? `${window.location.origin}/auth/callback?type=signup&next=${encodeURIComponent(postAuthNext)}`
         : `${window.location.origin}/auth/callback?type=signup`
-      const { error } = await supabase.auth.signUp({
+      const { error: signupErr } = await supabase.auth.signUp({
         email,
         password,
         options: {
@@ -56,11 +73,15 @@ export default function RegisterPage() {
           ...buildAuthCaptchaOption(captchaToken),
         },
       })
-      if (error) {
-        const lowerMsg = error.message?.toLowerCase() || ''
-        if (lowerMsg.includes('already registered') || lowerMsg.includes('already exists') || lowerMsg.includes('already been registered')) {
-          setRegistered(true) // Anti-user-enumeration
-        } else if (isCaptchaAuthError(error.message)) {
+      if (signupErr) {
+        const lowerMsg = signupErr.message?.toLowerCase() || ''
+        if (
+          lowerMsg.includes('already registered') ||
+          lowerMsg.includes('already exists') ||
+          lowerMsg.includes('already been registered')
+        ) {
+          setRegistered(true)
+        } else if (isCaptchaAuthError(signupErr.message)) {
           setError(CAPTCHA_FAILED_MSG)
         } else if (lowerMsg.includes('rate limit') || lowerMsg.includes('too many')) {
           setError('Terlalu banyak percobaan pendaftaran. Silakan tunggu beberapa menit lalu coba lagi.')
@@ -90,9 +111,12 @@ export default function RegisterPage() {
       const redirectTo = postAuthNext
         ? `${origin}/auth/callback?next=${encodeURIComponent(postAuthNext)}`
         : `${origin}/auth/callback`
-      const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } })
-      if (error) {
-        setError(`Gagal daftar via Google: ${error.message}`)
+      const { error: oauthErr } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo },
+      })
+      if (oauthErr) {
+        setError(`Gagal daftar via Google: ${oauthErr.message}`)
         setGoogleLoading(false)
       }
     } catch (err: unknown) {
@@ -103,142 +127,120 @@ export default function RegisterPage() {
 
   if (registered) {
     return (
-      <div className="cluv-flex-col cluv-items-center cluv-text-center cluv-py-4">
-        <div className="cluv-card-icon-wrap is-teal cluv-mb-3">
-          <CheckCircle2 size={28} className="cluv-text-teal" />
+      <div className="flex flex-col items-center py-4 text-center">
+        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-primary">
+          <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
         </div>
-        <h1 className="cluv-title-section cluv-mb-2">Permintaan Pendaftaran Diterima</h1>
-        <p className="cluv-body cluv-mb-5">
-          Jika email <strong>{email}</strong> belum terdaftar di sistem kami, tautan konfirmasi telah dikirimkan. Silakan periksa kotak masuk atau folder spam Anda, atau langsung masuk jika Anda sudah memiliki akun.
+        <h1 className="mb-2 font-display text-xl font-extrabold text-foreground">
+          Permintaan Pendaftaran Diterima
+        </h1>
+        <p className="mb-5 text-sm leading-relaxed text-muted-foreground">
+          Jika email <strong className="text-foreground">{email}</strong> belum terdaftar di sistem
+          kami, tautan konfirmasi telah dikirimkan. Silakan periksa kotak masuk atau folder spam
+          Anda, atau langsung masuk jika Anda sudah memiliki akun.
         </p>
-        <Link to="/login" state={postAuthNext ? { from: postAuthNext } : undefined} className="cluv-btn is-primary is-block is-md">
+        <Button
+          variant="primary"
+          size="md"
+          block
+          to="/login"
+          state={postAuthNext ? { from: postAuthNext } : undefined}
+        >
           Masuk Sekarang
-        </Link>
+        </Button>
       </div>
     )
   }
 
   return (
-    <div className="cluv-flex-col">
-      {/* EDITORIAL HEADER */}
-      <div className="cluv-mb-4">
-        <h1 className="cluv-title-section cluv-mb-1">
+    <div className="flex flex-col">
+      <header className="mb-5 space-y-1">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
           Mulai Cerita Kulitmu
         </h1>
-        <p className="cluv-subtitle">
+        <p className="text-sm leading-relaxed text-muted-foreground">
           Daftar gratis untuk mulai membaca formula skincare dan memahami kondisi kulitmu tanpa rasa cemas.
         </p>
-      </div>
+      </header>
 
-      {/* ERROR ALERT */}
       {error && (
-        <div className="cluv-alert is-danger cluv-mb-4">
-          <AlertCircle size={16} className="cluv-alert-icon" />
-          <div className="cluv-alert-content">
-            <span className="cluv-alert-message">{error}</span>
-          </div>
-        </div>
+        <Alert variant="danger" compact className="mb-4">
+          {error}
+        </Alert>
       )}
 
-      {/* GOOGLE ACTION */}
-      <button
+      <Button
+        variant="outline"
+        size="md"
+        block
+        loading={googleLoading}
+        disabled={isLoading}
+        iconLeft={<GoogleMark />}
         onClick={handleGoogleRegister}
-        type="button"
-        disabled={googleLoading || isLoading}
-        className="cluv-btn is-outline is-block is-md"
       >
-        {googleLoading ? (
-          <Loader2 size={16} className="cluv-animate-spin cluv-text-teal" />
-        ) : (
-          <svg width="18" height="18" viewBox="0 0 18 18">
-            <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.9c1.7-1.56 2.7-3.87 2.7-6.62z" />
-            <path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.96v2.33A9 9 0 0 0 9 18z" />
-            <path fill="#FBBC05" d="M3.95 10.7A5.4 5.4 0 0 1 3.67 9c0-.59.1-1.17.28-1.7V4.97H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.03l2.99-2.33z" />
-            <path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.97l2.99 2.33C4.66 5.17 6.65 3.58 9 3.58z" />
-          </svg>
-        )}
-        <span>Daftar dengan Google</span>
-      </button>
+        Daftar dengan Google
+      </Button>
 
-      {/* PRIVACY TRUST STRIP */}
-      <div className="cluv-trust-strip is-left cluv-my-2">
-        <span className="cluv-trust-item">
-          <ShieldCheck size={13} className="cluv-trust-icon cluv-text-teal" />
-          <span className="cluv-micro">Privasi fotomu terlindungi penuh (UU PDP)</span>
-        </span>
+      <div className="mt-2.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+        <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+        <span>Privasi fotomu terlindungi penuh (UU PDP)</span>
       </div>
 
-      {/* DIVIDER */}
-      <div className="cluv-divider has-text is-compact">
-        <span className="cluv-divider-label">atau dengan email</span>
+      <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
+        <span className="h-px flex-1 bg-border" aria-hidden="true" />
+        <span>atau dengan email</span>
+        <span className="h-px flex-1 bg-border" aria-hidden="true" />
       </div>
 
-      {/* FORM FIELDS */}
-      <form onSubmit={handleRegister} className="cluv-flex-col cluv-gap-4">
-        <div className="cluv-field">
-          <label htmlFor="register-full-name" className="cluv-label">
-            Nama Lengkap
-          </label>
-          <div className="cluv-input-wrap has-leading-icon">
-            <User size={16} className="cluv-input-icon is-leading" />
-            <input
-              id="register-full-name"
-              type="text"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="Nama lengkap Anda"
-              autoComplete="name"
-              className="cluv-input"
-              required
-            />
-          </div>
-        </div>
+      <form onSubmit={handleRegister} className="flex flex-col gap-4">
+        <Field id="register-full-name" label="Nama Lengkap">
+          <Input
+            id="register-full-name"
+            type="text"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            placeholder="Nama lengkap Anda"
+            autoComplete="name"
+            leadingIcon={<User className="h-4 w-4" />}
+            required
+          />
+        </Field>
 
-        <div className="cluv-field">
-          <label htmlFor="register-email" className="cluv-label">
-            Email
-          </label>
-          <div className="cluv-input-wrap has-leading-icon">
-            <Mail size={16} className="cluv-input-icon is-leading" />
-            <input
-              id="register-email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="nama@email.com"
-              autoComplete="email"
-              className="cluv-input"
-              required
-            />
-          </div>
-        </div>
+        <Field id="register-email" label="Email">
+          <Input
+            id="register-email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="nama@email.com"
+            autoComplete="email"
+            leadingIcon={<Mail className="h-4 w-4" />}
+            required
+          />
+        </Field>
 
-        <div className="cluv-field">
-          <label htmlFor="register-password" className="cluv-label">
-            Password
-          </label>
-          <div className="cluv-input-wrap has-leading-icon has-trailing-icon">
-            <Lock size={16} className="cluv-input-icon is-leading" />
-            <input
-              id="register-password"
-              type={showPassword ? 'text' : 'password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimal 8 karakter"
-              autoComplete="new-password"
-              className="cluv-input"
-              required
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="cluv-input-icon is-trailing"
-              aria-label={showPassword ? 'Sembunyikan password' : 'Lihat password'}
-            >
-              {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
-          </div>
-        </div>
+        <Field id="register-password" label="Password">
+          <Input
+            id="register-password"
+            type={showPassword ? 'text' : 'password'}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Minimal 8 karakter"
+            autoComplete="new-password"
+            leadingIcon={<Lock className="h-4 w-4" />}
+            trailingIcon={
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label={showPassword ? 'Sembunyikan password' : 'Lihat password'}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            }
+            required
+          />
+        </Field>
 
         <TurnstileWidget
           ref={turnstileRef}
@@ -252,35 +254,42 @@ export default function RegisterPage() {
           }
         />
 
-        <button
+        <Button
           type="submit"
-          disabled={isLoading || googleLoading || (turnstileEnabled && !captchaToken)}
-          className="cluv-btn is-primary is-block is-md cluv-mt-2"
+          variant="primary"
+          size="md"
+          block
+          loading={isLoading}
+          disabled={googleLoading || (turnstileEnabled && !captchaToken)}
+          className="mt-1"
         >
-          {isLoading ? <Loader2 size={16} className="cluv-animate-spin" /> : 'Buat Akun Baru'}
-        </button>
+          Buat Akun Baru
+        </Button>
       </form>
 
-      {/* LOGIN LINK */}
-      <p className="cluv-caption cluv-text-center cluv-mt-4">
-        Sudah punya akun?{' '}
-        <Link to="/login" state={postAuthNext ? { from: postAuthNext } : undefined} className="cluv-link">
-          Masuk di sini
-        </Link>
-      </p>
-
-      {/* LEGAL DISCLAIMER FOOTER */}
-      <p className="cluv-micro cluv-text-center cluv-text-muted cluv-mt-3">
-        Dengan mendaftar, Anda menyetujui{' '}
-        <Link to="/terms" className="cluv-link is-muted is-underline">
-          Syarat Layanan
-        </Link>{' '}
-        dan{' '}
-        <Link to="/privacy" className="cluv-link is-muted is-underline">
-          Kebijakan Privasi
-        </Link>
-        .
-      </p>
+      <div className="mt-5 space-y-2.5 text-center">
+        <p className="text-xs text-muted-foreground">
+          Sudah punya akun?{' '}
+          <Link
+            to="/login"
+            state={postAuthNext ? { from: postAuthNext } : undefined}
+            className="rounded font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Masuk di sini
+          </Link>
+        </p>
+        <p className="text-[11px] leading-relaxed text-muted-foreground">
+          Dengan mendaftar, Anda menyetujui{' '}
+          <Link to="/terms" className="underline hover:text-foreground">
+            Syarat Layanan
+          </Link>{' '}
+          dan{' '}
+          <Link to="/privacy" className="underline hover:text-foreground">
+            Kebijakan Privasi
+          </Link>
+          .
+        </p>
+      </div>
     </div>
   )
 }

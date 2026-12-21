@@ -9,7 +9,7 @@ import { REFUND_POLICY_CLAUSES } from '@/components/legal/refundPolicyClauses'
 export default function RefundPolicyPage() {
   return (
     <LegalDocumentShell
-      badgeIcon={<RotateCcw size={14} />}
+      badgeIcon={<RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />}
       badgeLabel="Standar Transaksi & Konsumen Tripay"
       title="Kebijakan Pengembalian Dana & Pembatalan Transaksi"
       lead={
@@ -22,11 +22,11 @@ export default function RefundPolicyPage() {
       scopeText="Berlaku untuk seluruh transaksi Tripay"
       tocTitle="Daftar Klausul"
       drawerPrompt="Pilih klausul untuk langsung melompat ke bagian yang dituju:"
-      drawerIcon={<RotateCcw size={18} className="cluv-text-teal" />}
+      drawerIcon={<RotateCcw className="h-[18px] w-[18px] text-primary" aria-hidden="true" />}
       clauses={REFUND_POLICY_CLAUSES}
       calloutBanner={{
         variant: 'info',
-        icon: <ShieldCheck size={22} className="cluv-alert-icon" />,
+        icon: <ShieldCheck className="h-5 w-5" aria-hidden="true" />,
         title: 'Prinsip Dasar Transaksi Skincluv',
         expandLabel: 'Lihat rincian transaksi',
         collapseLabel: 'Tutup rincian transaksi',
@@ -38,11 +38,11 @@ export default function RefundPolicyPage() {
           </>
         ),
       }}
-      sidebarNoteIcon={<HelpCircle size={16} className="cluv-text-teal cluv-flex-shrink-0 cluv-mt-0.5" />}
+      sidebarNoteIcon={<HelpCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />}
       sidebarNote={
         <>
           Mengalami kendala tagihan? Hubungi Layanan Pelanggan Resmi Skincluv melalui halaman{' '}
-          <Link to="/contact" className="cluv-link">Kontak</Link>.
+          <Link to="/contact">Kontak</Link>.
         </>
       }
     />

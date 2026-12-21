@@ -73,7 +73,7 @@ export function createOverlayBackStack(adapter: OverlayHistoryAdapter) {
   }
 
   function register(onClose: () => void, routeKeyOverride?: string): (currentRouteKeyOverride?: string) => void {
-    const id = `cluv-ov-${++seq}`
+    const id = `ov-${++seq}`
     const openedAtRoute = routeKeyOverride ?? adapter.getRouteKey()
     const entry: OverlayEntry = { id, onClose, openedAtRoute }
 

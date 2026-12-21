@@ -4,6 +4,9 @@
 import { Link } from 'react-router-dom'
 import type { LegalClauseSection } from '@/components/legal/LegalDocumentShell'
 
+const P = 'text-sm leading-relaxed text-muted-foreground mb-3 last:mb-0'
+const UL = 'list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted-foreground'
+
 export const TERMS_CLAUSES: LegalClauseSection[] = [
   {
     id: 'penerimaan',
@@ -12,12 +15,12 @@ export const TERMS_CLAUSES: LegalClauseSection[] = [
     heading: '1. Penerimaan Ketentuan Layanan',
     content: (
       <>
-        <p className="cluv-body cluv-mb-3">
+        <p className={P}>
           Dengan mengakses, mendaftar, menggunakan situs web, atau memanfaatkan API Skincluv, Anda menyatakan telah
           membaca, memahami, dan menyetujui untuk terikat secara hukum oleh Syarat dan Ketentuan ini serta Kebijakan
           Privasi kami.
         </p>
-        <p className="cluv-body">
+        <p className={P}>
           Apabila Anda tidak menyetujui salah satu butir ketentuan dalam dokumen ini, Anda tidak diperkenankan untuk
           mengakses atau menggunakan layanan Skincluv lebih lanjut.
         </p>
@@ -30,7 +33,7 @@ export const TERMS_CLAUSES: LegalClauseSection[] = [
     title: 'Kelayakan Pengguna & Keamanan Akun',
     heading: '2. Kelayakan Pengguna & Keamanan Akun',
     content: (
-      <ul className="cluv-body cluv-doc-list">
+      <ul className={UL}>
         <li>
           <strong>Batasan Usia:</strong> Anda menyatakan bahwa Anda telah berusia minimal 17 (tujuh belas) tahun atau
           telah berada di bawah bimbingan dan izin sah dari orang tua/wali hukum.
@@ -54,11 +57,11 @@ export const TERMS_CLAUSES: LegalClauseSection[] = [
     heading: '3. Karakteristik Layanan Analitik Kecerdasan Buatan',
     content: (
       <>
-        <p className="cluv-body cluv-mb-3">
+        <p className={P}>
           Skincluv memanfaatkan model komputasi kecerdasan buatan (<em>Large Language Models</em> dan algoritma visi
           komputer) untuk memproses observasi visual kondisi kulit dan kandungan kosmetik.
         </p>
-        <ul className="cluv-body cluv-doc-list">
+        <ul className={UL}>
           <li>
             <strong>Sifat Estimasi:</strong> Hasil pemindaian (Analisis Kulit AI &amp; Analisis Komposisi) bersifat
             komputasi estimatif probabilistik untuk tujuan edukasi perawatan preventif.
@@ -66,7 +69,7 @@ export const TERMS_CLAUSES: LegalClauseSection[] = [
           <li>
             <strong>Penolakan Status Medis:</strong> Skincluv secara mutlak bukan merupakan alat diagnostik medis, bukan
             fasilitas telemedisin klinis, dan dilarang digunakan untuk mengobati penyakit kulit klinis akut. Ketentuan
-            lengkap diatur dalam <Link to="/medical-disclaimer" className="cluv-link">Penyangkalan Medis</Link>.
+            lengkap diatur dalam <Link to="/medical-disclaimer">Penyangkalan Medis</Link>.
           </li>
           <li>
             <strong>Idempotensi Pemindaian:</strong> Untuk melindungi kuota pengguna, sistem menerapkan hashing kanonikal
@@ -83,10 +86,10 @@ export const TERMS_CLAUSES: LegalClauseSection[] = [
     heading: '4. Kuota, Paket Akses & Pembayaran Gerbang Tripay',
     content: (
       <>
-        <p className="cluv-body cluv-mb-3">
+        <p className={P}>
           Model komersial Skincluv beroperasi dengan skema <strong>Prepaid 30-Day Access Pass</strong>:
         </p>
-        <ul className="cluv-body cluv-doc-list">
+        <ul className={UL}>
           <li>
             <strong>Tanpa Penagihan Otomatis:</strong> Tidak ada skema <em>auto-debit</em> berkala. Pengguna hanya
             membayar satu kali untuk mendapatkan masa aktif 30 hari dan Kuota Universal AI yang bersangkutan.
@@ -99,7 +102,7 @@ export const TERMS_CLAUSES: LegalClauseSection[] = [
           <li>
             <strong>Kebijakan Pengembalian Dana:</strong> Ketentuan mengenai pengembalian dana penuh akibat kegagalan
             sistem, pemotongan ganda, serta batasan produk digital diatur secara khusus dalam{' '}
-            <Link to="/refund-policy" className="cluv-link">Kebijakan Pengembalian Dana</Link>.
+            <Link to="/refund-policy">Kebijakan Pengembalian Dana</Link>.
           </li>
         </ul>
       </>
@@ -116,8 +119,8 @@ export const TERMS_CLAUSES: LegalClauseSection[] = [
     ),
     content: (
       <>
-        <p className="cluv-body cluv-mb-3">Pengguna dilarang keras untuk:</p>
-        <ul className="cluv-body cluv-doc-list">
+        <p className={P}>Pengguna dilarang keras untuk:</p>
+        <ul className={UL}>
           <li>
             Mengunggah foto bukan wajah manusia, gambar eksplisit/pornografi, ujaran kebencian, atau gambar milik orang
             lain tanpa izin tertulis.
@@ -143,12 +146,12 @@ export const TERMS_CLAUSES: LegalClauseSection[] = [
     heading: '6. Hak Kekayaan Intelektual',
     content: (
       <>
-        <p className="cluv-body cluv-mb-3">
+        <p className={P}>
           Seluruh hak cipta, merk dagang, logo, desain antarmuka, algoritma pemindaian, dan kode sumber perangkat lunak
           Skincluv adalah aset intelektual milik pengembang Skincluv yang dilindungi oleh Undang-Undang Hak Cipta
           Republik Indonesia.
         </p>
-        <p className="cluv-body">
+        <p className={P}>
           Pengguna tetap memegang hak kepemilikan atas foto wajah asli yang diunggah. Dengan mengunggah foto, pengguna
           memberikan lisensi terbatas kepada Skincluv semata-mata untuk memproses komputasi analisis visual dan
           mengekstrak matriks kondisi kulit sesuai Kebijakan Privasi.
@@ -167,12 +170,12 @@ export const TERMS_CLAUSES: LegalClauseSection[] = [
     ),
     content: (
       <>
-        <p className="cluv-body cluv-mb-3">
+        <p className={P}>
           Sejauh diizinkan oleh hukum yang berlaku, Skincluv dan tim pengembangnya tidak bertanggung jawab atas kerugian
           materiil, immateriil, cedera fisik, atau reaksi alergi/iritasi kulit akibat penggunaan mandiri atas produk
           kosmetik yang diulas pada platform ini.
         </p>
-        <p className="cluv-body">
+        <p className={P}>
           Pengguna memahami bahwa respon biologis kulit terhadap bahan kosmetik bersifat unik. Pengguna wajib melakukan
           uji coba (<em>patch test</em>) dan memeriksa nomor notifikasi BPOM resmi sebelum menggunakan produk kosmetik baru.
         </p>
@@ -186,11 +189,11 @@ export const TERMS_CLAUSES: LegalClauseSection[] = [
     heading: '8. Hukum yang Mengatur & Penyelesaian Sengketa',
     content: (
       <>
-        <p className="cluv-body cluv-mb-3">
+        <p className={P}>
           Syarat dan Ketentuan ini tunduk dan ditafsirkan berdasarkan hukum Negara Kesatuan Republik Indonesia. Setiap
           perselisihan yang timbul akan diupayakan diselesaikan terlebih dahulu melalui musyawarah mufakat.
         </p>
-        <p className="cluv-body">
+        <p className={P}>
           Jika dalam waktu 30 (tiga puluh) hari musyawarah tidak mencapai mufakat, perselisihan akan diselesaikan melalui
           yurisdiksi Badan Arbitrase Nasional Indonesia (BANI) atau Pengadilan Negeri yang berwenang di wilayah hukum
           domisili pengembang Skincluv.

@@ -3,6 +3,10 @@
 
 import type { LegalClauseSection } from '@/components/legal/LegalDocumentShell'
 
+const P = 'text-sm leading-relaxed text-muted-foreground mb-3 last:mb-0'
+const UL = 'list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted-foreground'
+const OL = 'list-decimal space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground'
+
 export const REFUND_POLICY_CLAUSES: LegalClauseSection[] = [
   {
     id: 'definisi',
@@ -11,11 +15,11 @@ export const REFUND_POLICY_CLAUSES: LegalClauseSection[] = [
     heading: '1. Definisi & Karakteristik Produk Digital',
     content: (
       <>
-        <p className="cluv-body cluv-mb-3">
+        <p className={P}>
           Layanan berbayar pada platform Skincluv disediakan dalam bentuk <strong>Prepaid 30-Day Access Pass</strong>{' '}
           (Paket Akses Skincluv GLOW dan Skincluv PRO).
         </p>
-        <ul className="cluv-body cluv-doc-list">
+        <ul className={UL}>
           <li>
             <strong>Sifat Pengaktifan Instan:</strong> Paket Akses dan Kuota Universal AI diaktifkan secara otomatis
             ke akun pengguna segera setelah konfirmasi notifikasi pembayaran (<em>webhook callback</em>) diterima dari
@@ -41,13 +45,13 @@ export const REFUND_POLICY_CLAUSES: LegalClauseSection[] = [
     ),
     content: (
       <>
-        <p className="cluv-body cluv-mb-3">
+        <p className={P}>
           Berdasarkan <strong>Undang-Undang Perlindungan Konsumen No. 8 Tahun 1999</strong>, Skincluv berkomitmen
           menjamin hak konsumen atas keandalan transaksi. Kami wajib memproses pengembalian dana 100% penuh dalam waktu
           maksimal <strong>3 &times; 24 jam kerja</strong> apabila memenuhi salah satu kondisi berikut:
         </p>
-        <div className="cluv-card-note is-teal cluv-my-4">
-          <ul className="cluv-body cluv-doc-list">
+        <div className="my-4 rounded-xl border border-brand-line bg-brand-soft/50 p-4">
+          <ul className={UL}>
             <li>
               <strong>Pemotongan Ganda (<em>Double Charge</em>):</strong> Pengguna terdebit lebih dari satu kali untuk
               nomor referensi transaksi atau invoice yang sama akibat keterlambatan respons jaringan perbankan.
@@ -83,11 +87,11 @@ export const REFUND_POLICY_CLAUSES: LegalClauseSection[] = [
     ),
     content: (
       <>
-        <p className="cluv-body cluv-mb-3">
+        <p className={P}>
           Mengingat produk digital Skincluv berupa komputasi AI server bernilai langsung yang mengonsumsi biaya pemrosesan
           API seketika:
         </p>
-        <ul className="cluv-body cluv-doc-list">
+        <ul className={UL}>
           <li>
             <strong>Perubahan Keputusan (<em>Change of Mind</em>):</strong> Pembelian yang telah aktif dan telah
             digunakan untuk pemindaian (Analisis Kulit atau Analisis Komposisi) tidak dapat dibatalkan atau
@@ -113,10 +117,10 @@ export const REFUND_POLICY_CLAUSES: LegalClauseSection[] = [
     heading: '4. Rekonsiliasi Gangguan Gerbang Pembayaran Tripay',
     content: (
       <>
-        <p className="cluv-body cluv-mb-3">
+        <p className={P}>
           Seluruh transaksi diproses melalui PT Trikarya Pratama Sukses (Tripay) yang berizin resmi Bank Indonesia:
         </p>
-        <ul className="cluv-body cluv-doc-list">
+        <ul className={UL}>
           <li>
             <strong>Tagihan Kedaluwarsa (<em>Expired Invoice</em>):</strong> Apabila pengguna melakukan transfer setelah
             batas waktu masa berlaku invoice habis (melebihi 24 jam), dana tidak akan otomatis masuk ke sistem Skincluv.
@@ -139,10 +143,10 @@ export const REFUND_POLICY_CLAUSES: LegalClauseSection[] = [
     heading: '5. Prosedur Pengajuan Sengketa & Standar SLA',
     content: (
       <>
-        <p className="cluv-body cluv-mb-3">
+        <p className={P}>
           Untuk mengajukan permohonan pengembalian dana atau melaporkan kendala transaksi:
         </p>
-        <ol className="cluv-body cluv-doc-olist">
+        <ol className={OL}>
           <li>
             <strong>Hubungi Kanal Resmi:</strong> Kirimkan pengaduan melalui Layanan Pelanggan Resmi Skincluv pada
             halaman Kontak atau email ke <code>support@skincluv.com</code> paling lambat{' '}
@@ -150,7 +154,7 @@ export const REFUND_POLICY_CLAUSES: LegalClauseSection[] = [
           </li>
           <li>
             <strong>Lampirkan Bukti Valid:</strong>
-            <ul className="cluv-doc-list cluv-mt-1">
+            <ul className="mt-1.5 list-disc space-y-1 pl-5">
               <li>Nomor Referensi Tagihan (contoh: <code>INV-1727...-ABCD</code> atau referensi Tripay <code>DEV-T...</code>).</li>
               <li>Alamat email akun Skincluv yang terdaftar.</li>
               <li>Bukti transfer bank / bukti transaksi e-wallet resmi yang memuat tanggal, waktu, dan nomor transaksi.</li>
@@ -176,12 +180,12 @@ export const REFUND_POLICY_CLAUSES: LegalClauseSection[] = [
     ),
     content: (
       <>
-        <p className="cluv-body cluv-mb-3">
+        <p className={P}>
           Apabila terjadi gangguan layanan berskala nasional di luar kendali wajar para pihak (termasuk putusnya kabel
           serat optik bawah laut internasional, pemadaman listrik massal, atau kebijakan darurat telekomunikasi
           pemerintah):
         </p>
-        <p className="cluv-body">
+        <p className={P}>
           Skincluv akan memberikan <strong>kompensasi berupa perpanjangan durasi masa aktif Paket Akses</strong> secara
           proporsional dengan durasi gangguan teknis yang dialami pengguna, sebagai pengganti pengembalian dana tunai.
         </p>
@@ -194,7 +198,7 @@ export const REFUND_POLICY_CLAUSES: LegalClauseSection[] = [
     title: 'Keabsahan & Pembaruan Non-Retroaktif',
     heading: '7. Keabsahan & Pembaruan Kebijakan Non-Retroaktif',
     content: (
-      <p className="cluv-body">
+      <p className={P}>
         Kebijakan pengembalian dana ini dapat diperbarui sewaktu-waktu demi mengikuti ketentuan regulasi sistem
         pembayaran Bank Indonesia. Pembaruan klausul tidak berlaku surut (<em>non-retroactive</em>) terhadap transaksi
         yang telah diselesaikan sebelum tanggal pembaruan diumumkan.

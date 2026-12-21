@@ -250,7 +250,7 @@ export default function ConsumerSidebar({
     <>
       {!isCollapsed && (
         <aside
-          id="cluv-consumer-sidebar"
+          id="consumer-sidebar"
           aria-label="Riwayat & menu Skincluv"
           className="sticky top-0 hidden h-dvh w-[264px] shrink-0 flex-col border-r border-sidebar-border bg-sidebar lg:flex"
         >

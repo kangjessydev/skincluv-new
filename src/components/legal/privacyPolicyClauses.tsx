@@ -4,6 +4,9 @@
 import { Link } from 'react-router-dom'
 import type { LegalClauseSection } from '@/components/legal/LegalDocumentShell'
 
+const P = 'text-sm leading-relaxed text-muted-foreground mb-3 last:mb-0'
+const UL = 'list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted-foreground'
+
 export const PRIVACY_CLAUSES: LegalClauseSection[] = [
   {
     id: 'data-dikumpulkan',
@@ -12,10 +15,10 @@ export const PRIVACY_CLAUSES: LegalClauseSection[] = [
     heading: '1. Jenis Data Pribadi yang Dikumpulkan',
     content: (
       <>
-        <p className="cluv-body cluv-mb-3">
+        <p className={P}>
           Dalam rangka menyediakan layanan komputasi kosmetik, Skincluv mengumpulkan kategori data berikut:
         </p>
-        <ul className="cluv-body cluv-doc-list">
+        <ul className={UL}>
           <li>
             <strong>Data Pribadi Umum:</strong> Alamat email, nama tampilan profil, dan preferensi tipe kulit
             pengguna yang diisi secara sukarela.
@@ -46,11 +49,11 @@ export const PRIVACY_CLAUSES: LegalClauseSection[] = [
     heading: '2. Dasar Hukum & Tujuan Pemrosesan Data',
     content: (
       <>
-        <p className="cluv-body cluv-mb-3">
+        <p className={P}>
           Pemrosesan data pribadi Anda dilakukan berdasarkan <strong>persetujuan eksplisit (<em>explicit consent</em>)</strong>{' '}
           saat mendaftar dan mengunggah foto wajah, dengan tujuan terbatas untuk:
         </p>
-        <ul className="cluv-body cluv-doc-list">
+        <ul className={UL}>
           <li>Mengekstraksi indikator visual kondisi kulit (kelembapan, kemerahan, sebum, dan pori-pori) melalui model visi komputer.</li>
           <li>Memberikan rekomendasi bahan aktif skincare edukatif non-terapeutik yang relevan dengan tipe kulit Anda.</li>
           <li>Mengelola saldo Kuota Universal AI, AI Credits, dan riwayat aktivasi Paket Akses 30 hari.</li>
@@ -66,10 +69,10 @@ export const PRIVACY_CLAUSES: LegalClauseSection[] = [
     heading: '3. Keamanan, Enkripsi & Penyimpanan Data',
     content: (
       <>
-        <p className="cluv-body cluv-mb-3">
+        <p className={P}>
           Kami menerapkan standar arsitektur keamanan <em>Zero-Trust</em>:
         </p>
-        <ul className="cluv-body cluv-doc-list">
+        <ul className={UL}>
           <li>
             <strong>Enkripsi In-Transit &amp; Idempotensi Hash:</strong> Seluruh komunikasi jaringan memakai
             protokol TLS 1.3. Pemrosesan foto wajah dilakukan secara terenkripsi seketika dengan hash
@@ -96,10 +99,10 @@ export const PRIVACY_CLAUSES: LegalClauseSection[] = [
     heading: '4. Keterlibatan Pihak Ketiga & Pemroses AI',
     content: (
       <>
-        <p className="cluv-body cluv-mb-3">
+        <p className={P}>
           Untuk menjalankan komputasi awan, Skincluv bekerja sama dengan mitra pemroses data berikut:
         </p>
-        <ul className="cluv-body cluv-doc-list">
+        <ul className={UL}>
           <li>
             <strong>Penyedia Model AI (Google Gemini API &mdash; Google LLC):</strong> Foto atau teks pertanyaan
             dikirimkan melalui saluran HTTPS terenkripsi semata-mata untuk inferensi analitik seketika sesuai
@@ -125,15 +128,15 @@ export const PRIVACY_CLAUSES: LegalClauseSection[] = [
     heading: '5. Hak-Hak Pemilik Data Pribadi (UU PDP No. 27/2022)',
     content: (
       <>
-        <p className="cluv-body cluv-mb-3">
+        <p className={P}>
           Sebagai subjek data, Anda memiliki hak penuh yang dijamin oleh undang-undang:
         </p>
-        <ul className="cluv-body cluv-doc-list">
+        <ul className={UL}>
           <li><strong>Hak Akses &amp; Portabilitas:</strong> Hak untuk melihat seluruh rekam jejak scan dan mengunduh salinan lengkap data Anda dalam format JSON.</li>
           <li>
             <strong>Hak Penarikan Persetujuan (<em>Consent Withdrawal</em>):</strong> Anda dapat mematikan fitur
             memori asisten kapan saja melalui pengaturan Skinsistant AI atau{' '}
-            <Link to="/privacy-center" className="cluv-link">Pusat Privasi &amp; Data</Link>, yang secara otomatis
+            <Link to="/privacy-center">Pusat Privasi &amp; Data</Link>, yang secara otomatis
             memicu pembersihan atomik memori dan ringkasan percakapan.
           </li>
           <li><strong>Hak Penghapusan Mandiri:</strong> Hak untuk menghapus riwayat scan wajah, analisis komposisi, atau seluruh akun secara permanen.</li>
@@ -148,26 +151,24 @@ export const PRIVACY_CLAUSES: LegalClauseSection[] = [
     heading: '6. Siklus Penghapusan Data & Kebijakan Retensi Backup',
     content: (
       <>
-        <p className="cluv-body cluv-mb-3">Sesuai prinsip kepatuhan hukum yang dapat dipertanggungjawabkan:</p>
-        <div className="cluv-card-note is-teal cluv-my-4">
-          <div className="cluv-flex-col cluv-gap-2">
-            <p className="cluv-font-bold">Mekanisme Dual-Track Penghapusan:</p>
-            <ul className="cluv-body cluv-doc-list">
-              <li>
-                <strong>Data Biometrik &amp; Observasi:</strong> Saat Anda menghapus akun atau riwayat scan,
-                berkas gambar di Storage API (jika ada), riwayat pemindaian wajah &amp; komposisi, profil kulit,
-                riwayat percakapan, serta memori preferensi kulit akan <strong>dimusnahkan secara menyeluruh dari sistem operasional aktif</strong>.
-              </li>
-              <li>
-                <strong>Catatan Transaksi Finansial:</strong> Untuk memenuhi kewajiban rekonsiliasi dan hukum
-                perpajakan Republik Indonesia, catatan invoice kas Tripay tetap dipertahankan dengan melepaskan
-                referensi identitas pengguna (<code>user_id</code> dialihkan menjadi <code>NULL</code>) sehingga
-                tidak lagi terhubung ke identitas pribadi Anda.
-              </li>
-            </ul>
-          </div>
+        <p className={P}>Sesuai prinsip kepatuhan hukum yang dapat dipertanggungjawabkan:</p>
+        <div className="my-4 space-y-2 rounded-xl border border-brand-line bg-brand-soft/50 p-4">
+          <p className="text-sm font-bold text-foreground">Mekanisme Dual-Track Penghapusan:</p>
+          <ul className={UL}>
+            <li>
+              <strong>Data Biometrik &amp; Observasi:</strong> Saat Anda menghapus akun atau riwayat scan,
+              berkas gambar di Storage API (jika ada), riwayat pemindaian wajah &amp; komposisi, profil kulit,
+              riwayat percakapan, serta memori preferensi kulit akan <strong>dimusnahkan secara menyeluruh dari sistem operasional aktif</strong>.
+            </li>
+            <li>
+              <strong>Catatan Transaksi Finansial:</strong> Untuk memenuhi kewajiban rekonsiliasi dan hukum
+              perpajakan Republik Indonesia, catatan invoice kas Tripay tetap dipertahankan dengan melepaskan
+              referensi identitas pengguna (<code>user_id</code> dialihkan menjadi <code>NULL</code>) sehingga
+              tidak lagi terhubung ke identitas pribadi Anda.
+            </li>
+          </ul>
         </div>
-        <p className="cluv-body">
+        <p className={P}>
           <strong>Siklus Cadangan Terenkripsi (<em>Encrypted Backup Lifecycle</em>):</strong> Data aktif segera
           dihapus dari sistem operasional. Salinan cadangan (<em>disaster recovery snapshot</em>) yang terenkripsi
           akan terhapus secara alami mengikuti siklus retensi backup berkala (maksimal 30 hari) dan tidak pernah
@@ -183,19 +184,17 @@ export const PRIVACY_CLAUSES: LegalClauseSection[] = [
     heading: '7. Kontak Petugas Pelindungan Data (DPO)',
     content: (
       <>
-        <p className="cluv-body cluv-mb-3">
+        <p className={P}>
           Apabila Anda memiliki pertanyaan, keberatan, atau ingin mengajukan permohonan hak atas data pribadi Anda,
           silakan hubungi tim kepatuhan privasi kami:
         </p>
-        <div className="cluv-card-note cluv-my-4">
-          <div className="cluv-flex-col cluv-gap-1">
-            <p className="cluv-font-bold cluv-mb-1">Tim Pelindungan Data Pribadi Skincluv:</p>
-            <p className="cluv-body">Email: <code>privacy@skincluv.com</code> / <code>support@skincluv.com</code></p>
-            <p className="cluv-body">
-              Kanal Dukungan Resmi: Melalui halaman <Link to="/contact" className="cluv-link">Kontak Resmi</Link>
-            </p>
-            <p className="cluv-body">Waktu Respons: Maksimal 3 &times; 24 jam kerja sesuai ketentuan UU PDP.</p>
-          </div>
+        <div className="my-4 space-y-1 rounded-xl border border-border bg-muted/50 p-4 text-sm text-muted-foreground">
+          <p className="mb-1 font-bold text-foreground">Tim Pelindungan Data Pribadi Skincluv:</p>
+          <p>Email: <code>privacy@skincluv.com</code> / <code>support@skincluv.com</code></p>
+          <p>
+            Kanal Dukungan Resmi: Melalui halaman <Link to="/contact">Kontak Resmi</Link>
+          </p>
+          <p>Waktu Respons: Maksimal 3 &times; 24 jam kerja sesuai ketentuan UU PDP.</p>
         </div>
       </>
     ),

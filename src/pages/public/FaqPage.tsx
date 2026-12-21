@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ArrowRight, ChevronDown, CircleHelp, Mail, MessageCircle, MessageSquare, Sparkles } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
-import { useScrollReveal } from '@/hooks/useScrollReveal'
 import { useFaqPricingContext } from '@/hooks/useFaqPricingContext'
 import { buildAppFaqItems, matchesFaqSearch, type FaqCategoryKey } from '@/components/faq/appFaqData'
 import { buildPublicFaqData } from '@/components/faq/publicFaqData'
@@ -26,8 +25,6 @@ export default function FaqPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [appOpenIds, setAppOpenIds] = useState<string[]>(['pay-1'])
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false)
-
-  useScrollReveal()
 
   const filteredFaqs = useMemo(
     () =>
@@ -181,90 +178,90 @@ export default function FaqPage() {
   }
 
   return (
-    <div className="cluv-page cluv-surface-public">
-      <section className="cluv-section">
-        <div className="cluv-container is-sm">
-          <header className="cluv-section-header">
-            <Badge variant="brand" icon={<Sparkles className="h-3.5 w-3.5" aria-hidden="true" />} className="mb-3">
-              Tanya Jawab Sahabat
-            </Badge>
-            <h1 className="cluv-title-hero">Ada yang Masih Bikin Kamu Penasaran?</h1>
-            <p className="cluv-lead cluv-mt-3">
-              Kami rangkum hal yang paling sering ditanyakan seputar cara kerja Skincluv, keamanan datamu, dan
-              paket prabayar tanpa auto-debit.
-            </p>
-          </header>
+    <div className="bg-background py-10 sm:py-14 lg:py-16">
+      <section className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <header className="mx-auto mb-10 max-w-2xl space-y-3 text-center">
+          <Badge variant="brand" icon={<Sparkles className="h-3.5 w-3.5" aria-hidden="true" />}>
+            Tanya Jawab Sahabat
+          </Badge>
+          <h1 className="font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+            Ada yang Masih Bikin Kamu Penasaran?
+          </h1>
+          <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+            Kami rangkum hal yang paling sering ditanyakan seputar cara kerja Skincluv, keamanan datamu, dan
+            paket prabayar tanpa auto-debit.
+          </p>
+        </header>
 
-          <div className="flex flex-col gap-6">
-            {publicCategories.map((cat) => {
-              const IconComponent = cat.icon
-              return (
-                <Card key={cat.category} className="cluv-reveal">
-                  <div className="mb-4 flex items-center gap-3 border-b border-border pb-4">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-foreground">
-                      <IconComponent className="h-[18px] w-[18px]" aria-hidden="true" />
-                    </div>
-                    <h2 className="text-base font-bold text-foreground">{cat.category}</h2>
+        <div className="flex flex-col gap-5">
+          {publicCategories.map((cat) => {
+            const IconComponent = cat.icon
+            return (
+              <Card key={cat.category}>
+                <div className="mb-4 flex items-center gap-3 border-b border-border pb-4">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-foreground">
+                    <IconComponent className="h-[18px] w-[18px]" aria-hidden="true" />
                   </div>
+                  <h2 className="text-base font-bold text-foreground">{cat.category}</h2>
+                </div>
 
-                  <div className="divide-y divide-border">
-                    {cat.items.map((item) => {
-                      const isOpen = Boolean(publicOpenIds[item.id])
-                      const bodyId = `public-faq-body-${item.id}`
-                      return (
-                        <div key={item.id} className="py-3 first:pt-0 last:pb-0">
-                          <button
-                            type="button"
-                            onClick={() => togglePublicItem(item.id)}
-                            aria-expanded={isOpen}
-                            aria-controls={bodyId}
-                            className="flex w-full cursor-pointer items-center justify-between gap-3 py-1 text-left text-sm font-bold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
-                          >
-                            <span>{item.question}</span>
-                            <ChevronDown
-                              className={cn(
-                                'h-[18px] w-[18px] shrink-0 text-muted-foreground transition-transform duration-150',
-                                isOpen && 'rotate-180'
-                              )}
-                              aria-hidden="true"
-                            />
-                          </button>
-                          {isOpen && (
-                            <div id={bodyId} className="pt-2 text-sm leading-relaxed text-muted-foreground">
-                              {item.answer}
-                            </div>
-                          )}
-                        </div>
-                      )
-                    })}
-                  </div>
-                </Card>
-              )
-            })}
-          </div>
-
-          <Card className="cluv-reveal mt-7">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="max-w-md space-y-1">
-                <h2 className="text-base font-bold text-foreground">
-                  Belum menemukan jawaban yang kamu cari?
-                </h2>
-                <p className="text-sm text-muted-foreground">
-                  Jangan ragu buat menyapa Customer Support kami. Kami siap mendengarkan dan membantumu.
-                </p>
-              </div>
-              <Button
-                variant="primary"
-                size="md"
-                to="/contact"
-                iconLeft={<MessageSquare className="h-4 w-4" aria-hidden="true" />}
-                iconRight={<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />}
-              >
-                Ngobrol Bareng Sahabat CS
-              </Button>
-            </div>
-          </Card>
+                <div className="divide-y divide-border">
+                  {cat.items.map((item) => {
+                    const isOpen = Boolean(publicOpenIds[item.id])
+                    const bodyId = `public-faq-body-${item.id}`
+                    return (
+                      <div key={item.id} className="py-3 first:pt-0 last:pb-0">
+                        <button
+                          type="button"
+                          onClick={() => togglePublicItem(item.id)}
+                          aria-expanded={isOpen}
+                          aria-controls={bodyId}
+                          className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg py-1 text-left text-sm font-bold text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          <span>{item.question}</span>
+                          <ChevronDown
+                            className={cn(
+                              'h-[18px] w-[18px] shrink-0 text-muted-foreground transition-transform duration-150',
+                              isOpen && 'rotate-180'
+                            )}
+                            aria-hidden="true"
+                          />
+                        </button>
+                        {isOpen && (
+                          <div id={bodyId} className="pt-2 text-sm leading-relaxed text-muted-foreground">
+                            {item.answer}
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+              </Card>
+            )
+          })}
         </div>
+
+        <Card variant="tinted" className="mt-7">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="max-w-md space-y-1">
+              <h2 className="text-base font-bold text-foreground">
+                Belum menemukan jawaban yang kamu cari?
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Jangan ragu buat menyapa Customer Support kami. Kami siap mendengarkan dan membantumu.
+              </p>
+            </div>
+            <Button
+              variant="primary"
+              size="md"
+              to="/contact"
+              iconLeft={<MessageSquare className="h-4 w-4" aria-hidden="true" />}
+              iconRight={<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />}
+            >
+              Ngobrol Bareng Sahabat CS
+            </Button>
+          </div>
+        </Card>
       </section>
     </div>
   )

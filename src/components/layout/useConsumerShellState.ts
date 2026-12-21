@@ -84,10 +84,7 @@ export function useConsumerShellState(userId?: string) {
         document.querySelector('[role="alertdialog"]') ||
         document.querySelector('[data-slot="sheet-content"][data-side="bottom"]') ||
         document.querySelector('[data-slot="sheet-content"][data-side="right"]') ||
-        document.querySelector('[data-slot="modal-content"]') ||
-        document.querySelector('.cluv-sheet-overlay') ||
-        document.querySelector('.cluv-modal-overlay') ||
-        document.querySelector('.cluv-menu-content')
+        document.querySelector('[data-slot="modal-content"]')
       )
       if (!hasNestedOverlay) {
         setIsMobileDrawerOpen(false)

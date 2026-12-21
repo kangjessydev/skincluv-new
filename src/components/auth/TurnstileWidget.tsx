@@ -9,7 +9,6 @@ import {
   TURNSTILE_SCRIPT_URL,
   type TurnstileAction,
 } from '@/utils/turnstile'
-import '@/styles/cluv/components/turnstile.css'
 
 interface TurnstileRenderOptions {
   sitekey: string
@@ -205,14 +204,17 @@ export const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidget
     if (!enabled) return null
 
     return (
-      <div className="cluv-turnstile-wrap">
-        <div ref={containerRef} className="cluv-turnstile-slot" />
+      <div className="flex w-full flex-col gap-1.5">
+        <div ref={containerRef} className="flex min-h-[66px] items-center justify-start" />
         {loadError && (
-          <p className="cluv-turnstile-status is-error" role="status">
+          <p
+            className="flex flex-wrap items-center gap-2 text-xs text-destructive"
+            role="status"
+          >
             <span>{loadError}</span>
             <button
               type="button"
-              className="cluv-turnstile-retry"
+              className="cursor-pointer rounded-md border border-brand-line bg-brand-soft px-2.5 py-1 text-[11px] font-bold text-brand-foreground transition-colors duration-150 hover:bg-brand-line/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               onClick={() => setRetryKey((prev) => prev + 1)}
             >
               Muat Ulang Verifikasi

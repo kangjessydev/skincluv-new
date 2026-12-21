@@ -65,7 +65,7 @@ export default function ConsumerTopbar({
             className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden cursor-pointer"
             aria-label="Buka riwayat & menu Skincluv"
             aria-expanded={isMobileDrawerOpen}
-            aria-controls="cluv-consumer-sidebar"
+            aria-controls="consumer-sidebar"
             onClick={onOpenMobileDrawer}
           >
             <PanelLeft className="h-5 w-5" aria-hidden="true" />

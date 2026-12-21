@@ -1,266 +1,283 @@
-import { useState, useEffect, useRef } from 'react'
+// src/components/layout/PublicLayout.tsx
+// Sticky responsive public shell with Radix Sheet drawer & multi-column footer — Tailwind CSS v4
+
+import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { Sparkles, ArrowRight, LogIn, MessageCircle, Menu, X, ChevronDown } from 'lucide-react'
+import { ArrowRight, LogIn, Menu, MessageCircle, Sparkles } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
-import '@/styles/public-layout.css'
+import {
+  Button,
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui'
+import { cn } from '@/lib/utils'
+
+const PRIMARY_NAV = [
+  { to: '/', label: 'Beranda' },
+  { to: '/paket', label: 'Paket Akses' },
+  { to: '/faq', label: 'Pusat Bantuan' },
+  { to: '/contact', label: 'Kontak' },
+] as const
+
+const FOOTER_EXPLORE = [
+  { to: '/', label: 'Beranda Sahabat' },
+  { to: '/paket', label: 'Paket Akses 30 Hari' },
+  { to: '/faq', label: 'Tanya Jawab (FAQ)' },
+] as const
+
+const FOOTER_LEGAL = [
+  { to: '/contact', label: 'Hubungi Sahabat CS' },
+  { to: '/medical-disclaimer', label: 'Penyangkalan Medis (Non-Terapeutik)' },
+  { to: '/refund-policy', label: 'Kebijakan Pengembalian Dana' },
+  { to: '/terms', label: 'Syarat & Ketentuan' },
+  { to: '/privacy', label: 'Kebijakan Privasi & Data' },
+] as const
 
 export default function PublicLayout() {
   const { user } = useAuthStore()
   const location = useLocation()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const menuNavRef = useRef<HTMLElement>(null)
-  const [canScrollDown, setCanScrollDown] = useState(false)
 
-  // Close mobile drawer on route change
   useEffect(() => {
     setMobileMenuOpen(false)
   }, [location.pathname])
 
   const closeMenu = () => setMobileMenuOpen(false)
 
-  // Check whether menu content overflows and has room to scroll down
-  const checkScroll = () => {
-    const el = menuNavRef.current
-    if (!el) return
-    const hasOverflow = el.scrollHeight > el.clientHeight + 4
-    const isAtBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 6
-    setCanScrollDown(hasOverflow && !isAtBottom)
-  }
-
-  // Prevent background scroll when mobile drawer is open & calculate initial overflow
-  useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = 'hidden'
-      // Allow modal DOM layout to settle after bubble bloom starts
-      const timer = setTimeout(checkScroll, 60)
-      const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') {
-          setMobileMenuOpen(false)
-        }
-      }
-      window.addEventListener('resize', checkScroll)
-      window.addEventListener('keydown', handleKeyDown)
-      return () => {
-        clearTimeout(timer)
-        window.removeEventListener('resize', checkScroll)
-        window.removeEventListener('keydown', handleKeyDown)
-        document.body.style.overflow = ''
-      }
-    } else {
-      document.body.style.overflow = ''
-      setCanScrollDown(false)
-    }
-    return () => {
-      document.body.style.overflow = ''
-    }
-  }, [mobileMenuOpen])
-
   return (
-    <div className="public-shell cluv-surface-public">
-      {/* SEAMLESS PUBLIC NAVBAR (TIPE A) */}
-      <header className="public-navbar-wrapper">
-        <div className="public-navbar-container">
-          {/* Brand Wordmark & Icon */}
-          <Link to="/" className="public-brand" aria-label="Skincluv Beranda" onClick={closeMenu}>
-            <div className="public-brand-icon">
-              <Sparkles size={19} />
-            </div>
-            <span className="public-brand-text">
-              Skin<span className="text-highlight">cluv</span>
+    <div className="flex min-h-dvh flex-col bg-background text-foreground">
+      {/* Sticky Header */}
+      <header className="sticky top-0 z-40 border-b border-border/80 bg-background/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <Link
+            to="/"
+            aria-label="Skincluv Beranda"
+            onClick={closeMenu}
+            className="inline-flex shrink-0 items-center gap-2.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
+              <Sparkles className="h-[18px] w-[18px]" aria-hidden="true" />
+            </span>
+            <span className="font-display text-lg font-extrabold tracking-tight text-foreground">
+              Skin<span className="text-primary">cluv</span>
             </span>
           </Link>
 
-          {/* Desktop Navigation Links — Airy & Breathable */}
-          <nav className="public-nav-menu" aria-label="Navigasi Utama">
-            <Link to="/" className={location.pathname === '/' ? 'active' : ''}>Beranda</Link>
-            <Link to="/paket" className={location.pathname === '/paket' ? 'active' : ''}>Paket Akses</Link>
-            <Link to="/faq" className={location.pathname === '/faq' ? 'active' : ''}>Pusat Bantuan</Link>
-            <Link to="/contact" className={location.pathname === '/contact' ? 'active' : ''}>Kontak</Link>
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Navigasi Utama">
+            {PRIMARY_NAV.map((item) => {
+              const isActive = location.pathname === item.to
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={cn(
+                    'rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    isActive
+                      ? 'bg-brand-soft text-brand-foreground'
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  )}
+                >
+                  {item.label}
+                </Link>
+              )
+            })}
           </nav>
 
-          {/* Primary CTA & Quiet Sign-in */}
-          <div className="public-nav-cta">
+          <div className="flex items-center gap-2">
             {user ? (
-              <Link to="/chatbot" className="nav-btn-primary">
-                <MessageCircle size={15} />
-                <span>Skinsistant AI</span>
-              </Link>
+              <Button
+                variant="primary"
+                size="sm"
+                to="/chatbot"
+                iconLeft={<MessageCircle className="h-4 w-4" aria-hidden="true" />}
+              >
+                Skinsistant AI
+              </Button>
             ) : (
               <>
-                <Link to="/login" className="nav-btn-text">
-                  <span>Masuk</span>
-                </Link>
-                <Link to="/register" className="nav-btn-primary hide-mobile">
-                  <span>Mulai Cerita</span>
-                  <ArrowRight size={15} />
-                </Link>
+                <Button variant="ghost" size="sm" to="/login">
+                  Masuk
+                </Button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  to="/register"
+                  iconRight={<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />}
+                  className="hidden sm:inline-flex"
+                >
+                  Mulai Cerita
+                </Button>
               </>
             )}
 
-            {/* Mobile Menu Hamburger Toggle */}
             <button
               type="button"
-              className={`public-mobile-toggle ${mobileMenuOpen ? 'active' : ''}`}
-              aria-label={mobileMenuOpen ? 'Tutup menu' : 'Buka menu'}
+              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+              aria-label="Buka menu navigasi"
               aria-expanded={mobileMenuOpen}
-              aria-controls="public-mobile-drawer"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              onClick={() => setMobileMenuOpen(true)}
             >
-              {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+              <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
         </div>
       </header>
 
-      {/* MOBILE NAVIGATION CURTAIN & BACKDROP OVERLAY */}
-      <div
-        className={`public-mobile-overlay ${mobileMenuOpen ? 'is-open' : ''}`}
-        onClick={closeMenu}
-        aria-hidden={!mobileMenuOpen}
-      >
-        <div
-          id="public-mobile-drawer"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Menu Navigasi"
-          className="public-mobile-drawer"
-          onClick={(e) => e.stopPropagation()}
-        >
-          {/* Drawer Header */}
-          <div className="mobile-drawer-header">
-            <div className="mobile-drawer-badge">
-              <Sparkles size={14} />
+      {/* Mobile Navigation Sheet */}
+      <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+        <SheetContent side="right" className="flex w-[min(86vw,320px)] flex-col p-5">
+          <SheetHeader className="border-b border-border pb-4 text-left">
+            <SheetTitle className="flex items-center gap-2 font-display text-base font-extrabold text-foreground">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-soft text-primary">
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+              </span>
               <span>Sahabat Meja Riasmu</span>
-            </div>
-            <button
-              type="button"
-              className="mobile-drawer-close"
-              onClick={closeMenu}
-              aria-label="Tutup menu navigasi"
-            >
-              <X size={20} />
-            </button>
-          </div>
+            </SheetTitle>
+            <SheetDescription className="text-xs text-muted-foreground">
+              Navigasi utama halaman publik Skincluv.
+            </SheetDescription>
+          </SheetHeader>
 
-          {/* Mobile Nav Links Container with Dynamic Overflow Detection */}
-          <div className="mobile-menu-container">
-            <nav
-              ref={menuNavRef}
-              aria-label="Navigasi Mobile"
-              className={`public-mobile-menu ${canScrollDown ? 'has-scroll-down' : ''}`}
-              onScroll={checkScroll}
-            >
-              <Link to="/" className={location.pathname === '/' ? 'active' : ''} onClick={closeMenu}>
-                <span>Beranda</span>
-              </Link>
-              <Link to="/paket" className={location.pathname === '/paket' ? 'active' : ''} onClick={closeMenu}>
-                <span>Paket Akses</span>
-              </Link>
-              <Link to="/faq" className={location.pathname === '/faq' ? 'active' : ''} onClick={closeMenu}>
-                <span>Pusat Bantuan</span>
-              </Link>
-              <Link to="/contact" className={location.pathname === '/contact' ? 'active' : ''} onClick={closeMenu}>
-                <span>Kontak Sahabat CS</span>
-              </Link>
-              <Link to="/medical-disclaimer" className={location.pathname === '/medical-disclaimer' ? 'active' : ''} onClick={closeMenu}>
-                <span>Penyangkalan Medis</span>
-              </Link>
-            </nav>
-
-            {/* Subtle Bouncy Chevron Cue (Opsi A) — Only visible if overflowing and not at bottom */}
-            {canScrollDown && (
-              <button
-                type="button"
-                className="mobile-menu-scroll-cue"
-                onClick={() => menuNavRef.current?.scrollBy({ top: 90, behavior: 'smooth' })}
-                aria-label="Gulir menu ke bawah"
-              >
-                <ChevronDown size={14} />
-              </button>
+          <nav className="mt-4 flex flex-1 flex-col gap-1" aria-label="Navigasi Mobile">
+            {[...PRIMARY_NAV, { to: '/medical-disclaimer', label: 'Penyangkalan Medis' }].map(
+              (item) => {
+                const isActive = location.pathname === item.to
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={closeMenu}
+                    className={cn(
+                      'rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      isActive
+                        ? 'bg-brand-soft text-brand-foreground'
+                        : 'text-foreground hover:bg-muted'
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                )
+              }
             )}
-          </div>
+          </nav>
 
-          {/* Mobile Drawer Action Buttons (Opsi 1: Horizontal Row Masuk + Mulai Cerita) */}
-          <div className="mobile-drawer-cta-group">
+          <div className="mt-4 flex items-center gap-2 border-t border-border pt-4">
             {user ? (
-              <Link to="/chatbot" className="btn-mobile-primary" onClick={closeMenu}>
-                <MessageCircle size={16} />
-                <span>Buka Skinsistant</span>
-              </Link>
+              <Button
+                variant="primary"
+                size="md"
+                block
+                to="/chatbot"
+                onClick={closeMenu}
+                iconLeft={<MessageCircle className="h-4 w-4" aria-hidden="true" />}
+              >
+                Buka Skinsistant
+              </Button>
             ) : (
               <>
-                <Link to="/login" className="btn-mobile-secondary" onClick={closeMenu}>
-                  <LogIn size={15} />
-                  <span>Masuk</span>
-                </Link>
-                <Link to="/register" className="btn-mobile-primary" onClick={closeMenu}>
-                  <span>Mulai Cerita</span>
-                  <ArrowRight size={15} />
-                </Link>
+                <Button
+                  variant="outline"
+                  size="md"
+                  className="flex-1"
+                  to="/login"
+                  onClick={closeMenu}
+                  iconLeft={<LogIn className="h-4 w-4" aria-hidden="true" />}
+                >
+                  Masuk
+                </Button>
+                <Button
+                  variant="primary"
+                  size="md"
+                  className="flex-1"
+                  to="/register"
+                  onClick={closeMenu}
+                  iconRight={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
+                >
+                  Mulai Cerita
+                </Button>
               </>
             )}
           </div>
-        </div>
-      </div>
+        </SheetContent>
+      </Sheet>
 
-      {/* OUTLET KONTEN UTAMA */}
-      <main className="public-main-content">
+      {/* Main Content */}
+      <main className="flex-1">
         <Outlet />
       </main>
 
-      {/* PUBLIC BESTIE FOOTER */}
-      <footer className="public-footer">
-        <div className="public-footer-inner">
-          {/* MAIN FOOTER LINKS */}
-          <div className="footer-main-grid">
-            {/* Brand Story Column */}
-            <div className="footer-brand-summary">
-              <div className="footer-brand-row">
-                <div className="footer-brand-badge">
-                  <Sparkles size={16} />
-                </div>
-                <span className="footer-brand-name">Skin<span>cluv</span></span>
-              </div>
-              <p className="footer-brand-desc">
-                Pendamping mandiri untuk membaca sinyal kulit, memeriksa komposisi skincare secara jujur, dan merawat diri tanpa rasa overthinking.
+      {/* Footer */}
+      <footer className="border-t border-border bg-card">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
+            <div className="space-y-3 md:col-span-5">
+              <Link to="/" className="inline-flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <span className="font-display text-base font-extrabold tracking-tight text-foreground">
+                  Skin<span className="text-primary">cluv</span>
+                </span>
+              </Link>
+              <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
+                Pendamping mandiri untuk membaca sinyal kulit, memeriksa komposisi skincare secara
+                jujur, dan merawat diri tanpa rasa overthinking.
               </p>
-              <div className="footer-bestie-quote">
+              <p className="text-xs font-semibold italic text-brand-foreground">
                 &ldquo;Dengarkan kulitmu, rawat pelan-pelan.&rdquo;
-              </div>
+              </p>
             </div>
 
-            {/* Link Column 1: Jelajahi */}
-            <div className="footer-links-group">
-              <h4>Jelajahi Cerita</h4>
-              <ul>
-                <li><Link to="/">Beranda Sahabat</Link></li>
-                <li><Link to="/paket">Paket Akses 30 Hari</Link></li>
-                <li><Link to="/faq">Tanya Jawab (FAQ)</Link></li>
+            <div className="space-y-3 md:col-span-3">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-foreground">
+                Jelajahi Cerita
+              </h4>
+              <ul className="space-y-2 text-sm">
+                {FOOTER_EXPLORE.map((link) => (
+                  <li key={link.to}>
+                    <Link
+                      to={link.to}
+                      className="text-muted-foreground transition-colors duration-150 hover:text-primary"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
 
-            {/* Link Column 2: Bantuan & Transparansi */}
-            <div className="footer-links-group">
-              <h4>Bantuan &amp; Etika</h4>
-              <ul>
-                <li><Link to="/contact">Hubungi Sahabat CS</Link></li>
-                <li><Link to="/medical-disclaimer">Penyangkalan Medis (Non-Terapeutik)</Link></li>
-                <li><Link to="/refund-policy">Kebijakan Pengembalian Dana</Link></li>
-                <li><Link to="/terms">Syarat &amp; Ketentuan</Link></li>
-                <li><Link to="/privacy">Kebijakan Privasi &amp; Data</Link></li>
+            <div className="space-y-3 md:col-span-4">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-foreground">
+                Bantuan &amp; Transparansi
+              </h4>
+              <ul className="space-y-2 text-sm">
+                {FOOTER_LEGAL.map((link) => (
+                  <li key={link.to}>
+                    <Link
+                      to={link.to}
+                      className="text-muted-foreground transition-colors duration-150 hover:text-primary"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
 
-          <div className="footer-soft-divider" />
-
-          {/* FOOTER BOTTOM */}
-          <div className="footer-bottom-row">
-            <p className="footer-copyright">
-              &copy; {new Date().getFullYear()} Skincluv. Dibuat dengan kasih sayang untuk kesehatan kulitmu.
+          <div className="mt-8 border-t border-border pt-6 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+            <p className="shrink-0 text-xs text-muted-foreground">
+              &copy; {new Date().getFullYear()} Skincluv. Dibuat dengan kasih sayang untuk kesehatan
+              kulitmu.
             </p>
-            <p className="footer-disclaimer-note">
-              <strong>Penyangkalan Medis:</strong> Skincluv adalah perangkat lunak edukasi analitik kosmetik independen, bukan fasilitas telemedisin klinis dan bukan apotek. Observasi algoritmik BUKAN diagnosis medis dan tidak menggantikan konsultasi langsung dengan dokter spesialis dermatologi (Sp.DVE/Sp.KK).
+            <p className="max-w-2xl text-[11px] leading-relaxed text-muted-foreground md:text-right">
+              <strong className="text-foreground">Penyangkalan Layanan:</strong> Skincluv adalah
+              perangkat lunak edukasi analitik kosmetik independen, bukan fasilitas layanan
+              kesehatan dan bukan apotek. Observasi algoritmik BUKAN pengganti konsultasi langsung
+              dengan dokter spesialis kulit (Sp.DVE/Sp.KK).
             </p>
           </div>
         </div>

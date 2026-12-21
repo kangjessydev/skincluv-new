@@ -7,7 +7,7 @@ export interface LandingFaqItem {
 }
 
 export interface ProblemCardData {
-  tintClass: string
+  surfaceClass: string
   iconName: 'bag' | 'layers' | 'heart'
   iconToneClass: string
   quote: string
@@ -48,25 +48,25 @@ export const LANDING_FAQS: LandingFaqItem[] = [
 
 export const PROBLEM_CARDS: ProblemCardData[] = [
   {
-    tintClass: 'tint-peach',
+    surfaceClass: 'border-gold-line bg-gold-soft/55',
     iconName: 'bag',
-    iconToneClass: 'cluv-text-rose',
+    iconToneClass: 'text-destructive',
     quote: '“Sudah beli produk viral, hasilnya malah perih?”',
     description:
       'Terbujuk ulasan media sosial, lalu baru dipakai tiga hari kulit terasa ketarik dan muncul bruntusan baru. Produk menumpuk di meja, anggaran belanja habis.',
   },
   {
-    tintClass: 'tint-mint',
+    surfaceClass: 'border-brand-line bg-brand-soft/55',
     iconName: 'layers',
-    iconToneClass: 'cluv-text-teal',
+    iconToneClass: 'text-primary',
     quote: '“Botol skincare lengkap, tapi takut bahannya tabrakan...”',
     description:
       'Serum, toner, dan pelembap sudah siap. Namun setiap pagi tetap ragu: apakah retinol ini aman dipakai bergantian dengan produk eksfoliasimu yang lama?',
   },
   {
-    tintClass: 'tint-pink',
+    surfaceClass: 'border-destructive/20 bg-danger-soft/55',
     iconName: 'heart',
-    iconToneClass: 'cluv-text-rose',
+    iconToneClass: 'text-destructive',
     quote: '“Bingung membaca angka skor wajah tanpa penjelasan yang jelas?”',
     description:
       'Melihat skor berubah beberapa poin tiap minggu sering bikin panik. Padahal fluktuasi kecil bisa sekadar efek cahaya atau sudut kamera, bukan tanda rutinitasmu gagal.',

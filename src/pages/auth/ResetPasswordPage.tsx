@@ -1,12 +1,13 @@
 // src/pages/auth/ResetPasswordPage.tsx
-// Halaman Pendaftaran Kata Sandi Baru Resmi Supabase Auth (100% Cluv Micro-Framework)
+// Halaman Pendaftaran Kata Sandi Baru Resmi Supabase Auth — Tailwind CSS v4
 // Kepatuhan: Invarian 21 & Validasi Kompleksitas Sandi
 
-import { useState, useEffect, useRef } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
-import { Lock, Eye, EyeOff, CheckCircle2, AlertCircle, Loader2, ArrowRight } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { ArrowRight, CheckCircle2, Eye, EyeOff, Loader2, Lock } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { getDefaultAuthenticatedPath, isAdminOnlySurface } from '@/utils/appSurface'
+import { Alert, Button, Field, Input } from '@/components/ui'
 
 export default function ResetPasswordPage() {
   const navigate = useNavigate()
@@ -27,14 +28,17 @@ export default function ResetPasswordPage() {
 
     async function checkRecoverySession() {
       try {
-        const { data: { user } } = await supabase.auth.getUser()
+        const {
+          data: { user },
+        } = await supabase.auth.getUser()
         if (!isMounted) return
-
         if (user) {
           setHasRecoverySession(true)
         } else {
           setHasRecoverySession(false)
-          setError('Sesi pemulihan tidak ditemukan atau telah kedaluwarsa. Silakan ajukan permohonan reset sandi kembali.')
+          setError(
+            'Sesi pemulihan tidak ditemukan atau telah kedaluwarsa. Silakan ajukan permohonan reset sandi kembali.'
+          )
         }
       } catch {
         if (isMounted) {
@@ -42,9 +46,7 @@ export default function ResetPasswordPage() {
           setError('Gagal memverifikasi sesi pemulihan.')
         }
       } finally {
-        if (isMounted) {
-          setSessionChecking(false)
-        }
+        if (isMounted) setSessionChecking(false)
       }
     }
 
@@ -56,9 +58,7 @@ export default function ResetPasswordPage() {
 
   useEffect(() => {
     return () => {
-      if (redirectTimerRef.current) {
-        clearTimeout(redirectTimerRef.current)
-      }
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current)
     }
   }, [])
 
@@ -70,7 +70,6 @@ export default function ResetPasswordPage() {
       setError('Kata sandi baru harus terdiri dari minimal 8 karakter.')
       return
     }
-
     if (password !== confirmPassword) {
       setError('Konfirmasi kata sandi tidak cocok. Harap periksa kembali.')
       return
@@ -78,16 +77,9 @@ export default function ResetPasswordPage() {
 
     setIsLoading(true)
     setError(null)
-
     try {
-      const { error: updateError } = await supabase.auth.updateUser({
-        password: password,
-      })
-
-      if (updateError) {
-        throw updateError
-      }
-
+      const { error: updateError } = await supabase.auth.updateUser({ password })
+      if (updateError) throw updateError
       setSuccess(true)
       redirectTimerRef.current = setTimeout(() => {
         navigate(defaultAuthedPath, { replace: true })
@@ -101,121 +93,112 @@ export default function ResetPasswordPage() {
 
   if (sessionChecking) {
     return (
-      <div className="cluv-flex-col cluv-items-center cluv-text-center cluv-py-6">
-        <Loader2 size={32} className="cluv-animate-spin cluv-text-teal cluv-mb-3" />
-        <p className="cluv-caption cluv-text-muted">Memeriksa izin sesi pemulihan...</p>
+      <div className="flex flex-col items-center gap-3 py-8 text-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
+        <p className="text-xs text-muted-foreground">Memeriksa izin sesi pemulihan...</p>
       </div>
     )
   }
 
   return (
-    <div className="cluv-flex-col">
-      {/* EDITORIAL HEADER */}
-      <div className="cluv-mb-4">
-        <h1 className="cluv-title-section cluv-mb-1">
+    <div className="flex flex-col">
+      <header className="mb-5 space-y-1">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
           Atur Kata Sandi Baru
         </h1>
-        <p className="cluv-subtitle">
+        <p className="text-sm leading-relaxed text-muted-foreground">
           Buat kata sandi baru yang kuat untuk melindungi akun dan riwayat konsultasi kulit Anda.
         </p>
-      </div>
+      </header>
 
-      {/* ERROR ALERT */}
       {error && (
-        <div className="cluv-alert is-danger cluv-mb-4">
-          <AlertCircle size={16} className="cluv-alert-icon" />
-          <div className="cluv-alert-content">
-            <span className="cluv-alert-message">{error}</span>
-          </div>
-        </div>
+        <Alert variant="danger" compact className="mb-4">
+          {error}
+        </Alert>
       )}
 
       {success ? (
-        <div className="cluv-flex-col cluv-items-center cluv-text-center cluv-py-4">
-          <div className="cluv-card-icon-wrap is-teal cluv-mb-3">
-            <CheckCircle2 size={28} className="cluv-text-teal" />
+        <div className="flex flex-col items-center py-4 text-center">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-primary">
+            <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
           </div>
-          <h2 className="cluv-title-card cluv-mb-2">Kata Sandi Berhasil Diperbarui!</h2>
-          <p className="cluv-body cluv-mb-4">
-            Kata sandi akun Anda telah diperbarui dengan aman. Mengalihkan Anda ke ruang konsultasi...
+          <h2 className="mb-2 text-base font-bold text-foreground">
+            Kata Sandi Berhasil Diperbarui!
+          </h2>
+          <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
+            Kata sandi akun Anda telah diperbarui dengan aman. Mengalihkan Anda ke ruang
+            konsultasi...
           </p>
-          <Link to={defaultAuthedPath} className="cluv-btn is-primary is-block is-md">
-            <span>{isAdminSurface ? 'Masuk ke Control Center' : 'Buka Skinsistant AI'}</span>
-            <ArrowRight size={16} />
-          </Link>
+          <Button
+            variant="primary"
+            size="md"
+            block
+            to={defaultAuthedPath}
+            iconRight={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
+          >
+            {isAdminSurface ? 'Masuk ke Control Center' : 'Buka Skinsistant AI'}
+          </Button>
         </div>
       ) : !hasRecoverySession ? (
-        <div className="cluv-flex-col cluv-gap-3 cluv-py-2">
-          <Link to="/forgot-password" className="cluv-btn is-primary is-block is-md">
+        <div className="flex flex-col gap-3 py-2">
+          <Button variant="primary" size="md" block to="/forgot-password">
             Minta Tautan Pemulihan Baru
-          </Link>
-          <Link to="/login" className="cluv-btn is-outline is-block is-md">
+          </Button>
+          <Button variant="outline" size="md" block to="/login">
             Kembali ke Halaman Masuk
-          </Link>
+          </Button>
         </div>
       ) : (
-        <form onSubmit={handleUpdatePassword} className="cluv-flex-col cluv-gap-4">
-          <div className="cluv-field">
-            <label htmlFor="reset-new-password" className="cluv-label">
-              Kata Sandi Baru (Min. 8 Karakter)
-            </label>
-            <div className="cluv-input-wrap has-leading-icon has-trailing-icon">
-              <Lock size={16} className="cluv-input-icon is-leading" />
-              <input
-                id="reset-new-password"
-                type={showPassword ? 'text' : 'password'}
-                required
-                placeholder="Masukkan kata sandi baru"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="new-password"
-                className="cluv-input"
-              />
-              <button
-                type="button"
-                className="cluv-input-icon is-trailing"
-                onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? 'Sembunyikan sandi' : 'Tampilkan sandi'}
-              >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-              </button>
-            </div>
-          </div>
+        <form onSubmit={handleUpdatePassword} className="flex flex-col gap-4">
+          <Field id="reset-new-password" label="Kata Sandi Baru (Min. 8 Karakter)">
+            <Input
+              id="reset-new-password"
+              type={showPassword ? 'text' : 'password'}
+              required
+              placeholder="Masukkan kata sandi baru"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="new-password"
+              leadingIcon={<Lock className="h-4 w-4" />}
+              trailingIcon={
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  aria-label={showPassword ? 'Sembunyikan sandi' : 'Tampilkan sandi'}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              }
+            />
+          </Field>
 
-          <div className="cluv-field">
-            <label htmlFor="reset-confirm-password" className="cluv-label">
-              Konfirmasi Kata Sandi Baru
-            </label>
-            <div className="cluv-input-wrap has-leading-icon has-trailing-icon">
-              <Lock size={16} className="cluv-input-icon is-leading" />
-              <input
-                id="reset-confirm-password"
-                type={showPassword ? 'text' : 'password'}
-                required
-                placeholder="Ulangi kata sandi baru"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                autoComplete="new-password"
-                className="cluv-input"
-              />
-              <button
-                type="button"
-                className="cluv-input-icon is-trailing"
-                onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? 'Sembunyikan sandi' : 'Tampilkan sandi'}
-              >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-              </button>
-            </div>
-          </div>
+          <Field id="reset-confirm-password" label="Konfirmasi Kata Sandi Baru">
+            <Input
+              id="reset-confirm-password"
+              type={showPassword ? 'text' : 'password'}
+              required
+              placeholder="Ulangi kata sandi baru"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              autoComplete="new-password"
+              leadingIcon={<Lock className="h-4 w-4" />}
+              trailingIcon={
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  aria-label={showPassword ? 'Sembunyikan sandi' : 'Tampilkan sandi'}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              }
+            />
+          </Field>
 
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="cluv-btn is-primary is-block is-md cluv-mt-2"
-          >
-            {isLoading ? <Loader2 size={16} className="cluv-animate-spin" /> : 'Simpan Kata Sandi Baru'}
-          </button>
+          <Button type="submit" variant="primary" size="md" block loading={isLoading} className="mt-1">
+            Simpan Kata Sandi Baru
+          </Button>
         </form>
       )}
     </div>

@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight, Crown, RefreshCw, ShieldCheck, Sparkles } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
-import { useScrollReveal } from '@/hooks/useScrollReveal'
 import { useSubscriptionTiers } from '@/hooks/useSubscriptionTiers'
 import { AppPricingView } from '@/components/billing/AppPricingView'
 import { PricingTierCard } from '@/components/billing/PricingTierCard'
@@ -12,8 +11,6 @@ export default function PricingPage() {
   const { user, subscription, coinBalance } = useAuthStore()
   const isLoggedIn = Boolean(user)
   const { tiers, loading, error, refetch } = useSubscriptionTiers({ paidOnly: isLoggedIn })
-
-  useScrollReveal({ depKey: tiers.length })
 
   const handleSelectPlan = (planSlug: string) => {
     if (isLoggedIn) {
@@ -42,21 +39,22 @@ export default function PricingPage() {
   }
 
   return (
-    <div className="cluv-page cluv-surface-public">
-      <section className="cluv-section">
-        <div className="cluv-container">
-          <header className="cluv-section-header cluv-reveal">
-            <Badge variant="brand" icon={<Sparkles className="h-3.5 w-3.5" aria-hidden="true" />} className="mb-3">
-              Pilihan Paket Sahabat
-            </Badge>
-            <h1 className="cluv-title-hero">Pilih Cara Nyamanmu Merawat Diri</h1>
-            <p className="cluv-lead cluv-mt-3">
-              Sekali bayar untuk 30 hari penuh ketenangan. Tanpa perpanjangan otomatis diam-diam,
-              tanpa jebakan kartu kredit.
-            </p>
-          </header>
+    <div className="bg-background py-10 sm:py-14 lg:py-16">
+      <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <header className="mx-auto mb-10 max-w-2xl space-y-3 text-center">
+          <Badge variant="brand" icon={<Sparkles className="h-3.5 w-3.5" aria-hidden="true" />}>
+            Pilihan Paket Sahabat
+          </Badge>
+          <h1 className="font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+            Pilih Cara Nyamanmu Merawat Diri
+          </h1>
+          <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+            Sekali bayar untuk 30 hari penuh ketenangan. Tanpa perpanjangan otomatis diam-diam,
+            tanpa jebakan kartu kredit.
+          </p>
+        </header>
 
-          {loading ? (
+        {loading ? (
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
               <SkeletonCard height={380} />
               <SkeletonCard height={380} />
@@ -158,7 +156,6 @@ export default function PricingPage() {
               kosmetik harian, bukan pengganti konsultasi dokter spesialis kulit (UU Kesehatan No. 17/2023).
             </Alert>
           </Card>
-        </div>
       </section>
     </div>
   )

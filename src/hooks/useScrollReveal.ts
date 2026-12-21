@@ -2,10 +2,8 @@ import { useEffect } from 'react'
 
 /**
  * useScrollReveal
- * =============================================================================
- * Lightweight, zero-dependency IntersectionObserver hook for scroll reveal
- * animations (.cluv-reveal, .cluv-reveal-group) with reduced-motion and safety
- * timeout fallbacks so tall mobile grids never get stuck at opacity: 0.
+ * Lightweight IntersectionObserver hook for optional scroll reveal elements
+ * ([data-reveal], [data-reveal-group]) with reduced-motion and safety fallbacks.
  */
 export function useScrollReveal(options?: {
   threshold?: number
@@ -13,17 +11,17 @@ export function useScrollReveal(options?: {
   depKey?: unknown
 }) {
   useEffect(() => {
-    const elements = document.querySelectorAll<HTMLElement>('.cluv-reveal, .cluv-reveal-group')
+    const elements = document.querySelectorAll<HTMLElement>('[data-reveal], [data-reveal-group]')
     if (!elements.length) return
+
+    const revealElement = (el: Element) => {
+      el.setAttribute('data-revealed', 'true')
+    }
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (prefersReducedMotion || typeof IntersectionObserver === 'undefined') {
-      elements.forEach((el) => el.classList.add('is-revealed'))
+      elements.forEach(revealElement)
       return
-    }
-
-    const revealElement = (el: Element) => {
-      el.classList.add('is-revealed')
     }
 
     const observer = new IntersectionObserver(
@@ -46,7 +44,7 @@ export function useScrollReveal(options?: {
     const fallbackTimer = window.setTimeout(() => {
       const viewportLimit = window.innerHeight * 1.15
       elements.forEach((el) => {
-        if (el.classList.contains('is-revealed')) return
+        if (el.getAttribute('data-revealed') === 'true') return
         if (el.getBoundingClientRect().top <= viewportLimit) {
           revealElement(el)
           observer.unobserve(el)

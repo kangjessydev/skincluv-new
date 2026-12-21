@@ -3,10 +3,10 @@
 
 import { useRef, useState } from 'react'
 import { CheckCircle2, MessageSquare, Send } from 'lucide-react'
-import { useScrollReveal } from '@/hooks/useScrollReveal'
 import { supabase } from '@/lib/supabase'
 import { ContactInfoColumn } from '@/components/public/ContactInfoColumn'
 import { TurnstileWidget, type TurnstileWidgetHandle } from '@/components/auth/TurnstileWidget'
+import { Alert, Badge, Button, Card, Field, Input, Select, Textarea } from '@/components/ui'
 import {
   CAPTCHA_REQUIRED_MSG,
   isTurnstileEnabled,
@@ -40,8 +40,12 @@ async function extractSubmitError(err: unknown): Promise<string> {
 }
 
 export default function ContactPage() {
-  useScrollReveal()
-  const [formData, setFormData] = useState({ name: '', email: '', category: 'transaksi', message: '' })
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    category: 'transaksi',
+    message: '',
+  })
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -94,7 +98,9 @@ export default function ContactPage() {
       }
       if (!data || typeof data !== 'object' || (data as { success?: boolean }).success !== true) {
         const msg = (data as { error?: unknown } | null)?.error
-        setSubmitError(typeof msg === 'string' && msg.trim() ? msg : await extractSubmitError(null))
+        setSubmitError(
+          typeof msg === 'string' && msg.trim() ? msg : await extractSubmitError(null)
+        )
         return
       }
       setSubmitted(true)
@@ -112,125 +118,139 @@ export default function ContactPage() {
   }
 
   return (
-    <div className="cluv-page cluv-surface-public">
-      <section className="cluv-section">
-        <div className="cluv-container is-md">
-          <header className="cluv-section-header">
-            <div className="cluv-badge is-teal cluv-mb-3">
-              <MessageSquare size={14} />
-              <span>Sahabat Customer Support</span>
-            </div>
-            <h1 className="cluv-title-hero">Ada yang Perlu Dibantu? Kami Siap Mendengarkan.</h1>
-            <p className="cluv-lead cluv-mt-3">
-              Punya pertanyaan seputar paket akses, verifikasi tagihan, atau kendala akun? Tim kami siap
-              merespons dengan ramah dan jelas.
+    <div className="bg-background py-10 sm:py-14 lg:py-16">
+      <section className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <header className="mx-auto mb-10 max-w-2xl space-y-3 text-center">
+          <Badge variant="brand" icon={<MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />}>
+            Sahabat Customer Support
+          </Badge>
+          <h1 className="font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+            Ada yang Perlu Dibantu? Kami Siap Mendengarkan.
+          </h1>
+          <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+            Punya pertanyaan seputar paket akses, verifikasi tagihan, atau kendala akun? Tim kami
+            siap merespons dengan ramah dan jelas.
+          </p>
+        </header>
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
+          <ContactInfoColumn />
+
+          <Card id="contact-form">
+            <h2 className="mb-1.5 text-base font-bold text-foreground">
+              Tinggalkan Pesan untuk Kami
+            </h2>
+            <p className="mb-5 text-sm leading-relaxed text-muted-foreground">
+              Tulis pesanmu di bawah ini, tim kami akan merespons melalui email secepat mungkin
+              (maksimal 1 &times; 24 jam kerja).
             </p>
-          </header>
 
-          <div className="cluv-grid cols-2 cluv-reveal-group">
-            <ContactInfoColumn />
-
-            <div id="contact-form" className="cluv-card">
-              <h2 className="cluv-title-card cluv-mb-2">Tinggalkan Pesan untuk Kami</h2>
-              <p className="cluv-body cluv-mb-5">
-                Tulis pesanmu di bawah ini, tim kami akan merespons melalui email secepat mungkin (maksimal 1{' '}
-                &times; 24 jam kerja).
-              </p>
-
-              {submitted ? (
-                <div className="cluv-animate-fade cluv-text-center cluv-py-6">
-                  <CheckCircle2 size={48} className="cluv-text-teal cluv-mx-auto cluv-mb-3" />
-                  <h3 className="cluv-title-card cluv-mb-2">Pesanmu Telah Diterima!</h3>
-                  <p className="cluv-body cluv-mb-4">
-                    Terima kasih telah menyapa Skincluv. Catatanmu sudah kami simpan dan kami akan segera
-                    membalas ke alamat email <strong>{formData.email}</strong>.
-                  </p>
-                  <button
-                    type="button"
-                    className="cluv-btn is-secondary is-sm cluv-mx-auto"
-                    onClick={() => {
-                      setFormData((prev) => ({ ...prev, message: '' }))
-                      setSubmitError(null)
-                      setSubmitted(false)
-                    }}
-                  >
-                    Kirim Pesan Lain
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="cluv-flex-col cluv-gap-4">
-                  <div className="cluv-field">
-                    <label htmlFor="contact-name" className="cluv-label">Nama Kamu</label>
-                    <input
-                      id="contact-name" type="text" required minLength={1} maxLength={120}
-                      placeholder="Tulis nama panggilanmu" className="cluv-input"
-                      value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    />
-                  </div>
-
-                  <div className="cluv-field">
-                    <label htmlFor="contact-email" className="cluv-label">Alamat Email Kamu</label>
-                    <input
-                      id="contact-email" type="email" required minLength={3} maxLength={160}
-                      placeholder="emailkamu@contoh.com" className="cluv-input"
-                      value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    />
-                  </div>
-
-                  <div className="cluv-field">
-                    <label htmlFor="contact-category" className="cluv-label">Topik yang Ingin Dibahas</label>
-                    <select
-                      id="contact-category" className="cluv-select"
-                      value={formData.category} onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    >
-                      {TOPIC_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>{opt.label}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="cluv-field">
-                    <label htmlFor="contact-message" className="cluv-label">Pesan atau Kendala yang Dialami</label>
-                    <textarea
-                      id="contact-message" rows={4} required minLength={5} maxLength={4000}
-                      placeholder="Ceritakan kendala atau pertanyaanmu dengan santai (sertakan nomor referensi tagihan Tripay jika ada)..."
-                      className="cluv-textarea"
-                      value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    />
-                  </div>
-
-                  <TurnstileWidget
-                    ref={turnstileRef}
-                    action={TURNSTILE_ACTIONS.CONTACT}
-                    onTokenChange={(tok) => {
-                      setCaptchaToken(tok)
-                      if (tok) setSubmitError((prev) => (isTurnstileUiError(prev) ? null : prev))
-                    }}
-                    onWidgetError={(msg) =>
-                      setSubmitError((prev) => (msg === null ? (isTurnstileUiError(prev) ? null : prev) : msg))
-                    }
+            {submitted ? (
+              <div className="flex flex-col items-center gap-3 py-8 text-center">
+                <CheckCircle2 className="h-12 w-12 text-primary" aria-hidden="true" />
+                <h3 className="text-base font-bold text-foreground">Pesanmu Telah Diterima!</h3>
+                <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
+                  Terima kasih telah menyapa Skincluv. Catatanmu sudah kami simpan dan kami akan
+                  segera membalas ke alamat email{' '}
+                  <strong className="text-foreground">{formData.email}</strong>.
+                </p>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setFormData((prev) => ({ ...prev, message: '' }))
+                    setSubmitError(null)
+                    setSubmitted(false)
+                  }}
+                >
+                  Kirim Pesan Lain
+                </Button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                <Field id="contact-name" label="Nama Kamu">
+                  <Input
+                    id="contact-name"
+                    type="text"
+                    required
+                    minLength={1}
+                    maxLength={120}
+                    placeholder="Tulis nama panggilanmu"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   />
+                </Field>
 
-                  {submitError && (
-                    <div role="alert" className="cluv-alert is-danger is-sm">
-                      <div className="cluv-alert-content"><p className="cluv-alert-message">{submitError}</p></div>
-                    </div>
-                  )}
+                <Field id="contact-email" label="Alamat Email Kamu">
+                  <Input
+                    id="contact-email"
+                    type="email"
+                    required
+                    minLength={3}
+                    maxLength={160}
+                    placeholder="emailkamu@contoh.com"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  />
+                </Field>
 
-                  <div className="cluv-mt-2">
-                    <button
-                      type="submit"
-                      disabled={submitting || (turnstileEnabled && !captchaToken)}
-                      className="cluv-btn is-primary is-md is-block"
-                    >
-                      <Send size={16} />
-                      <span>{submitting ? 'Mengirim Pesan...' : 'Kirim Pesan Sahabat'}</span>
-                    </button>
-                  </div>
-                </form>
-              )}
-            </div>
-          </div>
+                <Field id="contact-category" label="Topik yang Ingin Dibahas">
+                  <Select
+                    id="contact-category"
+                    options={TOPIC_OPTIONS}
+                    value={formData.category}
+                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                  />
+                </Field>
+
+                <Field id="contact-message" label="Pesan atau Kendala yang Dialami">
+                  <Textarea
+                    id="contact-message"
+                    rows={4}
+                    required
+                    minLength={5}
+                    maxLength={4000}
+                    placeholder="Ceritakan kendala atau pertanyaanmu dengan santai (sertakan nomor referensi tagihan Tripay jika ada)..."
+                    value={formData.message}
+                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                  />
+                </Field>
+
+                <TurnstileWidget
+                  ref={turnstileRef}
+                  action={TURNSTILE_ACTIONS.CONTACT}
+                  onTokenChange={(tok) => {
+                    setCaptchaToken(tok)
+                    if (tok) setSubmitError((prev) => (isTurnstileUiError(prev) ? null : prev))
+                  }}
+                  onWidgetError={(msg) =>
+                    setSubmitError((prev) =>
+                      msg === null ? (isTurnstileUiError(prev) ? null : prev) : msg
+                    )
+                  }
+                />
+
+                {submitError && (
+                  <Alert variant="danger" compact>
+                    {submitError}
+                  </Alert>
+                )}
+
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="md"
+                  block
+                  loading={submitting}
+                  disabled={turnstileEnabled && !captchaToken}
+                  iconLeft={<Send className="h-4 w-4" aria-hidden="true" />}
+                  className="mt-1"
+                >
+                  {submitting ? 'Mengirim Pesan...' : 'Kirim Pesan Sahabat'}
+                </Button>
+              </form>
+            )}
+          </Card>
         </div>
       </section>
     </div>

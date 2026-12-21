@@ -4,9 +4,10 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Loader2, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react'
+import { AlertCircle, ArrowRight, CheckCircle2, Loader2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { getDefaultAuthenticatedPath } from '@/utils/appSurface'
+import { Button } from '@/components/ui'
 
 const DISALLOWED_NEXT_PATHS = new Set([
   '/',
@@ -185,39 +186,44 @@ export default function AuthCallbackPage() {
   }, [navigate])
 
   return (
-    <div className="cluv-flex-col cluv-items-center cluv-text-center cluv-py-6">
+    <div className="flex flex-col items-center gap-2 py-8 text-center">
       {status === 'processing' && (
         <>
-          <Loader2 size={40} className="cluv-animate-spin cluv-text-teal cluv-mb-3" />
-          <h2 className="cluv-title-card cluv-mb-1">Memverifikasi Kredensial...</h2>
-          <p className="cluv-body cluv-text-muted">Mohon tunggu sebentar, kami sedang mengamankan sesi akun Skincluv Anda.</p>
+          <Loader2 className="mb-2 h-10 w-10 animate-spin text-primary" aria-hidden="true" />
+          <h2 className="text-base font-bold text-foreground">Memverifikasi Kredensial...</h2>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Mohon tunggu sebentar, kami sedang mengamankan sesi akun Skincluv Anda.
+          </p>
         </>
       )}
 
       {status === 'success' && (
         <>
-          <div className="cluv-card-icon-wrap is-teal cluv-mb-3">
-            <CheckCircle2 size={28} className="cluv-text-teal" />
+          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-primary">
+            <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
           </div>
-          <h2 className="cluv-title-card cluv-mb-1">Verifikasi Berhasil!</h2>
-          <p className="cluv-body cluv-text-muted">Sesi Anda telah terotentikasi secara aman. Mengalihkan ke ruang akun...</p>
+          <h2 className="text-base font-bold text-foreground">Verifikasi Berhasil!</h2>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Sesi Anda telah terotentikasi secara aman. Mengalihkan ke ruang akun...
+          </p>
         </>
       )}
 
       {status === 'error' && (
         <>
-          <div className="cluv-card-icon-wrap is-rose cluv-mb-3">
-            <AlertCircle size={28} className="cluv-text-rose" />
+          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-danger-soft text-destructive">
+            <AlertCircle className="h-7 w-7" aria-hidden="true" />
           </div>
-          <h2 className="cluv-title-card cluv-mb-1">Tautan Tidak Valid</h2>
-          <p className="cluv-body cluv-text-muted cluv-mb-4">{errorMessage}</p>
-          <button
-            className="cluv-btn is-primary is-md"
+          <h2 className="text-base font-bold text-foreground">Tautan Tidak Valid</h2>
+          <p className="mb-3 text-sm leading-relaxed text-muted-foreground">{errorMessage}</p>
+          <Button
+            variant="primary"
+            size="md"
+            iconRight={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
             onClick={() => navigate('/login', { replace: true })}
           >
-            <span>Kembali ke Halaman Masuk</span>
-            <ArrowRight size={16} />
-          </button>
+            Kembali ke Halaman Masuk
+          </Button>
         </>
       )}
     </div>

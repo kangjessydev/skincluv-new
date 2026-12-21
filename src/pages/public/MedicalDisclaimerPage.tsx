@@ -8,7 +8,7 @@ import { MEDICAL_DISCLAIMER_CLAUSES } from '@/components/legal/medicalDisclaimer
 export default function MedicalDisclaimerPage() {
   return (
     <LegalDocumentShell
-      badgeIcon={<Scale size={14} />}
+      badgeIcon={<Scale className="h-3.5 w-3.5" aria-hidden="true" />}
       badgeLabel="Dokumen Kepatuhan Hukum & Kesehatan"
       title="Penyangkalan Medis & Batasan Layanan"
       lead="Standar transparansi hukum operasional non-terapeutik platform kecerdasan buatan Skincluv berdasarkan UU Kesehatan No. 17/2023 dan Permenkes No. 20/2019."
@@ -16,11 +16,11 @@ export default function MedicalDisclaimerPage() {
       scopeText="Berlaku efektif bagi seluruh pengguna"
       tocTitle="Daftar Klausul"
       drawerPrompt="Pilih klausul untuk langsung melompat ke bagian yang dituju:"
-      drawerIcon={<Scale size={18} className="cluv-text-teal" />}
+      drawerIcon={<Scale className="h-[18px] w-[18px] text-primary" aria-hidden="true" />}
       clauses={MEDICAL_DISCLAIMER_CLAUSES}
       calloutBanner={{
         variant: 'danger',
-        icon: <AlertTriangle size={22} className="cluv-alert-icon" />,
+        icon: <AlertTriangle className="h-5 w-5" aria-hidden="true" />,
         title: 'Bukan untuk Kondisi Darurat Medis',
         expandLabel: 'Lihat rincian darurat',
         collapseLabel: 'Tutup rincian darurat',
@@ -33,7 +33,7 @@ export default function MedicalDisclaimerPage() {
           </>
         ),
       }}
-      sidebarNoteIcon={<Stethoscope size={16} className="cluv-text-teal cluv-flex-shrink-0 cluv-mt-0.5" />}
+      sidebarNoteIcon={<Stethoscope className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />}
       sidebarNote="Butuh evaluasi medis pasti? Selalu konsultasikan dengan dokter spesialis dermatologi (Sp.DVE/Sp.KK)."
     />
   )

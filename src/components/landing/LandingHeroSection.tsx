@@ -1,8 +1,8 @@
 // src/components/landing/LandingHeroSection.tsx
-// Hero section Landing Page Skincluv (zero inline style, zero #hex, Lucide icons only).
+// Hero section Landing Page Skincluv — Pure Tailwind CSS v4 (zero inline style, zero #hex).
 
-import { Link } from 'react-router-dom'
 import { Cloud, Gift, Heart, LayoutDashboard, ShieldCheck, Sparkles } from 'lucide-react'
+import { Badge, Button } from '@/components/ui'
 
 interface LandingHeroSectionProps {
   isLoggedIn: boolean
@@ -10,117 +10,139 @@ interface LandingHeroSectionProps {
 
 export function LandingHeroSection({ isLoggedIn }: LandingHeroSectionProps) {
   return (
-    <section className="landing-hero-wrapper">
-      <div className="ambient-skincare-decorations" aria-hidden="true">
-        <div className="ambient-decor decor-cloud-1 cluv-animate-float">
-          <svg width="60" height="38" viewBox="0 0 64 42" fill="none">
-            <path
-              d="M18 36h28a12 12 0 0 0 0-24 16 16 0 0 0-30-2A10 10 0 0 0 18 36z"
-              fill="var(--cluv-teal-line)"
-              fillOpacity="0.55"
-            />
-          </svg>
-        </div>
-        <div className="ambient-decor decor-star-1 cluv-animate-pulse">
-          <Sparkles size={22} className="cluv-text-amber" />
-        </div>
-        <div className="ambient-decor decor-cloud-2 cluv-animate-float">
-          <svg width="74" height="48" viewBox="0 0 64 42" fill="none">
-            <path
-              d="M18 36h28a12 12 0 0 0 0-24 16 16 0 0 0-30-2A10 10 0 0 0 18 36z"
-              fill="var(--cluv-gold-line)"
-              fillOpacity="0.5"
-            />
-          </svg>
-        </div>
-        <div className="ambient-decor decor-heart-1 cluv-animate-float">
-          <Heart size={18} className="cluv-text-rose" />
-        </div>
+    <section className="relative overflow-hidden border-b border-border/60 bg-gradient-to-b from-brand-soft/65 via-background to-background py-10 sm:py-16 lg:py-20">
+      {/* Subtle Ambient Shapes */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <svg
+          width="76"
+          height="48"
+          viewBox="0 0 64 42"
+          fill="none"
+          className="absolute left-[6%] top-10 hidden text-brand-line/65 lg:block"
+        >
+          <path
+            d="M18 36h28a12 12 0 0 0 0-24 16 16 0 0 0-30-2A10 10 0 0 0 18 36z"
+            fill="currentColor"
+          />
+        </svg>
+        <Sparkles className="absolute right-[12%] top-14 hidden h-5 w-5 text-gold/55 lg:block" />
+        <svg
+          width="84"
+          height="54"
+          viewBox="0 0 64 42"
+          fill="none"
+          className="absolute bottom-10 right-[5%] hidden text-gold-line/70 lg:block"
+        >
+          <path
+            d="M18 36h28a12 12 0 0 0 0-24 16 16 0 0 0-30-2A10 10 0 0 0 18 36z"
+            fill="currentColor"
+          />
+        </svg>
+        <Heart className="absolute bottom-16 left-[42%] hidden h-4 w-4 text-destructive/40 lg:block" />
       </div>
 
-      <div className="landing-container cluv-relative cluv-z-1">
-        <div className="landing-hero-grid">
-          <div>
-            <div className="cluv-badge is-teal cluv-animate-fade">
-              <Sparkles size={14} />
-              <span>Teman Rapat Meja Riasmu</span>
-            </div>
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Editorial Copy Column */}
+          <div className="space-y-5 lg:col-span-6">
+            <Badge variant="brand" icon={<Sparkles className="h-3.5 w-3.5" aria-hidden="true" />}>
+              Teman Rapat Meja Riasmu
+            </Badge>
 
-            <h1 className="cluv-title-hero cluv-animate-fade">
+            <h1 className="font-display text-3xl font-extrabold leading-[1.14] tracking-tight text-foreground sm:text-4xl lg:text-5xl">
               Pahami Kebutuhan Kulitmu Sebelum Salah Pilih Skincare.
             </h1>
 
-            <p className="cluv-lead cluv-animate-fade cluv-stagger-1 cluv-mt-4 landing-hero-lead">
-              Satu foto wajah santai atau foto label komposisi produk sudah cukup. AI Skin Assessment dan
-              Skinsistant AI membantumu membaca kondisi 3 zona wajah, mengecek kecocokan bahan, serta
-              memantau tren 28 hari tanpa menebak-nebak.
+            <p className="max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Satu foto wajah santai atau foto label komposisi produk sudah cukup. AI Skin Assessment
+              dan Skinsistant AI membantumu membaca kondisi 3 zona wajah, mengecek kecocokan bahan,
+              serta memantau tren 28 hari tanpa menebak-nebak.
             </p>
 
-            <div className="cluv-btn-group is-stack-mobile cluv-mt-6">
+            <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap">
               {isLoggedIn ? (
-                <Link to="/dashboard" className="cluv-btn is-primary is-lg">
-                  <LayoutDashboard size={16} />
-                  <span>Buka Dashboard Saya</span>
-                </Link>
+                <Button
+                  variant="primary"
+                  size="lg"
+                  stackMobile
+                  to="/dashboard"
+                  iconLeft={<LayoutDashboard className="h-4 w-4" aria-hidden="true" />}
+                >
+                  Buka Dashboard Saya
+                </Button>
               ) : (
-                <Link to="/register" className="cluv-btn is-primary is-lg">
-                  <Heart size={16} />
-                  <span>Mulai Skin Assessment Gratis</span>
-                </Link>
+                <Button
+                  variant="primary"
+                  size="lg"
+                  stackMobile
+                  to="/register"
+                  iconLeft={<Heart className="h-4 w-4" aria-hidden="true" />}
+                >
+                  Mulai Skin Assessment Gratis
+                </Button>
               )}
-              <Link to="/paket" className="cluv-btn is-secondary is-lg">
-                <span>Lihat Paket Akses</span>
-              </Link>
+              <Button variant="secondary" size="lg" stackMobile to="/paket">
+                Lihat Paket Akses
+              </Button>
             </div>
 
-            <div className="cluv-trust-strip is-left cluv-mt-4">
-              <span className="cluv-trust-item">
-                <Heart size={14} className="cluv-trust-icon cluv-text-rose" />
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 pt-2 text-xs font-semibold text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <Heart className="h-3.5 w-3.5 text-destructive" aria-hidden="true" />
                 <span>Panduan Skor Jelas</span>
               </span>
-              <span className="cluv-trust-dot">•</span>
-              <span className="cluv-trust-item">
-                <Gift size={14} className="cluv-trust-icon cluv-text-teal" />
+              <span className="text-border" aria-hidden="true">
+                •
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Gift className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                 <span>Gratis AI Credits Awal</span>
               </span>
-              <span className="cluv-trust-dot">•</span>
-              <span className="cluv-trust-item">
-                <ShieldCheck size={14} className="cluv-trust-icon cluv-text-teal" />
+              <span className="text-border" aria-hidden="true">
+                •
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                 <span>Kendali Privasi UU PDP</span>
               </span>
             </div>
           </div>
 
-          <div>
-            <div className="sweet-hero-photo-wrap">
-              <div className="sweet-floating-sticker top-left cluv-animate-float">
-                <Cloud size={14} className="cluv-text-teal" />
+          {/* Visual Showcase Column */}
+          <div className="relative mx-auto w-full max-w-md lg:col-span-6 lg:max-w-lg">
+            <div className="relative">
+              <div className="absolute -left-2 top-5 z-10 inline-flex items-center gap-1.5 rounded-full border border-brand-line bg-card/95 px-3 py-1.5 text-xs font-bold text-foreground shadow-sm sm:-left-4">
+                <Cloud className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                 <span>Foto Natural</span>
               </div>
-              <div className="sweet-floating-sticker top-right cluv-animate-pulse">
-                <Sparkles size={14} className="cluv-text-gold" />
+              <div className="absolute -right-2 top-10 z-10 inline-flex items-center gap-1.5 rounded-full border border-gold-line bg-card/95 px-3 py-1.5 text-xs font-bold text-foreground shadow-sm sm:-right-4">
+                <Sparkles className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
                 <span>Cek Komposisi</span>
               </div>
 
-              <img
-                src="/images/notion-2d-girl.webp"
-                alt="Ilustrasi manis 2D cermin selfie santai ditemani stiker skincare"
-                className="sweet-hero-img"
-                width={600}
-                height={600}
-                fetchPriority="high"
-                decoding="async"
-              />
-              <div className="sweet-hero-floating-bubble cluv-animate-float">
-                <div className="cluv-flex-row cluv-gap-2 cluv-mb-1">
-                  <Heart size={14} className="cluv-text-rose" />
-                  <span className="cluv-font-bold cluv-text-muted landing-bubble-meta">
+              <div className="overflow-hidden rounded-3xl border border-border/80 bg-card shadow-sm">
+                <img
+                  src="/images/notion-2d-girl.webp"
+                  alt="Ilustrasi manis 2D cermin selfie santai ditemani stiker skincare"
+                  className="aspect-square w-full object-cover"
+                  width={600}
+                  height={600}
+                  fetchPriority="high"
+                  decoding="async"
+                />
+              </div>
+
+              <div className="relative z-10 -mt-10 mx-3 rounded-2xl border border-border bg-card/95 p-4 shadow-md backdrop-blur-sm sm:mx-6">
+                <div className="mb-1 flex items-center gap-1.5">
+                  <Heart className="h-3.5 w-3.5 text-destructive" aria-hidden="true" />
+                  <span className="text-[11px] font-bold text-muted-foreground">
                     Skinsistant AI • Contoh Catatan
                   </span>
                 </div>
-                <p className="cluv-font-semibold cluv-m-0 cluv-line-relaxed landing-bubble-text">
-                  &ldquo;Skor area pipi hari ini stabil. Karena selisihnya baru 2 poin dari 5 hari lalu,
-                  lanjutkan dulu pelembap lembut dan sunscreen tanpa menambah eksfoliator baru ya.&rdquo;
+                <p className="m-0 text-xs font-semibold leading-relaxed text-foreground sm:text-sm">
+                  &ldquo;Skor area pipi hari ini stabil. Karena selisihnya baru 2 poin dari 5 hari
+                  lalu, lanjutkan dulu pelembap lembut dan sunscreen tanpa menambah eksfoliator baru
+                  ya.&rdquo;
                 </p>
               </div>
             </div>

@@ -1,12 +1,13 @@
 // src/pages/auth/ForgotPasswordPage.tsx
-// Halaman Permintaan Reset Password Resmi Supabase Auth (100% Cluv Micro-Framework)
+// Halaman Permintaan Reset Password Resmi Supabase Auth — Tailwind CSS v4
 // Kepatuhan: Invarian 21 & Anti-Enumeration Security Checklist
 
-import { useState, useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Mail, ArrowLeft, Loader2, CheckCircle2, AlertCircle, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, Mail, ShieldCheck } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { TurnstileWidget, type TurnstileWidgetHandle } from '@/components/auth/TurnstileWidget'
+import { Alert, Button, Field, Input } from '@/components/ui'
 import {
   buildAuthCaptchaOption,
   CAPTCHA_FAILED_MSG,
@@ -53,9 +54,7 @@ export default function ForgotPasswordPage() {
     setError(null)
 
     try {
-      const origin = window.location.origin
-      const redirectUrl = `${origin}/auth/callback?type=recovery`
-
+      const redirectUrl = `${window.location.origin}/auth/callback?type=recovery`
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
         redirectTo: redirectUrl,
         ...buildAuthCaptchaOption(captchaToken),
@@ -65,13 +64,10 @@ export default function ForgotPasswordPage() {
         setError(CAPTCHA_FAILED_MSG)
         return
       }
-
       if (resetError) {
-        // Jangan membocorkan status pendaftaran email ke penyerang (Anti-Enumeration)
         console.warn('Supabase reset error:', resetError.message)
       }
 
-      // Selalu tampilkan status sukses generik untuk proteksi User Enumeration
       setSubmitted(true)
       setCooldown(60)
     } catch {
@@ -87,59 +83,60 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="cluv-flex-col">
-      {/* NAV BACK LINK */}
-      <div className="cluv-mb-3">
-        <Link to="/login" className="cluv-link cluv-caption cluv-flex-row cluv-items-center cluv-gap-1">
-          <ArrowLeft size={14} />
+    <div className="flex flex-col">
+      <div className="mb-3">
+        <Link
+          to="/login"
+          className="inline-flex items-center gap-1 rounded text-xs font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Kembali ke Halaman Masuk</span>
         </Link>
       </div>
 
-      {/* EDITORIAL HEADER */}
-      <div className="cluv-mb-4">
-        <h1 className="cluv-title-section cluv-mb-1">
+      <header className="mb-5 space-y-1">
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
           Lupa Kata Sandi?
         </h1>
-        <p className="cluv-subtitle">
-          Masukkan alamat email akun Skincluv Anda. Kami akan mengirimkan tautan pemulihan kata sandi yang aman.
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          Masukkan alamat email akun Skincluv Anda. Kami akan mengirimkan tautan pemulihan kata
+          sandi yang aman.
         </p>
-      </div>
+      </header>
 
-      {/* ERROR ALERT */}
       {error && (
-        <div className="cluv-alert is-danger cluv-mb-4">
-          <AlertCircle size={16} className="cluv-alert-icon" />
-          <div className="cluv-alert-content">
-            <span className="cluv-alert-message">{error}</span>
-          </div>
-        </div>
+        <Alert variant="danger" compact className="mb-4">
+          {error}
+        </Alert>
       )}
 
       {submitted ? (
-        <div className="cluv-flex-col cluv-items-center cluv-text-center cluv-py-2">
-          <div className="cluv-card-icon-wrap is-teal cluv-mb-3">
-            <CheckCircle2 size={28} className="cluv-text-teal" />
+        <div className="flex flex-col items-center py-2 text-center">
+          <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-primary">
+            <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
           </div>
-          <h2 className="cluv-title-card cluv-mb-2">Instruksi Telah Dikirim</h2>
-          <p className="cluv-body cluv-mb-3">
-            Jika alamat email <strong>{email}</strong> terdaftar di sistem kami, Anda akan menerima tautan pemulihan kata sandi dalam beberapa menit.
+          <h2 className="mb-2 text-base font-bold text-foreground">Instruksi Telah Dikirim</h2>
+          <p className="mb-3 text-sm leading-relaxed text-muted-foreground">
+            Jika alamat email <strong className="text-foreground">{email}</strong> terdaftar di
+            sistem kami, Anda akan menerima tautan pemulihan kata sandi dalam beberapa menit.
           </p>
 
-          <div className="cluv-card-note cluv-mb-4 cluv-text-left">
-            <p className="cluv-micro cluv-text-muted">
-              💡 Tidak menemukan email? Periksa folder <em>Spam</em> atau tab <em>Promosi</em> di kotak masuk Anda.
+          <div className="mb-4 w-full rounded-xl border border-border bg-muted/50 p-3 text-left">
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Tidak menemukan email? Periksa folder <em>Spam</em> atau tab <em>Promosi</em> di kotak
+              masuk Anda.
             </p>
           </div>
 
           {cooldown > 0 ? (
-            <p className="cluv-micro cluv-text-muted">
+            <p className="text-xs tabular-nums text-muted-foreground">
               Kirim ulang tersedia dalam {cooldown} detik
             </p>
           ) : (
-            <button
-              type="button"
-              className="cluv-btn is-outline is-sm"
+            <Button
+              variant="outline"
+              size="sm"
+              loading={isLoading}
               onClick={
                 turnstileEnabled
                   ? () => {
@@ -148,32 +145,25 @@ export default function ForgotPasswordPage() {
                     }
                   : handleResetRequest
               }
-              disabled={isLoading}
             >
               Kirim Ulang Tautan
-            </button>
+            </Button>
           )}
         </div>
       ) : (
-        <form onSubmit={handleResetRequest} className="cluv-flex-col cluv-gap-4">
-          <div className="cluv-field">
-            <label htmlFor="forgot-email" className="cluv-label">
-              Alamat Email Terdaftar
-            </label>
-            <div className="cluv-input-wrap has-leading-icon">
-              <Mail size={16} className="cluv-input-icon is-leading" />
-              <input
-                id="forgot-email"
-                type="email"
-                required
-                placeholder="nama@email.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="email"
-                className="cluv-input"
-              />
-            </div>
-          </div>
+        <form onSubmit={handleResetRequest} className="flex flex-col gap-4">
+          <Field id="forgot-email" label="Alamat Email Terdaftar">
+            <Input
+              id="forgot-email"
+              type="email"
+              required
+              placeholder="nama@email.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              leadingIcon={<Mail className="h-4 w-4" />}
+            />
+          </Field>
 
           <TurnstileWidget
             ref={turnstileRef}
@@ -187,22 +177,23 @@ export default function ForgotPasswordPage() {
             }
           />
 
-          <button
+          <Button
             type="submit"
-            disabled={isLoading || (turnstileEnabled && !captchaToken)}
-            className="cluv-btn is-primary is-block is-md cluv-mt-2"
+            variant="primary"
+            size="md"
+            block
+            loading={isLoading}
+            disabled={turnstileEnabled && !captchaToken}
+            className="mt-1"
           >
-            {isLoading ? <Loader2 size={16} className="cluv-animate-spin" /> : 'Kirim Tautan Pemulihan'}
-          </button>
+            Kirim Tautan Pemulihan
+          </Button>
         </form>
       )}
 
-      {/* FOOTER SECURITY */}
-      <div className="cluv-trust-strip is-left cluv-mt-5">
-        <span className="cluv-trust-item">
-          <ShieldCheck size={13} className="cluv-trust-icon cluv-text-teal" />
-          <span className="cluv-micro">Tautan pemulihan dilindungi enkripsi kriptografis (kedaluwarsa 1 jam)</span>
-        </span>
+      <div className="mt-5 flex items-center gap-1.5 text-[11px] leading-relaxed text-muted-foreground">
+        <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+        <span>Tautan pemulihan dilindungi enkripsi kriptografis (kedaluwarsa 1 jam)</span>
       </div>
     </div>
   )
