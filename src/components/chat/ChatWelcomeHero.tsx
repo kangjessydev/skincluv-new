@@ -1,6 +1,5 @@
 import { FlaskConical, ScanFace, Sparkles } from 'lucide-react'
-import { ScoreRing } from '@/components/ui'
-import { Badge, Button, Card, Skeleton } from '@/components/ui/shadcn'
+import { Badge, Button, Card, ScoreRing, Skeleton } from '@/components/ui'
 import type { DashboardSkinAssessment } from '@/hooks/useDashboardData'
 import { SUGGESTION_CHIPS } from '@/pages/app/chatbotTypes'
 import { cleanStatusLabel, getScoreVariant, getStatusVariant } from '@/utils/dashboardHelpers'

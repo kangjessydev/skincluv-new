@@ -12,30 +12,20 @@ const IngredientScanPage = lazy(() => import('@/pages/app/IngredientScanPage'))
 const ChatbotPage = lazy(() => import('@/pages/app/ChatbotPage'))
 const MissionsPage = lazy(() => import('@/pages/app/MissionsPage'))
 const PricingPage = lazy(() => import('@/pages/app/PricingPage'))
-const AppPricingPage = lazy(() => import('@/pages/app/AppPricingPage'))
-const AppFaqPage = lazy(() => import('@/pages/app/AppFaqPage'))
 const CheckoutPage = lazy(() => import('@/pages/app/CheckoutPage'))
-const TransactionHistoryPage = lazy(() => import('@/pages/app/TransactionHistoryPage'))
-const CoinHistoryPage = lazy(() => import('@/pages/app/CoinHistoryPage'))
 const PaymentSuccessPage = lazy(() => import('@/pages/app/PaymentSuccessPage'))
 const ProfilePage = lazy(() => import('@/pages/app/ProfilePage'))
 const ProfileSkinPage = lazy(() => import('@/pages/profile/ProfileSkinPage'))
 const ProfileBillingPage = lazy(() => import('@/pages/profile/ProfileBillingPage'))
 const PrivacyCenterPage = lazy(() => import('@/pages/app/PrivacyCenterPage'))
-const NotificationsPage = lazy(() => import('@/pages/app/NotificationsPage'))
 
 const TermsPage = lazy(() => import('@/pages/public/TermsPage'))
 const PrivacyPolicyPage = lazy(() => import('@/pages/public/PrivacyPolicyPage'))
 const MedicalDisclaimerPage = lazy(() => import('@/pages/public/MedicalDisclaimerPage'))
 const RefundPolicyPage = lazy(() => import('@/pages/public/RefundPolicyPage'))
 const ContactPage = lazy(() => import('@/pages/public/ContactPage'))
-const AboutPage = lazy(() => import('@/pages/public/AboutPage'))
 const FaqPage = lazy(() => import('@/pages/public/FaqPage'))
-const DownloadPage = lazy(() => import('@/pages/public/DownloadPage'))
 const NotFoundPage = lazy(() => import('@/pages/public/NotFoundPage'))
-const DesignSystemPage = import.meta.env.DEV
-  ? lazy(() => import('@/pages/DesignSystemPage'))
-  : null
 
 export default function ConsumerSubRouter() {
   const user = useAuthStore((state) => state.user)
@@ -57,20 +47,12 @@ export default function ConsumerSubRouter() {
         <Route path="refund-policy" element={<RefundPolicyPage />} />
         <Route path="medical-disclaimer" element={<MedicalDisclaimerPage />} />
         <Route path="contact" element={<ContactPage />} />
-        <Route path="about" element={<AboutPage />} />
-        <Route path="download" element={<DownloadPage />} />
-        <Route path="unduh" element={<Navigate to="/download" replace />} />
+        <Route path="about" element={<Navigate to="/" replace />} />
+        <Route path="download" element={<Navigate to="/" replace />} />
+        <Route path="unduh" element={<Navigate to="/" replace />} />
       </Route>
 
-      {/* Cluv Framework Living Design System Documentation Portal (dev-only) */}
-      {import.meta.env.DEV && DesignSystemPage && (
-        <>
-          <Route path="design-system" element={<DesignSystemPage />} />
-          <Route path="docs" element={<Navigate to="/design-system" replace />} />
-        </>
-      )}
-
-      {/* Unified Mobile-First Consumer Shell (ADR 003 — all 17 authenticated consumer routes) */}
+      {/* Unified Mobile-First Consumer Shell (ADR 003/004) */}
       <Route element={user ? <ConsumerShell /> : <Navigate to="/login" replace />}>
         <Route path="chatbot" element={<ChatbotPage />} />
         <Route path="chatbot/:sessionId" element={<ChatbotPage />} />
@@ -81,19 +63,19 @@ export default function ConsumerSubRouter() {
         <Route path="scan-history" element={<ScanHistoryPage />} />
         <Route path="ingredient-scan" element={<IngredientScanPage />} />
         <Route path="missions" element={<MissionsPage />} />
-        <Route path="paket" element={<AppPricingPage />} />
+        <Route path="paket" element={<PricingPage />} />
         <Route path="pricing" element={<Navigate to="/paket" replace />} />
-        <Route path="faq" element={<AppFaqPage />} />
+        <Route path="faq" element={<FaqPage />} />
         <Route path="checkout" element={<CheckoutPage />} />
         <Route path="checkout/:reference" element={<CheckoutPage />} />
-        <Route path="transactions" element={<TransactionHistoryPage />} />
-        <Route path="coin-history" element={<CoinHistoryPage />} />
+        <Route path="transactions" element={<Navigate to="/profile/billing?tab=tagihan" replace />} />
+        <Route path="coin-history" element={<Navigate to="/profile/billing?tab=credits" replace />} />
         <Route path="payment-success" element={<PaymentSuccessPage />} />
         <Route path="profile" element={<ProfilePage />} />
         <Route path="profile/skin" element={<ProfileSkinPage />} />
         <Route path="profile/billing" element={<ProfileBillingPage />} />
         <Route path="privacy-center" element={<PrivacyCenterPage />} />
-        <Route path="notifications" element={<NotificationsPage />} />
+        <Route path="notifications" element={<Navigate to="/profile" replace />} />
         <Route path="wallet" element={<Navigate to="/paket" replace />} />
       </Route>
 

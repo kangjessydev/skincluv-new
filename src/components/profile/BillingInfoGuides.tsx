@@ -12,7 +12,7 @@ export function BillingInfoGuides({ isPro }: BillingInfoGuidesProps) {
   return (
     <>
       <div className="cluv-menu-group">
-        <Link to="/transactions" className="cluv-menu-row">
+        <Link to="/profile/billing?tab=tagihan" className="cluv-menu-row">
           <div className="cluv-menu-row-main">
             <div className="cluv-menu-row-icon is-blue">
               <Receipt size={18} />
@@ -29,7 +29,7 @@ export function BillingInfoGuides({ isPro }: BillingInfoGuidesProps) {
           </div>
         </Link>
 
-        <Link to="/coin-history" className="cluv-menu-row">
+        <Link to="/profile/billing?tab=credits" className="cluv-menu-row">
           <div className="cluv-menu-row-main">
             <div className="cluv-menu-row-icon is-amber">
               <History size={18} />

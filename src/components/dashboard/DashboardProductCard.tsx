@@ -8,7 +8,7 @@ import {
   CardTitle,
   Skeleton,
   buttonVariants,
-} from '@/components/ui/shadcn'
+} from '@/components/ui'
 import type { DashboardProductSummary } from '@/hooks/useDashboardData'
 import { cn } from '@/lib/utils'
 

@@ -1,13 +1,10 @@
-// src/components/ui/Toast.tsx
-// Universal Mobile-First & Desktop Toast Notification Component
-// Cluv Framework standard: Motion AnimatePresence GPU enter/exit, Accessible, Auto-Dismiss Progress
-
 import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence } from 'motion/react'
 import * as m from 'motion/react-m'
-import { CheckCircle2, AlertTriangle, AlertCircle, Info, X } from 'lucide-react'
+import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from 'lucide-react'
 import { TOAST_MOTION } from '@/lib/motionFeatures'
+import { cn } from '@/lib/utils'
 
 export type ToastVariant = 'success' | 'error' | 'warning' | 'info'
 
@@ -17,16 +14,38 @@ export interface ToastProps {
   variant?: ToastVariant
   title?: string
   message: ReactNode
-  /** Duration in ms before auto-dismissing. Set to 0 to disable auto-dismiss. Default is 4000ms. */
   duration?: number
   className?: string
 }
 
-const VARIANT_CONFIG: Record<ToastVariant, { icon: ReactNode; wrapClass: string }> = {
-  success: { icon: <CheckCircle2 size={16} aria-hidden="true" />, wrapClass: 'is-teal' },
-  error: { icon: <AlertTriangle size={16} aria-hidden="true" />, wrapClass: 'is-rose' },
-  warning: { icon: <AlertCircle size={16} aria-hidden="true" />, wrapClass: 'is-gold' },
-  info: { icon: <Info size={16} aria-hidden="true" />, wrapClass: 'is-blue' },
+const VARIANT_CONFIG: Record<
+  ToastVariant,
+  { icon: ReactNode; iconBg: string; border: string; bar: string }
+> = {
+  success: {
+    icon: <CheckCircle2 className="h-4 w-4" aria-hidden="true" />,
+    iconBg: 'bg-brand-soft text-brand-foreground',
+    border: 'border-brand-line',
+    bar: 'bg-primary',
+  },
+  error: {
+    icon: <AlertTriangle className="h-4 w-4" aria-hidden="true" />,
+    iconBg: 'bg-danger-soft text-destructive',
+    border: 'border-destructive/30',
+    bar: 'bg-destructive',
+  },
+  warning: {
+    icon: <AlertCircle className="h-4 w-4" aria-hidden="true" />,
+    iconBg: 'bg-gold-soft text-gold',
+    border: 'border-gold-line',
+    bar: 'bg-gold',
+  },
+  info: {
+    icon: <Info className="h-4 w-4" aria-hidden="true" />,
+    iconBg: 'bg-info-soft text-info',
+    border: 'border-info/25',
+    bar: 'bg-info',
+  },
 }
 
 export default function Toast({
@@ -55,44 +74,61 @@ export default function Toast({
   const liveRole = variant === 'error' || variant === 'warning' ? 'alert' : 'status'
 
   return createPortal(
-    <div className="cluv-toast-container" role="region" aria-live="polite">
+    <div
+      role="region"
+      aria-live="polite"
+      className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-[60] flex justify-center px-4 sm:inset-x-auto sm:right-5 sm:bottom-5 sm:justify-end sm:px-0"
+    >
       <AnimatePresence>
         {isOpen && (
           <m.div
             key={`toast-${variant}-${title ?? ''}`}
-            className={`cluv-toast is-${variant} ${className}`.trim()}
             data-motion="true"
             role={liveRole}
             aria-atomic="true"
             initial={TOAST_MOTION.initial}
             animate={TOAST_MOTION.animate}
             exit={{ ...TOAST_MOTION.exit, pointerEvents: 'none' }}
+            className={cn(
+              'pointer-events-auto relative w-full max-w-sm overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-lg',
+              config.border,
+              className
+            )}
           >
-            <div className="cluv-toast-inner">
-              <div className={`cluv-card-icon-wrap is-sm ${config.wrapClass} cluv-toast-icon-wrap`}>
+            <div className="flex items-start gap-3 p-3.5">
+              <div
+                className={cn(
+                  'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl',
+                  config.iconBg
+                )}
+              >
                 {config.icon}
               </div>
 
-              <div className="cluv-toast-content">
-                {title && <h4 className="cluv-toast-title">{title}</h4>}
-                <div className="cluv-toast-message">{message}</div>
+              <div className="min-w-0 flex-1 space-y-0.5 pt-0.5">
+                {title && <h4 className="text-xs font-bold text-foreground sm:text-sm">{title}</h4>}
+                <div className="text-xs leading-relaxed text-foreground/90 sm:text-sm">
+                  {message}
+                </div>
               </div>
 
               <button
                 type="button"
-                className="cluv-toast-close"
                 onClick={onClose}
                 aria-label="Tutup notifikasi"
+                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <X size={15} aria-hidden="true" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
             {duration > 0 && (
-              <div className="cluv-toast-progress-track">
-                <div
-                  className="cluv-toast-progress-bar"
-                  style={{ animationDuration: `${duration}ms` }}
+              <div className="h-0.5 w-full bg-muted">
+                <m.div
+                  initial={{ scaleX: 1 }}
+                  animate={{ scaleX: 0 }}
+                  transition={{ duration: duration / 1000, ease: 'linear' }}
+                  className={cn('h-full w-full origin-left', config.bar)}
                 />
               </div>
             )}

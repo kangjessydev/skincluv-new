@@ -1,7 +1,5 @@
-// src/components/ui/Field.tsx
-// Accessible Form Field Wrapper (label htmlFor, required indicator, help/error & automatic aria wiring)
-
 import { cloneElement, isValidElement, useId, type ReactNode } from 'react'
+import { cn } from '@/lib/utils'
 
 export interface FieldProps {
   id?: string
@@ -45,14 +43,14 @@ export function Field({
   }
 
   return (
-    <div className={`cluv-field ${className}`.trim()}>
+    <div className={cn('flex flex-col gap-1.5', className)}>
       {(label || labelAction) && (
-        <div className="cluv-field-label-row">
+        <div className="flex items-center justify-between gap-2">
           {label && (
-            <label htmlFor={id} className="cluv-label">
+            <label htmlFor={id} className="text-xs font-semibold text-foreground sm:text-sm">
               {label}
               {required && (
-                <span className="cluv-field-required" aria-hidden="true">
+                <span className="ml-0.5 text-destructive" aria-hidden="true">
                   *
                 </span>
               )}
@@ -65,11 +63,11 @@ export function Field({
       {control}
 
       {error ? (
-        <p id={errorId} className="cluv-field-error" role="alert">
+        <p id={errorId} className="text-xs font-medium text-destructive" role="alert">
           {error}
         </p>
       ) : hint ? (
-        <p id={helpId} className="cluv-field-help">
+        <p id={helpId} className="text-xs leading-relaxed text-muted-foreground">
           {hint}
         </p>
       ) : null}

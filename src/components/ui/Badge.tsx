@@ -1,75 +1,76 @@
-// src/components/ui/Badge.tsx
-// 100% Cluv Framework Canonical Badge Atom
-// Strongly-typed, zero inline-styles, supports semantic & clinical aliases.
+import { type HTMLAttributes, type ReactNode } from 'react'
+import { cva, type VariantProps } from 'class-variance-authority'
+import { cn } from '@/lib/utils'
 
-import { type ReactNode } from 'react'
+const badgeVariants = cva(
+  'inline-flex items-center gap-1 rounded-full border font-semibold leading-none whitespace-nowrap transition-colors',
+  {
+    variants: {
+      variant: {
+        default: 'border-transparent bg-primary text-primary-foreground',
+        brand: 'border-brand-line bg-brand-soft text-brand-foreground',
+        teal: 'border-brand-line bg-brand-soft text-brand-foreground',
+        pro: 'border-brand-line bg-brand-soft text-brand-foreground',
+        secondary: 'border-border bg-secondary text-secondary-foreground',
+        slate: 'border-border bg-secondary text-secondary-foreground',
+        neutral: 'border-border bg-secondary text-secondary-foreground',
+        outline: 'border-border bg-card text-foreground',
+        success: 'border-success/25 bg-success-soft text-brand-foreground',
+        optimal: 'border-success/25 bg-success-soft text-brand-foreground',
+        warning: 'border-warning/30 bg-warning-soft text-warning',
+        gold: 'border-gold-line bg-gold-soft text-gold',
+        attention: 'border-gold-line bg-gold-soft text-gold',
+        destructive: 'border-destructive/25 bg-danger-soft text-destructive',
+        danger: 'border-destructive/25 bg-danger-soft text-destructive',
+        rose: 'border-destructive/25 bg-danger-soft text-destructive',
+        alert: 'border-destructive/25 bg-danger-soft text-destructive',
+        purple: 'border-purple/25 bg-purple-soft text-purple',
+        info: 'border-info/25 bg-info-soft text-info',
+      },
+      size: {
+        sm: 'px-2 py-0.5 text-[11px]',
+        md: 'px-2.5 py-1 text-xs',
+      },
+    },
+    defaultVariants: {
+      variant: 'brand',
+      size: 'md',
+    },
+  }
+)
 
-export type BadgeVariant =
-  | 'teal'
-  | 'gold'
-  | 'slate'
-  | 'rose'
-  | 'purple'
-  // Semantic status aliases for backwards compatibility
-  | 'optimal'
-  | 'attention'
-  | 'alert'
-  | 'neutral'
-  | 'info'
-  | 'pro'
+export type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>['variant']>
 
-export interface BadgeProps {
-  variant?: BadgeVariant
-  size?: 'sm' | 'md'
+export interface BadgeProps
+  extends HTMLAttributes<HTMLSpanElement>,
+    VariantProps<typeof badgeVariants> {
   dot?: boolean
   pulse?: boolean
   icon?: ReactNode
-  title?: string
-  className?: string
-  children: ReactNode
 }
 
-const VARIANT_CLASS_MAP: Record<BadgeVariant, string> = {
-  teal: 'is-teal',
-  gold: 'is-gold',
-  slate: 'is-slate',
-  rose: 'is-rose',
-  purple: 'is-purple',
-  // Clinical / status aliases
-  optimal: 'is-teal',
-  attention: 'is-gold',
-  alert: 'is-rose',
-  neutral: 'is-slate',
-  info: 'is-slate',
-  pro: 'is-teal',
-}
-
-export function Badge({
-  variant = 'teal',
+function Badge({
+  variant = 'brand',
   size = 'md',
   dot = false,
   pulse = false,
   icon,
-  title,
-  className = '',
+  className,
   children,
+  ...rest
 }: BadgeProps) {
-  const variantClass = VARIANT_CLASS_MAP[variant] || 'is-teal'
-  const sizeClass = size === 'sm' ? 'is-sm' : ''
-
   return (
-    <span
-      className={`cluv-badge ${variantClass} ${sizeClass} ${className}`.trim()}
-      title={title}
-    >
+    <span className={cn(badgeVariants({ variant, size }), className)} {...rest}>
       {dot && (
         <span
-          className={`cluv-dot ${pulse ? 'is-pulse' : ''}`.trim()}
+          className={cn('h-1.5 w-1.5 shrink-0 rounded-full bg-current', pulse && 'animate-pulse')}
           aria-hidden="true"
         />
       )}
-      {icon && <span className="cluv-flex cluv-items-center cluv-flex-shrink-0">{icon}</span>}
+      {icon && <span className="inline-flex shrink-0 items-center">{icon}</span>}
       <span>{children}</span>
     </span>
   )
 }
+
+export { Badge, badgeVariants }

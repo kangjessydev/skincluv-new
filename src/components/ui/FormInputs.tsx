@@ -1,6 +1,3 @@
-// src/components/ui/FormInputs.tsx
-// Canonical Cluv Form Input Primitives: Input, Select, Textarea (zero hex, accessible focus & validation)
-
 import {
   forwardRef,
   type InputHTMLAttributes,
@@ -8,6 +5,16 @@ import {
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react'
+import { cn } from '@/lib/utils'
+
+const BASE_CONTROL_CLASSES =
+  'w-full rounded-xl border border-input bg-card px-3.5 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-[border-color,box-shadow] duration-150 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:bg-muted/60 disabled:opacity-60'
+
+function getStateClasses(invalid: boolean, valid: boolean): string {
+  if (invalid) return 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/25'
+  if (valid) return 'border-success focus-visible:border-success focus-visible:ring-success/25'
+  return ''
+}
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   invalid?: boolean
@@ -17,38 +24,43 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { invalid = false, valid = false, leadingIcon, trailingIcon, className = '', ...rest },
+  { invalid = false, valid = false, leadingIcon, trailingIcon, className, ...rest },
   ref
 ) {
-  const stateClass = invalid ? 'is-invalid' : valid ? 'is-valid' : ''
   const inputEl = (
     <input
       ref={ref}
       aria-invalid={invalid || undefined}
-      className={`cluv-input ${stateClass} ${className}`.trim()}
+      className={cn(
+        BASE_CONTROL_CLASSES,
+        'h-10',
+        leadingIcon && 'pl-9',
+        trailingIcon && 'pr-9',
+        getStateClasses(invalid, valid),
+        className
+      )}
       {...rest}
     />
   )
 
   if (!leadingIcon && !trailingIcon) return inputEl
 
-  const wrapClass = [
-    'cluv-input-wrap',
-    leadingIcon ? 'has-leading-icon' : '',
-    trailingIcon ? 'has-trailing-icon' : '',
-  ]
-    .filter(Boolean)
-    .join(' ')
-
   return (
-    <div className={wrapClass}>
+    <div className="relative flex w-full items-center">
       {leadingIcon && (
-        <span className="cluv-input-icon is-leading" aria-hidden="true">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute left-3 inline-flex items-center text-muted-foreground"
+        >
           {leadingIcon}
         </span>
       )}
       {inputEl}
-      {trailingIcon && <span className="cluv-input-icon is-trailing">{trailingIcon}</span>}
+      {trailingIcon && (
+        <span className="absolute right-3 inline-flex items-center text-muted-foreground">
+          {trailingIcon}
+        </span>
+      )}
     </div>
   )
 })
@@ -67,15 +79,19 @@ export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
 }
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(
-  { invalid = false, valid = false, options, placeholder, children, className = '', ...rest },
+  { invalid = false, valid = false, options, placeholder, children, className, ...rest },
   ref
 ) {
-  const stateClass = invalid ? 'is-invalid' : valid ? 'is-valid' : ''
   return (
     <select
       ref={ref}
       aria-invalid={invalid || undefined}
-      className={`cluv-select ${stateClass} ${className}`.trim()}
+      className={cn(
+        BASE_CONTROL_CLASSES,
+        'h-10 cursor-pointer pr-8',
+        getStateClasses(invalid, valid),
+        className
+      )}
       {...rest}
     >
       {placeholder && (
@@ -100,15 +116,19 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
 }
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
-  { invalid = false, valid = false, className = '', ...rest },
+  { invalid = false, valid = false, className, ...rest },
   ref
 ) {
-  const stateClass = invalid ? 'is-invalid' : valid ? 'is-valid' : ''
   return (
     <textarea
       ref={ref}
       aria-invalid={invalid || undefined}
-      className={`cluv-textarea ${stateClass} ${className}`.trim()}
+      className={cn(
+        BASE_CONTROL_CLASSES,
+        'min-h-[96px] py-2.5 leading-relaxed resize-y',
+        getStateClasses(invalid, valid),
+        className
+      )}
       {...rest}
     />
   )

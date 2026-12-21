@@ -1,9 +1,6 @@
-// src/components/ui/Tabs.tsx
-// Accessible Tabs with GPU-only Sliding Indicator (Radix Tabs + ResizeObserver)
-// Animates purely via `transform: translateX(...) scaleX(...)` — zero layoutId, zero width/left reflow.
-
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import * as TabsPrimitive from '@radix-ui/react-tabs'
+import { cn } from '@/lib/utils'
 
 const INDICATOR_BASE_WIDTH = 100
 
@@ -89,26 +86,35 @@ export function Tabs<T extends string = string>({
     onValueChange?.(next as T)
   }
 
-  const listClasses = [
-    'cluv-tabs-list',
-    variant === 'underline' ? 'is-underline' : '',
-    fullWidth ? 'is-full' : '',
-    listClassName,
-  ]
-    .filter(Boolean)
-    .join(' ')
-
   return (
     <TabsPrimitive.Root
       value={activeValue}
       onValueChange={handleChange}
-      className={`cluv-tabs-root ${className}`.trim()}
+      className={cn('w-full', className)}
     >
-      <TabsPrimitive.List ref={listRef} className={listClasses} aria-label={ariaLabel}>
+      <TabsPrimitive.List
+        ref={listRef}
+        aria-label={ariaLabel}
+        className={cn(
+          'relative inline-flex max-w-full items-center overflow-x-auto overscroll-x-contain',
+          variant === 'underline'
+            ? 'gap-1 border-b border-border pb-px'
+            : 'gap-1 rounded-xl border border-border bg-muted/70 p-1',
+          fullWidth && 'flex w-full',
+          listClassName
+        )}
+      >
         <span
           aria-hidden="true"
-          className={`cluv-tabs-indicator ${indicator.ready ? 'is-ready' : ''}`.trim()}
+          className={cn(
+            'pointer-events-none absolute left-0 origin-left transition-[transform,opacity] duration-200 ease-out',
+            variant === 'underline'
+              ? 'bottom-0 h-0.5 rounded-full bg-primary'
+              : 'top-1 bottom-1 rounded-lg border border-border/60 bg-card shadow-xs',
+            indicator.ready ? 'opacity-100' : 'opacity-0'
+          )}
           style={{
+            width: `${INDICATOR_BASE_WIDTH}px`,
             transform: `translateX(${indicator.x}px) scaleX(${indicator.scaleX})`,
           }}
         />
@@ -117,15 +123,25 @@ export function Tabs<T extends string = string>({
             key={item.value}
             value={item.value}
             disabled={item.disabled}
-            className="cluv-tabs-trigger"
             ref={(el) => {
               triggerRefs.current[item.value] = el
             }}
+            className={cn(
+              'relative z-10 inline-flex min-w-0 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap px-2.5 py-2 text-xs font-semibold outline-none transition-colors cursor-pointer sm:px-3.5 sm:text-sm',
+              'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-50',
+              'data-[state=active]:text-foreground data-[state=inactive]:text-muted-foreground data-[state=inactive]:hover:text-foreground',
+              variant === 'underline'
+                ? 'rounded-t-lg pb-2.5 data-[state=active]:text-primary'
+                : 'rounded-lg',
+              fullWidth && 'flex-1 shrink'
+            )}
           >
-            {item.icon}
-            <span>{item.label}</span>
+            {item.icon && <span className="inline-flex shrink-0 items-center">{item.icon}</span>}
+            <span className="truncate">{item.label}</span>
             {typeof item.count === 'number' && (
-              <span className="cluv-tabs-count">{item.count}</span>
+              <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-bold leading-none text-muted-foreground tabular-nums data-[state=active]:bg-brand-soft">
+                {item.count}
+              </span>
             )}
           </TabsPrimitive.Trigger>
         ))}
@@ -136,7 +152,7 @@ export function Tabs<T extends string = string>({
           <TabsPrimitive.Content
             key={item.value}
             value={item.value}
-            className="cluv-tabs-panel cluv-animate-fade"
+            className="mt-4 outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:animate-in data-[state=active]:fade-in-0 duration-150"
           >
             {item.content}
           </TabsPrimitive.Content>
@@ -158,7 +174,10 @@ export function TabsPanel({ value, className = '', children }: TabsPanelProps) {
   return (
     <TabsPrimitive.Content
       value={value}
-      className={`cluv-tabs-panel cluv-animate-fade ${className}`.trim()}
+      className={cn(
+        'mt-4 outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:animate-in data-[state=active]:fade-in-0 duration-150',
+        className
+      )}
     >
       {children}
     </TabsPrimitive.Content>

@@ -1,8 +1,6 @@
-// src/components/ui/DataTable.tsx
-// Generic Type-Safe DataTable<T> with optional Mobile Card List & Keyboard Sortable Headers
-
 import { type ReactNode } from 'react'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 export type SortDirection = 'asc' | 'desc'
 
@@ -34,17 +32,17 @@ export interface DataTableProps<T> {
 }
 
 function getAlignClass(align?: 'left' | 'center' | 'right'): string {
-  if (align === 'right') return 'is-align-right'
-  if (align === 'center') return 'is-align-center'
-  return ''
+  if (align === 'right') return 'text-right'
+  if (align === 'center') return 'text-center'
+  return 'text-left'
 }
 
 function renderSortIcon(active: boolean, direction?: SortDirection): ReactNode {
-  if (!active) return <ArrowUpDown size={13} aria-hidden="true" />
+  if (!active) return <ArrowUpDown className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
   return direction === 'asc' ? (
-    <ArrowUp size={13} aria-hidden="true" />
+    <ArrowUp className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
   ) : (
-    <ArrowDown size={13} aria-hidden="true" />
+    <ArrowDown className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
   )
 }
 
@@ -68,10 +66,10 @@ export function DataTable<T>({
   const renderDesktopBody = () => {
     if (loading) {
       return Array.from({ length: skeletonRows }, (_, idx) => (
-        <tr key={`skeleton-${idx}`} className="cluv-table-loading-row">
+        <tr key={`skeleton-${idx}`} className="border-t border-border">
           {columns.map((col) => (
-            <td key={col.key}>
-              <div className="cluv-table-skeleton-bar" aria-hidden="true" />
+            <td key={col.key} className="px-4 py-3.5">
+              <div className="h-4 w-3/4 animate-pulse rounded bg-muted" aria-hidden="true" />
             </td>
           ))}
         </tr>
@@ -81,7 +79,10 @@ export function DataTable<T>({
     if (data.length === 0) {
       return (
         <tr>
-          <td colSpan={columns.length} className="cluv-table-empty">
+          <td
+            colSpan={columns.length}
+            className="px-4 py-10 text-center text-sm text-muted-foreground"
+          >
             {emptyState}
           </td>
         </tr>
@@ -94,7 +95,6 @@ export function DataTable<T>({
       return (
         <tr
           key={key}
-          className={clickable ? 'is-clickable' : undefined}
           tabIndex={clickable ? 0 : undefined}
           onClick={clickable ? () => onRowClick?.(row) : undefined}
           onKeyDown={
@@ -107,17 +107,21 @@ export function DataTable<T>({
                 }
               : undefined
           }
+          className={cn(
+            'border-t border-border transition-colors',
+            clickable &&
+              'cursor-pointer hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring'
+          )}
         >
           {columns.map((col) => (
             <td
               key={col.key}
-              className={[
+              className={cn(
+                'px-4 py-3 text-sm text-foreground',
                 getAlignClass(col.align),
-                col.numeric ? 'is-numeric' : '',
-                col.className ?? '',
-              ]
-                .filter(Boolean)
-                .join(' ')}
+                col.numeric && 'tabular-nums',
+                col.className
+              )}
             >
               {col.render(row)}
             </td>
@@ -130,12 +134,15 @@ export function DataTable<T>({
   return (
     <div className={className}>
       <div
-        className={`cluv-table-wrap ${hasMobile ? 'has-mobile-cards' : ''}`.trim()}
         aria-busy={loading || undefined}
+        className={cn(
+          'w-full overflow-x-auto rounded-2xl border border-border bg-card shadow-xs',
+          hasMobile && 'hidden md:block'
+        )}
       >
-        <table className="cluv-table">
-          {caption && <caption className="cluv-sr-only">{caption}</caption>}
-          <thead>
+        <table className="w-full border-collapse">
+          {caption && <caption className="sr-only">{caption}</caption>}
+          <thead className="bg-muted/55">
             <tr>
               {columns.map((col) => {
                 const targetKey = col.sortKey ?? col.key
@@ -152,15 +159,17 @@ export function DataTable<T>({
                     key={col.key}
                     scope="col"
                     aria-sort={ariaSort}
-                    className={[getAlignClass(col.align), col.className ?? '']
-                      .filter(Boolean)
-                      .join(' ')}
+                    className={cn(
+                      'px-4 py-3 text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap',
+                      getAlignClass(col.align),
+                      col.className
+                    )}
                   >
                     {col.sortable && onSort ? (
                       <button
                         type="button"
-                        className="cluv-table-sort-btn"
                         onClick={() => onSort(targetKey)}
+                        className="inline-flex cursor-pointer items-center gap-1 rounded outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <span>{col.header}</span>
                         {renderSortIcon(isSorted, sortDirection)}
@@ -179,24 +188,28 @@ export function DataTable<T>({
 
       {mobileCardRender && (
         <div
-          className={`cluv-table-mobile-list ${hasMobile ? 'has-mobile-cards' : ''}`.trim()}
           aria-busy={loading || undefined}
+          className="flex flex-col gap-3 md:hidden"
         >
           {loading ? (
             Array.from({ length: skeletonRows }, (_, idx) => (
-              <div key={`m-skeleton-${idx}`} className="cluv-table-mobile-card">
-                <div className="cluv-table-skeleton-bar" aria-hidden="true" />
+              <div
+                key={`m-skeleton-${idx}`}
+                className="rounded-2xl border border-border bg-card p-4"
+              >
+                <div className="h-14 w-full animate-pulse rounded-lg bg-muted" aria-hidden="true" />
               </div>
             ))
           ) : data.length === 0 ? (
-            <div className="cluv-table-mobile-card cluv-table-empty">{emptyState}</div>
+            <div className="rounded-2xl border border-border bg-card px-4 py-8 text-center text-sm text-muted-foreground">
+              {emptyState}
+            </div>
           ) : (
             data.map((row) => {
               const clickable = Boolean(onRowClick)
               return (
                 <div
                   key={rowKey(row)}
-                  className={`cluv-table-mobile-card ${clickable ? 'is-clickable' : ''}`.trim()}
                   role={clickable ? 'button' : undefined}
                   tabIndex={clickable ? 0 : undefined}
                   onClick={clickable ? () => onRowClick?.(row) : undefined}
@@ -210,6 +223,11 @@ export function DataTable<T>({
                         }
                       : undefined
                   }
+                  className={cn(
+                    'rounded-2xl border border-border bg-card p-4 shadow-xs',
+                    clickable &&
+                      'cursor-pointer transition-colors hover:border-brand-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                  )}
                 >
                   {mobileCardRender(row)}
                 </div>

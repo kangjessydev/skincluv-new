@@ -10,7 +10,6 @@ import {
   HelpCircle,
   LayoutDashboard,
   ShieldCheck,
-  Smartphone,
   Trash2,
 } from 'lucide-react'
 import { LANDING_FAQS, SCENARIO_CARDS } from './landingData'
@@ -204,9 +203,8 @@ export function LandingTrustAndFaqSection({
                   <ArrowRight size={16} />
                 </Link>
               )}
-              <Link to="/download" className="cluv-btn is-secondary is-lg landing-cta-btn">
-                <Smartphone size={16} />
-                <span>Unduh Aplikasi Android</span>
+              <Link to="/paket" className="cluv-btn is-secondary is-lg landing-cta-btn">
+                <span>Lihat Paket Akses</span>
               </Link>
             </div>
 

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { BookOpen, CreditCard, Package, Server, TrendingUp, Users, type LucideIcon } from 'lucide-react'
-import { Card, Skeleton } from '@/components/ui/shadcn'
+import { Card, Skeleton } from '@/components/ui'
 import type { AdminPermissions } from '@/utils/adminPermissions'
 import { formatIdrCurrency } from '@/utils/ledgerFormatters'
 import { cn } from '@/lib/utils'

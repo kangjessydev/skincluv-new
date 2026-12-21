@@ -1,5 +1,5 @@
 import { Brain, Sparkles, Trash2 } from 'lucide-react'
-import { Button } from '@/components/ui/shadcn'
+import { Button } from '@/components/ui'
 
 interface ChatTopbarActionsProps {
   memoryCount: number

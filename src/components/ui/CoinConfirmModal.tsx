@@ -1,13 +1,11 @@
-// src/components/ui/CoinConfirmModal.tsx
-// Modal konfirmasi penggunaan Credits & edukasi saldo kurang (Radix Modal + native button).
-
 import { useNavigate } from 'react-router-dom'
 import { AlertTriangle, ArrowRight, Coins, Crown, Sparkles, Trophy } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { Badge } from './Badge'
 import { Button } from './Button'
 import { Modal } from './Modal'
-import '@/styles/scan-modals.css'
 
-interface CoinConfirmModalProps {
+export interface CoinConfirmModalProps {
   isOpen: boolean
   coinCost: number
   currentBalance: number
@@ -40,9 +38,20 @@ export default function CoinConfirmModal({
       onClose={onCancel}
       size="sm"
       title={
-        <div className="cluv-flex-row cluv-items-center cluv-gap-3">
-          <div className={`coin-modal-icon ${isInsufficient ? 'insufficient' : ''}`}>
-            {isInsufficient ? <AlertTriangle size={20} aria-hidden="true" /> : <Coins size={20} aria-hidden="true" />}
+        <div className="flex items-center gap-3">
+          <div
+            className={cn(
+              'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border',
+              isInsufficient
+                ? 'border-destructive/25 bg-danger-soft text-destructive'
+                : 'border-gold-line bg-gold-soft text-gold'
+            )}
+          >
+            {isInsufficient ? (
+              <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Coins className="h-5 w-5" aria-hidden="true" />
+            )}
           </div>
           <span>{isInsufficient ? 'Credits Kamu Tidak Cukup' : 'Gunakan Credits'}</span>
         </div>
@@ -56,7 +65,7 @@ export default function CoinConfirmModal({
             <Button
               variant="primary"
               size="sm"
-              iconLeft={<Sparkles size={15} aria-hidden="true" />}
+              iconLeft={<Sparkles className="h-3.5 w-3.5" aria-hidden="true" />}
               onClick={onConfirm}
             >
               Gunakan {coinCost} Credits
@@ -66,79 +75,91 @@ export default function CoinConfirmModal({
       }
     >
       {isInsufficient ? (
-        <div className="cluv-flex-col cluv-gap-3">
-          <div className="modal-badge-pill insufficient-badge">
-            <Coins size={12} aria-hidden="true" />
-            <span>Saldo Tidak Mencukupi</span>
-          </div>
-          <p className="modal-desc">
-            Fitur <strong>{featureName}</strong> membutuhkan{' '}
-            <span className="text-highlight cluv-tabular-nums">{coinCost} Credits</span>, sedangkan
-            saldo kamu saat ini{' '}
-            <span className="text-highlight cluv-tabular-nums">{currentBalance} Credits</span>.
+        <div className="flex flex-col gap-3">
+          <Badge variant="destructive" size="sm" className="w-fit" icon={<Coins className="h-3 w-3" aria-hidden="true" />}>
+            Saldo Tidak Mencukupi
+          </Badge>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Fitur <strong className="text-foreground">{featureName}</strong> membutuhkan{' '}
+            <span className="font-bold text-foreground tabular-nums">{coinCost} Credits</span>,
+            sedangkan saldo kamu saat ini{' '}
+            <span className="font-bold text-foreground tabular-nums">{currentBalance} Credits</span>.
           </p>
 
-          <div className="insufficient-options">
+          <div className="flex flex-col gap-2.5 pt-1">
             <button
               type="button"
-              className="option-card mission-card"
               onClick={() => goTo('/missions')}
+              className="group flex w-full cursor-pointer items-center gap-3 rounded-xl border border-border bg-card p-3 text-left transition-colors hover:border-brand-line hover:bg-brand-soft/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <div className="option-icon-box trophy-bg">
-                <Trophy size={20} aria-hidden="true" />
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-foreground">
+                <Trophy className="h-5 w-5" aria-hidden="true" />
               </div>
-              <div className="option-info">
-                <div className="option-title-row">
-                  <h4>Kerjakan Misi Harian</h4>
-                  <span className="badge-free-pill">GRATIS</span>
+              <div className="min-w-0 flex-1 space-y-0.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <h4 className="text-sm font-bold text-foreground">Kerjakan Misi Harian</h4>
+                  <Badge variant="success" size="sm">
+                    GRATIS
+                  </Badge>
                 </div>
-                <p>Dapatkan Credits gratis setiap hari dari check-in &amp; misi skincare.</p>
+                <p className="text-xs leading-snug text-muted-foreground">
+                  Dapatkan Credits gratis setiap hari dari check-in &amp; misi skincare.
+                </p>
               </div>
-              <span className="option-arrow" aria-hidden="true">
-                <ArrowRight size={16} />
-              </span>
+              <ArrowRight
+                className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
             </button>
 
             <button
               type="button"
-              className="option-card upgrade-card"
               onClick={() => goTo('/paket')}
+              className="group flex w-full cursor-pointer items-center gap-3 rounded-xl border border-gold-line bg-gold-soft/50 p-3 text-left transition-colors hover:bg-gold-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <div className="option-icon-box crown-bg">
-                <Crown size={20} aria-hidden="true" />
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-gold ring-1 ring-gold-line">
+                <Crown className="h-5 w-5" aria-hidden="true" />
               </div>
-              <div className="option-info">
-                <div className="option-title-row">
-                  <h4>Tingkatkan ke Glow / PRO</h4>
-                  <span className="badge-pro-pill">KUOTA AI</span>
+              <div className="min-w-0 flex-1 space-y-0.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <h4 className="text-sm font-bold text-foreground">Tingkatkan ke Glow / PRO</h4>
+                  <Badge variant="gold" size="sm">
+                    KUOTA AI
+                  </Badge>
                 </div>
-                <p>Nikmati kuota bulanan AI tanpa perlu khawatir saldo Credits habis.</p>
+                <p className="text-xs leading-snug text-muted-foreground">
+                  Nikmati kuota bulanan AI tanpa perlu khawatir saldo Credits habis.
+                </p>
               </div>
-              <span className="option-arrow" aria-hidden="true">
-                <ArrowRight size={16} />
-              </span>
+              <ArrowRight
+                className="h-4 w-4 shrink-0 text-gold transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
             </button>
           </div>
         </div>
       ) : (
-        <div className="cluv-flex-col cluv-gap-3">
-          <p className="modal-desc">
-            Kamu akan menggunakan Credits untuk mengakses <strong>{featureName}</strong>.
+        <div className="flex flex-col gap-3">
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Kamu akan menggunakan Credits untuk mengakses{' '}
+            <strong className="text-foreground">{featureName}</strong>.
           </p>
 
-          <div className="coin-breakdown">
-            <div className="breakdown-row">
+          <div className="space-y-2 rounded-xl border border-border bg-muted/40 p-3.5 text-sm">
+            <div className="flex items-center justify-between gap-2 text-muted-foreground">
               <span>Biaya penggunaan</span>
-              <span className="breakdown-cost cluv-tabular-nums">-{coinCost} Credits</span>
+              <span className="font-semibold text-destructive tabular-nums">-{coinCost} Credits</span>
             </div>
-            <div className="breakdown-row">
+            <div className="flex items-center justify-between gap-2 text-muted-foreground">
               <span>Saldo kamu</span>
-              <span className="cluv-tabular-nums">{currentBalance} Credits</span>
+              <span className="font-semibold text-foreground tabular-nums">
+                {currentBalance} Credits
+              </span>
             </div>
-            <div className="breakdown-divider" />
-            <div className="breakdown-row breakdown-result">
+            <div className="h-px bg-border" />
+            <div className="flex items-center justify-between gap-2 font-bold text-foreground">
               <span>Sisa setelah pemotongan</span>
-              <span className="text-success cluv-tabular-nums">{balanceAfter} Credits</span>
+              <span className="text-brand-foreground tabular-nums">{balanceAfter} Credits</span>
             </div>
           </div>
         </div>

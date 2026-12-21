@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Check, ChevronRight, Moon, Sparkles, SunMedium } from 'lucide-react'
-import { Badge, Card, Skeleton, buttonVariants } from '@/components/ui/shadcn'
+import { Badge, Card, Skeleton, buttonVariants } from '@/components/ui'
 import type { DashboardMissionItem } from '@/hooks/useDashboardData'
 import { cn } from '@/lib/utils'
 import { resolveMissionRoute } from '@/utils/dashboardHelpers'

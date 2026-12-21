@@ -1,7 +1,7 @@
 import { MessageCircle, ScanFace, Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ScoreRing } from '@/components/ui'
-import { Badge, Card, Skeleton, buttonVariants } from '@/components/ui/shadcn'
+import { Badge, Card, Skeleton, buttonVariants } from '@/components/ui'
 import type { DashboardSkinAssessment } from '@/hooks/useDashboardData'
 import { cn } from '@/lib/utils'
 import { cleanStatusLabel, getScoreVariant, getStatusVariant } from '@/utils/dashboardHelpers'

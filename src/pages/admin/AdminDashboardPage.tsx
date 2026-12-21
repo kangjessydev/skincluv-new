@@ -14,7 +14,7 @@ import {
   CardHeader,
   CardTitle,
   Skeleton,
-} from '@/components/ui/shadcn'
+} from '@/components/ui'
 import type { ServiceDisplayStatus } from '@/components/admin/health/types'
 
 function getServiceBadgeVariant(status: ServiceDisplayStatus) {

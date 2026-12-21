@@ -1,20 +1,25 @@
-// src/pages/app/PricingPage.tsx
-// Public /paket showcase driven strictly by live subscription_tiers DB data (Invariants 15, 18, 19).
-
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight, Crown, RefreshCw, ShieldCheck, Sparkles } from 'lucide-react'
+import { useAuthStore } from '@/store/authStore'
 import { useScrollReveal } from '@/hooks/useScrollReveal'
 import { useSubscriptionTiers } from '@/hooks/useSubscriptionTiers'
+import { AppPricingView } from '@/components/billing/AppPricingView'
 import { PricingTierCard } from '@/components/billing/PricingTierCard'
-import { Alert, Badge, Button, SkeletonCard } from '@/components/ui'
+import { Alert, Badge, Button, Card, SkeletonCard } from '@/components/ui'
 
 export default function PricingPage() {
   const navigate = useNavigate()
-  const { tiers, loading, error, refetch } = useSubscriptionTiers({ paidOnly: false })
+  const { user, subscription, coinBalance } = useAuthStore()
+  const isLoggedIn = Boolean(user)
+  const { tiers, loading, error, refetch } = useSubscriptionTiers({ paidOnly: isLoggedIn })
 
   useScrollReveal({ depKey: tiers.length })
 
   const handleSelectPlan = (planSlug: string) => {
+    if (isLoggedIn) {
+      navigate(`/checkout?plan=${encodeURIComponent(planSlug)}`)
+      return
+    }
     if (planSlug === 'free') {
       navigate('/register')
     } else {
@@ -22,12 +27,26 @@ export default function PricingPage() {
     }
   }
 
+  if (isLoggedIn) {
+    return (
+      <AppPricingView
+        subscription={subscription}
+        coinBalanceValue={coinBalance?.balance ?? 0}
+        tiers={tiers}
+        loading={loading}
+        error={error}
+        onRefetch={() => void refetch()}
+        onSelectPlan={handleSelectPlan}
+      />
+    )
+  }
+
   return (
     <div className="cluv-page cluv-surface-public">
       <section className="cluv-section">
         <div className="cluv-container">
           <header className="cluv-section-header cluv-reveal">
-            <Badge variant="teal" icon={<Sparkles size={14} />} className="cluv-mb-3">
+            <Badge variant="brand" icon={<Sparkles className="h-3.5 w-3.5" aria-hidden="true" />} className="mb-3">
               Pilihan Paket Sahabat
             </Badge>
             <h1 className="cluv-title-hero">Pilih Cara Nyamanmu Merawat Diri</h1>
@@ -38,19 +57,19 @@ export default function PricingPage() {
           </header>
 
           {loading ? (
-            <div className="cluv-grid cols-3">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
               <SkeletonCard height={380} />
               <SkeletonCard height={380} />
               <SkeletonCard height={380} />
             </div>
           ) : error ? (
-            <Alert variant="danger" title="Gagal memuat informasi paket" className="cluv-max-w-md cluv-mx-auto">
-              <div className="cluv-flex-row cluv-items-center cluv-justify-between cluv-flex-wrap cluv-gap-2">
+            <Alert variant="danger" title="Gagal memuat informasi paket" className="mx-auto max-w-md">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span>{error}</span>
                 <Button
                   variant="outline"
                   size="sm"
-                  iconLeft={<RefreshCw size={14} />}
+                  iconLeft={<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
                   onClick={() => void refetch()}
                 >
                   Coba Lagi
@@ -58,7 +77,7 @@ export default function PricingPage() {
               </div>
             </Alert>
           ) : (
-            <div className="cluv-grid cols-3 cluv-reveal-group">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
               {tiers.map((tier) => {
                 const isTierFree = tier.slug === 'free'
                 const isTierPro = tier.slug === 'premium' || tier.slug === 'pro'
@@ -74,16 +93,16 @@ export default function PricingPage() {
                         variant={isTierPro ? 'primary' : 'secondary'}
                         size="md"
                         block
-                        iconLeft={isTierPro ? <Crown size={15} /> : undefined}
-                        iconRight={<ArrowRight size={14} />}
+                        iconLeft={isTierPro ? <Crown className="h-4 w-4" aria-hidden="true" /> : undefined}
+                        iconRight={<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />}
                         onClick={() => handleSelectPlan(tier.slug)}
-                        className="cluv-tabular-nums"
+                        className="tabular-nums"
                       >
                         {isTierFree
                           ? 'Mulai Gratis Sekarang'
                           : isTierPro
-                          ? `Pilih PRO (${priceText})`
-                          : `Beli GLOW (${priceText})`}
+                            ? `Pilih PRO (${priceText})`
+                            : `Beli GLOW (${priceText})`}
                       </Button>
                     }
                   />
@@ -92,57 +111,53 @@ export default function PricingPage() {
             </div>
           )}
 
-          <div className="cluv-card cluv-reveal cluv-mt-8 cluv-max-w-lg cluv-mx-auto">
-            <div className="cluv-flex-row cluv-gap-3 cluv-mb-5">
-              <div className="cluv-card-icon-wrap is-sm">
-                <ShieldCheck size={20} />
+          <Card className="mx-auto mt-8 max-w-3xl">
+            <div className="mb-5 flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-foreground">
+                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>
-                <h2 className="cluv-title-card cluv-m-0">
+                <h2 className="text-base font-bold text-foreground">
                   Transaksi Tenang, Transparan, &amp; Tanpa Jebakan
                 </h2>
-                <p className="cluv-caption cluv-text-muted">
+                <p className="text-xs text-muted-foreground">
                   Komitmen privasi dan etika pembayaran resmi Skincluv
                 </p>
               </div>
             </div>
 
-            <div className="cluv-grid cols-2 cluv-gap-6 cluv-mb-5">
-              <div>
-                <h3 className="cluv-font-bold cluv-text-dark cluv-mb-2 cluv-body">
+            <div className="mb-5 grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="space-y-1.5">
+                <h3 className="text-sm font-bold text-foreground">
                   Q: Apakah saldo saya akan terpotong otomatis tiap bulan?
                 </h3>
-                <p className="cluv-body cluv-line-relaxed">
-                  <strong>Sama sekali tidak.</strong> Skincluv memakai sistem{' '}
-                  <strong>Paket Akses Prabayar sekali bayar</strong> melalui payment gateway resmi
-                  Tripay (QRIS / Virtual Account / Alfamart / Indomaret). Kami tidak menyimpan
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  <strong className="text-foreground">Sama sekali tidak.</strong> Skincluv memakai sistem{' '}
+                  <strong className="text-foreground">Paket Akses Prabayar sekali bayar</strong> melalui payment
+                  gateway resmi Tripay (QRIS / Virtual Account / Alfamart / Indomaret). Kami tidak menyimpan
                   rekening atau kartu kreditmu, sehingga tidak ada tagihan berulang diam-diam.
                 </p>
               </div>
 
-              <div>
-                <h3 className="cluv-font-bold cluv-text-dark cluv-mb-2 cluv-body">
+              <div className="space-y-1.5">
+                <h3 className="text-sm font-bold text-foreground">
                   Q: Kalau 30 hari berakhir, bagaimana dengan akun dan data saya?
                 </h3>
-                <p className="cluv-body cluv-line-relaxed">
-                  <strong>Tenang, tidak ada yang hilang!</strong> Akunmu otomatis kembali ke{' '}
-                  <strong>Paket Gratis</strong> dan tetap bisa lanjut pemindaian menggunakan AI
-                  Credits dari misi harian. Seluruh riwayat scan dan catatan profil kulitmu tetap
-                  tersimpan aman sesuai kendali privasimu.
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  <strong className="text-foreground">Tenang, tidak ada yang hilang!</strong> Akunmu otomatis
+                  kembali ke <strong className="text-foreground">Paket Gratis</strong> dan tetap bisa lanjut
+                  pemindaian menggunakan AI Credits dari misi harian. Seluruh riwayat scan dan catatan profil
+                  kulitmu tetap tersimpan aman sesuai kendali privasimu.
                 </p>
               </div>
             </div>
 
-            <div className="cluv-card-note">
-              <ShieldCheck size={18} className="cluv-text-teal cluv-flex-shrink-0" />
-              <p className="cluv-caption cluv-line-normal cluv-m-0">
-                <strong>Pemberitahuan Layanan:</strong> Skincluv adalah perangkat lunak edukasi
-                analitik kosmetik mandiri, bukan layanan kesehatan atau apotek. Hasil observasi
-                adalah informasi perawatan kosmetik harian, bukan pengganti konsultasi dokter
-                spesialis kulit (UU Kesehatan No. 17/2023).
-              </p>
-            </div>
-          </div>
+            <Alert variant="success" compact>
+              <strong>Pemberitahuan Layanan:</strong> Skincluv adalah perangkat lunak edukasi analitik
+              kosmetik mandiri, bukan layanan kesehatan atau apotek. Hasil observasi adalah informasi perawatan
+              kosmetik harian, bukan pengganti konsultasi dokter spesialis kulit (UU Kesehatan No. 17/2023).
+            </Alert>
+          </Card>
         </div>
       </section>
     </div>

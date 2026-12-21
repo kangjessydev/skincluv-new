@@ -2,9 +2,9 @@ import { useState, type MouseEvent as ReactMouseEvent, type RefObject } from 're
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { ChevronUp, Crown, MessageSquare, PanelLeftClose, Plus, Sparkles, Trash2 } from 'lucide-react'
 import {
-  Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
-  DropdownMenuSeparator, DropdownMenuTrigger, Sheet, SheetContent, SheetTitle,
-} from '@/components/ui/shadcn'
+  Button, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
+  DropdownMenuRoot, DropdownMenuSeparator, DropdownMenuTrigger, Sheet, SheetContent, SheetTitle,
+} from '@/components/ui'
 import { cn } from '@/lib/utils'
 import type { Session } from '@/pages/app/chatbotTypes'
 import { chatWorkspaceTools } from './appLayoutNav'
@@ -21,7 +21,6 @@ interface ConsumerSidebarProps {
   userInitials: string
   isPro: boolean
   coinBalance: number
-  unreadCount: number
   canAccessAdmin: boolean
   onToggleCollapse: () => void
   onCloseMobileDrawer: () => void
@@ -33,7 +32,7 @@ interface ConsumerSidebarProps {
 
 export default function ConsumerSidebar({
   sessions, activeSessionId, isCollapsed, isMobileDrawerOpen, isMobileViewport, collapseButtonRef,
-  fullUserName, userInitials, isPro, coinBalance, unreadCount, canAccessAdmin,
+  fullUserName, userInitials, isPro, coinBalance, canAccessAdmin,
   onToggleCollapse, onCloseMobileDrawer, onCreateNewChat, onSelectSession, onDeleteSession, onSignOut,
 }: ConsumerSidebarProps) {
 
@@ -46,7 +45,6 @@ export default function ConsumerSidebar({
   }
 
   const accountItems = buildConsumerAccountItems({
-    unreadCount,
     canAccessAdmin,
     onNavigatePath: (path) => {
       closeAll()
@@ -182,7 +180,7 @@ export default function ConsumerSidebar({
           )}
         </nav>
 
-        <DropdownMenu open={isAccountMenuOpen} onOpenChange={setIsAccountMenuOpen}>
+        <DropdownMenuRoot open={isAccountMenuOpen} onOpenChange={setIsAccountMenuOpen}>
           <DropdownMenuTrigger asChild>
             <button
               type="button"
@@ -243,7 +241,7 @@ export default function ConsumerSidebar({
               )
             )}
           </DropdownMenuContent>
-        </DropdownMenu>
+        </DropdownMenuRoot>
       </div>
     </div>
   )

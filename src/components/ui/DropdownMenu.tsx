@@ -1,12 +1,85 @@
-// src/components/ui/DropdownMenu.tsx
-// Accessible Dropdown Menu (Radix DropdownMenu + Motion domAnimation)
-// Uses .cluv-menu-* classes isolated from legacy shell .cluv-dropdown-* styles.
-
-import { useState, type ReactNode } from 'react'
+import {
+  forwardRef,
+  useState,
+  type ComponentPropsWithoutRef,
+  type ComponentRef,
+  type ReactNode,
+} from 'react'
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu'
-import { AnimatePresence } from 'motion/react'
-import * as m from 'motion/react-m'
-import { DROPDOWN_MOTION } from '@/lib/motionFeatures'
+import { cn } from '@/lib/utils'
+
+const DropdownMenuRoot = DropdownMenuPrimitive.Root
+const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger
+const DropdownMenuGroup = DropdownMenuPrimitive.Group
+const DropdownMenuPortal = DropdownMenuPrimitive.Portal
+
+const DropdownMenuContent = forwardRef<
+  ComponentRef<typeof DropdownMenuPrimitive.Content>,
+  ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content>
+>(({ className, sideOffset = 6, collisionPadding = 12, ...props }, ref) => (
+  <DropdownMenuPrimitive.Portal>
+    <DropdownMenuPrimitive.Content
+      ref={ref}
+      data-slot="dropdown-menu-content"
+      sideOffset={sideOffset}
+      collisionPadding={collisionPadding}
+      className={cn(
+        'z-50 min-w-[216px] overflow-hidden rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg outline-none duration-150 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
+        className
+      )}
+      {...props}
+    />
+  </DropdownMenuPrimitive.Portal>
+))
+DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName
+
+const DropdownMenuItem = forwardRef<
+  ComponentRef<typeof DropdownMenuPrimitive.Item>,
+  ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Item> & {
+    inset?: boolean
+    destructive?: boolean
+  }
+>(({ className, inset, destructive, ...props }, ref) => (
+  <DropdownMenuPrimitive.Item
+    ref={ref}
+    className={cn(
+      'relative flex min-h-9 cursor-pointer select-none items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium outline-none transition-colors focus:bg-muted focus:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+      inset && 'pl-8',
+      destructive && 'text-destructive focus:bg-danger-soft focus:text-destructive',
+      className
+    )}
+    {...props}
+  />
+))
+DropdownMenuItem.displayName = DropdownMenuPrimitive.Item.displayName
+
+const DropdownMenuLabel = forwardRef<
+  ComponentRef<typeof DropdownMenuPrimitive.Label>,
+  ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Label> & { inset?: boolean }
+>(({ className, inset, ...props }, ref) => (
+  <DropdownMenuPrimitive.Label
+    ref={ref}
+    className={cn(
+      'px-2.5 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground',
+      inset && 'pl-8',
+      className
+    )}
+    {...props}
+  />
+))
+DropdownMenuLabel.displayName = DropdownMenuPrimitive.Label.displayName
+
+const DropdownMenuSeparator = forwardRef<
+  ComponentRef<typeof DropdownMenuPrimitive.Separator>,
+  ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Separator>
+>(({ className, ...props }, ref) => (
+  <DropdownMenuPrimitive.Separator
+    ref={ref}
+    className={cn('-mx-1 my-1 h-px bg-border', className)}
+    {...props}
+  />
+))
+DropdownMenuSeparator.displayName = DropdownMenuPrimitive.Separator.displayName
 
 export type DropdownMenuEntry =
   | {
@@ -58,66 +131,47 @@ export function DropdownMenu({
   }
 
   return (
-    <DropdownMenuPrimitive.Root open={isOpen} onOpenChange={handleOpenChange}>
-      <DropdownMenuPrimitive.Trigger asChild>{trigger}</DropdownMenuPrimitive.Trigger>
-
-      <AnimatePresence>
-        {isOpen && (
-          <DropdownMenuPrimitive.Portal forceMount>
-            <DropdownMenuPrimitive.Content
-              forceMount
-              align={align}
-              side={side}
-              sideOffset={sideOffset}
-              collisionPadding={12}
-              asChild
+    <DropdownMenuRoot open={isOpen} onOpenChange={handleOpenChange}>
+      <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+      <DropdownMenuContent
+        align={align}
+        side={side}
+        sideOffset={sideOffset}
+        className={className}
+      >
+        {items.map((entry) => {
+          if (entry.type === 'separator') {
+            return <DropdownMenuSeparator key={entry.id} />
+          }
+          if (entry.type === 'label') {
+            return <DropdownMenuLabel key={entry.id}>{entry.label}</DropdownMenuLabel>
+          }
+          return (
+            <DropdownMenuItem
+              key={entry.id}
+              disabled={entry.disabled}
+              destructive={entry.danger}
+              onSelect={entry.onSelect}
             >
-              <m.div
-                className={`cluv-menu-content ${className}`.trim()}
-                initial={DROPDOWN_MOTION.initial}
-                animate={DROPDOWN_MOTION.animate}
-                exit={{ ...DROPDOWN_MOTION.exit, pointerEvents: 'none' }}
-              >
-                {items.map((entry) => {
-                  if (entry.type === 'separator') {
-                    return (
-                      <DropdownMenuPrimitive.Separator
-                        key={entry.id}
-                        className="cluv-menu-separator"
-                      />
-                    )
-                  }
-                  if (entry.type === 'label') {
-                    return (
-                      <DropdownMenuPrimitive.Label
-                        key={entry.id}
-                        className="cluv-menu-label"
-                      >
-                        {entry.label}
-                      </DropdownMenuPrimitive.Label>
-                    )
-                  }
-                  return (
-                    <DropdownMenuPrimitive.Item
-                      key={entry.id}
-                      disabled={entry.disabled}
-                      onSelect={entry.onSelect}
-                      className={`cluv-menu-item ${entry.danger ? 'is-danger' : ''}`.trim()}
-                    >
-                      {entry.icon && (
-                        <span className="cluv-flex cluv-items-center cluv-flex-shrink-0">
-                          {entry.icon}
-                        </span>
-                      )}
-                      <span>{entry.label}</span>
-                    </DropdownMenuPrimitive.Item>
-                  )
-                })}
-              </m.div>
-            </DropdownMenuPrimitive.Content>
-          </DropdownMenuPrimitive.Portal>
-        )}
-      </AnimatePresence>
-    </DropdownMenuPrimitive.Root>
+              {entry.icon && (
+                <span className="inline-flex shrink-0 items-center">{entry.icon}</span>
+              )}
+              <span className="flex-1">{entry.label}</span>
+            </DropdownMenuItem>
+          )
+        })}
+      </DropdownMenuContent>
+    </DropdownMenuRoot>
   )
+}
+
+export {
+  DropdownMenuRoot,
+  DropdownMenuTrigger,
+  DropdownMenuGroup,
+  DropdownMenuPortal,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
 }

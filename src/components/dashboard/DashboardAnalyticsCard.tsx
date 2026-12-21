@@ -11,7 +11,6 @@ import {
   TrendingUp,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { ScoreRing } from '@/components/ui'
 import {
   Badge,
   Card,
@@ -19,9 +18,10 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
+  ScoreRing,
   Skeleton,
   buttonVariants,
-} from '@/components/ui/shadcn'
+} from '@/components/ui'
 import type {
   DashboardFaceTrendPoint,
   DashboardScanCounts,

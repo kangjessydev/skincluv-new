@@ -1,13 +1,7 @@
-// src/pages/app/TransactionHistoryPage.tsx
-// Halaman Riwayat Tagihan & Transaksi Tripay (<= 300 baris, 0 inline styles, 0 oxlint warning).
-
 import { useMemo, useState } from 'react'
-import { CheckCircle2, Clock, Crown, ShoppingBag } from 'lucide-react'
+import { CheckCircle2, Clock, Crown, Loader2, ShoppingBag } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
-import {
-  TRANSACTION_HISTORY_LIMIT,
-  useTransactionHistory,
-} from '@/hooks/useTransactionHistory'
+import { TRANSACTION_HISTORY_LIMIT, useTransactionHistory } from '@/hooks/useTransactionHistory'
 import {
   getInvoiceAmounts,
   getInvoiceEffectiveStatus,
@@ -16,17 +10,21 @@ import {
   matchesInvoiceFilterAndSearch,
   type InvoiceFilter,
 } from '@/utils/invoiceHistoryHelpers'
-import {
-  formatIdrCurrency,
-  formatWibShortDate,
-  groupByWibMonth,
-} from '@/utils/ledgerFormatters'
+import { formatIdrCurrency, formatWibShortDate, groupByWibMonth } from '@/utils/ledgerFormatters'
 import { copyTextSafely, type InvoiceRecord } from '@/utils/tripayHelpers'
-import { Alert, Badge, Button, PageHeader, Toast, type ToastVariant } from '@/components/ui'
+import { Alert, Badge, Button, Card, Toast, type ToastVariant } from '@/components/ui'
 import { InvoiceDetailSheet } from '@/components/ledger/InvoiceDetailSheet'
 import { LedgerFilterControls } from '@/components/ledger/LedgerFilterControls'
+import { cn } from '@/lib/utils'
 
-export default function TransactionHistoryPage() {
+const ICON_TONE_CLASSES: Record<string, string> = {
+  'is-teal': 'bg-brand-soft text-brand-foreground',
+  'is-gold': 'bg-gold-soft text-gold',
+  'is-rose': 'bg-danger-soft text-destructive',
+  'is-slate': 'bg-secondary text-secondary-foreground',
+}
+
+export function TransactionHistoryTab() {
   const userId = useAuthStore((s) => s.user?.id ?? s.session?.user?.id ?? null)
   const {
     invoices,
@@ -67,10 +65,7 @@ export default function TransactionHistoryPage() {
     [invoices, filter, searchQuery, settlementPendingIds]
   )
 
-  const groupedInvoices = useMemo(
-    () => groupByWibMonth(filteredInvoices),
-    [filteredInvoices]
-  )
+  const groupedInvoices = useMemo(() => groupByWibMonth(filteredInvoices), [filteredInvoices])
 
   const filterOptions = useMemo(
     () => [
@@ -106,13 +101,7 @@ export default function TransactionHistoryPage() {
   }
 
   return (
-    <div className="cluv-canvas-focused cluv-animate-fade">
-      <PageHeader
-        hideTitleOnMobile
-        title="Riwayat Tagihan"
-        subtitle="Daftar tagihan & status pembayaran paket akses kamu."
-      />
-
+    <div className="space-y-4">
       <LedgerFilterControls
         options={filterOptions}
         activeKey={filter}
@@ -126,12 +115,12 @@ export default function TransactionHistoryPage() {
         searchAriaLabel="Cari tagihan atau nomor referensi"
       />
 
-      <div className="cluv-flex-col cluv-gap-4 cluv-mt-2">
+      <div className="flex flex-col gap-4">
         {loading ? (
-          <div className="cluv-card cluv-text-center cluv-py-8 cluv-items-center">
-            <div className="cluv-spinner is-md cluv-mb-3" />
-            <p className="cluv-caption cluv-text-muted">Memuat riwayat tagihan...</p>
-          </div>
+          <Card className="flex flex-col items-center justify-center gap-3 py-10 text-center">
+            <Loader2 className="h-6 w-6 animate-spin text-primary" aria-hidden="true" />
+            <p className="text-xs text-muted-foreground sm:text-sm">Memuat riwayat tagihan...</p>
+          </Card>
         ) : error ? (
           <Alert
             variant="danger"
@@ -145,18 +134,20 @@ export default function TransactionHistoryPage() {
             {error}
           </Alert>
         ) : filteredInvoices.length === 0 ? (
-          <div className="cluv-card cluv-text-center cluv-py-8 cluv-items-center">
-            <div className="cluv-card-icon-wrap is-lg is-teal cluv-mb-3">
-              <ShoppingBag size={28} />
+          <Card className="flex flex-col items-center justify-center gap-3 py-10 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-soft text-brand-foreground">
+              <ShoppingBag className="h-7 w-7" aria-hidden="true" />
             </div>
-            <h3 className="cluv-title-card">Belum Ada Tagihan</h3>
-            <p className="cluv-caption cluv-text-muted cluv-mt-1 cluv-max-w-md">
-              {searchQuery
-                ? `Tidak ditemukan tagihan dengan kata kunci "${searchQuery}".`
-                : filter === 'all'
-                  ? 'Kamu belum memiliki riwayat tagihan paket akses di Skincluv.'
-                  : 'Tidak ada tagihan untuk status yang dipilih.'}
-            </p>
+            <div className="space-y-1">
+              <h3 className="text-base font-bold text-foreground">Belum Ada Tagihan</h3>
+              <p className="max-w-md text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                {searchQuery
+                  ? `Tidak ditemukan tagihan dengan kata kunci "${searchQuery}".`
+                  : filter === 'all'
+                    ? 'Kamu belum memiliki riwayat tagihan paket akses di Skincluv.'
+                    : 'Tidak ada tagihan untuk status yang dipilih.'}
+              </p>
+            </div>
             {searchQuery ? (
               <Button
                 variant="outline"
@@ -165,25 +156,26 @@ export default function TransactionHistoryPage() {
                   setSearchQuery('')
                   setFilter('all')
                 }}
-                className="cluv-mt-4"
               >
                 Reset Pencarian
               </Button>
             ) : filter === 'all' ? (
-              <Button variant="primary" size="sm" to="/paket" className="cluv-mt-4">
+              <Button variant="primary" size="sm" to="/paket">
                 Lihat Paket Akses
               </Button>
             ) : (
-              <Button variant="outline" size="sm" onClick={() => setFilter('all')} className="cluv-mt-4">
+              <Button variant="outline" size="sm" onClick={() => setFilter('all')}>
                 Lihat Semua Tagihan
               </Button>
             )}
-          </div>
+          </Card>
         ) : (
           groupedInvoices.map((group) => (
-            <div key={group.key} className="cluv-feed-group">
-              <span className="cluv-feed-period">{group.label}</span>
-              <div className="cluv-feed-card">
+            <div key={group.key} className="space-y-2">
+              <span className="block px-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                {group.label}
+              </span>
+              <Card size="none" className="divide-y divide-border overflow-hidden">
                 {group.items.map((inv) => {
                   const eff = getInvoiceEffectiveStatus(inv, settlementPendingIds[inv.id])
                   const meta = getInvoiceStatusMeta(eff)
@@ -194,51 +186,55 @@ export default function TransactionHistoryPage() {
                     <button
                       key={inv.id}
                       type="button"
-                      className="cluv-feed-item"
                       onClick={() => setSelectedInvoice(inv)}
                       aria-label={`Rincian tagihan ${planTitle}, ${formatIdrCurrency(primaryAmount)}`}
+                      className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                     >
-                      <div className="cluv-feed-left">
-                        <div className={`cluv-card-icon-wrap is-sm ${meta.iconTone}`}>
-                          <Crown size={16} />
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div
+                          className={cn(
+                            'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
+                            ICON_TONE_CLASSES[meta.iconTone] ?? 'bg-secondary text-secondary-foreground'
+                          )}
+                        >
+                          <Crown className="h-4 w-4" aria-hidden="true" />
                         </div>
-                        <div className="cluv-feed-info">
-                          <h4 className="cluv-feed-title">{planTitle}</h4>
-                          <span className="cluv-feed-meta cluv-tabular-nums">
+                        <div className="min-w-0">
+                          <h4 className="truncate text-sm font-bold text-foreground">{planTitle}</h4>
+                          <span className="block text-xs text-muted-foreground tabular-nums">
                             {formatWibShortDate(inv.created_at)}
                           </span>
                         </div>
                       </div>
 
-                      <div className="cluv-feed-right">
-                        <div className="cluv-feed-price-wrap">
-                          <span className="cluv-feed-amount cluv-tabular-nums">
-                            {formatIdrCurrency(primaryAmount)}
-                          </span>
-                          <Badge
-                            variant={meta.badgeVariant}
-                            icon={
-                              eff === 'PAID' ? (
-                                <CheckCircle2 size={10} />
-                              ) : eff === 'UNPAID' || eff === 'SETTLEMENT_PENDING' ? (
-                                <Clock size={10} />
-                              ) : undefined
-                            }
-                          >
-                            {meta.shortLabel}
-                          </Badge>
-                        </div>
+                      <div className="flex shrink-0 flex-col items-end gap-1">
+                        <span className="text-sm font-bold text-foreground tabular-nums">
+                          {formatIdrCurrency(primaryAmount)}
+                        </span>
+                        <Badge
+                          variant={meta.badgeVariant}
+                          size="sm"
+                          icon={
+                            eff === 'PAID' ? (
+                              <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                            ) : eff === 'UNPAID' || eff === 'SETTLEMENT_PENDING' ? (
+                              <Clock className="h-3 w-3" aria-hidden="true" />
+                            ) : undefined
+                          }
+                        >
+                          {meta.shortLabel}
+                        </Badge>
                       </div>
                     </button>
                   )
                 })}
-              </div>
+              </Card>
             </div>
           ))
         )}
 
         {isTruncated && !loading && !error && (
-          <p className="cluv-micro cluv-text-muted cluv-text-center cluv-tabular-nums">
+          <p className="text-center text-xs text-muted-foreground tabular-nums">
             Menampilkan {TRANSACTION_HISTORY_LIMIT} tagihan terbaru.
           </p>
         )}

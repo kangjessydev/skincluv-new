@@ -69,9 +69,6 @@ const SUBPAGE_PREFIXES = [
   '/profile/skin',
   '/profile/billing',
   '/privacy-center',
-  '/notifications',
-  '/transactions',
-  '/coin-history',
   '/checkout',
   '/payment-success',
 ]
@@ -105,13 +102,10 @@ export function getPageContextTitle(pathname: string): string {
   if (pathname.startsWith('/paket') || pathname.startsWith('/pricing')) return 'Paket Akses'
   if (pathname.startsWith('/checkout')) return 'Checkout Pembayaran'
   if (pathname.startsWith('/payment-success')) return 'Status Pembayaran'
-  if (pathname.startsWith('/transactions')) return 'Riwayat Tagihan'
-  if (pathname.startsWith('/coin-history')) return 'Riwayat AI Credits'
   if (pathname.startsWith('/profile/skin')) return 'Profil Kondisi Kulit'
   if (pathname.startsWith('/profile/billing')) return 'Paket & Langganan'
   if (pathname.startsWith('/profile')) return 'Profil Saya'
   if (pathname.startsWith('/privacy-center')) return 'Pusat Privasi & Data'
-  if (pathname.startsWith('/notifications')) return 'Notifikasi'
   if (pathname.startsWith('/faq')) return 'Pusat Bantuan'
   return 'Skinsistant AI'
 }

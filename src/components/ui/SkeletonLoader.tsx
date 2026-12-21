@@ -1,66 +1,52 @@
-// src/components/ui/SkeletonLoader.tsx
-// Reusable skeleton loading placeholder — RFC 019 T4
-// Digunakan saat data sedang di-fetch, mencegah layout shift
+import { type CSSProperties, type HTMLAttributes } from 'react'
+import { cn } from '@/lib/utils'
 
-import { type CSSProperties } from 'react'
-import '@/styles/ui-components.css'
-
-interface SkeletonProps {
-  /** Lebar skeleton — default 100% */
+export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
   width?: string | number
-  /** Tinggi skeleton — default 16px */
   height?: string | number
-  /** Border radius — default var(--radius) */
   radius?: string
-  /** Tambahan class */
-  className?: string
-  /** Inline style tambahan */
-  style?: CSSProperties
 }
 
-export function Skeleton({
-  width = '100%',
-  height = 16,
-  radius = 'var(--radius)',
-  className = '',
-  style,
-}: SkeletonProps) {
+export function Skeleton({ width, height, radius, className, style, ...rest }: SkeletonProps) {
+  const dynamicStyle: CSSProperties | undefined =
+    width !== undefined || height !== undefined || radius !== undefined || style
+      ? {
+          ...(width !== undefined ? { width: typeof width === 'number' ? `${width}px` : width } : {}),
+          ...(height !== undefined
+            ? { height: typeof height === 'number' ? `${height}px` : height }
+            : {}),
+          ...(radius !== undefined ? { borderRadius: radius } : {}),
+          ...style,
+        }
+      : undefined
+
   return (
-    <span
-      className={`skincluv-skeleton ${className}`}
-      style={{
-        width: typeof width === 'number' ? `${width}px` : width,
-        height: typeof height === 'number' ? `${height}px` : height,
-        borderRadius: radius,
-        ...style,
-      }}
+    <div
       aria-hidden="true"
+      className={cn('block animate-pulse rounded-lg bg-muted', className)}
+      style={dynamicStyle}
+      {...rest}
     />
   )
 }
 
-// ---- Preset Compositions ----
-
-/** Skeleton untuk satu baris teks pendek */
 export function SkeletonText({ lines = 1, className = '' }: { lines?: number; className?: string }) {
   return (
-    <div className={`cluv-flex-col cluv-gap-2 ${className}`.trim()}>
+    <div className={cn('flex flex-col gap-2', className)}>
       {Array.from({ length: lines }).map((_, i) => (
         <Skeleton
           key={i}
-          height={14}
-          width={i === lines - 1 && lines > 1 ? '65%' : '100%'}
+          className={cn('h-3.5', i === lines - 1 && lines > 1 ? 'w-2/3' : 'w-full')}
         />
       ))}
     </div>
   )
 }
 
-/** Skeleton untuk kartu score ring (face scan result) */
 export function SkeletonCard({ height = 200 }: { height?: number }) {
   return (
-    <div className="cluv-flex-col cluv-gap-3">
-      <Skeleton height={height} radius="var(--radius-lg)" />
+    <div className="flex flex-col gap-3">
+      <Skeleton height={height} className="w-full rounded-2xl" />
       <SkeletonText lines={2} />
     </div>
   )

@@ -1,41 +1,34 @@
-import '@/styles/ui-components.css'
-import { Skeleton } from '@/components/ui/SkeletonLoader'
+import { Skeleton } from './SkeletonLoader'
 
-/**
- * Loading screen — shown while auth state is initializing.
- * Pure skeleton layout (no logo, no spinner) to prevent layout shift and visual jarring.
- */
 export default function LoadingScreen() {
   return (
-    <div className="app-skeleton-shell" role="status" aria-label="Memuat aplikasi...">
-      {/* Topbar Skeleton */}
-      <div className="app-skeleton-topbar">
-        <Skeleton width={120} height={28} radius="var(--cluv-radius-md)" />
-        <div className="cluv-flex-row cluv-items-center cluv-gap-3">
-          <Skeleton width={80} height={32} radius="var(--cluv-radius-pill)" />
-          <Skeleton width={36} height={36} radius="var(--cluv-radius-pill)" />
+    <div
+      role="status"
+      aria-label="Memuat aplikasi..."
+      className="flex min-h-dvh w-full flex-col bg-background"
+    >
+      <div className="flex h-16 items-center justify-between border-b border-border bg-card px-5 lg:px-8">
+        <Skeleton className="h-7 w-28 rounded-lg" />
+        <div className="flex items-center gap-3">
+          <Skeleton className="h-8 w-20 rounded-full" />
+          <Skeleton className="h-9 w-9 rounded-full" />
         </div>
       </div>
 
-      {/* Main Body Content Skeleton */}
-      <div className="app-skeleton-body">
-        {/* Page Title & Subtitle */}
-        <div className="cluv-flex-col cluv-gap-2">
-          <Skeleton width={220} height={28} radius="var(--cluv-radius-md)" />
-          <Skeleton width={320} height={16} radius="var(--cluv-radius-sm)" />
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-5 lg:p-8">
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-7 w-56 rounded-lg" />
+          <Skeleton className="h-4 w-80 max-w-full rounded-md" />
         </div>
 
-        {/* Hero Card Skeleton */}
-        <Skeleton height={150} radius="var(--cluv-radius-xl)" />
+        <Skeleton className="h-36 w-full rounded-2xl" />
 
-        {/* Grid Cards Skeleton */}
-        <div className="app-skeleton-grid">
-          <Skeleton height={170} radius="var(--cluv-radius-lg)" />
-          <Skeleton height={170} radius="var(--cluv-radius-lg)" />
-          <Skeleton height={170} radius="var(--cluv-radius-lg)" />
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <Skeleton className="h-44 w-full rounded-2xl" />
+          <Skeleton className="h-44 w-full rounded-2xl" />
+          <Skeleton className="h-44 w-full rounded-2xl" />
         </div>
       </div>
     </div>
   )
 }
-

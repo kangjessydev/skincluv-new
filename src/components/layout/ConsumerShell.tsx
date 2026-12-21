@@ -2,7 +2,6 @@ import { useCallback, useMemo, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { clearClientSessionArtifacts, useAuthStore } from '@/store/authStore'
 import { supabase } from '@/lib/supabase'
-import { useNotifications } from '@/hooks/useNotifications'
 import { isActivePremium } from '@/utils/subscriptionHelpers'
 import { cn } from '@/lib/utils'
 import { Toast } from '@/components/ui'
@@ -24,7 +23,6 @@ import OfflineStatusBanner from './OfflineStatusBanner'
 
 export default function ConsumerShell() {
   const { user, profile, coinBalance, subscription, isAdmin, userRoles, reset } = useAuthStore()
-  const { unreadCount } = useNotifications()
   const shell = useConsumerShellState(user?.id)
   const [slotState, setSlotState] = useState<ConsumerShellSlot>(EMPTY_SHELL_SLOT)
   const [isScanPickerOpen, setIsScanPickerOpen] = useState(false)
@@ -135,7 +133,6 @@ export default function ConsumerShell() {
             userInitials={userInitials}
             isPro={isPro}
             coinBalance={coinBalance?.balance ?? 0}
-            unreadCount={unreadCount}
             canAccessAdmin={canAccessAdmin}
             onToggleCollapse={shell.handleToggleDesktopSidebar}
             onCloseMobileDrawer={shell.closeMobileDrawer}

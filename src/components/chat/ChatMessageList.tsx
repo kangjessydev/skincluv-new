@@ -11,8 +11,7 @@ import {
   Sparkles,
   Trophy,
 } from 'lucide-react'
-import FormattedMarkdown from '@/components/ui/FormattedMarkdown'
-import { Button, Card } from '@/components/ui/shadcn'
+import { Button, Card, FormattedMarkdown } from '@/components/ui'
 import ChatAttachmentSlot from '@/components/chat/ChatAttachmentSlot'
 import ChatFeedbackBar from '@/components/chat/ChatFeedbackBar'
 import ChatThinkingTimeline from '@/components/chat/ChatThinkingTimeline'

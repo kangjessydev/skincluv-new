@@ -1,36 +1,39 @@
-// src/components/ui/Alert.tsx
-// 100% Cluv Framework Canonical Alert Component (Lapis 3: Type-safe React Atom)
-// Adheres strictly to the slot architecture & mobile responsive discipline.
-
 import { type ReactNode } from 'react'
-import { AlertTriangle, AlertCircle, Info, CheckCircle2, X } from 'lucide-react'
+import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 export type AlertVariant = 'warning' | 'danger' | 'info' | 'success'
 
 export interface AlertProps {
-  /** Visual variant styling */
   variant?: AlertVariant
-  /** Title text or node */
   title?: ReactNode
-  /** Custom icon or omit to use semantic auto-icon */
   icon?: ReactNode
-  /** Slot for action button(s), e.g. <Button variant="primary" size="sm">...</Button> */
   action?: ReactNode
-  /** Callback when close button is clicked; if provided, renders close 'X' */
   onClose?: () => void
-  /** Compact padding modifier for dense interfaces */
   compact?: boolean
-  /** Custom class overrides if needed */
   className?: string
-  /** Alert message body */
   children?: ReactNode
 }
 
+const VARIANT_CLASSES: Record<AlertVariant, string> = {
+  warning: 'border-gold-line bg-gold-soft text-foreground',
+  danger: 'border-destructive/30 bg-danger-soft text-foreground',
+  info: 'border-info/25 bg-info-soft text-foreground',
+  success: 'border-brand-line bg-brand-soft text-foreground',
+}
+
+const ICON_COLOR_CLASSES: Record<AlertVariant, string> = {
+  warning: 'text-gold',
+  danger: 'text-destructive',
+  info: 'text-info',
+  success: 'text-brand-foreground',
+}
+
 const DEFAULT_ICONS: Record<AlertVariant, ReactNode> = {
-  warning: <AlertTriangle size={18} />,
-  danger: <AlertCircle size={18} />,
-  info: <Info size={18} />,
-  success: <CheckCircle2 size={18} />,
+  warning: <AlertTriangle className="h-[18px] w-[18px]" aria-hidden="true" />,
+  danger: <AlertCircle className="h-[18px] w-[18px]" aria-hidden="true" />,
+  info: <Info className="h-[18px] w-[18px]" aria-hidden="true" />,
+  success: <CheckCircle2 className="h-[18px] w-[18px]" aria-hidden="true" />,
 }
 
 export function Alert({
@@ -40,7 +43,7 @@ export function Alert({
   action,
   onClose,
   compact = false,
-  className = '',
+  className,
   children,
 }: AlertProps) {
   const renderedIcon = icon !== undefined ? icon : DEFAULT_ICONS[variant]
@@ -48,25 +51,32 @@ export function Alert({
   return (
     <div
       role="alert"
-      className={`cluv-alert is-${variant} ${compact ? 'is-compact' : ''} ${className}`}
+      className={cn(
+        'flex flex-wrap items-start gap-3 rounded-xl border text-sm leading-relaxed sm:flex-nowrap',
+        compact ? 'px-3 py-2.5 text-xs' : 'p-4',
+        VARIANT_CLASSES[variant],
+        className
+      )}
     >
-      {renderedIcon && <div className="cluv-alert-icon">{renderedIcon}</div>}
+      {renderedIcon && (
+        <div className={cn('mt-0.5 shrink-0', ICON_COLOR_CLASSES[variant])}>{renderedIcon}</div>
+      )}
 
-      <div className="cluv-alert-content">
-        {title && <div className="cluv-alert-title">{title}</div>}
-        {children && <div className="cluv-alert-message">{children}</div>}
+      <div className="min-w-0 flex-1 space-y-1">
+        {title && <div className="font-bold leading-snug text-foreground">{title}</div>}
+        {children && <div className="text-foreground/85">{children}</div>}
       </div>
 
-      {action && <div className="cluv-alert-actions">{action}</div>}
+      {action && <div className="flex w-full shrink-0 items-center sm:w-auto">{action}</div>}
 
       {onClose && (
         <button
           type="button"
           onClick={onClose}
-          className="cluv-alert-close"
           aria-label="Tutup notifikasi"
+          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
         >
-          <X size={16} />
+          <X className="h-4 w-4" aria-hidden="true" />
         </button>
       )}
     </div>

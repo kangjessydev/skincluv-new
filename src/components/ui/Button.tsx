@@ -1,13 +1,62 @@
-// src/components/ui/Button.tsx
-// 100% Cluv Framework Canonical Button Atom
-// Modular, accessible touch-target, strongly-typed props.
-
-import { forwardRef, type ButtonHTMLAttributes, type AnchorHTMLAttributes, type ReactNode } from 'react'
+import {
+  cloneElement,
+  forwardRef,
+  isValidElement,
+  type AnchorHTMLAttributes,
+  type ButtonHTMLAttributes,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+} from 'react'
 import { Link, type LinkProps } from 'react-router-dom'
+import { cva, type VariantProps } from 'class-variance-authority'
+import { Loader2 } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'danger-outline'
-export type ButtonSize = 'sm' | 'md' | 'lg'
-export type ButtonRadius = 'default' | 'pill' | 'rounded' | 'sm' | 'none'
+const buttonVariants = cva(
+  'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap font-semibold outline-none cursor-pointer transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150 active:scale-[0.97] active:duration-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+  {
+    variants: {
+      variant: {
+        primary: 'bg-primary text-primary-foreground shadow-xs hover:bg-brand-hover',
+        default: 'bg-primary text-primary-foreground shadow-xs hover:bg-brand-hover',
+        secondary: 'bg-secondary text-secondary-foreground border border-border/70 hover:bg-secondary/80',
+        outline: 'border border-border bg-card text-foreground shadow-xs hover:bg-muted/70',
+        ghost: 'text-muted-foreground hover:bg-muted hover:text-foreground',
+        soft: 'bg-brand-soft text-brand-foreground border border-brand-line/70 hover:bg-brand-soft/80',
+        danger: 'bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90',
+        destructive: 'bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90',
+        'danger-outline':
+          'border border-destructive/35 bg-card text-destructive hover:bg-danger-soft',
+        link: 'text-primary underline-offset-4 hover:underline active:scale-100 px-0 h-auto',
+      },
+      size: {
+        sm: 'h-8.5 rounded-lg px-3 text-xs',
+        md: 'h-10 rounded-xl px-4 text-sm',
+        default: 'h-10 rounded-xl px-4 text-sm',
+        lg: 'h-11 rounded-xl px-6 text-sm',
+        icon: 'h-10 w-10 rounded-xl p-0',
+        'icon-sm': 'h-9 w-9 rounded-lg p-0',
+      },
+      radius: {
+        default: '',
+        pill: 'rounded-full',
+        rounded: 'rounded-2xl',
+        sm: 'rounded-md',
+        none: 'rounded-none',
+      },
+    },
+    defaultVariants: {
+      variant: 'primary',
+      size: 'md',
+      radius: 'default',
+    },
+  }
+)
+
+export type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>['variant']>
+export type ButtonSize = NonNullable<VariantProps<typeof buttonVariants>['size']>
+export type ButtonRadius = NonNullable<VariantProps<typeof buttonVariants>['radius']>
 
 interface BaseButtonCustomProps {
   variant?: ButtonVariant
@@ -18,6 +67,7 @@ interface BaseButtonCustomProps {
   stackMobile?: boolean
   loading?: boolean
   disabled?: boolean
+  asChild?: boolean
   iconLeft?: ReactNode
   iconRight?: ReactNode
   children: ReactNode
@@ -43,7 +93,7 @@ export type ButtonAsAnchor = BaseButtonCustomProps &
 
 export type ButtonProps = ButtonAsButton | ButtonAsLink | ButtonAsAnchor
 
-export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(function Button(
+const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(function Button(
   props,
   ref
 ) {
@@ -56,6 +106,7 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
     stackMobile = false,
     loading = false,
     disabled = false,
+    asChild = false,
     iconLeft,
     iconRight,
     className = '',
@@ -63,52 +114,43 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
     ...rest
   } = props
 
-  // Determine radius class
-  let radiusClass = ''
-  if (pill || radius === 'pill') {
-    radiusClass = 'is-pill'
-  } else if (radius === 'rounded') {
-    radiusClass = 'is-rounded'
-  } else if (radius === 'sm') {
-    radiusClass = 'is-radius-sm'
-  } else if (radius === 'none') {
-    radiusClass = 'is-radius-none'
-  }
+  const resolvedRadius = pill ? 'pill' : radius
+  const classes = cn(
+    buttonVariants({ variant, size, radius: resolvedRadius }),
+    block && 'w-full',
+    stackMobile && 'w-full sm:w-auto',
+    loading && 'cursor-wait',
+    className
+  )
 
-  const classes = [
-    'cluv-btn',
-    `is-${variant}`,
-    `is-${size}`,
-    radiusClass,
-    block ? 'is-block' : '',
-    stackMobile ? 'is-stack-mobile' : '',
-    loading ? 'is-loading' : '',
-    disabled || loading ? 'is-disabled' : '',
-    className,
-  ]
-    .filter(Boolean)
-    .join(' ')
+  if (asChild && isValidElement<{ className?: string }>(children)) {
+    const child = children as ReactElement<{ className?: string }>
+    return cloneElement(child, {
+      className: cn(classes, child.props.className),
+    })
+  }
 
   const content = (
     <>
       {loading ? (
-        <span className="cluv-btn-spinner" aria-hidden="true" />
+        <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden="true" />
       ) : (
-        iconLeft && <span className="cluv-flex cluv-items-center cluv-flex-shrink-0">{iconLeft}</span>
+        iconLeft && <span className="inline-flex shrink-0 items-center">{iconLeft}</span>
       )}
-      <span className="cluv-btn-text">{children}</span>
+      <span>{children}</span>
       {!loading && iconRight && (
-        <span className="cluv-flex cluv-items-center cluv-flex-shrink-0">{iconRight}</span>
+        <span className="inline-flex shrink-0 items-center">{iconRight}</span>
       )}
     </>
   )
 
-  // Polymorphic rendering: Link (React Router)
   if ('to' in props && props.to) {
-    const { to, onClick, ...linkRest } = rest as Omit<LinkProps, keyof BaseButtonCustomProps> & { to: string }
+    const { to, onClick, ...linkRest } = rest as Omit<LinkProps, keyof BaseButtonCustomProps> & {
+      to: string
+    }
     return (
       <Link
-        ref={ref as React.Ref<HTMLAnchorElement>}
+        ref={ref as Ref<HTMLAnchorElement>}
         to={to}
         className={classes}
         aria-disabled={disabled || loading ? true : undefined}
@@ -127,12 +169,14 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
     )
   }
 
-  // Polymorphic rendering: Anchor (External URL)
   if ('href' in props && props.href) {
-    const { href, onClick, ...anchorRest } = rest as Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof BaseButtonCustomProps> & { href: string }
+    const { href, onClick, ...anchorRest } = rest as Omit<
+      AnchorHTMLAttributes<HTMLAnchorElement>,
+      keyof BaseButtonCustomProps
+    > & { href: string }
     return (
       <a
-        ref={ref as React.Ref<HTMLAnchorElement>}
+        ref={ref as Ref<HTMLAnchorElement>}
         href={href}
         className={classes}
         aria-disabled={disabled || loading ? true : undefined}
@@ -151,12 +195,11 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
     )
   }
 
-  // Standard Button
-  const buttonRest = rest as ButtonHTMLAttributes<HTMLButtonElement>
+  const { type = 'button', ...buttonRest } = rest as ButtonHTMLAttributes<HTMLButtonElement>
   return (
     <button
-      ref={ref as React.Ref<HTMLButtonElement>}
-      type={buttonRest.type || 'button'}
+      ref={ref as Ref<HTMLButtonElement>}
+      type={type}
       className={classes}
       disabled={disabled || loading}
       {...buttonRest}
@@ -165,3 +208,6 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
     </button>
   )
 })
+Button.displayName = 'Button'
+
+export { Button, buttonVariants }

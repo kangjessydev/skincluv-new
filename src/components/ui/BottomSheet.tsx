@@ -1,15 +1,8 @@
-// src/components/ui/BottomSheet.tsx
-// Universal Mobile-First 3-Zone Bottom Sheet (Radix Dialog + Motion domAnimation + Back Stack)
-// Backward-compatible with BottomSheetProps and preserves .cluv-sheet-overlay / .cluv-sheet-panel
-// required by ChatWorkspaceSidebar, ChatWorkspaceLayout, and useChatbotSession guards.
-
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
-import * as Dialog from '@radix-ui/react-dialog'
-import { AnimatePresence } from 'motion/react'
-import * as m from 'motion/react-m'
 import { X } from 'lucide-react'
 import { useOverlayBackClose } from '@/hooks/useOverlayBackClose'
-import { OVERLAY_MOTION, SHEET_MOTION } from '@/lib/motionFeatures'
+import { cn } from '@/lib/utils'
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from './Sheet'
 
 export interface BottomSheetProps {
   isOpen: boolean
@@ -17,11 +10,8 @@ export interface BottomSheetProps {
   title?: ReactNode
   subtitle?: string
   children: ReactNode
-  /** Enable dragging up to expand full height. Default is true. */
   expandable?: boolean
-  /** Initial expanded state. Default is false. */
   initialExpanded?: boolean
-  /** Sticky bottom action zone (safe-area-inset-bottom). */
   footer?: ReactNode
   className?: string
   contentClassName?: string
@@ -107,108 +97,98 @@ export default function BottomSheet({
   const ariaLabel = typeof title === 'string' ? title : 'Panel dialog'
 
   return (
-    <Dialog.Root
+    <Sheet
       open={isOpen}
       onOpenChange={(nextOpen) => {
         if (!nextOpen) onClose()
       }}
     >
-      <AnimatePresence>
-        {isOpen && (
-          <Dialog.Portal forceMount>
-            <Dialog.Overlay forceMount asChild>
-              <m.div
-                className="cluv-sheet-overlay"
-                data-motion="true"
-                initial={OVERLAY_MOTION.initial}
-                animate={OVERLAY_MOTION.animate}
-                exit={{ ...OVERLAY_MOTION.exit, pointerEvents: 'none' }}
-              >
-                <Dialog.Content
-                  forceMount
-                  asChild
-                  aria-label={title ? undefined : ariaLabel}
-                  onPointerDownOutside={(e) => {
-                    e.preventDefault()
-                    onClose()
-                  }}
-                >
-                  <m.div
-                    ref={panelRef}
-                    className={`cluv-sheet-panel ${isExpanded ? 'is-expanded' : ''} ${isDragging ? 'is-dragging' : ''} ${className}`.trim()}
-                    data-motion="true"
-                    initial={SHEET_MOTION.initial}
-                    animate={SHEET_MOTION.animate}
-                    exit={SHEET_MOTION.exit}
-                  >
-                    {/* Drag Indicator Handle */}
-                    <button
-                      type="button"
-                      className="cluv-sheet-handle-btn"
-                      onPointerDown={handlePointerDown}
-                      onPointerMove={handlePointerMove}
-                      onPointerUp={handlePointerUp}
-                      onPointerCancel={handlePointerUp}
-                      aria-label={isExpanded ? 'Perkecil panel' : 'Perbesar atau tutup panel'}
-                    >
-                      <span className="cluv-sheet-handle" aria-hidden="true" />
-                    </button>
-
-                    {/* Zone 1: Fixed Header */}
-                    <div
-                      className="cluv-sheet-header"
-                      onPointerDown={handlePointerDown}
-                      onPointerMove={handlePointerMove}
-                      onPointerUp={handlePointerUp}
-                      onPointerCancel={handlePointerUp}
-                    >
-                      <div className="cluv-sheet-header-text">
-                        {title ? (
-                          <Dialog.Title asChild>
-                            {typeof title === 'string' ? (
-                              <h3 className="cluv-sheet-title">{title}</h3>
-                            ) : (
-                              <div>{title}</div>
-                            )}
-                          </Dialog.Title>
-                        ) : (
-                          <Dialog.Title className="cluv-sr-only">{ariaLabel}</Dialog.Title>
-                        )}
-                        {subtitle ? (
-                          <Dialog.Description className="cluv-sheet-subtitle">
-                            {subtitle}
-                          </Dialog.Description>
-                        ) : (
-                          <Dialog.Description className="cluv-sr-only">
-                            {ariaLabel}
-                          </Dialog.Description>
-                        )}
-                      </div>
-
-                      <Dialog.Close asChild>
-                        <button
-                          type="button"
-                          className="cluv-sheet-close"
-                          aria-label="Tutup panel"
-                          onPointerDown={(e) => e.stopPropagation()}
-                        >
-                          <X size={18} aria-hidden="true" />
-                        </button>
-                      </Dialog.Close>
-                    </div>
-
-                    {/* Zone 2: Scrollable Content Body */}
-                    <div className={`cluv-sheet-body ${contentClassName}`.trim()}>{children}</div>
-
-                    {/* Zone 3: Optional Sticky Footer */}
-                    {footer && <div className="cluv-sheet-footer">{footer}</div>}
-                  </m.div>
-                </Dialog.Content>
-              </m.div>
-            </Dialog.Overlay>
-          </Dialog.Portal>
+      <SheetContent
+        ref={panelRef}
+        side="bottom"
+        showCloseButton={false}
+        aria-label={title ? undefined : ariaLabel}
+        onPointerDownOutside={(e) => {
+          e.preventDefault()
+          onClose()
+        }}
+        className={cn(
+          'mx-auto w-full max-w-2xl overflow-hidden transition-[max-height] duration-200',
+          isExpanded ? 'max-h-[94dvh] h-[92dvh]' : 'max-h-[85dvh]',
+          isDragging && 'transition-none',
+          className
         )}
-      </AnimatePresence>
-    </Dialog.Root>
+      >
+        <button
+          type="button"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          aria-label={isExpanded ? 'Perkecil panel' : 'Perbesar atau tutup panel'}
+          className="flex w-full shrink-0 cursor-grab items-center justify-center py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:cursor-grabbing"
+        >
+          <span className="h-1.5 w-10 rounded-full bg-border" aria-hidden="true" />
+        </button>
+
+        {/* Zone 1: Fixed Header */}
+        <div
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          className="flex shrink-0 items-start justify-between gap-3 border-b border-border px-5 pb-3.5"
+        >
+          <div className="min-w-0 flex-1 space-y-0.5 pt-1">
+            {title ? (
+              <SheetTitle asChild>
+                {typeof title === 'string' ? (
+                  <h3 className="text-base font-bold leading-snug text-foreground">{title}</h3>
+                ) : (
+                  <div className="text-base font-bold leading-snug text-foreground">{title}</div>
+                )}
+              </SheetTitle>
+            ) : (
+              <SheetTitle className="sr-only">{ariaLabel}</SheetTitle>
+            )}
+            {subtitle ? (
+              <SheetDescription className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                {subtitle}
+              </SheetDescription>
+            ) : (
+              <SheetDescription className="sr-only">{ariaLabel}</SheetDescription>
+            )}
+          </div>
+
+          <SheetClose asChild>
+            <button
+              type="button"
+              aria-label="Tutup panel"
+              onPointerDown={(e) => e.stopPropagation()}
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </SheetClose>
+        </div>
+
+        {/* Zone 2: Scrollable Body */}
+        <div
+          className={cn(
+            'min-h-0 flex-1 overflow-y-auto px-5 py-4 overscroll-contain',
+            contentClassName
+          )}
+        >
+          {children}
+        </div>
+
+        {/* Zone 3: Optional Sticky Footer */}
+        {footer && (
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border bg-card px-5 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
+            {footer}
+          </div>
+        )}
+      </SheetContent>
+    </Sheet>
   )
 }

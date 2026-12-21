@@ -44,7 +44,7 @@ export default function NotFoundPage() {
               <div className="cluv-flex-row cluv-flex-wrap cluv-gap-2 cluv-items-center cluv-justify-center cluv-caption">
                 <Link to="/paket" className="cluv-link">Paket Akses</Link>
                 <span className="cluv-text-muted">•</span>
-                <Link to="/about" className="cluv-link">Tentang Skincluv</Link>
+                <Link to="/" className="cluv-link">Beranda Skincluv</Link>
                 <span className="cluv-text-muted">•</span>
                 <Link to="/contact" className="cluv-link">Kontak Dukungan</Link>
                 <span className="cluv-text-muted">•</span>

@@ -1,36 +1,34 @@
-// src/components/ui/EmptyState.tsx
-// Reusable empty state placeholder — RFC 019 T4 (100% Cluv styling)
-// Digunakan saat data kosong, bukan sebagai error state
-
 import { type ElementType } from 'react'
-import { ScanFace, PackageSearch } from 'lucide-react'
-import '@/styles/ui-components.css'
+import { PackageSearch, ScanFace } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { Button } from './Button'
 
-interface EmptyStateProps {
-  /** Icon dari lucide-react atau custom SVG */
+export interface EmptyStateProps {
   icon?: ElementType
-  /** Judul singkat (apa yang kosong) */
   title: string
-  /** Deskripsi optional — satu kalimat mengajak action */
   description?: string
-  /** Tombol aksi primary */
   action?: {
     label: string
     onClick: () => void
   }
-  /** Aksi sekunder (link teks) */
   secondaryAction?: {
     label: string
     onClick: () => void
   }
-  /** Visual size */
   size?: 'sm' | 'md' | 'lg'
+  className?: string
 }
 
 const ICON_SIZE_BY_VARIANT = {
-  sm: 36,
-  md: 44,
-  lg: 52,
+  sm: 32,
+  md: 40,
+  lg: 48,
+} as const
+
+const PAD_BY_VARIANT = {
+  sm: 'px-4 py-6',
+  md: 'px-6 py-10',
+  lg: 'px-6 py-14',
 } as const
 
 export function EmptyState({
@@ -40,37 +38,44 @@ export function EmptyState({
   action,
   secondaryAction,
   size = 'md',
+  className,
 }: EmptyStateProps) {
   return (
-    <div className={`cluv-empty-state is-${size}`}>
-      <div className="cluv-empty-state-icon">
-        <Icon size={ICON_SIZE_BY_VARIANT[size]} strokeWidth={1.5} />
+    <div
+      className={cn(
+        'flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border bg-card/60 text-center',
+        PAD_BY_VARIANT[size],
+        className
+      )}
+    >
+      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+        <Icon size={ICON_SIZE_BY_VARIANT[size]} strokeWidth={1.5} aria-hidden="true" />
       </div>
 
-      <div className="cluv-empty-state-text">
-        <p className="cluv-empty-state-title">{title}</p>
-        {description && <p className="cluv-empty-state-desc">{description}</p>}
+      <div className="max-w-sm space-y-1">
+        <p className="text-sm font-bold text-foreground sm:text-base">{title}</p>
+        {description && (
+          <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">{description}</p>
+        )}
       </div>
 
       {(action || secondaryAction) && (
-        <div className="cluv-empty-state-actions">
+        <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
           {action && (
-            <button type="button" onClick={action.onClick} className="cluv-btn is-primary is-md">
+            <Button variant="primary" size="md" onClick={action.onClick}>
               {action.label}
-            </button>
+            </Button>
           )}
           {secondaryAction && (
-            <button type="button" onClick={secondaryAction.onClick} className="cluv-btn is-ghost is-sm">
+            <Button variant="ghost" size="sm" onClick={secondaryAction.onClick}>
               {secondaryAction.label}
-            </button>
+            </Button>
           )}
         </div>
       )}
     </div>
   )
 }
-
-// ---- Preset Empty States untuk konteks Skincluv ----
 
 export function EmptyFaceScan({ onScan }: { onScan: () => void }) {
   return (

@@ -5,7 +5,7 @@ import { useAuthStore } from '@/store/authStore'
 import { getAdminPermissions } from '@/utils/adminPermissions'
 import { getMainAppDashboardHref } from '@/utils/appSurface'
 import { cn } from '@/lib/utils'
-import { Badge, Sheet, SheetContent, SheetTitle } from '@/components/ui/shadcn'
+import { Badge, Sheet, SheetContent, SheetTitle } from '@/components/ui'
 import { CORE_ADMIN_NAV_ITEMS, filterAdminNavByPermissions } from './adminNavConfig'
 
 function getRoleBadgeVariant(className: string) {

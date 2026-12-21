@@ -73,10 +73,8 @@ export default function PublicLayout() {
           {/* Desktop Navigation Links — Airy & Breathable */}
           <nav className="public-nav-menu" aria-label="Navigasi Utama">
             <Link to="/" className={location.pathname === '/' ? 'active' : ''}>Beranda</Link>
-            <Link to="/about" className={location.pathname === '/about' ? 'active' : ''}>Tentang Kami</Link>
             <Link to="/paket" className={location.pathname === '/paket' ? 'active' : ''}>Paket Akses</Link>
             <Link to="/faq" className={location.pathname === '/faq' ? 'active' : ''}>Pusat Bantuan</Link>
-            <Link to="/download" className={location.pathname === '/download' ? 'active' : ''}>Unduh Aplikasi</Link>
             <Link to="/contact" className={location.pathname === '/contact' ? 'active' : ''}>Kontak</Link>
           </nav>
 
@@ -155,17 +153,11 @@ export default function PublicLayout() {
               <Link to="/" className={location.pathname === '/' ? 'active' : ''} onClick={closeMenu}>
                 <span>Beranda</span>
               </Link>
-              <Link to="/about" className={location.pathname === '/about' ? 'active' : ''} onClick={closeMenu}>
-                <span>Tentang Kami</span>
-              </Link>
               <Link to="/paket" className={location.pathname === '/paket' ? 'active' : ''} onClick={closeMenu}>
                 <span>Paket Akses</span>
               </Link>
               <Link to="/faq" className={location.pathname === '/faq' ? 'active' : ''} onClick={closeMenu}>
                 <span>Pusat Bantuan</span>
-              </Link>
-              <Link to="/download" className={location.pathname === '/download' ? 'active' : ''} onClick={closeMenu}>
-                <span>Unduh Aplikasi Android</span>
               </Link>
               <Link to="/contact" className={location.pathname === '/contact' ? 'active' : ''} onClick={closeMenu}>
                 <span>Kontak Sahabat CS</span>
@@ -242,9 +234,7 @@ export default function PublicLayout() {
               <h4>Jelajahi Cerita</h4>
               <ul>
                 <li><Link to="/">Beranda Sahabat</Link></li>
-                <li><Link to="/about">Tentang Kami &amp; Cerita Meja Rias</Link></li>
                 <li><Link to="/paket">Paket Akses 30 Hari</Link></li>
-                <li><Link to="/download">Unduh Aplikasi Android (.APK)</Link></li>
                 <li><Link to="/faq">Tanya Jawab (FAQ)</Link></li>
               </ul>
             </div>

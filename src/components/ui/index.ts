@@ -1,15 +1,38 @@
-// src/components/ui/index.ts
-// Barrel export — Cluv Design System atoms & Phase A reusable primitives
+// Canonical Skincluv UI Primitive Registry (Tailwind CSS v4 + CVA + Radix)
 
-export { Card } from './Card'
+export {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+  CardFooter,
+} from './Card'
 export type { CardProps, CardSize, CardVariant } from './Card'
-export { Badge } from './Badge'
-export { Button } from './Button'
+export { Badge, badgeVariants } from './Badge'
+export type { BadgeProps, BadgeVariant } from './Badge'
+export { Button, buttonVariants } from './Button'
 export type { ButtonProps, ButtonRadius, ButtonSize, ButtonVariant } from './Button'
+export { Separator } from './Separator'
+export type { SeparatorProps } from './Separator'
+export {
+  Sheet,
+  SheetPortal,
+  SheetOverlay,
+  SheetTrigger,
+  SheetClose,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from './Sheet'
+export type { SheetContentProps } from './Sheet'
 export { Alert } from './Alert'
 export type { AlertVariant, AlertProps } from './Alert'
 export { Skeleton, SkeletonText, SkeletonCard } from './SkeletonLoader'
+export type { SkeletonProps } from './SkeletonLoader'
 export { EmptyState, EmptyFaceScan } from './EmptyState'
+export type { EmptyStateProps } from './EmptyState'
 export { ScoreRing } from './ScoreRing'
 export type { ScoreRingProps, ScoreRingVariant } from './ScoreRing'
 export { default as BottomSheet } from './BottomSheet'
@@ -22,7 +45,17 @@ export { ConfirmDialog } from './ConfirmDialog'
 export type { ConfirmDialogProps, ConfirmDialogVariant } from './ConfirmDialog'
 export { Tabs, TabsPanel } from './Tabs'
 export type { TabItem, TabsPanelProps, TabsProps } from './Tabs'
-export { DropdownMenu } from './DropdownMenu'
+export {
+  DropdownMenu,
+  DropdownMenuRoot,
+  DropdownMenuTrigger,
+  DropdownMenuGroup,
+  DropdownMenuPortal,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from './DropdownMenu'
 export type { DropdownMenuEntry, DropdownMenuProps } from './DropdownMenu'
 export { PageHeader } from './PageHeader'
 export type { PageHeaderProps } from './PageHeader'
@@ -33,6 +66,8 @@ export type { InputProps, SelectOption, SelectProps, TextareaProps } from './For
 export { DataTable } from './DataTable'
 export type { DataTableColumn, DataTableProps, SortDirection } from './DataTable'
 export { default as CoinConfirmModal } from './CoinConfirmModal'
+export type { CoinConfirmModalProps } from './CoinConfirmModal'
+export { default as FormattedMarkdown } from './FormattedMarkdown'
 export { default as LoadingScreen } from './LoadingScreen'
 export { default as PageLoader } from './PageLoader'
 export { ErrorBoundary } from './ErrorBoundary'

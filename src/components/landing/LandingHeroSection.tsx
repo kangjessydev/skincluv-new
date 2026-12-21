@@ -2,7 +2,7 @@
 // Hero section Landing Page Skincluv (zero inline style, zero #hex, Lucide icons only).
 
 import { Link } from 'react-router-dom'
-import { Cloud, Gift, Heart, LayoutDashboard, ShieldCheck, Smartphone, Sparkles } from 'lucide-react'
+import { Cloud, Gift, Heart, LayoutDashboard, ShieldCheck, Sparkles } from 'lucide-react'
 
 interface LandingHeroSectionProps {
   isLoggedIn: boolean
@@ -68,9 +68,8 @@ export function LandingHeroSection({ isLoggedIn }: LandingHeroSectionProps) {
                   <span>Mulai Skin Assessment Gratis</span>
                 </Link>
               )}
-              <Link to="/download" className="cluv-btn is-secondary is-lg">
-                <Smartphone size={16} />
-                <span>Unduh Aplikasi Android</span>
+              <Link to="/paket" className="cluv-btn is-secondary is-lg">
+                <span>Lihat Paket Akses</span>
               </Link>
             </div>
 

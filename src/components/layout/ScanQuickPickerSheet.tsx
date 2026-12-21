@@ -6,7 +6,7 @@ import {
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from '@/components/ui/shadcn'
+} from '@/components/ui'
 
 interface ScanQuickPickerSheetProps {
   open: boolean
