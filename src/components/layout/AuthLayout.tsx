@@ -2,16 +2,18 @@
 // Split-Screen Editorial Auth Layout — Tailwind CSS v4
 
 import { Link, Outlet } from 'react-router-dom'
-import { Heart, Sparkles } from 'lucide-react'
+import { ShieldCheck, Sparkles } from 'lucide-react'
 import { Badge, Card } from '@/components/ui'
+import { InAppBrowserBanner } from '@/components/layout/InAppBrowserBanner'
 import { isAdminOnlySurface } from '@/utils/appSurface'
 
 export default function AuthLayout() {
   const brandHref = isAdminOnlySurface() ? '/admin' : '/'
 
   return (
-    <div className="min-h-dvh w-full bg-background text-foreground">
-      <div className="grid min-h-dvh w-full lg:grid-cols-2">
+    <div className="flex min-h-dvh w-full flex-col bg-background text-foreground">
+      <InAppBrowserBanner />
+      <div className="grid flex-1 w-full lg:grid-cols-2">
         {/* Desktop Editorial Visual Showcase */}
         <aside className="relative hidden overflow-hidden bg-foreground lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-12">
           <img
@@ -45,25 +47,25 @@ export default function AuthLayout() {
 
             <div className="max-w-md space-y-4 rounded-2xl border border-primary-foreground/15 bg-card/12 p-6 backdrop-blur-md">
               <Badge variant="brand" dot pulse className="border-primary-foreground/25 bg-card/90">
-                Teman Setia Meja Riasmu
+                Skincluv Sintesis
               </Badge>
               <p className="font-display text-xl font-bold leading-snug text-primary-foreground">
-                “Merawat kulit bukan tentang mengejar kesempurnaan instan, melainkan mendengarkan apa
-                yang kulitmu butuhkan setiap hari.”
+                “Pre-check naskah promosi dan komposisi INCI lebih cepat sebelum tayang di LIVE
+                atau etalase marketplace.”
               </p>
               <div className="flex items-center gap-2">
                 <Badge
-                  variant="rose"
-                  icon={<Heart className="h-3 w-3" aria-hidden="true" />}
+                  variant="teal"
+                  icon={<ShieldCheck className="h-3 w-3" aria-hidden="true" />}
                   className="border-primary-foreground/20 bg-card/90"
                 >
-                  28 Hari Regenerasi Alami
+                  Login OTP Email 6 Digit • Ramah WebView
                 </Badge>
               </div>
             </div>
 
             <p className="text-xs leading-relaxed text-primary-foreground/75">
-              Ruang perawatan kulit mandiri berbasis AI • Dilindungi UU PDP No. 27/2022
+              Referensi regulasi PerBPOM &amp; TikTok Shop AHR • Dilindungi UU PDP No. 27/2022
             </p>
           </div>
         </aside>

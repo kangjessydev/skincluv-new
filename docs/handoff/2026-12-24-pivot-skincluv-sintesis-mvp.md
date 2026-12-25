@@ -104,19 +104,21 @@ Seluruh migrasi baru wajib mempertahankan RLS ketat, tidak menghapus tabel/const
 
 \### TAHAP 1 — MVP Alat Gratis Tanpa Login / PLG Entry (Hari 3–7)
 
-\- \[ \] **T1.1:** Migrasi DB `compliance_rules` + `public_tool_usage` + Edge Function `check-script-compliance` (100% deterministik Lapis 0 Rp 0: sorot kata Merah/Kuning, tampilkan pasal rujukan & saran kalimat aman).
+\- \[x\] **T1.1:** Migrasi DB `compliance_rules` + `public_tool_usage` + Edge Function `check-script-compliance` (100% deterministik Lapis 0 Rp 0: sorot kata Merah/Kuning, tampilkan pasal rujukan & saran kalimat aman).
 
-\- \[ \] **T1.2:** Bangun tombol opsional **"Tulis Ulang Aman (AI)"** (Lapis 1 `gemini-2.5-flash-lite`, hanya terpanggil jika pengguna klik tombol dan lolos kuota/auth).
+\- \[x\] **T1.2:** Bangun tombol opsional **"Tulis Ulang Aman (AI)"** (Lapis 1 `gemini-2.5-flash-lite`, hanya terpanggil jika pengguna klik tombol dan lolos JWT, Age Gate 18+, `checkDailyCircuitBreaker`, serta kuota **3x/bulan** akun gratis via kunci `user:<user_id>:YYYY-MM`).
 
-\- \[ \] **T1.3:** Bangun beranda `/` sebagai **Alat Gratis Tanpa Login** dengan 2 tab:
+\- \[x\] **T1.3:** Bangun beranda `/` sebagai **Alat Gratis Tanpa Login** dengan 2 tab:
 
   \- Tab 1: *Cek Naskah Live & Deskripsi Produk (Anti-AHR & BPOM)*
 
   \- Tab 2: *Cek Bentrok Bahan & Batas PerBPOM 25/2025* (teks INCI + unggah foto `<input type="file">` *cache-first*).
 
-\- \[ \] **T1.4:** Tambahkan banner detektor *in-app browser* (TikTok/Instagram WebView -&gt; panduan "Buka di Chrome/Safari") dan pastikan alur login utama mendukung **OTP Email 6 digit** via Supabase Auth.
+\- \[x\] **T1.4:** Tambahkan banner detektor *in-app browser* (TikTok/Instagram WebView -&gt; panduan "Buka di Chrome/Safari") dan pastikan alur login utama mendukung **OTP Email 6 digit** via Supabase Auth.
 
-\- \[ \] **T1.5:** Pastikan seluruh halaman alat gratis memakai disclaimer Invarian 19 dan batas 3x/hari terverifikasi Cloudflare Turnstile.
+  \- *Catatan Operasional Live Supabase Auth:* Pastikan template email Auth Supabase live (Magic Link / Confirm Signup) memuat placeholder `{{ .Token }}` agar pengguna WebView menerima kode OTP 6 digit yang dapat diketik langsung di `/login`.
+
+\- \[x\] **T1.5:** Pastikan seluruh halaman alat gratis memakai disclaimer Invarian 19 dan batas 3x/hari terverifikasi Cloudflare Turnstile.
 
 \### TAHAP 2 — Monetisasi Self-Serve & Hosted Widget Brand (Hari 8–14)
 

@@ -10,7 +10,6 @@ import {
   Lock,
   RotateCcw,
   Sparkles,
-  Trophy,
   X,
 } from 'lucide-react'
 import { Badge, Button, Card } from '@/components/ui'
@@ -136,7 +135,7 @@ export function IngredientUploadStage({
           <input
             type="file"
             ref={fileInputRef}
-            accept="image/jpeg,image/png,image/webp"
+            accept="image/*"
             onChange={onFileChange}
             className="hidden"
           />
@@ -146,18 +145,14 @@ export function IngredientUploadStage({
               <div className="flex min-w-0 items-center gap-2 text-xs text-foreground">
                 <Coins className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
                 <span className="tabular-nums">
-                  Butuh <strong>{ingredientCost} Credits</strong> untuk analisis komposisi (Saldo
-                  kamu: <strong>{currentCoins} Credits</strong>).
+                  Butuh <strong>{ingredientCost} Credits</strong> untuk OCR foto kemasan (Saldo
+                  kamu: <strong>{currentCoins} Credits</strong>). Gunakan Cek INCI teks gratis di
+                  beranda atau lihat paket.
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  iconLeft={<Trophy className="h-3 w-3" aria-hidden="true" />}
-                  to="/missions"
-                >
-                  Misi Gratis
+                <Button variant="outline" size="sm" to="/#alat-gratis">
+                  Cek Teks Gratis
                 </Button>
                 <Button
                   variant="primary"
@@ -165,7 +160,7 @@ export function IngredientUploadStage({
                   iconLeft={<Crown className="h-3 w-3" aria-hidden="true" />}
                   to="/paket"
                 >
-                  Upgrade
+                  Lihat Paket
                 </Button>
               </div>
             </div>

@@ -455,3 +455,9 @@ entrypoint = "./functions/tripay-webhook/index.ts"
 enabled = true
 verify_jwt = false
 entrypoint = "./functions/submit-contact/index.ts"
+
+# Public Layer-0 compliance checker enforces Turnstile + DB daily quota; rewrite_safe enforces strict JWT + monthly quota
+[functions.check-script-compliance]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/check-script-compliance/index.ts"

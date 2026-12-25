@@ -75,18 +75,4 @@ export function validateContactPayload(
   }
 }
 
-export function verifyTurnstileSiteverifyPayload(
-  result: unknown,
-  expectedAction: string,
-  allowedHostnames: Set<string>
-): boolean {
-  if (!result || typeof result !== 'object' || Array.isArray(result)) {
-    return false
-  }
-  if (allowedHostnames.size === 0) return false
-  const rec = result as Record<string, unknown>
-  if (rec.success !== true) return false
-  if (rec.action !== expectedAction) return false
-  if (typeof rec.hostname !== 'string') return false
-  return allowedHostnames.has(rec.hostname.trim().toLowerCase())
-}
+export { verifyTurnstileSiteverifyPayload } from '../_shared/turnstile.ts'

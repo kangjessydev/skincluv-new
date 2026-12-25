@@ -1,5 +1,5 @@
 // src/components/landing/landingData.ts
-// Data konten naratif halaman depan Skincluv (Invarian 13/14/19/23).
+// Data konten naratif halaman depan Skincluv Sintesis (ADR 005, Invarian 19/24/25/26).
 
 export interface LandingFaqItem {
   q: string
@@ -14,7 +14,7 @@ export interface ProblemCardData {
   description: string
 }
 
-export interface MorningStepData {
+export interface WorkflowStepData {
   num: string
   title: string
   description: string
@@ -29,20 +29,20 @@ export interface ScenarioCardData {
 
 export const LANDING_FAQS: LandingFaqItem[] = [
   {
-    q: 'Apakah foto wajah saya aman dan bisa dihapus kapan saja?',
-    a: 'Ya. Pemrosesan data mengikuti aturan privasi UU PDP No. 27/2022 dan tidak dibagikan ke pengiklan. Di menu Pusat Privasi, Anda bisa mencabut izin memori AI atau menghapus seluruh foto wajah dan riwayat scan kapan saja.',
+    q: 'Apakah harus login untuk memakai alat cek kepatuhan gratis?',
+    a: 'Tidak wajib. Siapa pun dapat langsung memakai Tab Cek Skrip Anti-AHR/BPOM dan Tab Cek Bentrok Bahan INCI hingga 3 kali per hari tanpa login dengan perlindungan Cloudflare Turnstile.',
   },
   {
-    q: 'Bagaimana cara kerja Analisis Komposisi (Ingredient Scan)?',
-    a: 'Anda cukup mengunggah foto label komposisi (Ingredients/INCI) pada kemasan atau menempel teks daftar bahannya. Skincluv memetakan setiap bahan berdasarkan kecocokan profil kulit, potensi komedogenik, serta interaksi antar-bahan aktif.',
+    q: 'Apa bedanya pemeriksaan Lapis 0 (gratis) dan tombol Tulis Ulang Aman (AI)?',
+    a: 'Lapis 0 memakai mesin aturan deterministik PostgreSQL (116 aturan PerBPOM, TikTok Shop AHR/CHR, & BPJPH) tanpa biaya AI. Tombol Tulis Ulang Aman bersifat opsional, hanya berjalan bila Anda klik setelah masuk dengan OTP Email 6 digit, dan dibatasi 3 kali per bulan untuk akun gratis.',
   },
   {
-    q: 'Apakah Skincluv bisa dipakai gratis tanpa kartu kredit?',
-    a: 'Bisa. Anda dapat menggunakan pemeriksaan aturan dasar secara gratis tanpa kartu kredit. Paket berbayar prabayar Skincluv Comply dan Brand Suite tersedia melalui pendaftaran Early Bird tanpa perpanjangan otomatis.',
+    q: 'Apakah hasil cek Skincluv menjamin konten bebas penalti atau lolos BPOM?',
+    a: 'Tidak. Alat bantu pre-check edukatif berbasis referensi regulasi (UU Kesehatan No. 17/2023, Kepmenkes No. HK.01.07/MENKES/951/2026, PerBPOM No. 3/2022, PerBPOM No. 18/2024, dan PerBPOM No. 25/2025), bukan nasihat hukum resmi maupun jaminan mutlak bebas penalti platform.',
   },
   {
-    q: 'Apakah hasil analisis Skincluv sama dengan pemeriksaan dokter atau nasihat hukum?',
-    a: 'Tidak. Alat bantu pre-check edukatif berbasis referensi regulasi (UU Kesehatan No. 17/2023, Kepmenkes No. HK.01.07/MENKES/951/2026, PerBPOM No. 3/2022, PerBPOM No. 18/2024, dan PerBPOM No. 25/2025), bukan nasihat hukum resmi maupun jaminan mutlak bebas penalti platform, serta bukan pengganti konsultasi dokter spesialis kulit.',
+    q: 'Bagaimana jika link dibuka dari aplikasi TikTok atau Instagram?',
+    a: 'Kami menyediakan panduan membuka tautan di Chrome/Safari, dukungan unggah foto kemasan standar (<input type="file">), serta login OTP Email 6 digit agar tidak terhalang blokir Google OAuth atau Magic Link di WebView.',
   },
 ]
 
@@ -51,69 +51,69 @@ export const PROBLEM_CARDS: ProblemCardData[] = [
     surfaceClass: 'border-gold-line bg-gold-soft/55',
     iconName: 'bag',
     iconToneClass: 'text-destructive',
-    quote: '“Sudah beli produk viral, hasilnya malah perih?”',
+    quote: '“Takut kena penalti AHR saat LIVE karena salah ucap klaim?”',
     description:
-      'Terbujuk ulasan media sosial, lalu baru dipakai tiga hari kulit terasa ketarik dan muncul bruntusan baru. Produk menumpuk di meja, anggaran belanja habis.',
+      'Frasa seperti "menghilangkan jerawat", "putih dalam 3 hari", atau ajakan WA bisa menurunkan skor toko dan menghentikan sesi LIVE mendadak.',
   },
   {
     surfaceClass: 'border-brand-line bg-brand-soft/55',
     iconName: 'layers',
     iconToneClass: 'text-primary',
-    quote: '“Botol skincare lengkap, tapi takut bahannya tabrakan...”',
+    quote: '“Bingung cek batas kadar PerBPOM 25/2025 & bentrok bahan INCI?”',
     description:
-      'Serum, toner, dan pelembap sudah siap. Namun setiap pagi tetap ragu: apakah retinol ini aman dipakai bergantian dengan produk eksfoliasimu yang lama?',
+      'Salicylic acid di atas batas, retinoid pada klaim bumil, atau kombinasi aktif keras sering terlewat saat menyusun deskripsi produk.',
   },
   {
     surfaceClass: 'border-destructive/20 bg-danger-soft/55',
     iconName: 'heart',
     iconToneClass: 'text-destructive',
-    quote: '“Bingung membaca angka skor wajah tanpa penjelasan yang jelas?”',
+    quote: '“Ragu apakah klaim halal & BPOM di caption sudah faktual?”',
     description:
-      'Melihat skor berubah beberapa poin tiap minggu sering bikin panik. Padahal fluktuasi kecil bisa sekadar efek cahaya atau sudut kamera, bukan tanda rutinitasmu gagal.',
+      'Klaim "halal BPOM" atau "dijamin halal" tanpa nomor sertifikat BPJPH aktif berisiko penolakan moderasi marketplace dan sanksi regulasi.',
   },
 ]
 
-export const MORNING_STEPS: MorningStepData[] = [
+export const WORKFLOW_STEPS: WorkflowStepData[] = [
   {
     num: '1',
-    title: 'Ambil Foto di Cahaya Alami',
+    title: 'Tempel Naskah atau Daftar INCI',
     description:
-      'Gunakan pencahayaan jendela yang merata tanpa riasan tebal agar pemetaan tekstur dan kelembapan tetap konsisten.',
+      'Masukkan skrip LIVE, deskripsi etalase, atau daftar komposisi bahan tanpa perlu login untuk pemeriksaan harian.',
   },
   {
     num: '2',
-    title: 'Baca Catatan per Zona',
+    title: 'Tinjau Sorotan Merah & Kuning',
     description:
-      'Tinjau bagian mana yang sudah cukup terjaga dan area mana yang masih membutuhkan hidrasi atau penyesuaian rutinitas.',
+      'Mesin deterministik 116 aturan langsung menyorot kata berisiko tinggi/menengah lengkap dengan pasal rujukan dan contoh kalimat lebih aman.',
   },
   {
     num: '3',
-    title: 'Fokus pada Kebutuhan Inti',
+    title: 'Perbaiki Sendiri atau Rewrite AI',
     description:
-      'Prioritaskan pembersih lembut, pelembap pendukung skin barrier, dan sunscreen sebelum menambah bahan aktif baru.',
+      'Gunakan saran kalimat gratis langsung di tempat, atau masuk via OTP Email 6 digit jika ingin memakai tombol opsional Tulis Ulang Aman (AI).',
   },
 ]
 
 export const SCENARIO_CARDS: ScenarioCardData[] = [
   {
     initial: '1',
-    title: 'Sebelum Checkout Skincare Viral',
-    role: 'Skenario Pembeli Cermat',
+    title: 'Sebelum Mulai Sesi LIVE',
+    role: 'Kreator & Host Affiliate',
     quote:
-      '“Daripada ikut tren tanpa cek daftar INCI, Anda bisa memotret komposisi produk dulu untuk melihat potensi komedogenik dan kecocokannya dengan sensitivitas kulit Anda.”',
+      '“Tempel kerangka skrip pembuka dan hook promosi sebelum klik Go Live agar kalimat overclaim, algospeak, atau pengalihan trafik terdeteksi lebih awal.”',
   },
   {
     initial: '2',
-    title: 'Saat Merangkai Rutinitas Pagi & Malam',
-    role: 'Skenario Pengguna Bahan Aktif',
+    title: 'Saat Mengunggah Listing Produk',
+    role: 'Seller Marketplace Beauty',
     quote:
-      '“Bingung menggabungkan Vitamin C, Niacinamide, atau Retinol? Skinsistant AI membantu mengingatkan pasangan bahan yang saling melengkapi maupun yang sebaiknya dipakai terpisah.”',
+      '“Periksa deskripsi produk dan daftar INCI terhadap batas bahan PerBPOM No. 25/2025 serta potensi bentrok antar bahan aktif dalam hitungan detik.”',
   },
   {
     initial: '3',
-    title: 'Saat Memantau Siklus Kulit 28 Hari',
-    role: 'Skenario Pemantauan Berkala',
+    title: 'Saat Review Brief Konten Tim',
+    role: 'UMKM Skincare & Maklon',
     quote:
-      '“Foto wajah berkala dirangkum menjadi tren 28 hari dengan batas ukur yang realistis—membantu Anda membedakan kemajuan nyata dari sekadar beda cahaya ruangan.”',
+      '“Standarkan pengecekan klaim BPOM, TikTok Shop AHR/CHR, dan keterangan halal BPJPH agar revisi konten tim marketing jauh lebih ringkas.”',
   },
 ]

@@ -1,7 +1,8 @@
 // src/pages/LandingPage.tsx
-// Public Landing Page Skincluv — Pure Tailwind CSS v4 orkestrator tipis modular (<= 300 baris).
+// Public PLG Landing Page Skincluv Sintesis — 2-Tab Free Compliance Workbench at `/` (T1.3/T1.5).
 
 import { useState } from 'react'
+import { PublicComplianceWorkbench } from '@/components/compliance/PublicComplianceWorkbench'
 import { LandingHeroSection } from '@/components/landing/LandingHeroSection'
 import { LandingStoryChapters } from '@/components/landing/LandingStoryChapters'
 import { LandingTrustAndFaqSection } from '@/components/landing/LandingTrustAndFaqSection'
@@ -18,6 +19,7 @@ export default function LandingPage() {
   return (
     <div className="bg-background text-foreground">
       <LandingHeroSection isLoggedIn={Boolean(user)} />
+      <PublicComplianceWorkbench />
       <LandingStoryChapters />
       <LandingTrustAndFaqSection
         isLoggedIn={Boolean(user)}

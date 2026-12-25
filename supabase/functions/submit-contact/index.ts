@@ -4,46 +4,15 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { handleCors } from '../_shared/cors.ts'
 import { jsonError, jsonResponse } from '../_shared/http.ts'
-import { validateContactPayload, verifyTurnstileSiteverifyPayload } from './validation.ts'
+import {
+  extractClientIp,
+  parseAllowedTurnstileHostnames,
+  verifyTurnstileToken,
+} from '../_shared/turnstile.ts'
+import { validateContactPayload } from './validation.ts'
 
 const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000
 const MAX_MESSAGES_PER_WINDOW = 3
-const SITEVERIFY_TIMEOUT_MS = 10_000
-const DEFAULT_ALLOWED_TURNSTILE_HOSTNAMES = [
-  'skincluv.com',
-  'www.skincluv.com',
-  'app.skincluv.com',
-]
-
-async function verifyTurnstileToken(params: {
-  secret: string
-  token: string
-  clientIp: string | null
-  allowedHostnames: Set<string>
-}): Promise<boolean> {
-  const form = new URLSearchParams({
-    secret: params.secret,
-    response: params.token,
-  })
-  if (params.clientIp) {
-    form.set('remoteip', params.clientIp)
-  }
-
-  try {
-    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: form,
-      signal: AbortSignal.timeout(SITEVERIFY_TIMEOUT_MS),
-    })
-    if (!res.ok) return false
-    const result = await res.json()
-    return verifyTurnstileSiteverifyPayload(result, 'contact', params.allowedHostnames)
-  } catch (err) {
-    console.warn('[submit-contact] Turnstile siteverify failed:', err)
-    return false
-  }
-}
 
 Deno.serve(async (req: Request) => {
   const corsResponse = handleCors(req)
@@ -84,23 +53,16 @@ Deno.serve(async (req: Request) => {
       if (!captchaToken) {
         return jsonError(req, 'Verifikasi keamanan (CAPTCHA) diperlukan.', 403, 'CAPTCHA_REQUIRED')
       }
-      const envHostnames = (Deno.env.get('TURNSTILE_HOSTNAMES') ?? '')
-        .split(',')
-        .map((h) => h.trim().toLowerCase())
-        .filter(Boolean)
-      const allowedHostnames = new Set(
-        envHostnames.length > 0 ? envHostnames : DEFAULT_ALLOWED_TURNSTILE_HOSTNAMES
-      )
-      const clientIp =
-        req.headers.get('cf-connecting-ip')?.trim() ||
-        req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-        null
+      const allowedHostnames = parseAllowedTurnstileHostnames(Deno.env.get('TURNSTILE_HOSTNAMES'))
+      const clientIp = extractClientIp(req)
 
       const verified = await verifyTurnstileToken({
         secret: turnstileSecret,
         token: captchaToken,
+        expectedAction: 'contact',
         clientIp,
         allowedHostnames,
+        logPrefix: 'submit-contact',
       })
       if (!verified) {
         return jsonError(

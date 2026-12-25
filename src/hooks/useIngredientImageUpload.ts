@@ -80,7 +80,7 @@ export function useIngredientImageUpload({
         replacePreviewUrl(null)
         setImageBase64(null)
         onValidationErrorRef.current(
-          'Foto yang Anda unggah terdeteksi sebagai wajah manusia. Halaman Scan Komposisi ini khusus untuk membaca label kemasan produk skincare. Gunakan menu Scan Wajah untuk observasi kulit.'
+          'Foto yang Anda unggah terdeteksi sebagai wajah manusia. Halaman Cek Bahan ini khusus untuk membaca label kemasan produk skincare (bukan foto wajah).'
         )
         return
       }
