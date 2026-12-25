@@ -118,3 +118,98 @@ Pasca ADR 003 (Fase A–C), fondasi Cluv Vanilla CSS (`src/styles/cluv/` + CSS p
 - CSS legacy berada sementara di `@layer legacy` selama Tahap 1 agar halaman belum termigrasi tetap berjalan tanpa mengganggu utilitas Tailwind v4 (`@layer utilities`).
 - Setiap berkas `.ts`/`.tsx` produksi tetap tunduk pada batas `<= 300` baris, `0` `any`, `0` `#hex`/`rgba()` baru, dan isolasi bundle `build:app` / `build:admin`.
 
+---
+
+&nbsp;
+
+=====
+
+hasil riset gemini deepsearch
+
+\## ADR 005: Pivot ke "Skincluv Sintesis" (B2B/Prosumer Compliance + Hosted Widget + PLG Alat Gratis)
+
+\- \*\*Tanggal:\*\* 2026-12-24
+
+\- \*\*Status:\*\* BERLAKU (Disetujui Co-Founder — menggantikan arah produk B2C pada ADR 003/004 dan mencabut status "Hold Fase P2")
+
+\- \*\*Menggantikan (\*Supersedes\*):\*\*
+
+  \- Strategi beranda `/chatbot` terbuka B2C pada ADR 003 & ADR 004
+
+  \- Paket prabayar datar 30 hari Glow Rp 25k / Pro Rp 49k (migrasi 051, 077, 083)
+
+  \- Ekonomi Misi Glow harian/streak (migrasi 024, 053, 102)
+
+  \- Konfigurasi hosting Vercel (`vercel.json`) dan Netlify (`netlify.toml`)
+
+\### Konteks
+
+Audit bisnis, ekonomi unit (kurs efektif pengadaan USD/IDR Rp 20.979 termasuk spread & PPN 11%), dan regulasi per Desember 2026 menyimpulkan bahwa model B2C murni Skincluv tidak layak secara finansial (butuh 14.400–58.500 MAU hanya untuk 2x UMK) dan berisiko tinggi secara hukum akibat pemrosesan foto biometrik (PP No. 33/2026 efektif 16 Jan 2027) serta batas alat kesehatan AI/SaMD (Kepmenkes No. HK.01.07/MENKES/951/2026). Selain itu, tiga tenggat eksternal jatuh sangat dekat: kenaikan tarif 2x `gemini-3.6/3.8-flash` (1 Jan 2027), kewajiban pelaporan pajak kreator TikTok Shop (1 Jan 2027), dan pemberlakuan PP 33/2026 (16 Jan 2027).
+
+\### Keputusan
+
+\#### 1. Feature Triage (Pemilahan Fitur Inti)
+
+\- \*\*PROMOSIKAN (Core Engine):\*\*
+
+  \- Mesin deterministik berbiaya AI Rp 0: `ingredient_interactions`, `clinical_condition_rules`, indeks BPOM/Halal, dan cache formula (migrasi 032).
+
+  \- \*\*Fitur Baru Utama (Lapis 0):\*\* Pemeriksa Kepatuhan Naskah Live/Deskripsi Anti-AHR TikTok Shop & Overclaim Kosmetik (PerBPOM 3/2022 & 18/2024) serta Cek Batas Bahan (PerBPOM 25/2025).
+
+  \- \*\*Scan Ingredient / OCR Kemasan:\*\* Diubah menjadi \*cache-first\* (cari nama/NIE di DB dulu, baru panggil VLM hemat jika produk belum ada) dengan wajib fallback `<input type="file">`.
+
+\- \*\*TURUNKAN PANGKAT (Layer 1 — Peran Sempit):\*\*
+
+  \- \*\*Skinsistant AI (`/chatbot`):\*\* Tidak lagi menjadi beranda percakapan bebas. Diturunkan perannya menjadi dua fungsi terkunci berbiaya rendah: (a) Penulis Ulang Naskah Aman (\*Safe Copy Rewriter\*) untuk kreator/seller, dan (b) Konsultan Katalog Produk di dalam Hosted Widget brand.
+
+  \- \*\*Google Search Grounding:\*\* DIMATIKAN sebagai \*default\* (mencegah lonjakan biaya overage $14/1.000 query dan penyimpanan log wajib 30 hari Google).
+
+\- \*\*BEKUKAN TOTAL (Fase 1 / Validasi 60 Hari):\*\*
+
+  \- \*\*Scan Wajah (`/face-scan`, MediaPipe, `face_validation`, `face_analysis`):\*\* Disembunyikan total dari navigasi dan UI publik melalui feature flag `VITE_ENABLE_FACE_SCAN=false` (default `false`). \*\*Kode dan constraint DB (`face_validation = 0`, `universal_ai`) JANGAN dihapus\*\* agar riwayat migrasi tidak rusak, tetapi rute publik wajib mengarahkan ke `/` atau menampilkan status tidak aktif.
+
+\#### 2. Bentuk Produk & Arsitektur Distribusi (Fokus Pasar UMKM Indonesia)
+
+\- \*\*Prioritas #1 — Standalone Web PLG Tanpa Login Wajib:\*\* Halaman utama terbuka untuk umum (batas 3x/hari berbasis IP/fingerprint + Turnstile) dengan 2 tab tugas langsung: \*Cek Skrip Anti-AHR/BPOM\* dan \*Cek Bentrok Bahan INCI\*.
+
+\- \*\*Prioritas #2 — Hosted Link-in-Bio Widget (`/w/[brand-slug]`):\*\* Halaman multi-tenant ringan menggunakan ulang komponen kartu visual (`conflict_matrix`, `routine_plan`, `product_comparison`) agar brand lokal bisa memasang 1 URL di Bio IG/TikTok, Lynk.id, Desty Page, auto-reply WhatsApp CS, dan QR kartu paket. Wajib menampilkan peringatan di dashboard klien agar \*\*tidak\*\* menempelkan link keluar di chat Shopee atau layar LIVE TikTok.
+
+\- \*\*DI-HOLD (Tahap 3 — Dilarang dibangun sebelum lolos validasi):\*\* Pembungkus \*1-line `<iframe>` embed\* (Scalev CSP/OrderOnline/Berdu), plugin native Shopify/WooCommerce lokal, REST API publik, dan APK Android.
+
+\#### 3. Model Bisnis, Paket, & Kebocoran Kredit
+
+\- \*\*Matikan Permanen:\*\* 7 Misi Glow harian/mingguan/streak (`daily_login`, `daily_chatbot`, `weekly_chatbot`, `daily_face_scan`, `weekly_3_scans`, `weekly_ingredient`, `streak_30_days`).
+
+\- \*\*Nonaktifkan Paket Lama & Harga Coret:\*\* Nonaktifkan paket datar Glow (Rp 25k/100 uses) dan Pro (Rp 49k/500 uses) dari etalase publik. Hapus seluruh tampilan harga coret permanen (`original_price_idr` Rp 50k/Rp 99k) demi kepatuhan UUPK No. 8/1999 Pasal 9–10.
+
+\- \*\*Struktur Paket Baru (Self-Serve & B2B):\*\*
+
+  \- \*\*Free Public Tool:\*\* 3x cek/hari tanpa login (Lapis 0 Rp 0). Akun terdaftar gratis mendapat kuota terbatas harian untuk cek aturan + rewrite terbatas (tanpa infinite credit glitch).
+
+  \- \*\*Tier 1 — Skincluv Comply (Kreator/Seller Beauty):\*\* Rp 99.000/bulan (opsi \*Early Bird Beta\* jujur dengan tanggal berakhir tertulis: Rp 49.000/bulan untuk 20 pendaftar pertama).
+
+  \- \*\*Tier 2 — Skincluv Brand Suite (Brand UMKM/Maklon):\*\* Rp 399.000/bulan (termasuk Hosted Widget `/w/[brand-slug]`, katalog SKU, & cek kepatuhan tim).
+
+\- \*\*Payment Gateway:\*\* Verifikasi status akun TriPay; jika belum aktif/tutup, migrasikan ke \*\*Duitku atau Midtrans\*\* (akun perorangan). Fokus metode QRIS & e-wallet 1-tap; matikan Virtual Account/Minimarket untuk transaksi < Rp 50.000. Dilarang membebankan MDR QRIS ke pembeli (aturan BI).
+
+\#### 4. AI Router & Kontrol Biaya
+
+\- \*\*DIBLOKIR (Dilarang di kode utama maupun fallback):\*\* `gemini-3.6-flash`, `gemini-3.8-flash` (naik 2x per 1 Jan 2027), `gpt-5.4-nano` (tutup 1 Apr 2027), `gemini-3.1-flash-lite` (tutup 7 Mei 2027), dan API langsung DeepSeek untuk data pribadi/PII.
+
+\- \*\*DISETUJUI:\*\*
+
+  \- Lapis 0: PostgreSQL / Regex Rule Engine (Rp 0) — menangani ≥70% interaksi.
+
+  \- Lapis 1 (Rewrite & OCR Kemasan): `gemini-2.5-flash-lite` (utama), `gpt-6-luna` (fallback multimodal), atau `qwen3.7-flash` via OpenRouter (khusus teks/OCR non-PII, \*\*wajib kunci prompt < 32K token\*\* + mekanisme retry).
+
+  \- Opsi ZDR/Gratis Terbatas: Cloudflare Workers AI (`gemma-4-26b-a4b-it` / `gemma-sea-lion-v4-27b-it`, pantau meteran Neuron ketat).
+
+\- \*\*Hard Spend Cap:\*\* Batas pengeluaran API manual Rp 100.000/bulan di dashboard provider + \*circuit breaker\* harian di Edge Function.
+
+\#### 5. Hosting, Infrastruktur, & UX In-App Browser
+
+\- \*\*Frontend:\*\* Kunci 100% di \*\*Cloudflare Pages Free\*\* + \*\*Cloudflare Access Free\*\* (`admin.skincluv.com`). Hapus `vercel.json` (melarang komersial di paket Hobby) dan `netlify.toml` (hard stop di 300 kredit/bulan).
+
+\- \*\*Backend Tahap Validasi:\*\* Tetap di \*\*Supabase Free\*\* + GitHub Actions \*keepalive\* tiap 3 hari + cron `pg_dump` terenkripsi harian. Migrasi ke VPS Lokal Indonesia + Coolify \*\*DI-HOLD\*\* sampai minimal 2 klien berbayar.
+
+\- \*\*Perbaikan UX WebView TikTok/IG:\*\* Tambahkan detektor \*in-app browser\* (banner "Buka di Chrome/Safari"), ganti alur login utama menjadi \*\*OTP Email 6 digit\*\* (Google OAuth diblokir WebView dengan `disallowed_useragent`; magic link terputus cookie-nya), dan wajib sediakan fallback `<input type="file" accept="image/*">` untuk unggah gambar kemasan.

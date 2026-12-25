@@ -561,12 +561,40 @@ Arsitektur komponen Skincluv memadukan kelincahan **Design Tokens atomik** (sepe
 - [ ] Diuji di Mobile (360px - 390px): Teks tombol tidak patah kata, ikon tidak melayang aneh, tidak ada bullet separator menggantung, dan zero horizontal overflow (*layar tidak bisa digeser ke kanan-kiri*).
 - [ ] Tidak ada rule `@media (max-width: ...)` ad-hoc di CSS halaman; seluruh adaptasi mobile menggunakan modifier kanonikal di atas.
 
+---
 
+===
+hasil audit dan reset gemini deepsearch
 
+## PEMBARUAN STATUS PRODUK & INVARIAN WAJIB (BERLAKU MULAI 2026-12-24 — ADR 005)
 
+> **PERINGATAN UNTUK SEMUA AGEN AI:**
+> `ADR 005` menggantikan seluruh konteks lama B2C di `README.md`, `docs/project-brief.md`, `docs/glossary.md`, dan `ADR 003/004` terkait fitur konsumen.
+> Jangan pernah menghidupkan kembali fitur yang masuk daftar **DO NOT RESURRECT** di bawah ini tanpa persetujuan tertulis founder.
 
+### Daftar DO NOT RESURRECT (Dilarang Dihidupkan Kembali)
+1. Fitur Scan Wajah (`/face-scan`, MediaPipe, upload selfie) selama `VITE_ENABLE_FACE_SCAN !== 'true'`.
+2. 7 Misi Glow harian/mingguan/streak (`daily_login`, `daily_chatbot`, `weekly_chatbot`, `daily_face_scan`, `weekly_3_scans`, `weekly_ingredient`, `streak_30_days`).
+3. Paket prabayar 30 hari kuota datar (Glow Rp 25k/100 uses & Pro Rp 49k/500 uses) di etalase publik.
+4. Harga coret permanen (`original_price_idr` yang tidak pernah menjadi harga jual nyata).
+5. Google Search Grounding sebagai perilaku *default* di Skinsistant.
+6. Model AI: `gemini-3.6-flash`, `gemini-3.8-flash`, `gpt-5.4-nano`, `gemini-3.1-flash-lite`, dan API langsung DeepSeek untuk PII.
+7. Konfigurasi deployment `vercel.json`, `netlify.toml`, dan banner/halaman unduh APK Android.
 
+### Revisi Invarian Eksisting
+- **Invarian 2 (Diperbarui 2026-12-24):** Model AI runtime wajib melewati konfigurasi terpusat `AI_ROUTER` dengan default `gemini-2.5-flash-lite` (fallback multimodal `gpt-6-luna`; opsional non-PII `qwen3.7-flash` via OpenRouter dengan batas keras input < 32.000 token). Dilarang keras hardcode `gemini-3.5-flash`, `gemini-3.6-flash`, `gemini-3.8-flash`, `gemini-3.1-flash-lite`, atau `gpt-5.4-nano`. `universal_ai` dan CHECK constraint `face_validation = 0` di database tetap dipertahankan demi integritas migrasi historis.
+- **Invarian 19 (Diperbarui 2026-12-24):** Kepatuhan non-terapeutik kini mengacu pada **UU Kesehatan 17/2023**, **Kepmenkes No. HK.01.07/MENKES/951/2026** (pengganti Permenkes 62/2017 untuk SaMD/AI), **PerBPOM No. 3/2022**, **PerBPOM No. 18/2024**, dan **PerBPOM No. 25/2025**. Dilarang keras menampilkan klaim medis, diagnosis, terapi, "100% aman", atau "jaminan lolos BPOM/TikTok". Semua keluaran alat kepatuhan wajib menyertakan disclaimer: *"Alat bantu pre-check edukatif berbasis referensi regulasi, bukan nasihat hukum resmi maupun jaminan mutlak bebas penalti platform."*
 
+### Invarian Baru (24–28)
+- **Invarian 24 (Zero-Biometric Lock — PP 33/2026):** Selama `VITE_ENABLE_FACE_SCAN` bernilai `false`, aplikasi tidak boleh meminta akses kamera wajah, mengunggah foto wajah ke Supabase Storage, atau mengirim foto wajah ke penyedia LLM mana pun. Pendaftaran akun wajib menyertakan verifikasi usia minimal 18 tahun (*age gate* 18+).
+- **Invarian 25 (Layer-0 First & Zero Search Grounding Default):** Pemeriksaan bentrok bahan (`ingredient_interactions`) dan pemeriksaan kata/frasa overclaim (`compliance_rules`) wajib dieksekusi 100% secara deterministik di database/kode lokal (biaya AI Rp 0) sebelum menawarkan opsi tombol *Rewrite AI* yang eksplisit diklik pengguna. Google Search Grounding wajib berstatus OFF secara default.
+- **Invarian 26 (Larangan Harga Coret Palsu & Klausula Baku — UUPK 8/1999):** UI harga dilarang menampilkan harga coret (`line-through`) kecuali promo memiliki tanggal berakhir eksplisit dan harga normal benar-benar berlaku setelah tanggal tersebut. T&C dan Kebijakan Refund dilarang memuat klausula sepihak yang menghilangkan hak konsumen atas kegagalan layanan (Pasal 18 UUPK).
+- **Invarian 27 (Kompatibilitas WebView In-App Browser):** Alur utama autentikasi wajib mendukung **OTP Email 6 digit** (jangan menjadikan Google OAuth atau Magic Link satu-satunya opsi login). Seluruh unggah gambar kemasan wajib menyediakan `<input type="file" accept="image/*">` sebagai fallback standar agar tidak gagal di WebView TikTok/Instagram.
+- **Invarian 28 (Proteksi Klien Marketplace di Hosted Widget):** Halaman admin/dashboard konfigurasi `/w/[brand-slug]` wajib menampilkan peringatan permanen agar klien tidak menempelkan tautan keluar Skincluv di dalam Chat Shopee maupun layar LIVE TikTok (hanya untuk Bio IG/TikTok, Lynk.id, Desty Page, WhatsApp CS, dan QR fisik kemasan).
 
-
-
+### Standar Teknis yang Tetap Berlaku Penuh (Tidak Berubah)
+- File `.ts`/`.tsx` maksimal **300 baris**, **0 `any`**, **0 `#hex` / `rgba()` baru** (gunakan token Tailwind v4 + shadcn/ui).
+- Nama field RPC database wajib identik **1:1** dengan interface TypeScript (pelajaran Insiden Migrasi 064).
+- Seluruh perubahan kuota/kredit hanya lewat fungsi RPC atomik di Postgres dengan RLS aktif.
+- Build wajib terpisah (`build:app` dan `build:admin`, 0 chunk admin di bundle publik).
+- Sebelum menyatakan tiket selesai, wajib lulus: `npm run lint` (0 error), `npx tsc -b && npm run build`, dan seluruh suite `vitest`.
