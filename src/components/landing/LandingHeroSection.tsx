@@ -96,7 +96,7 @@ export function LandingHeroSection({ isLoggedIn }: LandingHeroSectionProps) {
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Gift className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                <span>Gratis AI Credits Awal</span>
+                <span>Cek Aturan Dasar Gratis</span>
               </span>
               <span className="hidden text-border sm:inline" aria-hidden="true">
                 •
@@ -106,6 +106,11 @@ export function LandingHeroSection({ isLoggedIn }: LandingHeroSectionProps) {
                 <span>Kendali Privasi UU PDP</span>
               </span>
             </div>
+
+            <p className="max-w-xl text-[11px] leading-relaxed text-muted-foreground">
+              Alat bantu pre-check edukatif berbasis referensi regulasi, bukan nasihat hukum resmi
+              maupun jaminan mutlak bebas penalti platform.
+            </p>
           </div>
 
           {/* Visual Showcase Column */}

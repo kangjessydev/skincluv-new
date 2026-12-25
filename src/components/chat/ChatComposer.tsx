@@ -11,6 +11,7 @@ import {
   Trophy,
   X,
 } from 'lucide-react'
+import { ENABLE_FACE_SCAN, ENABLE_MISSIONS } from '@/config/featureFlags'
 import { Button } from '@/components/ui'
 import { cn } from '@/lib/utils'
 
@@ -94,15 +95,17 @@ export default function ChatComposer({
             <div className="flex items-center gap-2">
               <Coins className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
               <span>
-                Saldo <strong>0 Credits</strong>. Selesaikan misi atau aktifkan paket akses.
+                Saldo <strong>0 Credits</strong>. Lihat pilihan paket akses di halaman Paket.
               </span>
             </div>
             <div className="flex shrink-0 gap-1.5">
-              <Button size="sm" variant="outline" className="h-7 bg-card px-2.5 text-[11px]" onClick={() => onNavigate('/missions')}>
-                <Trophy className="h-3 w-3" aria-hidden="true" /> Misi
-              </Button>
+              {ENABLE_MISSIONS && (
+                <Button size="sm" variant="outline" className="h-7 bg-card px-2.5 text-[11px]" onClick={() => onNavigate('/missions')}>
+                  <Trophy className="h-3 w-3" aria-hidden="true" /> Misi
+                </Button>
+              )}
               <Button size="sm" className="h-7 px-2.5 text-[11px]" onClick={() => onNavigate('/paket')}>
-                <Crown className="h-3 w-3" aria-hidden="true" /> Upgrade
+                <Crown className="h-3 w-3" aria-hidden="true" /> Paket
               </Button>
             </div>
           </div>
@@ -178,16 +181,18 @@ export default function ChatComposer({
             )}
           </button>
 
-          <button
-            type="button"
-            onClick={() => onNavigate('/face-scan')}
-            disabled={isSending}
-            title="Mulai Skin Assessment AI"
-            aria-label="Buka Skin Assessment AI"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-brand-soft hover:text-primary disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
-          >
-            <ScanFace className="h-[18px] w-[18px]" aria-hidden="true" />
-          </button>
+          {ENABLE_FACE_SCAN && (
+            <button
+              type="button"
+              onClick={() => onNavigate('/face-scan')}
+              disabled={isSending}
+              title="Mulai Skin Assessment AI"
+              aria-label="Buka Skin Assessment AI"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-brand-soft hover:text-primary disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+            >
+              <ScanFace className="h-[18px] w-[18px]" aria-hidden="true" />
+            </button>
+          )}
 
           <textarea
             ref={textareaRef}

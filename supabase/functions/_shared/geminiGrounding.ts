@@ -112,7 +112,9 @@ export function toGeminiPart(part: unknown): Record<string, unknown> {
   return { text: String(part ?? '') }
 }
 
-const GROUNDING_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'] as const
+import { AI_ROUTER } from './aiPricing.ts'
+
+const GROUNDING_MODELS = [AI_ROUTER.DEFAULT_MODEL] as const
 const GROUNDING_TIMEOUT_MS = 8_000
 const GROUNDING_SYSTEM_INSTRUCTION =
   'Kamu adalah asisten riset literatur skincare & dermatologi. Rangkum fakta objektif dan regulasi kosmetik secara ringkas (maksimal 5 poin) berdasarkan hasil Google Search. Jangan mengarang.'

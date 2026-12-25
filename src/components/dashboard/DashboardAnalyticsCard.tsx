@@ -11,6 +11,7 @@ import {
   TrendingUp,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { ENABLE_FACE_SCAN } from '@/config/featureFlags'
 import {
   Badge,
   Card,
@@ -138,13 +139,15 @@ export function DashboardAnalyticsCard({
                   Lakukan minimal 3 pemindaian wajah di waktu berbeda agar grafik tren unik
                   (non-duplikat) terbentuk akurat.
                 </p>
-                <Link
-                  to="/face-scan"
-                  className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'mt-3.5 rounded-full bg-card')}
-                >
-                  <ScanFace className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Mulai Pemindaian</span>
-                </Link>
+                {ENABLE_FACE_SCAN && (
+                  <Link
+                    to="/face-scan"
+                    className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'mt-3.5 rounded-full bg-card')}
+                  >
+                    <ScanFace className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Mulai Pemindaian</span>
+                  </Link>
+                )}
               </div>
             )}
           </TabsPrimitive.Content>
@@ -224,13 +227,15 @@ export function DashboardAnalyticsCard({
                   Lakukan pemindaian kedua di hari berbeda untuk membandingkan perubahan skor secara
                   objektif.
                 </p>
-                <Link
-                  to="/face-scan"
-                  className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'mt-3.5 rounded-full bg-card')}
-                >
-                  <ScanFace className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Pindai Wajah</span>
-                </Link>
+                {ENABLE_FACE_SCAN && (
+                  <Link
+                    to="/face-scan"
+                    className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'mt-3.5 rounded-full bg-card')}
+                  >
+                    <ScanFace className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Pindai Wajah</span>
+                  </Link>
+                )}
               </div>
             )}
           </TabsPrimitive.Content>

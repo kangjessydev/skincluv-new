@@ -55,6 +55,7 @@ export interface Profile {
   username: string | null
   full_name: string | null
   avatar_url: string | null
+  age_verified_at?: string | null
   chatbot_memory_consent?: boolean | null
   chatbot_scan_master_consent?: boolean | null
   chatbot_face_scan_consent?: boolean | null

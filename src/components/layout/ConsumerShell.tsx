@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase'
 import { isActivePremium } from '@/utils/subscriptionHelpers'
 import { cn } from '@/lib/utils'
 import { Toast } from '@/components/ui'
+import { AgeGateConsentModal } from '@/components/auth/AgeGateConsentModal'
 import ChatConfirmSheet from '@/components/chat/ChatConfirmSheet'
 import { hasStaffRole, shouldShowMobileBottomNav } from './appLayoutNav'
 import {
@@ -200,6 +201,11 @@ export default function ConsumerShell() {
             onClose={() => shell.setToastNotice(null)}
             variant={shell.toastNotice?.variant ?? 'info'}
             message={shell.toastNotice?.message ?? ''}
+          />
+
+          <AgeGateConsentModal
+            open={Boolean(user && profile && !profile.age_verified_at)}
+            onSignOut={() => void handleSignOut()}
           />
         </div>
       </ConsumerTopbarSlotContext.Provider>

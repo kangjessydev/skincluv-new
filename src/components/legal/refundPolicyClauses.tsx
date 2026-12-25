@@ -17,7 +17,8 @@ export const REFUND_POLICY_CLAUSES: LegalClauseSection[] = [
       <>
         <p className={P}>
           Layanan berbayar pada platform Skincluv disediakan dalam bentuk <strong>Prepaid 30-Day Access Pass</strong>{' '}
-          (Paket Akses Skincluv GLOW dan Skincluv PRO).
+          sesuai paket aktif yang tertera pada halaman Paket Akses saat checkout (seperti Skincluv Comply maupun
+          Skincluv Brand Suite ketika dibuka secara resmi).
         </p>
         <ul className={UL}>
           <li>
@@ -79,32 +80,30 @@ export const REFUND_POLICY_CLAUSES: LegalClauseSection[] = [
   {
     id: 'non-refundable',
     num: '3',
-    title: 'Ketentuan Non-Refundable',
-    heading: (
-      <>
-        3. Ketentuan Pembelian Final (<em>Non-Refundable Condition</em>)
-      </>
-    ),
+    title: 'Batas Wajar Pengembalian & Hak Konsumen',
+    heading: '3. Batas Wajar Pengembalian Dana & Perlindungan Hak Konsumen (UUPK Pasal 18)',
     content: (
       <>
         <p className={P}>
-          Mengingat produk digital Skincluv berupa komputasi AI server bernilai langsung yang mengonsumsi biaya pemrosesan
-          API seketika:
+          Sesuai <strong>Pasal 18 UU Perlindungan Konsumen No. 8 Tahun 1999</strong>, ketentuan ini tidak mengurangi
+          hak hukum konsumen untuk menuntut pengembalian dana atau kompensasi apabila layanan gagal disediakan sesuai
+          janji teknis Skincluv.
         </p>
         <ul className={UL}>
           <li>
-            <strong>Perubahan Keputusan (<em>Change of Mind</em>):</strong> Pembelian yang telah aktif dan telah
-            digunakan untuk pemindaian (Analisis Kulit atau Analisis Komposisi) tidak dapat dibatalkan atau
-            dikembalikan dengan alasan berubah pikiran.
+            <strong>Porsi Layanan yang Telah Dikonsumsi:</strong> Untuk paket yang aktif normal tanpa gangguan teknis,
+            pengajuan pembatalan karena perubahan keputusan (<em>change of mind</em>) hanya dapat dipertimbangkan secara
+            proporsional terhadap porsi layanan yang belum dikonsumsi, dikurangi biaya komputasi AI riil yang telah
+            dijalankan.
           </li>
           <li>
-            <strong>Ketidaksesuaian Ekspektasi Subjektif:</strong> Pengembalian dana tidak berlaku jika pengguna tidak
-            menyukai warna antarmuka, mengharapkan layanan resep obat (yang dilarang oleh Penyangkalan Medis), atau
-            salah memilih paket.
+            <strong>Kegagalan Layanan Tetap Dilindungi:</strong> Apabila fitur inti gagal berfungsi, tidak sesuai
+            deskripsi layanan yang dijanjikan, atau terjadi gangguan sistem yang bukan disebabkan kelalaian pengguna,
+            pengguna tetap berhak atas perbaikan layanan, perpanjangan masa aktif, atau pengembalian dana penuh.
           </li>
           <li>
-            <strong>Kedaluwarsa Kuota Wajar:</strong> Sisa Kuota Universal AI yang belum terpakai pada akhir periode
-            30 hari akan hangus secara wajar dan tidak dapat diakumulasikan atau diuangkan kembali.
+            <strong>Sisa Kuota Periode Berakhir:</strong> Sisa kuota pada paket prabayar 30 hari tidak diperpanjang
+            otomatis dan berakhir sesuai masa aktif yang diinformasikan secara transparan sebelum pembayaran.
           </li>
         </ul>
       </>

@@ -13,32 +13,57 @@ export function interpolatePrompt(template: string, context: Record<string, stri
   )
 }
 
-// Pricing benchmark rates per 1,000 tokens (USD) — Google AI Studio Paid Tier 1 Standard (Desember 2026) & partner models.
+// Centralized AI Router Policy (ADR 005 — Invariant 2)
+export const AI_ROUTER = {
+  DEFAULT_MODEL: 'gemini-2.5-flash-lite',
+  MULTIMODAL_FALLBACK: 'gpt-6-luna',
+  BLOCKED_MODELS: [
+    'gemini-3.6-flash',
+    'gemini-3.8-flash',
+    'gpt-5.4-nano',
+    'gemini-3.1-flash-lite',
+  ] as const,
+} as const
+
+export function isBlockedModel(modelName: string): boolean {
+  const normalized = modelName.trim().toLowerCase()
+  return (AI_ROUTER.BLOCKED_MODELS as readonly string[]).some(
+    (blocked) => normalized === blocked || normalized.startsWith(`${blocked}-`)
+  )
+}
+
+export function resolveSafeModelName(modelName?: string | null): string {
+  const trimmed = typeof modelName === 'string' ? modelName.trim() : ''
+  if (!trimmed || isBlockedModel(trimmed)) {
+    return AI_ROUTER.DEFAULT_MODEL
+  }
+  return trimmed
+}
+
+// Active fallback pools locked to approved low-cost models (ADR 005)
 export const GEMINI_ACTIVE_FALLBACKS = [
-  'gemini-3.5-flash-lite',
-  'gemini-3.1-flash-lite',
-  'gemini-4-hydrogen',
+  'gemini-2.5-flash-lite',
 ] as const
 
 export const GEMINI_LIGHTWEIGHT_FALLBACKS = [
-  'gemini-3.1-flash-lite',
-  'gemini-3.5-flash-lite',
+  'gemini-2.5-flash-lite',
 ] as const
 
 /**
- * Selects a cost-safe fallback chain so 0-credit gatekeepers (face_validation)
- * and lightweight background extractors never escalate to reasoning-tier models.
+ * Selects a cost-safe fallback chain routed strictly through AI_ROUTER.
+ * Blocked models are automatically redirected to AI_ROUTER.DEFAULT_MODEL.
  */
 export function getGeminiFallbackChain(
   modelName: string,
   parameters?: Record<string, unknown>
 ): string[] {
+  const safePrimary = resolveSafeModelName(modelName)
   const isLightweight =
-    modelName === 'gemini-3.1-flash-lite' ||
+    safePrimary === AI_ROUTER.DEFAULT_MODEL ||
     (Number(parameters?.thinking_budget) === 0 &&
       Number(parameters?.max_tokens ?? 2500) <= 500)
   const pool = isLightweight ? GEMINI_LIGHTWEIGHT_FALLBACKS : GEMINI_ACTIVE_FALLBACKS
-  return [modelName, ...pool.filter((f) => f !== modelName)]
+  return [safePrimary, ...pool.filter((f) => f !== safePrimary)]
 }
 
 /**
@@ -114,6 +139,7 @@ const MODEL_TOKEN_RATES: Record<string, TokenRate> = {
   'gemini-3.5-flash':              { inputPer1k: 0.0015,   outputPer1k: 0.0075 },
   'gemini-2.5-flash':              { inputPer1k: 0.0003,   outputPer1k: 0.0025 },
   'gemini-2.5-flash-lite':         { inputPer1k: 0.0001,   outputPer1k: 0.0004 },
+  'gpt-6-luna':                    { inputPer1k: 0.0001,   outputPer1k: 0.0005 },
   'gemini-2.0-flash':              { inputPer1k: 0.0001,   outputPer1k: 0.0004 },
   'claude-sonnet-4-6':             { inputPer1k: 0.003,    outputPer1k: 0.015 },
   'claude-sonnet-4-5':             { inputPer1k: 0.003,    outputPer1k: 0.015 },
@@ -141,6 +167,7 @@ const BLENDED_FALLBACK_PER_1K: Record<string, number> = {
   'gemini-3.5-flash':              0.0045,
   'gemini-2.5-flash':              0.0014,
   'gemini-2.5-flash-lite':         0.00025,
+  'gpt-6-luna':                    0.0003,
   'gemini-2.0-flash':              0.00025,
   'claude-sonnet-4-6':             0.009,
   'claude-sonnet-4-5':             0.009,

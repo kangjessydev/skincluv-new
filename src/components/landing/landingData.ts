@@ -38,11 +38,11 @@ export const LANDING_FAQS: LandingFaqItem[] = [
   },
   {
     q: 'Apakah Skincluv bisa dipakai gratis tanpa kartu kredit?',
-    a: 'Bisa. Saat mendaftar pertama kali, akun Anda langsung menerima AI Credits awal untuk mencoba layanan. Anda juga dapat mengumpulkan AI Credits tambahan lewat Glow Missions seperti check-in harian WIB atau melengkapi profil kulit—tanpa perlu kartu kredit.',
+    a: 'Bisa. Anda dapat menggunakan pemeriksaan aturan dasar secara gratis tanpa kartu kredit. Paket berbayar prabayar Skincluv Comply dan Brand Suite tersedia melalui pendaftaran Early Bird tanpa perpanjangan otomatis.',
   },
   {
-    q: 'Apakah hasil AI Skin Assessment sama dengan pemeriksaan dokter kulit?',
-    a: 'Tidak. AI Skin Assessment adalah pemetaan kondisi visual kulit untuk edukasi dan perawatan mandiri, bukan pengganti konsultasi maupun pemeriksaan langsung oleh dokter spesialis kulit (Sp.DVE/Sp.KK). Jika muncul keluhan kulit yang parah atau berkepanjangan, segera konsultasikan ke dokter.',
+    q: 'Apakah hasil analisis Skincluv sama dengan pemeriksaan dokter atau nasihat hukum?',
+    a: 'Tidak. Alat bantu pre-check edukatif berbasis referensi regulasi (UU Kesehatan No. 17/2023, Kepmenkes No. HK.01.07/MENKES/951/2026, PerBPOM No. 3/2022, PerBPOM No. 18/2024, dan PerBPOM No. 25/2025), bukan nasihat hukum resmi maupun jaminan mutlak bebas penalti platform, serta bukan pengganti konsultasi dokter spesialis kulit.',
   },
 ]
 

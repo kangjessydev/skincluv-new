@@ -35,8 +35,8 @@ export const TERMS_CLAUSES: LegalClauseSection[] = [
     content: (
       <ul className={UL}>
         <li>
-          <strong>Batasan Usia:</strong> Anda menyatakan bahwa Anda telah berusia minimal 17 (tujuh belas) tahun atau
-          telah berada di bawah bimbingan dan izin sah dari orang tua/wali hukum.
+          <strong>Batasan Usia (18+):</strong> Layanan ini hanya diperuntukkan bagi pengguna yang telah berusia minimal
+          18 (delapan belas) tahun dan cakap secara hukum perdata Republik Indonesia.
         </li>
         <li>
           <strong>Kerahasiaan Kredensial:</strong> Anda bertanggung jawab penuh untuk menjaga kerahasiaan kata sandi
@@ -67,9 +67,11 @@ export const TERMS_CLAUSES: LegalClauseSection[] = [
             komputasi estimatif probabilistik untuk tujuan edukasi perawatan preventif.
           </li>
           <li>
-            <strong>Penolakan Status Medis:</strong> Skincluv secara mutlak bukan merupakan alat diagnostik medis, bukan
-            fasilitas telemedisin klinis, dan dilarang digunakan untuk mengobati penyakit kulit klinis akut. Ketentuan
-            lengkap diatur dalam <Link to="/medical-disclaimer">Penyangkalan Medis</Link>.
+            <strong>Penolakan Status Medis &amp; Nasihat Hukum:</strong> Alat bantu pre-check edukatif berbasis
+            referensi regulasi (UU Kesehatan No. 17/2023, Kepmenkes No. HK.01.07/MENKES/951/2026, PerBPOM No. 3/2022,
+            PerBPOM No. 18/2024, dan PerBPOM No. 25/2025), bukan nasihat hukum resmi maupun jaminan mutlak bebas
+            penalti platform, serta bukan alat diagnostik medis. Ketentuan lengkap diatur dalam{' '}
+            <Link to="/medical-disclaimer">Penyangkalan Medis</Link>.
           </li>
           <li>
             <strong>Idempotensi Pemindaian:</strong> Untuk melindungi kuota pengguna, sistem menerapkan hashing kanonikal

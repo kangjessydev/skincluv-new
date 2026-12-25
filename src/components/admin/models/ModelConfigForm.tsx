@@ -45,7 +45,7 @@ export function ModelConfigForm({
   const [form, setForm] = useState<ModelFormState>({
     featureId: '',
     provider: 'google',
-    modelName: 'gemini-3.5-flash-lite',
+    modelName: 'gemini-2.5-flash-lite',
     secretName: 'gemini_api_key',
     secretValue: '',
     thinkingBudget: '',
@@ -153,7 +153,7 @@ export function ModelConfigForm({
               <Input
                 id={modelInputId}
                 type="text"
-                placeholder="misal: gemini-3.5-flash-lite atau gemini-4-hydrogen"
+                placeholder="misal: gemini-2.5-flash-lite atau gpt-6-luna"
                 value={form.modelName}
                 onChange={(e) => setForm((prev) => ({ ...prev, modelName: e.target.value }))}
                 required

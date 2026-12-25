@@ -1,5 +1,5 @@
 // src/components/legal/medicalDisclaimerClauses.tsx
-// Klausul Penyangkalan Medis statis TSX (UU Kesehatan No. 17/2023, Permenkes 20/2019, BPOM 3/2022, Invarian 19/22).
+// Klausul Penyangkalan Medis statis TSX (UU Kesehatan No. 17/2023, Kepmenkes 951/2026, PerBPOM 3/2022, 18/2024, 25/2025, Invarian 19/22).
 
 import { Alert } from '@/components/ui'
 import type { LegalClauseSection } from '@/components/legal/LegalDocumentShell'
@@ -21,7 +21,7 @@ export const MEDICAL_DISCLAIMER_CLAUSES: LegalClauseSection[] = [
         </p>
         <Alert
           variant="info"
-          title="Sesuai dengan ketentuan Pasal 1 angka 22 UU Kesehatan No. 17 Tahun 2023 dan Permenkes No. 20 Tahun 2019:"
+          title="Sesuai UU Kesehatan No. 17/2023, Kepmenkes No. HK.01.07/MENKES/951/2026, serta PerBPOM No. 3/2022, 18/2024, dan 25/2025:"
           className="my-4"
         >
           <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed">
@@ -150,12 +150,11 @@ export const MEDICAL_DISCLAIMER_CLAUSES: LegalClauseSection[] = [
     id: 'usia',
     num: '7',
     title: 'Batasan Usia Pengguna',
-    heading: '7. Batasan Usia Pengguna',
+    heading: '7. Batasan Usia Pengguna (18+)',
     content: (
       <p className={P}>
-        Layanan Skincluv ditujukan bagi individu yang telah berusia <strong>minimal 17 (tujuh belas) tahun</strong>{' '}
-        atau telah cakap secara hukum perdata Republik Indonesia. Pengguna di bawah usia 17 tahun hanya diperkenankan
-        menggunakan aplikasi di bawah persetujuan dan pengawasan aktif dari orang tua atau wali hukum yang sah.
+        Layanan Skincluv ditujukan eksklusif bagi individu yang telah berusia <strong>minimal 18 (delapan belas) tahun</strong>{' '}
+        dan cakap secara hukum perdata Republik Indonesia (selaras dengan ketentuan pelindungan data PP No. 33/2026).
       </p>
     ),
   },

@@ -1,6 +1,7 @@
 // invoke-ai/ingredientEnrichment.ts
 // Safe background ingredient enrichment (no overwrite of verified rows) & shared BG telemetry helpers.
 
+import { AI_ROUTER, resolveSafeModelName } from '../_shared/aiPricing.ts'
 import { callAiProvider, estimateCostUsd, type AiResponse } from '../_shared/aiProviders.ts'
 import { resolveVaultApiKey } from './billing.ts'
 import type { ModelConfigRecord } from './types.ts'
@@ -25,7 +26,7 @@ export async function resolveSafeBackgroundModel(
     return { provider: 'groq', modelName: 'llama-3.1-8b-instant', apiKey: primaryApiKey }
   }
   if (model.provider === 'google') {
-    return { provider: 'google', modelName: model.model_name || 'gemini-3.5-flash-lite', apiKey: primaryApiKey }
+    return { provider: 'google', modelName: resolveSafeModelName(model.model_name), apiKey: primaryApiKey }
   }
 
   // [BE-E06] Only call Google when an authentic gemini_api_key is actually available
@@ -34,7 +35,7 @@ export async function resolveSafeBackgroundModel(
     console.warn('[invoke-ai] Background job skipped: gemini_api_key not configured')
     return null
   }
-  return { provider: 'google', modelName: 'gemini-3.5-flash-lite', apiKey: geminiKey }
+  return { provider: 'google', modelName: AI_ROUTER.DEFAULT_MODEL, apiKey: geminiKey }
 }
 
 export async function logBackgroundAiRun(params: {
@@ -125,7 +126,7 @@ Aturan: category salah satu dari Active, Antioxidant, Emollient, Hydrating, Pres
       const bgStart = Date.now()
       const aiRes = await callAiProvider({
         provider: 'google',
-        modelName: 'gemini-3.5-flash-lite',
+        modelName: AI_ROUTER.DEFAULT_MODEL,
         apiKey: geminiKey,
         systemPrompt: 'Kamu adalah API database formulasi kosmetik. Respon HANYA JSON valid murni tanpa markdown.',
         messages: [{ role: 'user', content: promptText }],
@@ -133,7 +134,7 @@ Aturan: category salah satu dari Active, Antioxidant, Emollient, Hydrating, Pres
       })
       const bgLatency = Date.now() - bgStart
       const parsed = tryParseAiJson<Record<string, unknown>>(aiRes.content)
-      const bgModel = aiRes.modelUsed || 'gemini-3.5-flash-lite'
+      const bgModel = aiRes.modelUsed || AI_ROUTER.DEFAULT_MODEL
 
       enrichmentsDone.push({
         name,

@@ -3,6 +3,7 @@ import { Crown, HelpCircle, Receipt, RefreshCw, ShieldCheck, Sparkles, Zap } fro
 import type { Subscription } from '@/types/database'
 import { getDaysRemaining, isActiveGlow, isActivePremium } from '@/utils/subscriptionHelpers'
 import { formatTierDisplayName, type PricingTier } from '@/hooks/useSubscriptionTiers'
+import { PricingComingSoonState } from '@/components/billing/PricingComingSoonState'
 import { PricingTierCard } from '@/components/billing/PricingTierCard'
 import { Alert, Badge, Button, Card, PageHeader, SkeletonCard } from '@/components/ui'
 
@@ -134,6 +135,10 @@ export function AppPricingView({
             </Button>
           </div>
         </Alert>
+      ) : tiers.length === 0 ? (
+        <div className="mb-6">
+          <PricingComingSoonState />
+        </div>
       ) : (
         <div className="mb-6 grid grid-cols-1 gap-6 md:grid-cols-2">
           {tiers.map((tier) => {

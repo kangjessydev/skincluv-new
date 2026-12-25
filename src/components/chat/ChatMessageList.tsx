@@ -11,6 +11,7 @@ import {
   Sparkles,
   Trophy,
 } from 'lucide-react'
+import { ENABLE_FACE_SCAN, ENABLE_MISSIONS } from '@/config/featureFlags'
 import { Button, Card, FormattedMarkdown } from '@/components/ui'
 import ChatAttachmentSlot from '@/components/chat/ChatAttachmentSlot'
 import ChatFeedbackBar from '@/components/chat/ChatFeedbackBar'
@@ -129,13 +130,15 @@ export default function ChatMessageList({
                       untuk Credits gratis atau aktifkan paket akses bulanan.
                     </p>
                     <div className="mt-3 flex flex-wrap gap-2">
-                      <Button size="sm" variant="outline" className="bg-card" onClick={() => onNavigate('/missions')}>
-                        <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Misi Harian</span>
-                      </Button>
+                      {ENABLE_MISSIONS && (
+                        <Button size="sm" variant="outline" className="bg-card" onClick={() => onNavigate('/missions')}>
+                          <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Misi Harian</span>
+                        </Button>
+                      )}
                       <Button size="sm" onClick={() => onNavigate('/paket')}>
                         <Crown className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Tingkatkan Akun</span>
+                        <span>Lihat Paket</span>
                       </Button>
                     </div>
                   </Card>
@@ -217,7 +220,7 @@ export default function ChatMessageList({
 
                 {!isUser && actions.length > 0 && (
                   <div className="flex flex-wrap gap-2 pt-0.5">
-                    {actions.includes('FACE_SCAN') && (
+                    {ENABLE_FACE_SCAN && actions.includes('FACE_SCAN') && (
                       <Button size="sm" variant="soft" className="rounded-full" onClick={() => onNavigate('/face-scan')}>
                         <ScanFace className="h-4 w-4" aria-hidden="true" />
                         <span>Mulai Pemetaan Kondisi Kulit AI</span>

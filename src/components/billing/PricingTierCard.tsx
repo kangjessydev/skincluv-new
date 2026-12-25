@@ -30,22 +30,11 @@ export function PricingTierCard({
   const isTierPro = tier.slug === 'premium' || tier.slug === 'pro'
   const isHighlighted = Boolean(tier.is_popular || isTierPro)
 
-  const originalPrice =
-    typeof tier.original_price_idr === 'number' &&
-    tier.original_price_idr > tier.price_idr &&
-    tier.original_price_idr > 0
-      ? tier.original_price_idr
-      : null
-
-  const discountPct = originalPrice
-    ? Math.round(((originalPrice - tier.price_idr) / originalPrice) * 100)
-    : 0
-
   const subtitle = isTierPro
     ? 'Pendampingan komprehensif, riwayat panjang & analisis AI mendalam.'
     : isTierGlow
       ? 'Evaluasi berkala dan cek komposisi skincare secara rutin.'
-      : 'Mulai mengenal sinyal kulitmu dengan akses dasar gratis.'
+      : 'Mulai mengenal kebutuhan produk & kepatuhan kontenmu secara gratis.'
 
   const badgeText = stripLeadingEmoji(tier.promo_badge)
   const badgeIcon = isTierPro ? (
@@ -86,25 +75,12 @@ export function PricingTierCard({
 
         <div className="my-5 space-y-2">
           <div className="flex min-h-6 flex-wrap items-center gap-2">
-            {originalPrice !== null ? (
-              <>
-                <del className="text-xs font-medium text-muted-foreground tabular-nums">
-                  Rp {originalPrice.toLocaleString('id-ID')}
-                </del>
-                <Badge
-                  variant={isTierPro ? (variant === 'app' ? 'destructive' : 'gold') : 'brand'}
-                  size="sm"
-                  className="tabular-nums"
-                >
-                  Hemat {discountPct}%
-                </Badge>
-              </>
-            ) : isTierFree ? (
+            {isTierFree ? (
               <Badge variant="secondary" size="sm">
                 Bebas Biaya
               </Badge>
             ) : (
-              <span className="text-xs text-muted-foreground">Harga Standar</span>
+              <span className="text-xs text-muted-foreground">Harga Resmi Transparan</span>
             )}
           </div>
 
@@ -133,8 +109,8 @@ export function PricingTierCard({
             {showDailyPrice && tier.price_idr > 0
               ? `Hanya ${getTierDailyPriceText(tier.price_idr)} per hari • Sekali bayar tanpa auto-debit`
               : isTierFree
-                ? 'Tanpa syarat kartu • Pakai AI Credits dari misi harian'
-                : 'Sekali bayar via QRIS / VA • Tanpa auto-debit'}
+                ? 'Tanpa kartu kredit • Akses alat cek aturan dasar'
+                : 'Sekali bayar via QRIS / e-wallet • Tanpa auto-debit'}
           </p>
         </div>
 

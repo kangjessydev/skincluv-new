@@ -1,5 +1,6 @@
 import { lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { ENABLE_FACE_SCAN, ENABLE_MISSIONS } from '@/config/featureFlags'
 import { useAuthStore } from '@/store/authStore'
 import ConsumerShell from '@/components/layout/ConsumerShell'
 import PublicLayout from '@/components/layout/PublicLayout'
@@ -59,10 +60,10 @@ export default function ConsumerSubRouter() {
         <Route path="dashboard" element={<DashboardPage />} />
         <Route path="beranda-2" element={<Navigate to="/dashboard" replace />} />
         <Route path="app" element={<Navigate to="/chatbot" replace />} />
-        <Route path="face-scan" element={<FaceScanPage />} />
+        <Route path="face-scan" element={ENABLE_FACE_SCAN ? <FaceScanPage /> : <Navigate to="/" replace />} />
         <Route path="scan-history" element={<ScanHistoryPage />} />
         <Route path="ingredient-scan" element={<IngredientScanPage />} />
-        <Route path="missions" element={<MissionsPage />} />
+        <Route path="missions" element={ENABLE_MISSIONS ? <MissionsPage /> : <Navigate to="/dashboard" replace />} />
         <Route path="paket" element={<PricingPage />} />
         <Route path="pricing" element={<Navigate to="/paket" replace />} />
         <Route path="faq" element={<FaqPage />} />

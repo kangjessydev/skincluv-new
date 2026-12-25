@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Check, ChevronRight, Moon, Sparkles, SunMedium } from 'lucide-react'
+import { ENABLE_MISSIONS } from '@/config/featureFlags'
 import { Badge, Card, Skeleton, buttonVariants } from '@/components/ui'
 import type { DashboardMissionItem } from '@/hooks/useDashboardData'
 import { cn } from '@/lib/utils'
@@ -29,7 +30,8 @@ export function DashboardRoutineStrip({
     <section aria-label="Rutinitas & Misi Harian" className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-6">
       <Card
         className={cn(
-          'flex flex-col justify-between gap-4 p-5 lg:col-span-5',
+          'flex flex-col justify-between gap-4 p-5',
+          ENABLE_MISSIONS ? 'lg:col-span-5' : 'lg:col-span-12',
           isNight ? 'border-purple/20 bg-purple-soft/55' : 'border-gold-line bg-gold-soft/55'
         )}
       >
@@ -65,6 +67,7 @@ export function DashboardRoutineStrip({
         </div>
       </Card>
 
+      {ENABLE_MISSIONS && (
       <Card className="p-5 lg:col-span-7">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -128,6 +131,7 @@ export function DashboardRoutineStrip({
           </div>
         )}
       </Card>
+      )}
     </section>
   )
 }

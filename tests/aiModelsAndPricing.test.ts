@@ -45,17 +45,20 @@ describe('AI Models, Pricing & ThinkingConfig Guards (Dec 2026)', () => {
     })
   })
 
-  it('menjaga paritas daftar fallback & preset Admin Models bebas model deprecated', () => {
+  it('menjaga paritas daftar fallback & preset Admin Models sesuai AI_ROUTER ADR 005', () => {
     expect([...GEMINI_FLASH_FALLBACKS]).toEqual([...GEMINI_ACTIVE_FALLBACKS])
+    expect([...GEMINI_ACTIVE_FALLBACKS]).toEqual(['gemini-2.5-flash-lite'])
 
     const googleProvider = SUPPORTED_PROVIDERS.find((p) => p.value === 'google')
-    expect(googleProvider?.defaultModel).toBe('gemini-3.5-flash-lite')
+    expect(googleProvider?.defaultModel).toBe('gemini-2.5-flash-lite')
 
     const recommendedNames = RECOMMENDED_MODELS.google.map((m) => m.name)
-    expect(recommendedNames).toContain('gemini-3.5-flash-lite')
-    expect(recommendedNames).toContain('gemini-3.1-flash-lite')
-    expect(recommendedNames).toContain('gemini-4-hydrogen')
-    expect(recommendedNames).not.toContain('gemini-2.5-flash')
+    expect(recommendedNames).toContain('gemini-2.5-flash-lite')
+    expect(recommendedNames).toContain('gpt-6-luna')
+    expect(recommendedNames).not.toContain('gemini-3.6-flash')
+    expect(recommendedNames).not.toContain('gemini-3.8-flash')
+    expect(recommendedNames).not.toContain('gemini-3.1-flash-lite')
+    expect(recommendedNames).not.toContain('gpt-5.4-nano')
     expect(recommendedNames).not.toContain('gemini-3.5-flash')
   })
 })

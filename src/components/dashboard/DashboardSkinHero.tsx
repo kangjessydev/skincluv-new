@@ -1,5 +1,6 @@
 import { MessageCircle, ScanFace, Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { ENABLE_FACE_SCAN } from '@/config/featureFlags'
 import { ScoreRing } from '@/components/ui'
 import { Badge, Card, Skeleton, buttonVariants } from '@/components/ui'
 import type { DashboardSkinAssessment } from '@/hooks/useDashboardData'
@@ -77,13 +78,15 @@ export function DashboardSkinHero({
 
               <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex flex-wrap gap-2">
-                  <Link
-                    to="/face-scan"
-                    className={cn(buttonVariants({ size: 'sm' }), 'rounded-full')}
-                  >
-                    <ScanFace className="h-4 w-4" aria-hidden="true" />
-                    <span>Pindai Ulang</span>
-                  </Link>
+                  {ENABLE_FACE_SCAN && (
+                    <Link
+                      to="/face-scan"
+                      className={cn(buttonVariants({ size: 'sm' }), 'rounded-full')}
+                    >
+                      <ScanFace className="h-4 w-4" aria-hidden="true" />
+                      <span>Pindai Ulang</span>
+                    </Link>
+                  )}
                   <Link
                     to="/chatbot"
                     className={cn(
@@ -120,12 +123,20 @@ export function DashboardSkinHero({
                 berkala, dan saran rutinitas yang lebih terarah.
               </p>
               <div className="flex flex-wrap gap-2 pt-1">
+                {ENABLE_FACE_SCAN && (
+                  <Link
+                    to="/face-scan"
+                    className={cn(buttonVariants({ size: 'sm' }), 'rounded-full')}
+                  >
+                    <ScanFace className="h-4 w-4" aria-hidden="true" />
+                    <span>Mulai Skin Assessment</span>
+                  </Link>
+                )}
                 <Link
-                  to="/face-scan"
+                  to="/ingredient-scan"
                   className={cn(buttonVariants({ size: 'sm' }), 'rounded-full')}
                 >
-                  <ScanFace className="h-4 w-4" aria-hidden="true" />
-                  <span>Mulai Skin Assessment</span>
+                  <span>Cek Bahan INCI</span>
                 </Link>
                 <Link
                   to="/chatbot"

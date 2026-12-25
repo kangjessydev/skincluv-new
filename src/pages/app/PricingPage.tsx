@@ -3,6 +3,7 @@ import { ArrowRight, Crown, RefreshCw, ShieldCheck, Sparkles } from 'lucide-reac
 import { useAuthStore } from '@/store/authStore'
 import { useSubscriptionTiers } from '@/hooks/useSubscriptionTiers'
 import { AppPricingView } from '@/components/billing/AppPricingView'
+import { PricingComingSoonState } from '@/components/billing/PricingComingSoonState'
 import { PricingTierCard } from '@/components/billing/PricingTierCard'
 import { Alert, Badge, Button, Card, SkeletonCard } from '@/components/ui'
 
@@ -74,6 +75,8 @@ export default function PricingPage() {
                 </Button>
               </div>
             </Alert>
+          ) : tiers.filter((t) => t.slug !== 'free').length === 0 ? (
+            <PricingComingSoonState />
           ) : (
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
               {tiers.map((tier) => {
@@ -143,17 +146,17 @@ export default function PricingPage() {
                 </h3>
                 <p className="text-sm leading-relaxed text-muted-foreground">
                   <strong className="text-foreground">Tenang, tidak ada yang hilang!</strong> Akunmu otomatis
-                  kembali ke <strong className="text-foreground">Paket Gratis</strong> dan tetap bisa lanjut
-                  pemindaian menggunakan AI Credits dari misi harian. Seluruh riwayat scan dan catatan profil
-                  kulitmu tetap tersimpan aman sesuai kendali privasimu.
+                  kembali ke akses dasar gratis dan seluruh riwayat pemeriksaan serta catatan profilmu tetap
+                  tersimpan aman sesuai kendali privasi UU PDP.
                 </p>
               </div>
             </div>
 
             <Alert variant="success" compact>
-              <strong>Pemberitahuan Layanan:</strong> Skincluv adalah perangkat lunak edukasi analitik
-              kosmetik mandiri, bukan layanan kesehatan atau apotek. Hasil observasi adalah informasi perawatan
-              kosmetik harian, bukan pengganti konsultasi dokter spesialis kulit (UU Kesehatan No. 17/2023).
+              <strong>Pemberitahuan Layanan:</strong> Alat bantu pre-check edukatif berbasis referensi
+              regulasi (UU Kesehatan No. 17/2023, Kepmenkes No. HK.01.07/MENKES/951/2026, PerBPOM No. 3/2022,
+              PerBPOM No. 18/2024, dan PerBPOM No. 25/2025), bukan nasihat hukum resmi maupun jaminan mutlak
+              bebas penalti platform.
             </Alert>
           </Card>
       </section>

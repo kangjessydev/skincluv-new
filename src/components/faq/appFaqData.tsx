@@ -23,17 +23,17 @@ export interface FaqItem {
 export const CATEGORY_TABS: { key: FaqCategoryKey; label: string; icon: ReactNode }[] = [
   { key: 'all', label: 'Semua Pertanyaan', icon: <CircleHelp className="h-3.5 w-3.5" aria-hidden="true" /> },
   { key: 'paket', label: 'Paket & Tagihan', icon: <CreditCard className="h-3.5 w-3.5" aria-hidden="true" /> },
-  { key: 'ai', label: 'AI & Analisis Kulit', icon: <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> },
+  { key: 'ai', label: 'AI & Regulasi', icon: <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> },
   { key: 'privasi', label: 'Privasi & UU PDP', icon: <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> },
-  { key: 'credits', label: 'Credits & Misi', icon: <Coins className="h-3.5 w-3.5" aria-hidden="true" /> },
+  { key: 'credits', label: 'Akses & Kuota', icon: <Coins className="h-3.5 w-3.5" aria-hidden="true" /> },
 ]
 
 export const QUICK_SEARCH_CHIPS = [
   { label: 'Bebas Auto-Debit', query: 'auto debit', icon: <Zap className="h-3.5 w-3.5" aria-hidden="true" /> },
-  { label: 'Beda GLOW vs PRO', query: 'glow vs pro', icon: <Crown className="h-3.5 w-3.5" aria-hidden="true" /> },
-  { label: 'Foto Ditolak', query: 'foto ditolak', icon: <Camera className="h-3.5 w-3.5" aria-hidden="true" /> },
-  { label: 'Privasi Foto (UU PDP)', query: 'privasi', icon: <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> },
-  { label: 'AI Credits Gratis', query: 'credits gratis', icon: <Coins className="h-3.5 w-3.5" aria-hidden="true" /> },
+  { label: 'Paket Early Bird', query: 'early bird', icon: <Crown className="h-3.5 w-3.5" aria-hidden="true" /> },
+  { label: 'Cek Regulasi BPOM', query: 'bpom', icon: <Camera className="h-3.5 w-3.5" aria-hidden="true" /> },
+  { label: 'Privasi (UU PDP)', query: 'privasi', icon: <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> },
+  { label: 'Akses Gratis', query: 'gratis', icon: <Coins className="h-3.5 w-3.5" aria-hidden="true" /> },
 ]
 
 export function matchesFaqSearch(item: FaqItem, rawQuery: string): boolean {
@@ -78,9 +78,9 @@ function renderFaqListBlock(
 
 const CATEGORY_LABELS: Record<Exclude<FaqCategoryKey, 'all'>, string> = {
   paket: 'Paket & Tagihan',
-  ai: 'AI & Analisis Kulit',
+  ai: 'AI & Regulasi',
   privasi: 'Privasi & UU PDP',
-  credits: 'Credits & Misi',
+  credits: 'Akses & Kuota',
 }
 
 function faqItem(
@@ -96,11 +96,6 @@ function faqItem(
 }
 
 export function buildAppFaqItems(ctx: FaqPricingContext): FaqItem[] {
-  const glowBadge = ctx.glowPriceText ? `Skincluv GLOW (${ctx.glowPriceText})` : 'Skincluv GLOW'
-  const glowSub = ctx.glowDailyText ? `Smart Starter (${ctx.glowDailyText}/hari)` : 'Tarif aktif 30 hari'
-  const proBadge = ctx.proPriceText ? `Skincluv PRO (${ctx.proPriceText})` : 'Skincluv PRO'
-  const proSub = ctx.proDailyText ? `Paket Populer (${ctx.proDailyText}/hari)` : 'Tarif aktif 30 hari'
-
   return [
     faqItem(
       'pay-1', 'paket', <Zap className="h-[18px] w-[18px]" aria-hidden="true" />,
@@ -108,35 +103,34 @@ export function buildAppFaqItems(ctx: FaqPricingContext): FaqItem[] {
       ['auto debit', 'autodebit', 'langganan', 'tagihan', 'tripay', 'potong'],
       renderFaqP(<>
         <strong className="text-foreground">Tidak. Skincluv 100% bebas auto-debit.</strong> Sistem kami memakai{' '}
-        <strong className="text-foreground">Prepaid 30-Day Pass</strong>: pembayaran hanya diproses satu kali saat checkout mandiri melalui
-        Tripay. Saat masa aktif berakhir, akun otomatis kembali ke tier Free tanpa denda atau tagihan susulan.
+        <strong className="text-foreground">Prepaid 30-Day Pass</strong>: pembayaran hanya diproses satu kali saat checkout mandiri.
+        Saat masa aktif berakhir, akun otomatis kembali ke akses dasar gratis tanpa denda atau tagihan susulan.
       </>),
       true
     ),
     faqItem(
       'pay-2', 'paket', <Crown className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Apa perbedaan utama antara paket Skincluv GLOW dan Skincluv PRO?',
-      ['glow', 'pro', 'premium', 'beda', 'harga', 'perbedaan', 'kuota'],
+      'Paket apa saja yang tersedia pada Skincluv Sintesis (Early Bird)?',
+      ['early bird', 'comply', 'brand suite', 'paket', 'harga'],
       (
         <div className="flex flex-col gap-3">
           {renderFaqP(<>
-            Keduanya adalah paket akses prabayar 30 hari dengan akses seluruh fitur AI Skincluv. Perbedaan utamanya
-            ada pada kapasitas Universal AI bulanan (lihat detail di{' '}
-            <Link to="/paket" className={LINK_CLS}>Paket Akses</Link>):
+            Paket datar lama telah dinonaktifkan. Lihat status ketersediaan dan antrean Early Bird di{' '}
+            <Link to="/paket" className={LINK_CLS}>Paket Akses</Link>:
           </>)}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="flex flex-col items-start gap-1 rounded-xl border border-brand-line/70 bg-brand-soft/45 p-3">
-              <Badge variant="teal" size="sm">{glowBadge}</Badge>
-              <span className="mt-1 text-xs font-bold text-foreground tabular-nums">{glowSub}</span>
-              <span className="text-[11px] leading-relaxed text-muted-foreground tabular-nums">
-                {ctx.glowQuotaText} untuk Analisis Kulit, Komposisi &amp; Skinsistant AI.
+              <Badge variant="teal" size="sm">Skincluv Comply</Badge>
+              <span className="mt-1 text-xs font-bold text-foreground tabular-nums">Segera Hadir · Rp 99.000/bln</span>
+              <span className="text-[11px] leading-relaxed text-muted-foreground">
+                Cek naskah live/deskripsi anti-AHR &amp; PerBPOM 18/2024 + opsi rewrite AI terkendali.
               </span>
             </div>
             <div className="flex flex-col items-start gap-1 rounded-xl border border-gold-line bg-gold-soft/70 p-3">
-              <Badge variant="gold" size="sm">{proBadge}</Badge>
-              <span className="mt-1 text-xs font-bold text-foreground tabular-nums">{proSub}</span>
-              <span className="text-[11px] leading-relaxed text-muted-foreground tabular-nums">
-                {ctx.proQuotaText} + pencarian web edukasi skincare pada Skinsistant AI.
+              <Badge variant="gold" size="sm">Skincluv Brand Suite</Badge>
+              <span className="mt-1 text-xs font-bold text-foreground tabular-nums">Segera Hadir · Rp 399.000/bln</span>
+              <span className="text-[11px] leading-relaxed text-muted-foreground">
+                Hosted Link-in-Bio Widget katalog SKU, QR kartu paket &amp; kepatuhan tim.
               </span>
             </div>
           </div>
@@ -162,18 +156,19 @@ export function buildAppFaqItems(ctx: FaqPricingContext): FaqItem[] {
       'Apakah pembayaran saya bisa dikembalikan (Kebijakan Refund)?',
       ['refund', 'kembali', 'dana', 'batal', 'uang'],
       renderFaqP(<>
-        Pembelian paket akses bersifat final kecuali terjadi pemotongan saldo ganda (<em>double charge</em>) atau
-        kegagalan aktivasi akibat kendala gateway pembayaran. Pengajuan dikirim ke{' '}
-        <code className="rounded bg-muted px-1 py-0.5 text-xs">support@skincluv.com</code> disertai bukti mutasi &amp; referensi tagihan.
+        Sesuai UU Perlindungan Konsumen No. 8/1999, pengajuan pengembalian dana diproses untuk kondisi pemotongan ganda,
+        kegagalan aktivasi layanan, gangguan sistem kritis, maupun sengketa layanan yang belum dinikmati. Rincian lengkap
+        terdapat pada <Link to="/refund-policy" className={LINK_CLS}>Kebijakan Pengembalian Dana</Link> atau hubungi{' '}
+        <code className="rounded bg-muted px-1 py-0.5 text-xs">support@skincluv.com</code>.
       </>)
     ),
     faqItem(
       'pay-5', 'paket', <CreditCard className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Dapatkah saya upgrade dari paket GLOW ke PRO sebelum masa aktif berakhir?',
-      ['upgrade', 'pindah', 'naik', 'glow ke pro', 'tambah'],
+      'Kapan paket baru Skincluv Comply & Brand Suite dibuka?',
+      ['upgrade', 'pindah', 'early bird', 'kapan', 'buka'],
       renderFaqP(<>
-        Bisa! Pilih paket tujuan di <Link to="/paket" className={LINK_CLS}>Paket Akses</Link> kapan saja. Backend
-        otomatis menghitung nilai sisa masa aktif secara proporsional (<em>prorata</em>) dan memperbarui kuota sesuai paket barumu.
+        Paket baru sedang dalam tahap penyiapan. Silakan kunjungi <Link to="/paket" className={LINK_CLS}>Paket Akses</Link>{' '}
+        atau hubungi tim kami melalui halaman Kontak untuk mendaftar antrean Early Bird.
       </>)
     ),
     faqItem(
@@ -197,7 +192,7 @@ export function buildAppFaqItems(ctx: FaqPricingContext): FaqItem[] {
       'Bagaimana perbedaan hitungan Kuota Universal AI dan AI Credits?',
       ['kuota universal', 'universal ai', 'cara kerja kuota', 'hitung kuota'],
       renderFaqListBlock(
-        <>Pada paket GLOW / PRO, setiap permintaan fitur AI terpadu memotong <strong className="text-foreground">1 Kuota Universal AI</strong>. Sementara jika memakai saldo <strong className="text-foreground">AI Credits</strong>, biaya mengikuti tarif tiap fitur di server:</>,
+        <>Pada paket akses aktif, setiap permintaan fitur AI terpadu memotong <strong className="text-foreground">1 Kuota Universal AI</strong>. Sementara jika memakai saldo <strong className="text-foreground">AI Credits</strong> eksisting, biaya mengikuti tarif fitur di server:</>,
         [
           <><strong className="text-foreground">Validasi Foto Wajah:</strong> 0 AI Credits (Gratis).</>,
           <><strong className="text-foreground">Analisis Kulit AI:</strong> 1 Kuota Universal AI atau {ctx.faceCost} AI Credits.</>,
@@ -209,13 +204,14 @@ export function buildAppFaqItems(ctx: FaqPricingContext): FaqItem[] {
     ),
     faqItem(
       'ai-3', 'ai', <Sparkles className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Apakah hasil analisis Skincluv setara dengan pemeriksaan dokter spesialis kulit?',
-      ['dokter', 'kesehatan', 'hukum', 'edukasi', 'kecantikan'],
+      'Apakah hasil analisis Skincluv setara dengan pemeriksaan dokter atau nasihat hukum?',
+      ['dokter', 'kesehatan', 'hukum', 'edukasi', 'kecantikan', 'bpom'],
       renderFaqP(<>
-        <strong className="text-foreground">Bukan.</strong> Sesuai regulasi yang berlaku, Skincluv beroperasi sebagai panduan perawatan kulit
-        mandiri berbasis AI yang bersifat edukatif (pemetaan kondisi visual kelembapan, sebum, pori &amp; kecocokan
-        komposisi). Skincluv tidak memberikan evaluasi kesehatan maupun anjuran pengobatan, dan bukan pengganti
-        konsultasi dokter spesialis kulit.
+        <strong className="text-foreground">Bukan.</strong> Alat bantu pre-check edukatif berbasis referensi regulasi (
+        <strong>UU Kesehatan No. 17/2023</strong>, <strong>Kepmenkes No. HK.01.07/MENKES/951/2026</strong>,{' '}
+        <strong>PerBPOM No. 3/2022</strong>, <strong>PerBPOM No. 18/2024</strong>, dan{' '}
+        <strong>PerBPOM No. 25/2025</strong>), bukan nasihat hukum resmi maupun jaminan mutlak bebas penalti platform,
+        dan bukan pengganti konsultasi dokter spesialis kulit.
       </>)
     ),
     faqItem(
@@ -262,31 +258,30 @@ export function buildAppFaqItems(ctx: FaqPricingContext): FaqItem[] {
     ),
     faqItem(
       'cred-1', 'credits', <Coins className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Apa perbedaan antara AI Credits dengan Kuota Universal AI?',
-      ['credits', 'koin', 'kuota', 'misi', 'beda credits'],
+      'Apa perbedaan antara Kuota Universal AI dengan saldo AI Credits eksisting?',
+      ['credits', 'koin', 'kuota', 'beda credits'],
       renderFaqP(<>
-        <strong className="text-foreground">Kuota Universal AI</strong> berasal dari paket prabayar aktif (GLOW atau PRO) selama siklus 30 hari,
-        sedangkan <strong className="text-foreground">AI Credits</strong> adalah saldo permanen dari{' '}
-        <Link to="/missions" className={LINK_CLS}>Misi Glow</Link> yang otomatis menjadi cadangan saat paket tidak aktif.
+        <strong className="text-foreground">Kuota Universal AI</strong> berasal dari paket prabayar aktif selama siklus 30 hari,
+        sedangkan saldo <strong className="text-foreground">AI Credits</strong> eksisting yang sudah dimiliki tetap tersimpan
+        di akun dan dapat dipakai sesuai tarif fitur.
       </>)
     ),
     faqItem(
       'cred-2', 'credits', <Coins className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Bagaimana cara mengumpulkan AI Credits gratis setiap hari?',
-      ['credits gratis', 'klaim hadiah', 'misi harian', 'koin gratis'],
+      'Apakah Skincluv masih menyediakan fitur gratis?',
+      ['gratis', 'akses gratis', 'kuota gratis'],
       renderFaqP(<>
-        Buka <Link to="/missions" className={LINK_CLS}>Misi Glow</Link>, selesaikan misi aktif harian/mingguan
-        (check-in harian, analisis kulit, lengkapi profil), lalu tekan{' '}
-        <strong className="text-foreground">&quot;Klaim Hadiah&quot;</strong> sesuai reward di halaman misi.
+        Ya. Skincluv berfokus pada alat pemeriksaan aturan dasar gratis (deterministik) yang tidak membutuhkan
+        kartu kredit. Program check-in harian dan misi hadiah kredit lama sudah dihentikan secara resmi.
       </>)
     ),
     faqItem(
       'cred-3', 'credits', <Coins className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Apa yang terjadi jika Kuota Universal AI bulanan saya habis sebelum 30 hari?',
+      'Apa yang terjadi jika kuota bulanan saya habis sebelum 30 hari?',
       ['kuota habis', 'tambah kuota', 'habis', 'saldo habis'],
       renderFaqP(<>
-        Sistem otomatis beralih memakai saldo <strong className="text-foreground">AI Credits</strong> dari Misi Glow, atau kamu dapat
-        memperpanjang / upgrade lewat <Link to="/paket" className={LINK_CLS}>Paket Akses</Link> kapan saja ({ctx.proQuotaText}).
+        Jika kamu masih memiliki saldo <strong className="text-foreground">AI Credits</strong>, sistem dapat memakainya
+        atau kamu dapat melihat status paket terbaru di <Link to="/paket" className={LINK_CLS}>Paket Akses</Link>.
       </>)
     ),
   ]

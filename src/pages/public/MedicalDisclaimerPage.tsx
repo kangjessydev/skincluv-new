@@ -11,8 +11,8 @@ export default function MedicalDisclaimerPage() {
       badgeIcon={<Scale className="h-3.5 w-3.5" aria-hidden="true" />}
       badgeLabel="Dokumen Kepatuhan Hukum & Kesehatan"
       title="Penyangkalan Medis & Batasan Layanan"
-      lead="Standar transparansi hukum operasional non-terapeutik platform kecerdasan buatan Skincluv berdasarkan UU Kesehatan No. 17/2023 dan Permenkes No. 20/2019."
-      updatedAt="Terakhir diperbarui: 13 Desember 2026"
+      lead="Alat bantu pre-check edukatif berbasis referensi regulasi (UU Kesehatan No. 17/2023, Kepmenkes No. HK.01.07/MENKES/951/2026, PerBPOM No. 3/2022, PerBPOM No. 18/2024, dan PerBPOM No. 25/2025), bukan nasihat hukum resmi maupun jaminan mutlak bebas penalti platform."
+      updatedAt="Terakhir diperbarui: 25 Desember 2026"
       scopeText="Berlaku efektif bagi seluruh pengguna"
       tocTitle="Daftar Klausul"
       drawerPrompt="Pilih klausul untuk langsung melompat ke bagian yang dituju:"

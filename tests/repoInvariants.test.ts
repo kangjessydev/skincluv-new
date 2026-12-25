@@ -133,13 +133,11 @@ describe('Repository Static Invariants & Regression Guards', () => {
     expect(missingAria).toEqual([])
   })
 
-  it('mengizinkan domain QRIS Tripay pada CSP Vercel/Cloudflare & menjaga bucket privat face-images (Migration 099)', () => {
-    for (const file of ['vercel.json', 'public/_headers']) {
-      const content = readRepoFile(file)
-      const imgSrcLine = content.match(/img-src[^;]*/)?.[0] ?? ''
-      expect(imgSrcLine).toContain('https://tripay.co.id')
-      expect(imgSrcLine).toContain('https://*.tripay.co.id')
-    }
+  it('mengizinkan domain QRIS Tripay pada CSP Cloudflare (_headers) & menjaga bucket privat face-images (Migration 099)', () => {
+    const content = readRepoFile('public/_headers')
+    const imgSrcLine = content.match(/img-src[^;]*/)?.[0] ?? ''
+    expect(imgSrcLine).toContain('https://tripay.co.id')
+    expect(imgSrcLine).toContain('https://*.tripay.co.id')
 
     const mig099 = readRepoFile('supabase/migrations/20240001000099_ensure_face_images_private_bucket.sql')
     expect(mig099).toContain("'face-images'")
@@ -155,38 +153,36 @@ describe('Repository Static Invariants & Regression Guards', () => {
     expect(offending).toEqual([])
   })
 
-  it('menjaga kode runtime bebas literal model Gemini deprecated dan memvalidasi Migration 100', () => {
-    const deprecatedModelPattern = /['"]gemini-(?:2\.5-flash(?:-lite)?|3\.5-flash)['"]/
+  it('menjaga kode runtime bebas literal model AI terlarang ADR 005 dan memvalidasi Migration 104', () => {
+    const blockedModelPattern = /['"]gemini-(?:3\.6-flash|3\.8-flash|3\.1-flash-lite|3\.5-flash)['"]|['"]gpt-5\.4-nano['"]/
     const legacyPricingOnly = new Set(['supabase/functions/_shared/aiPricing.ts'])
     const runtimeFiles = [...srcFiles, ...edgeFiles].filter(
       (relPath) => !legacyPricingOnly.has(relPath)
     )
 
-    const deprecatedHits = runtimeFiles.filter((relPath) =>
-      deprecatedModelPattern.test(readRepoFile(relPath))
+    const blockedHits = runtimeFiles.filter((relPath) =>
+      blockedModelPattern.test(readRepoFile(relPath))
     )
-    expect(deprecatedHits).toEqual([])
+    expect(blockedHits).toEqual([])
 
-    const mig100 = readRepoFile(
-      'supabase/migrations/20240001000100_upgrade_gemini_models_2026_q4.sql'
+    const mig104 = readRepoFile(
+      'supabase/migrations/20240001000104_disable_legacy_bleed_and_age_gate.sql'
     )
-    expect(mig100).toContain("'gemini-3.1-flash-lite'")
-    expect(mig100).toContain("'gemini-3.5-flash-lite'")
+    expect(mig104).toContain("'gemini-2.5-flash-lite'")
+    expect(mig104).toContain('confirm_age_verification_18_plus')
   })
 
   it('mengizinkan domain Cloudflare Turnstile di CSP script-src, frame-src, dan connect-src sambil menjaga frame-ancestors none', () => {
-    for (const file of ['vercel.json', 'public/_headers']) {
-      const content = readRepoFile(file)
-      const scriptSrc = content.match(/script-src[^;]*/)?.[0] ?? ''
-      const connectSrc = content.match(/connect-src[^;]*/)?.[0] ?? ''
-      const frameSrc = content.match(/frame-src[^;]*/)?.[0] ?? ''
-      const frameAncestors = content.match(/frame-ancestors[^;]*/)?.[0] ?? ''
+    const content = readRepoFile('public/_headers')
+    const scriptSrc = content.match(/script-src[^;]*/)?.[0] ?? ''
+    const connectSrc = content.match(/connect-src[^;]*/)?.[0] ?? ''
+    const frameSrc = content.match(/frame-src[^;]*/)?.[0] ?? ''
+    const frameAncestors = content.match(/frame-ancestors[^;]*/)?.[0] ?? ''
 
-      expect(scriptSrc).toContain('https://challenges.cloudflare.com')
-      expect(connectSrc).toContain('https://challenges.cloudflare.com')
-      expect(frameSrc).toContain('https://challenges.cloudflare.com')
-      expect(frameAncestors).toContain("'none'")
-    }
+    expect(scriptSrc).toContain('https://challenges.cloudflare.com')
+    expect(connectSrc).toContain('https://challenges.cloudflare.com')
+    expect(frameSrc).toContain('https://challenges.cloudflare.com')
+    expect(frameAncestors).toContain("'none'")
   })
 
   it('menjaga CORS admin.skincluv.com, isolasi ConsumerSubRouter dari AdminRoute/DesignSystemPage, dan Migration 101', () => {

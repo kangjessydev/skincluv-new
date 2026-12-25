@@ -1,5 +1,6 @@
 import { ChevronRight, FlaskConical, ScanFace } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { ENABLE_FACE_SCAN } from '@/config/featureFlags'
 import {
   Sheet,
   SheetContent,
@@ -14,13 +15,17 @@ interface ScanQuickPickerSheetProps {
 }
 
 const SCAN_OPTIONS = [
-  {
-    to: '/face-scan',
-    title: 'Skin Assessment AI',
-    description: 'Pemetaan visual kondisi kulit wajah dalam hitungan detik.',
-    icon: ScanFace,
-    toneClass: 'bg-brand-soft text-primary border-brand-line/70',
-  },
+  ...(ENABLE_FACE_SCAN
+    ? [
+        {
+          to: '/face-scan',
+          title: 'Skin Assessment AI',
+          description: 'Pemetaan visual kondisi kulit wajah dalam hitungan detik.',
+          icon: ScanFace,
+          toneClass: 'bg-brand-soft text-primary border-brand-line/70',
+        },
+      ]
+    : []),
   {
     to: '/ingredient-scan',
     title: 'Analisis Komposisi Produk',

@@ -2,6 +2,8 @@
 // Thin HTTP orchestrator for Skincluv AI features (face_validation, face_analysis, ingredient_scan, chatbot).
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { resolveSafeModelName } from '../_shared/aiPricing.ts'
+import { checkDailyCircuitBreaker } from '../_shared/circuitBreaker.ts'
 import { handleCors } from '../_shared/cors.ts'
 import { mergeGroundingSources } from '../_shared/geminiGrounding.ts'
 import {
@@ -93,11 +95,25 @@ Deno.serve(async (req: Request) => {
     if (modelRes.error || !modelRes.data) return jsonError(req, 'No active model configured for this feature', 503)
 
     const prompt = promptRes.data as PromptRecord
-    const model = modelRes.data as ModelConfigRecord
+    const rawModel = modelRes.data as ModelConfigRecord
+    const model: ModelConfigRecord = {
+      ...rawModel,
+      model_name: resolveSafeModelName(rawModel.model_name),
+    }
 
-    // 4. Atomic Rate Limit & RFC 011 Exact Image Cache
+    // 4. Atomic Rate Limit, Daily Spend Circuit Breaker & RFC 011 Exact Image Cache
     const withinLimit = await checkAndRecordRateLimit(supabaseService, user.id, feature_slug)
     if (!withinLimit) return jsonError(req, 'Rate limit exceeded. Please wait before trying again.', 429)
+
+    const breaker = await checkDailyCircuitBreaker(supabaseService)
+    if (!breaker.allowed) {
+      console.warn(`[invoke-ai] Circuit breaker tripped: ${breaker.reason} (spent=$${breaker.spentUsdToday.toFixed(4)}, count=${breaker.requestCountToday})`)
+      return jsonError(
+        req,
+        'Batas kuota harian AI global sedang tercapai. Silakan coba kembali besok atau gunakan pemeriksaan aturan instan.',
+        503
+      )
+    }
 
     let imageContentHash: string | null = null
     if (feature_slug === 'face_analysis') {

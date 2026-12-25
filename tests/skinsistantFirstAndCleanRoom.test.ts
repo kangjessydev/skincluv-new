@@ -114,40 +114,33 @@ function extractRouteBlock(source: string, elementExpr: string): string {
 }
 
 describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', () => {
-  it('menempatkan Skinsistant AI di posisi pertama navMainItems, menjaga Ringkasan Kulit, label Invarian 23 & Center FAB mobile', () => {
-    expect(navMainItems[0].to).toBe('/chatbot')
-    expect(navMainItems[0].label).toBe('Skinsistant AI')
-    expect(navMainItems[0].badge).toBe('AI')
-
-    const dashboardItem = navMainItems.find((i) => i.to === '/dashboard')
-    expect(dashboardItem?.label).toBe('Ringkasan Kulit')
-
-    const faceScanItem = navMainItems.find((i) => i.to === '/face-scan')
-    expect(faceScanItem?.label).toBe('Skin Assessment')
-
-    const ingredientItem = navMainItems.find((i) => i.to === '/ingredient-scan')
-    expect(ingredientItem?.label).toBe('Analisis Komposisi')
+  it('menyelaraskan navMainItems, menyembunyikan /face-scan & /missions saat flag false, dan memakai 4 tab mobile ADR 005', () => {
+    expect(navMainItems[0].to).toBe('/')
+    expect(navMainItems[0].label).toBe('Cek Skrip')
+    expect(navMainItems.find((i) => i.to === '/chatbot')?.label).toBe('Skinsistant AI')
+    expect(navMainItems.find((i) => i.to === '/dashboard')?.label).toBe('Workspace')
+    expect(navMainItems.find((i) => i.to === '/face-scan')).toBeUndefined()
+    expect(navMainItems.find((i) => i.to === '/ingredient-scan')?.label).toBe('Cek Bahan')
 
     expect(navOtherItems.map((i) => i.to)).toEqual([
       '/scan-history',
-      '/missions',
       '/paket',
       '/faq',
     ])
 
-    expect(mobileBottomNavItems).toHaveLength(5)
+    expect(mobileBottomNavItems).toHaveLength(4)
     expect(mobileBottomNavItems.map((i) => i.label)).toEqual([
-      'Chat',
-      'Beranda',
-      'Scan',
-      'Riwayat',
-      'Profil',
+      'Cek Skrip',
+      'Cek Bahan',
+      'Workspace',
+      'Akun',
     ])
-    expect(mobileBottomNavItems[2]).toMatchObject({
-      to: '/face-scan',
-      label: 'Scan',
-      isCenterFab: true,
-    })
+    expect(mobileBottomNavItems.map((i) => i.to)).toEqual([
+      '/',
+      '/ingredient-scan',
+      '/dashboard',
+      '/profile',
+    ])
 
     expect(getPageContextTitle('/chatbot')).toBe('Skinsistant AI')
     expect(getPageContextTitle('/chatbot/abc-123')).toBe('Skinsistant AI')
@@ -357,10 +350,8 @@ describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', (
     ])
     for (const target of [
       '/dashboard',
-      '/face-scan',
       '/ingredient-scan',
       '/scan-history',
-      '/missions',
       '/paket',
       '/profile',
       '/profile/billing?tab=tagihan',
@@ -369,6 +360,8 @@ describe('Skinsistant-First Navigation, Accessibility & Clean-Room Contracts', (
     ]) {
       expect(reachableRoutes.has(target), `Tautan navigasi ${target} hilang dari ConsumerSidebar`).toBe(true)
     }
+    expect(reachableRoutes.has('/face-scan')).toBe(false)
+    expect(reachableRoutes.has('/missions')).toBe(false)
 
     // 4. ChatFeedbackBar exposes data-feedback-rating, aria-hidden icons & activeLogIdRef race guard (P2-06)
     const feedbackBar = readRepo('src/components/chat/ChatFeedbackBar.tsx')

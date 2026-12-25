@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { hasPendingAgeGateConsent, recordServerAgeVerification } from '@/utils/ageGate'
 import { getDefaultAuthenticatedPath } from '@/utils/appSurface'
 import { Button } from '@/components/ui'
 
@@ -130,6 +131,10 @@ async function resolveAuthSession(params: CapturedCallbackParams): Promise<{ typ
 
   if (!activeSession) {
     throw new Error('Sesi autentikasi tidak ditemukan atau tautan telah kedaluwarsa. Silakan ulangi proses masuk.')
+  }
+
+  if (hasPendingAgeGateConsent()) {
+    await recordServerAgeVerification(supabase)
   }
 
   return { type: params.type, next: params.next }

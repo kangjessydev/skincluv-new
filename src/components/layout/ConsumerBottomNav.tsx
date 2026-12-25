@@ -24,7 +24,7 @@ export default function ConsumerBottomNav({
       aria-label="Navigasi Bawah"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
     >
-      <div className="mx-auto grid max-w-md grid-cols-5 items-end px-1">
+      <div className="mx-auto grid max-w-md grid-cols-4 items-end px-1">
         {mobileBottomNavItems.map(({ to, icon: Icon, label, isCenterFab }) => {
           if (isCenterFab) {
             return (
@@ -44,15 +44,15 @@ export default function ConsumerBottomNav({
           }
 
           const isActive =
-            to === '/dashboard'
-              ? pathname === '/dashboard'
+            to === '/' || to === '/dashboard'
+              ? pathname === to
               : pathname.startsWith(to)
 
           return (
             <NavLink
               key={to}
               to={to}
-              end={to === '/dashboard'}
+              end={to === '/' || to === '/dashboard'}
               className={cn(
                 'flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl',
                 isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'

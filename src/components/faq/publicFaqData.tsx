@@ -15,14 +15,7 @@ export interface PublicFaqCategory {
   items: PublicFaqItem[]
 }
 
-export function buildPublicFaqData(ctx: FaqPricingContext): PublicFaqCategory[] {
-  const glowLabel = ctx.glowPriceText
-    ? `Paket GLOW (${ctx.glowPriceText} / 30 hari)`
-    : 'Paket GLOW (Prabayar 30 hari)'
-  const proLabel = ctx.proPriceText
-    ? `Paket PRO (${ctx.proPriceText} / 30 hari)`
-    : 'Paket PRO (Prabayar 30 hari)'
-
+export function buildPublicFaqData(_ctx: FaqPricingContext): PublicFaqCategory[] {
   return [
     {
       category: 'Paket Akses & Pembayaran Bebas Langganan',
@@ -98,14 +91,13 @@ export function buildPublicFaqData(ctx: FaqPricingContext): PublicFaqCategory[] 
         },
         {
           id: 'quota-2',
-          question: 'Apa bedanya Paket GLOW dan Paket PRO?',
+          question: 'Paket berbayar apa saja yang sedang disiapkan Skincluv?',
           answer: (
             <p className="tabular-nums">
-              Pencarian web edukasi skincare di <strong>Skinsistant AI</strong> kini tersedia untuk semua
-              pengguna. <strong>{glowLabel}</strong> memberikan {ctx.glowQuotaText} yang pas untuk evaluasi
-              rutin dan pemula perawatan kulit, sementara <strong>{proLabel}</strong> menghadirkan{' '}
-              {ctx.proQuotaText}, panduan layering rutinitas lebih mendalam, serta konteks riwayat percakapan
-              lebih panjang lintas sesi. Cek detail tarif aktif di{' '}
+              Paket kuota datar lama (Glow &amp; Pro) saat ini dinonaktifkan seiring pembaruan produk ke{' '}
+              <strong>Skincluv Comply</strong> (untuk kreator &amp; seller beauty) dan{' '}
+              <strong>Skincluv Brand Suite</strong> (untuk brand UMKM &amp; maklon). Cek informasi ketersediaan
+              dan pendaftaran Early Bird di{' '}
               <Link to="/paket" className="font-semibold text-primary underline underline-offset-2">
                 Paket Akses
               </Link>
@@ -118,9 +110,9 @@ export function buildPublicFaqData(ctx: FaqPricingContext): PublicFaqCategory[] 
           question: 'Bagaimana cara menggunakan Skincluv secara gratis?',
           answer: (
             <p>
-              Kamu bisa langsung mendaftar akun gratis dan mengumpulkan <strong>AI Credits</strong> melalui Misi
-              Glow—seperti check-in harian atau melengkapi profil kulit. AI Credits ini dapat digunakan untuk
-              menikmati fitur analisis tanpa perlu kartu kredit.
+              Skincluv menyediakan akses pemeriksaan aturan dasar (deterministik) secara gratis tanpa kartu
+              kredit. Program check-in harian dan misi berhadiah kredit lama sudah dihentikan untuk menjaga
+              transparansi dan keberlanjutan layanan.
             </p>
           ),
         },
@@ -164,15 +156,16 @@ export function buildPublicFaqData(ctx: FaqPricingContext): PublicFaqCategory[] 
       items: [
         {
           id: 'med-1',
-          question: 'Apakah hasil analisis Skincluv bisa menggantikan diagnosis dokter kulit?',
+          question: 'Apakah hasil analisis Skincluv bisa menggantikan diagnosis dokter kulit atau nasihat hukum?',
           answer: (
             <p>
-              <strong>Tidak bisa dan tidak boleh.</strong> Skincluv adalah perangkat lunak edukasi kosmetik
-              non-terapeutik mandiri (UU Kesehatan No. 17/2023). Hasil pemindaian adalah observasi visual
-              algoritmik untuk membantumu memahami sinyal kulit harian. Skincluv tidak mendiagnosis penyakit dan
-              tidak meresepkan obat keras dokter. Bila kamu mengalami iritasi akut atau alergi berat, segera
-              periksakan diri ke dokter spesialis dermatologi dan venereologi (Sp.DVE/Sp.KK). Baca rincian etika
-              lengkap di{' '}
+              <strong>Tidak bisa dan tidak boleh.</strong> Alat bantu pre-check edukatif berbasis referensi
+              regulasi (<strong>UU Kesehatan No. 17/2023</strong>,{' '}
+              <strong>Kepmenkes No. HK.01.07/MENKES/951/2026</strong>, <strong>PerBPOM No. 3/2022</strong>,{' '}
+              <strong>PerBPOM No. 18/2024</strong>, dan <strong>PerBPOM No. 25/2025</strong>), bukan nasihat
+              hukum resmi maupun jaminan mutlak bebas penalti platform. Pemrosesan data pribadi tunduk pada{' '}
+              <strong>UU PDP No. 27/2022</strong> &amp; <strong>PP No. 33/2026</strong> (batas usia 18+). Bila
+              mengalami iritasi akut, segera hubungi dokter spesialis kulit (Sp.DVE/Sp.KK). Baca rincian di{' '}
               <Link to="/medical-disclaimer" className="font-semibold text-primary underline underline-offset-2">
                 Penyangkalan Medis
               </Link>

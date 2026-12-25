@@ -208,8 +208,10 @@ export async function assemblePromptAndMessages(params: {
 
   if (featureSlug === 'chatbot') {
     systemPrompt += `\n\n${SKINCARE_ARTIFACTS_PROMPT}`
+    const webSearchEnabled =
+      typeof Deno !== 'undefined' && Deno.env.get('ENABLE_WEB_SEARCH_GROUNDING') === 'true'
     const msgText = extractMessageText(trimmedMessages.filter((m) => m.role === 'user').at(-1)?.content)
-    if (msgText.trim() && needsWebSearch(msgText)) {
+    if (webSearchEnabled && msgText.trim() && needsWebSearch(msgText)) {
       const searchQuery = buildSearchQuery(msgText, trimmedMessages)
       const provider = (modelProvider ?? 'google').toLowerCase()
       if (provider === 'google' && apiKey) {

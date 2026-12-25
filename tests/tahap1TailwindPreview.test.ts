@@ -223,21 +223,21 @@ describe('Tahap 1 — Pola 1 Skinsistant-First Hub (ADR 004)', () => {
     }
   })
 
-  it('memverifikasi 5 item mobileBottomNavItems dengan Center Scan FAB (Chat, Beranda, Scan, Riwayat, Profil)', () => {
-    expect(mobileBottomNavItems).toHaveLength(5)
+  it('memverifikasi 4 item mobileBottomNavItems Stage 0 Pivot (Cek Skrip, Cek Bahan, Workspace, Akun)', () => {
+    expect(mobileBottomNavItems).toHaveLength(4)
     expect(mobileBottomNavItems.map((i) => i.label)).toEqual([
-      'Chat',
-      'Beranda',
-      'Scan',
-      'Riwayat',
-      'Profil',
+      'Cek Skrip',
+      'Cek Bahan',
+      'Workspace',
+      'Akun',
     ])
-    expect(mobileBottomNavItems.filter((i) => i.isCenterFab)).toHaveLength(1)
-    expect(mobileBottomNavItems[2]).toMatchObject({
-      to: '/face-scan',
-      label: 'Scan',
-      isCenterFab: true,
-    })
+    expect(mobileBottomNavItems.map((i) => i.to)).toEqual([
+      '/',
+      '/ingredient-scan',
+      '/dashboard',
+      '/profile',
+    ])
+    expect(mobileBottomNavItems.filter((i) => i.isCenterFab)).toHaveLength(0)
   })
 
   it('memverifikasi ConsumerBottomNav memicu ScanQuickPickerSheet dengan opsi /face-scan dan /ingredient-scan', () => {

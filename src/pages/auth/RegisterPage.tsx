@@ -1,30 +1,23 @@
 // src/pages/auth/RegisterPage.tsx
-// Halaman Pendaftaran Akun Skincluv — Tailwind CSS v4 + unified @/components/ui
-
+// Halaman Pendaftaran Akun Skincluv — Tailwind CSS v4 + unified @/components/ui (Age Gate 18+ Invariant 24).
 import { useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { CheckCircle2, Eye, EyeOff, Lock, Mail, ShieldCheck, User } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { resolveCheckoutPlanParam } from '@/utils/tripayHelpers'
 import { TurnstileWidget, type TurnstileWidgetHandle } from '@/components/auth/TurnstileWidget'
+import { AgeGateCheckbox } from '@/components/auth/AgeGateCheckbox'
 import { Alert, Button, Field, Input } from '@/components/ui'
+import { markPendingAgeGateConsent } from '@/utils/ageGate'
 import {
-  buildAuthCaptchaOption,
-  CAPTCHA_FAILED_MSG,
-  CAPTCHA_REQUIRED_MSG,
-  isCaptchaAuthError,
-  isTurnstileEnabled,
-  isTurnstileUiError,
-  TURNSTILE_ACTIONS,
+  buildAuthCaptchaOption, CAPTCHA_FAILED_MSG, CAPTCHA_REQUIRED_MSG,
+  isCaptchaAuthError, isTurnstileEnabled, isTurnstileUiError, TURNSTILE_ACTIONS,
 } from '@/utils/turnstile'
 
 function GoogleMark() {
   return (
     <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true" className="text-foreground">
-      <path
-        fill="currentColor"
-        d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.9c1.7-1.56 2.7-3.87 2.7-6.62zM9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.96v2.33A9 9 0 0 0 9 18zM3.95 10.7A5.4 5.4 0 0 1 3.67 9c0-.59.1-1.17.28-1.7V4.97H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.03l2.99-2.33zM9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.97l2.99 2.33C4.66 5.17 6.65 3.58 9 3.58z"
-      />
+      <path fill="currentColor" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.9c1.7-1.56 2.7-3.87 2.7-6.62zM9 18c2.43 0 4.47-.8 5.96-2.18l-2.9-2.26c-.8.54-1.84.86-3.06.86-2.35 0-4.34-1.59-5.05-3.72H.96v2.33A9 9 0 0 0 9 18zM3.95 10.7A5.4 5.4 0 0 1 3.67 9c0-.59.1-1.17.28-1.7V4.97H.96A9 9 0 0 0 0 9c0 1.45.35 2.83.96 4.03l2.99-2.33zM9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.97l2.99 2.33C4.66 5.17 6.65 3.58 9 3.58z" />
     </svg>
   )
 }
@@ -37,6 +30,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [ageVerified, setAgeVerified] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -50,6 +44,10 @@ export default function RegisterPage() {
     e.preventDefault()
     if (submittingRef.current) return
     setError(null)
+    if (!ageVerified) {
+      setError('Anda wajib mengonfirmasi bahwa usia Anda minimal 18 tahun.')
+      return
+    }
     if (password.length < 8) {
       setError('Password minimal 8 karakter.')
       return
@@ -68,18 +66,14 @@ export default function RegisterPage() {
         email,
         password,
         options: {
-          data: { full_name: fullName },
+          data: { full_name: fullName, age_verified_18_plus: true },
           emailRedirectTo,
           ...buildAuthCaptchaOption(captchaToken),
         },
       })
       if (signupErr) {
         const lowerMsg = signupErr.message?.toLowerCase() || ''
-        if (
-          lowerMsg.includes('already registered') ||
-          lowerMsg.includes('already exists') ||
-          lowerMsg.includes('already been registered')
-        ) {
+        if (lowerMsg.includes('already registered') || lowerMsg.includes('already exists') || lowerMsg.includes('already been registered')) {
           setRegistered(true)
         } else if (isCaptchaAuthError(signupErr.message)) {
           setError(CAPTCHA_FAILED_MSG)
@@ -104,6 +98,11 @@ export default function RegisterPage() {
   }
 
   const handleGoogleRegister = async () => {
+    if (!ageVerified) {
+      setError('Centang konfirmasi usia minimal 18 tahun terlebih dahulu sebelum daftar dengan Google.')
+      return
+    }
+    markPendingAgeGateConsent()
     setGoogleLoading(true)
     setError(null)
     try {
@@ -111,10 +110,7 @@ export default function RegisterPage() {
       const redirectTo = postAuthNext
         ? `${origin}/auth/callback?next=${encodeURIComponent(postAuthNext)}`
         : `${origin}/auth/callback`
-      const { error: oauthErr } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo },
-      })
+      const { error: oauthErr } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } })
       if (oauthErr) {
         setError(`Gagal daftar via Google: ${oauthErr.message}`)
         setGoogleLoading(false)
@@ -131,21 +127,12 @@ export default function RegisterPage() {
         <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-primary">
           <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
         </div>
-        <h1 className="mb-2 font-display text-xl font-extrabold text-foreground">
-          Permintaan Pendaftaran Diterima
-        </h1>
+        <h1 className="mb-2 font-display text-xl font-extrabold text-foreground">Permintaan Pendaftaran Diterima</h1>
         <p className="mb-5 text-sm leading-relaxed text-muted-foreground">
-          Jika email <strong className="text-foreground">{email}</strong> belum terdaftar di sistem
-          kami, tautan konfirmasi telah dikirimkan. Silakan periksa kotak masuk atau folder spam
-          Anda, atau langsung masuk jika Anda sudah memiliki akun.
+          Jika email <strong className="text-foreground">{email}</strong> belum terdaftar di sistem kami, tautan
+          konfirmasi telah dikirimkan. Silakan periksa kotak masuk atau folder spam Anda, atau langsung masuk jika Anda sudah memiliki akun.
         </p>
-        <Button
-          variant="primary"
-          size="md"
-          block
-          to="/login"
-          state={postAuthNext ? { from: postAuthNext } : undefined}
-        >
+        <Button variant="primary" size="md" block to="/login" state={postAuthNext ? { from: postAuthNext } : undefined}>
           Masuk Sekarang
         </Button>
       </div>
@@ -155,70 +142,42 @@ export default function RegisterPage() {
   return (
     <div className="flex flex-col">
       <header className="mb-5 space-y-1">
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
-          Mulai Cerita Kulitmu
-        </h1>
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">Buat Akun Skincluv</h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Daftar gratis untuk mulai membaca formula skincare dan memahami kondisi kulitmu tanpa rasa cemas.
+          Daftar gratis untuk mengecek aturan kepatuhan naskah dan daftar komposisi INCI dengan tenang.
         </p>
       </header>
-
-      {error && (
-        <Alert variant="danger" compact className="mb-4">
-          {error}
-        </Alert>
-      )}
-
-      <Button
-        variant="outline"
-        size="md"
-        block
-        loading={googleLoading}
-        disabled={isLoading}
-        iconLeft={<GoogleMark />}
-        onClick={handleGoogleRegister}
-      >
+      {error && <Alert variant="danger" compact className="mb-4">{error}</Alert>}
+      <div className="mb-3">
+        <AgeGateCheckbox
+          id="register-age-gate-18"
+          checked={ageVerified}
+          onChange={(checked) => {
+            setAgeVerified(checked)
+            if (checked) setError((prev) => (prev?.includes('18 tahun') ? null : prev))
+          }}
+          disabled={isLoading || googleLoading}
+        />
+      </div>
+      <Button variant="outline" size="md" block loading={googleLoading} disabled={isLoading || !ageVerified} iconLeft={<GoogleMark />} onClick={handleGoogleRegister}>
         Daftar dengan Google
       </Button>
-
       <div className="mt-2.5 flex items-center gap-1.5 text-xs text-muted-foreground">
         <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-        <span>Privasi fotomu terlindungi penuh (UU PDP)</span>
+        <span>Privasi data terlindungi penuh (UU PDP &amp; PP 33/2026)</span>
       </div>
-
       <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
         <span className="h-px flex-1 bg-border" aria-hidden="true" />
         <span>atau dengan email</span>
         <span className="h-px flex-1 bg-border" aria-hidden="true" />
       </div>
-
       <form onSubmit={handleRegister} className="flex flex-col gap-4">
         <Field id="register-full-name" label="Nama Lengkap">
-          <Input
-            id="register-full-name"
-            type="text"
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            placeholder="Nama lengkap Anda"
-            autoComplete="name"
-            leadingIcon={<User className="h-4 w-4" />}
-            required
-          />
+          <Input id="register-full-name" type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Nama lengkap Anda" autoComplete="name" leadingIcon={<User className="h-4 w-4" />} required />
         </Field>
-
         <Field id="register-email" label="Email">
-          <Input
-            id="register-email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="nama@email.com"
-            autoComplete="email"
-            leadingIcon={<Mail className="h-4 w-4" />}
-            required
-          />
+          <Input id="register-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@email.com" autoComplete="email" leadingIcon={<Mail className="h-4 w-4" />} required />
         </Field>
-
         <Field id="register-password" label="Password">
           <Input
             id="register-password"
@@ -229,19 +188,13 @@ export default function RegisterPage() {
             autoComplete="new-password"
             leadingIcon={<Lock className="h-4 w-4" />}
             trailingIcon={
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label={showPassword ? 'Sembunyikan password' : 'Lihat password'}
-              >
+              <button type="button" onClick={() => setShowPassword((prev) => !prev)} className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={showPassword ? 'Sembunyikan password' : 'Lihat password'}>
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             }
             required
           />
         </Field>
-
         <TurnstileWidget
           ref={turnstileRef}
           action={TURNSTILE_ACTIONS.SIGNUP}
@@ -249,45 +202,21 @@ export default function RegisterPage() {
             setCaptchaToken(tok)
             if (tok) setError((prev) => (isTurnstileUiError(prev) ? null : prev))
           }}
-          onWidgetError={(msg) =>
-            setError((prev) => (msg === null ? (isTurnstileUiError(prev) ? null : prev) : msg))
-          }
+          onWidgetError={(msg) => setError((prev) => (msg === null ? (isTurnstileUiError(prev) ? null : prev) : msg))}
         />
-
-        <Button
-          type="submit"
-          variant="primary"
-          size="md"
-          block
-          loading={isLoading}
-          disabled={googleLoading || (turnstileEnabled && !captchaToken)}
-          className="mt-1"
-        >
+        <Button type="submit" variant="primary" size="md" block loading={isLoading} disabled={googleLoading || !ageVerified || (turnstileEnabled && !captchaToken)} className="mt-1">
           Buat Akun Baru
         </Button>
       </form>
-
       <div className="mt-5 space-y-2.5 text-center">
         <p className="text-xs text-muted-foreground">
           Sudah punya akun?{' '}
-          <Link
-            to="/login"
-            state={postAuthNext ? { from: postAuthNext } : undefined}
-            className="rounded font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
+          <Link to="/login" state={postAuthNext ? { from: postAuthNext } : undefined} className="rounded font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             Masuk di sini
           </Link>
         </p>
         <p className="text-[11px] leading-relaxed text-muted-foreground">
-          Dengan mendaftar, Anda menyetujui{' '}
-          <Link to="/terms" className="underline hover:text-foreground">
-            Syarat Layanan
-          </Link>{' '}
-          dan{' '}
-          <Link to="/privacy" className="underline hover:text-foreground">
-            Kebijakan Privasi
-          </Link>
-          .
+          Dengan mendaftar, Anda menyetujui <Link to="/terms" className="underline hover:text-foreground">Syarat Layanan</Link> dan <Link to="/privacy" className="underline hover:text-foreground">Kebijakan Privasi</Link>.
         </p>
       </div>
     </div>

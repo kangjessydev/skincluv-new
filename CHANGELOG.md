@@ -6,6 +6,21 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
 ---
 
+## [Unreleased] - 2026-12-25
+
+### Ditambahkan & Diperbaiki
+- **Pivot Skincluv Sintesis — Tahap 0 (T0.1–T0.5: Tutup Kebocoran & Pagar Darurat, `ADR 005`, `2026-12-25`)**:
+  - **T0.1 Migrasi DB & Etalase Paket (`supabase/migrations/20240001000104_disable_legacy_bleed_and_age_gate.sql`)**: Menonaktifkan 7 Misi Glow (`daily_login`, `daily_chatbot`, `weekly_chatbot`, `daily_face_scan`, `weekly_3_scans`, `weekly_ingredient`, `streak_30_days`), menonaktifkan paket datar lama (`glow`, `premium`, `pro`, `glow_30d`, `pro_30d`), menghapus harga coret permanen (`original_price_idr = NULL`), memblokir model `gemini-3.6-flash`, `gemini-3.8-flash`, `gpt-5.4-nano`, `gemini-3.1-flash-lite`, `gemini-3.5-flash-lite`, dan `gemini-3.5-flash` di `public.model_configs` ke `gemini-2.5-flash-lite` (constraint historis `universal_ai` & `face_validation = 0` dipertahankan utuh; `public.ai_features` tidak memiliki kolom `model_name`). Menambahkan `profiles.age_verified_at`, memperbarui `handle_new_user()`, serta RPC `confirm_age_verification_18_plus()` memakai `now()` server. Menambahkan state bersih `PricingComingSoonState` (`Segera Hadir / Early Bird`) di `/paket` dan menghapus rendering harga coret permanen di `PricingTierCard.tsx`.
+  - **T0.2 AI Router, Search Grounding Default OFF & Circuit Breaker (`_shared/aiPricing.ts`, `_shared/circuitBreaker.ts`, `invoke-ai/index.ts`, `invoke-ai/promptBuilder.ts`)**: Menetapkan `AI_ROUTER` terpusat (`DEFAULT_MODEL = 'gemini-2.5-flash-lite'`, `MULTIMODAL_FALLBACK = 'gpt-6-luna'`, daftar `BLOCKED_MODELS`), menambahkan tarif `gemini-2.5-flash-lite` (`$0.10/$0.40` per 1M token) dan `gpt-6-luna` (`$0.10/$0.50` per 1M token), mematikan Google Search Grounding & Tavily secara default (hanya aktif jika `ENABLE_WEB_SEARCH_GROUNDING === 'true'`), serta memisahkan daily spend/request circuit breaker global (`$0.15/hari` default) ke `supabase/functions/_shared/circuitBreaker.ts` sebelum `deductUsage()`.
+  - **T0.3 Feature Flags & Navigasi (`src/config/featureFlags.ts`, `ConsumerSubRouter.tsx`, `appLayoutNav.ts`, `ConsumerBottomNav.tsx`)**: Membekukan `/face-scan` (`VITE_ENABLE_FACE_SCAN=false` -> redirect ke `/`) dan `/missions` (`ENABLE_MISSIONS=false` -> redirect ke `/dashboard`) tanpa menghapus kode historis, mengubah bottom nav mobile menjadi 4 tab (`Cek Skrip`, `Cek Bahan`, `Workspace`, `Akun`), menyembunyikan CTA `/face-scan` & `/missions` di dashboard/chat, serta menghentikan `track_daily_login` otomatis saat `ENABLE_MISSIONS === false`.
+  - **T0.5 FAQ, Legal, Landing & Age Gate 18+**: Memperbarui `publicFaqData.tsx`, `appFaqData.tsx`, `LandingHeroSection.tsx`, `landingData.ts`, dan seluruh klausul legal (`termsClauses.tsx`, `refundPolicyClauses.tsx`, `medicalDisclaimerClauses.tsx`, `privacyPolicyClauses.tsx`, `MedicalDisclaimerPage.tsx`) agar merujuk UU Kesehatan 17/2023, Kepmenkes 951/2026, PerBPOM 3/2022, 18/2024, 25/2025, PP 33/2026, serta menghapus klausula baku *non-refundable* sepihak (UUPK Pasal 18). Menambahkan Age Gate 18+ untuk semua jalur daftar (`RegisterPage.tsx`, `AgeGateCheckbox.tsx`, `AgeGateConsentModal.tsx`, `AuthCallbackPage.tsx`, `useAuthInit.ts`, `src/utils/ageGate.ts`).
+  - **Pengujian**: Menambahkan `tests/stage0PivotGuards.test.ts` dan menyelaraskan tes yang terdampak perubahan ADR 005.
+
+### Dihapus & Alasan
+- **Tahap 0 Pivot (`ADR 005` — T0.4, `2026-12-25`)**: Menghapus `vercel.json` (paket Hobby melarang penggunaan komersial) dan `netlify.toml` (hard stop di 300 kredit/bulan). Hosting frontend dikunci ke **Cloudflare Pages Free** + `public/_headers`.
+
+---
+
 ## [Unreleased] - 2026-12-12
 
 ### Ditambahkan & Diperbaiki

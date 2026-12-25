@@ -1,6 +1,8 @@
 import { useEffect, useCallback, useRef } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
+import { ENABLE_MISSIONS } from '@/config/featureFlags'
+import { hasPendingAgeGateConsent, recordServerAgeVerification } from '@/utils/ageGate'
 import { clearClientSessionArtifacts, useAuthStore } from '@/store/authStore'
 import { setDynamicCreditCosts } from '@/utils/subscriptionHelpers'
 import type { SkinProfile, Subscription } from '@/types/database'
@@ -107,6 +109,13 @@ export function useAuthInit() {
             profileData = updatedProf
           }
 
+          if (profileData && !profileData.age_verified_at && hasPendingAgeGateConsent()) {
+            const { verifiedAt } = await recordServerAgeVerification(supabase)
+            if (verifiedAt) {
+              profileData = { ...profileData, age_verified_at: verifiedAt }
+            }
+          }
+
           if (hydrationSeqRef.current !== reqSeq) return
           setProfile(profileData ?? null)
         }
@@ -143,8 +152,8 @@ export function useAuthInit() {
 
         hydratedUserIdRef.current = userId
 
-        // Track daily login & streak hanya sekali per sesi aktif (bukan setiap TOKEN_REFRESHED)
-        if (options?.trackLogin && dailyLoginTrackedUserRef.current !== userId) {
+        // Track daily login & streak hanya saat ENABLE_MISSIONS aktif
+        if (ENABLE_MISSIONS && options?.trackLogin && dailyLoginTrackedUserRef.current !== userId) {
           dailyLoginTrackedUserRef.current = userId
           void supabase.rpc('track_daily_login').then(null, (err: unknown) => {
             console.warn('[useAuthInit] Failed to track daily login:', err)

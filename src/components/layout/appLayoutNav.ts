@@ -11,8 +11,11 @@ import {
   ScanFace,
   CalendarDays,
   User,
+  FileSearch,
+  LayoutGrid,
   type LucideIcon,
 } from 'lucide-react'
+import { ENABLE_FACE_SCAN, ENABLE_MISSIONS } from '@/config/featureFlags'
 
 export interface AppNavItem {
   to: string
@@ -23,15 +26,16 @@ export interface AppNavItem {
 }
 
 export const navMainItems: AppNavItem[] = [
+  { to: '/', icon: FileSearch, label: 'Cek Skrip' },
   { to: '/chatbot', icon: MessageCircle, label: 'Skinsistant AI', badge: 'AI' },
-  { to: '/dashboard', icon: Home, label: 'Ringkasan Kulit' },
-  { to: '/face-scan', icon: ScanFace, label: 'Skin Assessment' },
-  { to: '/ingredient-scan', icon: FlaskConical, label: 'Analisis Komposisi' },
+  { to: '/dashboard', icon: LayoutGrid, label: 'Workspace' },
+  ...(ENABLE_FACE_SCAN ? [{ to: '/face-scan', icon: ScanFace, label: 'Skin Assessment' }] : []),
+  { to: '/ingredient-scan', icon: FlaskConical, label: 'Cek Bahan' },
 ]
 
 export const navOtherItems: AppNavItem[] = [
   { to: '/scan-history', icon: CalendarDays, label: 'Riwayat Scan' },
-  { to: '/missions', icon: HeartPulse, label: 'Misi Glow' },
+  ...(ENABLE_MISSIONS ? [{ to: '/missions', icon: HeartPulse, label: 'Misi Glow' }] : []),
   { to: '/paket', icon: ShieldCheck, label: 'Paket Akses' },
   { to: '/faq', icon: CircleHelp, label: 'Bantuan & FAQ' },
 ]
@@ -50,19 +54,18 @@ export function hasStaffRole(isAdmin: boolean, userRoles: string[]): boolean {
 }
 
 export const chatWorkspaceTools: AppNavItem[] = [
-  { to: '/dashboard', icon: Home, label: 'Ringkasan Kulit' },
-  { to: '/face-scan', icon: ScanFace, label: 'Skin Assessment' },
-  { to: '/ingredient-scan', icon: FlaskConical, label: 'Analisis Komposisi' },
+  { to: '/dashboard', icon: Home, label: 'Workspace' },
+  ...(ENABLE_FACE_SCAN ? [{ to: '/face-scan', icon: ScanFace, label: 'Skin Assessment' }] : []),
+  { to: '/ingredient-scan', icon: FlaskConical, label: 'Cek Bahan' },
   { to: '/scan-history', icon: CalendarDays, label: 'Riwayat Scan' },
-  { to: '/missions', icon: HeartPulse, label: 'Misi Glow' },
+  ...(ENABLE_MISSIONS ? [{ to: '/missions', icon: HeartPulse, label: 'Misi Glow' }] : []),
 ]
 
 export const mobileBottomNavItems: AppNavItem[] = [
-  { to: '/chatbot', icon: MessageCircle, label: 'Chat' },
-  { to: '/dashboard', icon: Home, label: 'Beranda' },
-  { to: '/face-scan', icon: ScanFace, label: 'Scan', isCenterFab: true },
-  { to: '/scan-history', icon: CalendarDays, label: 'Riwayat' },
-  { to: '/profile', icon: User, label: 'Profil' },
+  { to: '/', icon: FileSearch, label: 'Cek Skrip' },
+  { to: '/ingredient-scan', icon: FlaskConical, label: 'Cek Bahan' },
+  { to: '/dashboard', icon: LayoutGrid, label: 'Workspace' },
+  { to: '/profile', icon: User, label: 'Akun' },
 ]
 
 const SUBPAGE_PREFIXES = [

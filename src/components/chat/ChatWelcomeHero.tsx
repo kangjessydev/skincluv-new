@@ -1,4 +1,5 @@
 import { FlaskConical, ScanFace, Sparkles } from 'lucide-react'
+import { ENABLE_FACE_SCAN } from '@/config/featureFlags'
 import { Badge, Button, Card, ScoreRing, Skeleton } from '@/components/ui'
 import type { DashboardSkinAssessment } from '@/hooks/useDashboardData'
 import { SUGGESTION_CHIPS } from '@/pages/app/chatbotTypes'
@@ -84,14 +85,16 @@ export default function ChatWelcomeHero({
               </div>
             </div>
             <div className="flex flex-wrap gap-2 sm:shrink-0 sm:flex-col">
-              <Button
-                size="sm"
-                className="flex-1 rounded-full sm:flex-none"
-                onClick={() => onNavigate('/face-scan')}
-              >
-                <ScanFace className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Pindai Ulang</span>
-              </Button>
+              {ENABLE_FACE_SCAN && (
+                <Button
+                  size="sm"
+                  className="flex-1 rounded-full sm:flex-none"
+                  onClick={() => onNavigate('/face-scan')}
+                >
+                  <ScanFace className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Pindai Ulang</span>
+                </Button>
+              )}
               <Button
                 size="sm"
                 variant="outline"
@@ -120,14 +123,16 @@ export default function ChatWelcomeHero({
               </div>
             </div>
             <div className="flex flex-wrap gap-2 sm:shrink-0">
-              <Button
-                size="sm"
-                className="flex-1 rounded-full sm:flex-none"
-                onClick={() => onNavigate('/face-scan')}
-              >
-                <ScanFace className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Mulai Skin Assessment</span>
-              </Button>
+              {ENABLE_FACE_SCAN && (
+                <Button
+                  size="sm"
+                  className="flex-1 rounded-full sm:flex-none"
+                  onClick={() => onNavigate('/face-scan')}
+                >
+                  <ScanFace className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Mulai Skin Assessment</span>
+                </Button>
+              )}
               <Button
                 size="sm"
                 variant="outline"

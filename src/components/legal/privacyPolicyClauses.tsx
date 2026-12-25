@@ -1,5 +1,5 @@
 // src/components/legal/privacyPolicyClauses.tsx
-// Klausul Kebijakan Privasi statis TSX (Invarian 4, 16, 19, 20, 22, 23 & UU PDP No. 27/2022).
+// Klausul Kebijakan Privasi statis TSX (Invarian 4, 16, 19, 20, 22, 23, 24 & UU PDP No. 27/2022 + PP No. 33/2026).
 
 import { Link } from 'react-router-dom'
 import type { LegalClauseSection } from '@/components/legal/LegalDocumentShell'
@@ -24,10 +24,11 @@ export const PRIVACY_CLAUSES: LegalClauseSection[] = [
             pengguna yang diisi secara sukarela.
           </li>
           <li>
-            <strong>Data Pribadi Spesifik (Data Biometrik &amp; Observasi Kulit):</strong> Citra foto wajah
-            yang diunggah untuk pemindaian AI. Berdasarkan <strong>Pasal 4 ayat (2) UU PDP No. 27/2022</strong>,
-            data biometrik dan data kesehatan fisik diklasifikasikan sebagai data pribadi spesifik yang wajib
-            mendapatkan standar keamanan ketat.
+            <strong>Status Pemrosesan Biometrik Wajah (PP No. 33/2026):</strong> Fitur pemindaian wajah biometrik saat
+            ini <strong>dibekukan secara default</strong> (<code>VITE_ENABLE_FACE_SCAN=false</code>). Selama dinonaktifkan,
+            Skincluv tidak meminta akses kamera wajah, tidak mengunggah foto wajah ke Storage, dan tidak mengirim foto
+            wajah ke penyedia LLM mana pun. Pendaftaran akun juga menerapkan verifikasi batas usia minimal 18 tahun
+            (<em>age gate</em> 18+) dengan pencatatan timestamp server.
           </li>
           <li>
             <strong>Data Transaksi Finansial:</strong> Catatan tagihan pembayaran dari Tripay Gateway (nomor

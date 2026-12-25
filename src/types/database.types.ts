@@ -792,6 +792,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          age_verified_at: string | null
           avatar_url: string | null
           chatbot_consent_updated_at: string | null
           chatbot_face_scan_consent: boolean | null
@@ -805,6 +806,7 @@ export type Database = {
           username: string | null
         }
         Insert: {
+          age_verified_at?: string | null
           avatar_url?: string | null
           chatbot_consent_updated_at?: string | null
           chatbot_face_scan_consent?: boolean | null
@@ -818,6 +820,7 @@ export type Database = {
           username?: string | null
         }
         Update: {
+          age_verified_at?: string | null
           avatar_url?: string | null
           chatbot_consent_updated_at?: string | null
           chatbot_face_scan_consent?: boolean | null

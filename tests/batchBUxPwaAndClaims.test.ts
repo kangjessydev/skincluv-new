@@ -130,9 +130,9 @@ describe('Batch B Adversarial UX, PWA/CSP, Claims & Streak Guards', () => {
     }
   })
 
-  it('menjaga header HSTS, redirect admin, konfigurasi PWA Workbox, Auth redirect, Copy Invarian 23, dan Migration 102', () => {
-    const vercel = readFile('vercel.json')
-    expect(vercel).toContain('Strict-Transport-Security')
+  it('menjaga header HSTS (Cloudflare Pages _headers), redirect admin, konfigurasi PWA Workbox, Auth redirect, Copy Invarian 23, dan Migration 102', () => {
+    const cfHeaders = readFile('public/_headers')
+    expect(cfHeaders).toContain('Strict-Transport-Security')
 
     const supaCfg = readFile('supabase/config.toml')
     expect(supaCfg).toContain('https://admin.skincluv.com/auth/callback')
