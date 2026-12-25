@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { Edit2, Search, ShieldCheck, Trash2, X } from 'lucide-react'
 import { Badge, Button, Card, DataTable, Input, Select, type BadgeVariant, type DataTableColumn } from '@/components/ui'
 import { cn } from '@/lib/utils'
@@ -43,26 +43,18 @@ export function IngredientsSection({
   onEdit,
   onRequestDelete,
 }: IngredientsSectionProps) {
-  const renderActions = (item: SkincareIngredient) => (
-    <div className="flex flex-row items-center justify-end gap-1 whitespace-nowrap">
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => onEdit(item)}
-        iconLeft={<Edit2 className="h-3 w-3" aria-hidden="true" />}
-      >
-        Edit
-      </Button>
-      <Button
-        variant="danger-outline"
-        size="icon-sm"
-        onClick={() => onRequestDelete(item)}
-        aria-label={`Hapus bahan ${item.canonical_name}`}
-        title="Hapus bahan"
-      >
-        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-      </Button>
-    </div>
+  const renderActions = useCallback(
+    (item: SkincareIngredient) => (
+      <div className="flex flex-row items-center justify-end gap-1 whitespace-nowrap">
+        <Button variant="outline" size="sm" className="px-2.5" onClick={() => onEdit(item)} iconLeft={<Edit2 className="h-3 w-3" aria-hidden="true" />}>
+          Edit
+        </Button>
+        <Button variant="danger-outline" size="icon-sm" onClick={() => onRequestDelete(item)} aria-label={`Hapus bahan ${item.canonical_name}`} title="Hapus bahan">
+          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+        </Button>
+      </div>
+    ),
+    [onEdit, onRequestDelete]
   )
 
   const columns = useMemo<readonly DataTableColumn<SkincareIngredient>[]>(
@@ -70,7 +62,7 @@ export function IngredientsSection({
       {
         key: 'name',
         header: 'Bahan & INCI',
-        className: 'max-w-[230px]',
+        className: 'max-w-[180px] 2xl:max-w-[230px] px-2.5',
         render: (item) => (
           <div className="min-w-0 space-y-1">
             <div className="text-sm font-semibold text-foreground">{item.canonical_name}</div>
@@ -83,7 +75,7 @@ export function IngredientsSection({
               </div>
             )}
             {item.description && (
-              <div className="max-w-[220px] text-xs text-muted-foreground line-clamp-2">
+              <div className="max-w-[175px] 2xl:max-w-[220px] text-xs text-muted-foreground line-clamp-2">
                 {item.description}
               </div>
             )}
@@ -119,6 +111,7 @@ export function IngredientsSection({
         key: 'category',
         header: 'Kategori',
         align: 'center',
+        className: 'px-2',
         render: (item) => (
           <Badge size="sm" variant="neutral">
             {item.category}
@@ -129,6 +122,7 @@ export function IngredientsSection({
         key: 'safety',
         header: 'Keamanan',
         align: 'center',
+        className: 'px-2',
         render: (item) => {
           const meta = getSafetyBadgeMeta(item.safety_rating)
           return (
@@ -143,14 +137,15 @@ export function IngredientsSection({
         header: 'Komedo',
         align: 'center',
         numeric: true,
+        className: 'px-2',
         render: (item) => (
           <span
             className={cn(
-              'font-semibold tabular-nums',
+              'whitespace-nowrap font-semibold tabular-nums',
               item.comedogenic_rating > 2 ? 'text-destructive' : 'text-foreground'
             )}
           >
-            {item.comedogenic_rating} / 5
+            {item.comedogenic_rating}/5
           </span>
         ),
       },
@@ -159,6 +154,7 @@ export function IngredientsSection({
         header: 'Deteksi',
         align: 'center',
         numeric: true,
+        className: 'px-2',
         render: (item) => (
           <Badge size="sm" variant="neutral" className="tabular-nums">
             {item.occurrence_count}x
@@ -169,13 +165,10 @@ export function IngredientsSection({
         key: 'verified',
         header: 'Status',
         align: 'center',
+        className: 'px-2',
         render: (item) =>
           item.is_verified ? (
-            <Badge
-              size="sm"
-              variant="teal"
-              icon={<ShieldCheck className="h-3 w-3" aria-hidden="true" />}
-            >
+            <Badge size="sm" variant="teal" icon={<ShieldCheck className="h-3 w-3" aria-hidden="true" />}>
               Terverifikasi
             </Badge>
           ) : (
@@ -188,11 +181,11 @@ export function IngredientsSection({
         key: 'actions',
         header: 'Aksi',
         align: 'right',
-        className: 'whitespace-nowrap',
+        className: 'whitespace-nowrap px-2',
         render: renderActions,
       },
     ],
-    [onEdit, onRequestDelete]
+    [renderActions]
   )
 
   return (

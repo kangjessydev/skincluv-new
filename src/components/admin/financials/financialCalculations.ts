@@ -289,5 +289,6 @@ export function isValidHttpUrl(raw: string): boolean {
 
 export function formatUsd(val: number, decimals = 2): string {
   const safe = Number.isFinite(val) ? val : 0
+  if (safe < 0) return `-$${Math.abs(safe).toFixed(decimals)}`
   return `$${safe.toFixed(decimals)}`
 }

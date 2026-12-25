@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { Edit2, Search, ShieldCheck, Trash2, X } from 'lucide-react'
 import { Badge, Button, Card, DataTable, Input, Select, type BadgeVariant, type DataTableColumn } from '@/components/ui'
 import { formatWibShortDate } from '@/utils/ledgerFormatters'
@@ -32,26 +32,29 @@ export function InteractionsSection({
   onEdit,
   onRequestDelete,
 }: InteractionsSectionProps) {
-  const renderActions = (item: IngredientInteraction) => (
-    <div className="flex flex-row items-center justify-end gap-1.5 whitespace-nowrap">
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => onEdit(item)}
-        iconLeft={<Edit2 className="h-3 w-3" aria-hidden="true" />}
-      >
-        Edit
-      </Button>
-      <Button
-        variant="danger-outline"
-        size="icon-sm"
-        onClick={() => onRequestDelete(item)}
-        aria-label={`Hapus interaksi ${item.ingredient_a} dan ${item.ingredient_b}`}
-        title="Hapus interaksi"
-      >
-        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-      </Button>
-    </div>
+  const renderActions = useCallback(
+    (item: IngredientInteraction) => (
+      <div className="flex flex-row items-center justify-end gap-1.5 whitespace-nowrap">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => onEdit(item)}
+          iconLeft={<Edit2 className="h-3 w-3" aria-hidden="true" />}
+        >
+          Edit
+        </Button>
+        <Button
+          variant="danger-outline"
+          size="icon-sm"
+          onClick={() => onRequestDelete(item)}
+          aria-label={`Hapus interaksi ${item.ingredient_a} dan ${item.ingredient_b}`}
+          title="Hapus interaksi"
+        >
+          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+        </Button>
+      </div>
+    ),
+    [onEdit, onRequestDelete]
   )
 
   const columns = useMemo<readonly DataTableColumn<IngredientInteraction>[]>(
@@ -134,7 +137,7 @@ export function InteractionsSection({
         render: renderActions,
       },
     ],
-    [onEdit, onRequestDelete]
+    [renderActions]
   )
 
   return (

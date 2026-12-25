@@ -40,8 +40,6 @@ export function MissionsWalletCard({
         {readyCount > 0 ? (
           <Badge
             variant="brand"
-            dot
-            pulse
             icon={<Zap className="h-3 w-3" aria-hidden="true" />}
             className="tabular-nums"
           >

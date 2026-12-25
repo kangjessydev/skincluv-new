@@ -61,7 +61,7 @@ export function IngredientEditorModal({
             Batal
           </Button>
           <Button type="submit" form={formId} variant="primary" size="sm" loading={isSaving}>
-            {isSaving ? 'Menyimpan...' : 'Simpan Parameter'}
+            {isSaving ? 'Menyimpan...' : form.id ? 'Simpan Perubahan' : 'Simpan Bahan'}
           </Button>
         </>
       }

@@ -1,6 +1,6 @@
 # Project Brief: Skincluv
 
-_Terakhir diverifikasi: 2026-10-27, commit `ad07e0d`_
+_Terakhir diverifikasi: 2026-12-21, branch feat/tailwind-shadcn-rebuild (ADR 004)_
 
 ## Tujuan & Pengguna
 - **Tujuan**: Platform cerdas berbasis AI untuk analisis observasi visual kulit (*AI Skin Assessment*), pemindaian komposisi bahan kosmetik (*Ingredient Scan*), rekomendasi personal non-terapeutik, pelacakan misi perawatan rutin (*Glow Missions*), serta konsultasi interaktif dengan *Skinsistant AI*.
@@ -29,7 +29,7 @@ _Terakhir diverifikasi: 2026-10-27, commit `ad07e0d`_
 | **Web Search Provider**| Tavily Search API | Sanitized query | Pelengkap data komposisi kosmetik terkini dengan proteksi PII | `_shared/searchProvider.ts` |
 | **On-Device Vision** | MediaPipe Tasks Vision | 1.0.1 | Validasi landmark wajah & kualitas pencahayaan sebelum kirim ke cloud | `src/utils/faceLandmarks.ts` |
 | **Payment Gateway** | Tripay Payment API | Closed Payment v2 | Transaksi otomatis QRIS, Virtual Account, E-Wallet di Indonesia | `supabase/functions/tripay-*` |
-| **CSS Architecture** | Cluv Framework (`cluv-*`) | Pure Vanilla CSS | Desain konsisten, zero-Tailwind overhead, 3 kanvas kanonikal | `src/styles/cluv/` |
+| **CSS Architecture** | Tailwind CSS v4 + unified `@/components/ui` | `tailwindcss` 4.3.5 + Radix + CVA | Single styling convention (`src/index.css` `< 130L`), zero legacy vanilla CSS (`ADR 004`) | `package.json`, `src/index.css`, `docs/decisions.md` |
 | **Linter** | Oxlint | 1.75.0 | Linter ultra-cepat berbasis Rust (165ms untuk 95 file) | `package.json` |
 
 ## Perintah Penting
@@ -42,23 +42,23 @@ _Terakhir diverifikasi: 2026-10-27, commit `ad07e0d`_
 ## Doktrin Desain & Visual Tokens
 - **Gaya Desain (Style)**: *Minimalist Clean & Vibrant Wellness* (Menggabungkan rasa klinis terpercaya dengan kehangatan ramah pengguna).
 - **Jenis Aset Visual**: SVG Vector Icons (`lucide-react`), Dynamic Circular Score Rings, dan observasi visual biometrik terlindungi (dilarang menampilkan foto mentah di chat).
-- **Tipografi**:
-  - Heading & Body (App & Public): `'Nunito', -apple-system, sans-serif`
-  - Admin Surfaces: `'Inter', -apple-system, sans-serif`
-  - Monospace / Code: `'JetBrains Mono', 'Fira Code', monospace`
-- **Token Baku UI (Cluv Framework)**:
-  - Brand Colors: `--cluv-teal: #1f9d97` (Hover: `#198782`), Companion: `--cluv-peach: #fbb090`, `--cluv-gold: #d97706`, `--cluv-rose: #f43f5e`.
-  - Neutral Scale: `--cluv-neutral-50` (`#f8fafc`) s/d `--cluv-neutral-900` (`#0f172a`).
-  - Radius: `sm: 6px`, `md: 10px`, `lg: 16px`, `xl: 24px`, `cloud: 28px`, `pill: 9999px`.
-  - Kanvas Kanonikal: Tipe A Grid (`.cluv-canvas-grid`), Tipe B Focused Form (`.cluv-canvas-focused`, max 760px), Tipe C Bleed (`.cluv-canvas-bleed`).
-  - Motion: Snappy (150ms), Normal (250ms), Smooth (350ms).
+- **Tipografi (`src/index.css`)**:
+  - `--font-sans`: `'Plus Jakarta Sans', 'Nunito', system-ui, sans-serif` (teks utama)
+  - `--font-display`: `'Nunito', 'Plus Jakarta Sans', system-ui, sans-serif` (heading publik & aplikasi konsumen)
+  - `--font-admin`: `'Inter', system-ui, sans-serif` (konsol Admin 5-menu)
+  - `--font-mono`: `'JetBrains Mono', 'Fira Code', ui-monospace, monospace`
+- **Token Baku UI (Tailwind CSS v4 + `@/components/ui`, ADR 004)**:
+  - Token semantik di `:root` / `@theme inline` / `@theme` pada [`src/index.css`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/src/index.css) (`--brand: #1f9d97`, `--brand-hover: #188b86`, `--brand-soft: #eaf8f7`, `--gold: #d97706`, `--destructive: #dc2626`, `--foreground: #0f172a`, `--background: #f7fafc`).
+  - Primitif terpadu: **`@/components/ui`** (`Button`, `Card`, `Badge`, `Alert`, `Field`, `Input`/`Select`/`Textarea`, `Sheet`, `Modal`, `ConfirmDialog`, `BottomSheet`, `Tabs`, `DropdownMenu`, `DataTable`, `PageHeader`, `Skeleton`, `ScoreRing`, `Toast`).
+  - Konsol Admin: 5 menu inti (`Ringkasan`, `Pengguna`, `Transaksi & Paket`, `Katalog Produk`, `Pengaturan AI & Pesan CS`) dengan RBAC per-tab (`ADR 003` & `ADR 004`).
+  - Motion Hybrid: `LazyMotion features={domAnimation} strict` + `m.*` dan transisi CSS `tw-animate-css` GPU-only.
 
 ## Rencana Pembagian Fase & Paritas
 - **Status Saat Ini**: Seluruh 15 domain fitur (Core User App + Admin Telemetry) telah 100% terhubung secara live (`🟢 Connected`) sesuai buku induk [docs/architecture/FE_BE_PARITY_MATRIX.md](file:///home/kangjessy/Documents/projects/skinscan/skincluv/docs/architecture/FE_BE_PARITY_MATRIX.md).
 - **Fase Pemeliharaan & Pengawasan**:
   - Fase 1 (Database & Integrity): Pemeliharaan RLS, CHECK constraint Invarian 1 & 2.
   - Fase 2 (Backend & AI Stability): Health check model Gemini/Qwen, kuota universal, webhook Tripay.
-  - Fase 3 (Frontend & Cluv Hardening): Penerapan konsisten doktrin Cluv Framework, pembersihan warning unused vars/imports.
+  - Fase 3 (Frontend & Design System Hardening): Penerapan konsisten Tailwind CSS v4 + `@/components/ui` (`ADR 004`), pembersihan warning lint, dan polish visual.
   - Fase 4 (Audit Inspektur): Audit kepatuhan UU PDP No. 27/2022, MCID 5 poin perbandingan kulit, dan batas non-terapeutik BPOM.
 
 ## Batasan & Hal yang Tidak Boleh Berubah (Invarian Kritis)
@@ -71,6 +71,7 @@ _Terakhir diverifikasi: 2026-10-27, commit `ad07e0d`_
 7. **Invarian Kontrak RPC ↔ TypeScript**: Nama field di `jsonb_build_object` di SQL wajib cocok 1:1 karakter dengan TypeScript di `src/types/` dan `useDashboardData.ts`.
 
 ## Kondisi Dasar (Baseline)
-- **Compiler & Build**: Lolos bersih (`tsc -b && vite build` sukses dalam 3.60s, 0 error).
-- **Linter (Oxlint)**: 0 error, 42 warning minor (unused variable / unused import di beberapa file rute).
-- **Pengujian Fungsional**: Paritas 100% terverifikasi pada commit `ad07e0d`.
+- **Tahap 2 Baseline (`268f07b`, `feat/tailwind-shadcn-rebuild`)**:
+  - **Compiler & Build**: `build:app` dan `build:admin` lulus `0` error; bundle CSS `~104 kB` (turun dari `333.19 kB` pra-rebuild).
+  - **Linter (Oxlint)**: `0` error, `24` warning (`22` `react-hooks(exhaustive-deps)` pada tabel Admin + `2` `react(only-export-components)` CVA pada `Button.tsx`/`Badge.tsx`).
+  - **Pengujian Otomatis**: `21` file tes / `199` tes Vitest lulus (`exit 0`).

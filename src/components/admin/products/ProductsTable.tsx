@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { ExternalLink, Image as ImageIcon, Package, Pencil, Power } from 'lucide-react'
 import { Badge, Button, Card, DataTable, type BadgeVariant, type DataTableColumn } from '@/components/ui'
 import { cn } from '@/lib/utils'
@@ -32,7 +32,7 @@ export function ProductsTable({
   onEdit,
   onToggleActive,
 }: ProductsTableProps) {
-  const renderActions = (product: AdminProduct) => {
+  const renderActions = useCallback((product: AdminProduct) => {
     const safeMarketplaceUrl = getSafeHttpUrl(product.marketplace_url)
     const safeImageUrl = getSafeHttpUrl(product.image_url)
     const isBusy = togglingId === product.id
@@ -40,52 +40,24 @@ export function ProductsTable({
     return (
       <div className="flex flex-row items-center justify-end gap-1 whitespace-nowrap">
         {safeImageUrl && (
-          <Button
-            href={safeImageUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            variant="outline"
-            size="icon-sm"
-            aria-label={`Lihat gambar ${product.name}`}
-            title="Buka URL Gambar Produk"
-          >
+          <Button href={safeImageUrl} target="_blank" rel="noopener noreferrer" variant="outline" size="icon-sm" aria-label={`Lihat gambar ${product.name}`} title="Buka URL Gambar Produk">
             <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
           </Button>
         )}
         {safeMarketplaceUrl && (
-          <Button
-            href={safeMarketplaceUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            variant="outline"
-            size="icon-sm"
-            aria-label={`Buka tautan marketplace ${product.name}`}
-            title="Buka Link Marketplace"
-          >
+          <Button href={safeMarketplaceUrl} target="_blank" rel="noopener noreferrer" variant="outline" size="icon-sm" aria-label={`Buka tautan marketplace ${product.name}`} title="Buka Link Marketplace">
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           </Button>
         )}
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onToggleActive(product)}
-          disabled={isBusy || Boolean(togglingId)}
-          title={product.is_active ? 'Nonaktifkan produk' : 'Aktifkan produk'}
-          iconLeft={<Power className="h-3 w-3" aria-hidden="true" />}
-        >
+        <Button variant="outline" size="sm" onClick={() => onToggleActive(product)} disabled={isBusy || Boolean(togglingId)} title={product.is_active ? 'Nonaktifkan produk' : 'Aktifkan produk'} iconLeft={<Power className="h-3 w-3" aria-hidden="true" />}>
           {isBusy ? '...' : product.is_active ? 'Off' : 'On'}
         </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onEdit(product)}
-          iconLeft={<Pencil className="h-3 w-3" aria-hidden="true" />}
-        >
+        <Button variant="outline" size="sm" onClick={() => onEdit(product)} iconLeft={<Pencil className="h-3 w-3" aria-hidden="true" />}>
           Edit
         </Button>
       </div>
     )
-  }
+  }, [togglingId, onEdit, onToggleActive])
 
   const columns = useMemo<readonly DataTableColumn<AdminProduct>[]>(
     () => [
@@ -213,7 +185,7 @@ export function ProductsTable({
         render: renderActions,
       },
     ],
-    [togglingId, onEdit, onToggleActive]
+    [renderActions]
   )
 
   return (

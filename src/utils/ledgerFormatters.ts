@@ -43,7 +43,8 @@ export function formatWibBriefDate(dateStr?: string | null): string {
 }
 
 export function formatIdrCurrency(amount?: number | null): string {
-  const safe = typeof amount === 'number' && Number.isFinite(amount) ? amount : 0
+  const safe = typeof amount === 'number' && Number.isFinite(amount) && amount !== 0 ? amount : 0
+  if (safe < 0) return `-Rp ${Math.abs(safe).toLocaleString('id-ID')}`
   return `Rp ${safe.toLocaleString('id-ID')}`
 }
 

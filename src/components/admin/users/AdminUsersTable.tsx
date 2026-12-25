@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { ChevronLeft, ChevronRight, Coins, Crown, Shield, ShieldCheck, UserCheck, Zap } from 'lucide-react'
 import { Badge, Button, DataTable, type BadgeVariant, type DataTableColumn } from '@/components/ui'
 import { USERS_PAGE_SIZE } from '@/hooks/useAdminUsers'
@@ -54,6 +54,23 @@ function UserAvatar({ user }: { user: AdminUserItem }) {
   )
 }
 
+function renderTierBadge(u: AdminUserItem) {
+  const tierLower = u.tier_slug.toLowerCase()
+  const isPro = tierLower === 'premium' || tierLower === 'pro'
+  const isGlow = tierLower === 'glow'
+  const icon = isPro ? <Crown className="h-3 w-3" aria-hidden="true" /> : isGlow ? <Zap className="h-3 w-3" aria-hidden="true" /> : undefined
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <Badge size="sm" variant={isPro ? 'purple' : isGlow ? 'gold' : 'neutral'} icon={icon}>
+        {isPro ? 'PRO' : isGlow ? 'GLOW' : 'FREE'}
+      </Badge>
+      {u.expires_at && u.is_sub_active && (
+        <span className="text-[11px] text-muted-foreground tabular-nums">s/d {formatDate(u.expires_at, false)}</span>
+      )}
+    </div>
+  )
+}
+
 export function AdminUsersTable({
   users,
   totalCount,
@@ -72,49 +89,35 @@ export function AdminUsersTable({
   const hasPrev = offset > 0
   const hasNext = offset + users.length < totalCount
 
-  const renderTierBadge = (u: AdminUserItem) => {
-    const tierLower = u.tier_slug.toLowerCase()
-    const isPro = tierLower === 'premium' || tierLower === 'pro'
-    const isGlow = tierLower === 'glow'
-    const icon = isPro ? <Crown className="h-3 w-3" aria-hidden="true" /> : isGlow ? <Zap className="h-3 w-3" aria-hidden="true" /> : undefined
-    return (
-      <div className="flex flex-col items-start gap-1">
-        <Badge size="sm" variant={isPro ? 'purple' : isGlow ? 'gold' : 'neutral'} icon={icon}>
-          {isPro ? 'PRO' : isGlow ? 'GLOW' : 'FREE'}
-        </Badge>
-        {u.expires_at && u.is_sub_active && (
-          <span className="text-[11px] text-muted-foreground tabular-nums">s/d {formatDate(u.expires_at, false)}</span>
-        )}
-      </div>
-    )
-  }
+  const renderActions = useCallback(
+    (u: AdminUserItem) => {
+      const isSelf = currentUserId === u.id
+      const isTargetSuper = u.role === 'super_admin' || u.role === 'admin'
+      const roleActionDisabled = isSelf || (!canAssignSuperAdmin && isTargetSuper)
+      const roleActionTitle = isSelf
+        ? 'Tidak dapat mengubah hak akses akun Anda sendiri'
+        : !canAssignSuperAdmin && isTargetSuper
+          ? 'Hanya Super Admin yang dapat mengelola akun Super Admin'
+          : 'Ubah Hak Akses Role'
 
-  const renderActions = (u: AdminUserItem) => {
-    const isSelf = currentUserId === u.id
-    const isTargetSuper = u.role === 'super_admin' || u.role === 'admin'
-    const roleActionDisabled = isSelf || (!canAssignSuperAdmin && isTargetSuper)
-    const roleActionTitle = isSelf
-      ? 'Tidak dapat mengubah hak akses akun Anda sendiri'
-      : !canAssignSuperAdmin && isTargetSuper
-        ? 'Hanya Super Admin yang dapat mengelola akun Super Admin'
-        : 'Ubah Hak Akses Role'
-
-    return (
-      <div className="flex flex-row items-center justify-end gap-1 whitespace-nowrap">
-        <Button variant="outline" size="sm" onClick={() => onOpenCsSummary(u)} title="Ringkasan Bantuan CS" iconLeft={<UserCheck className="h-3.5 w-3.5" aria-hidden="true" />}>
-          Detail
-        </Button>
-        <Button variant="outline" size="sm" onClick={() => onOpenAdjustCredits(u)} title="Koreksi / Berikan AI Credits" iconLeft={<Coins className="h-3.5 w-3.5" aria-hidden="true" />}>
-          Credits
-        </Button>
-        {canManageRoles && (
-          <Button variant="outline" size="sm" disabled={roleActionDisabled} onClick={() => onOpenManageRole(u)} title={roleActionTitle} iconLeft={<Shield className="h-3.5 w-3.5" aria-hidden="true" />}>
-            Role
+      return (
+        <div className="flex flex-row items-center justify-end gap-1 whitespace-nowrap">
+          <Button variant="outline" size="sm" onClick={() => onOpenCsSummary(u)} title="Ringkasan Bantuan CS" iconLeft={<UserCheck className="h-3.5 w-3.5" aria-hidden="true" />}>
+            Detail
           </Button>
-        )}
-      </div>
-    )
-  }
+          <Button variant="outline" size="sm" onClick={() => onOpenAdjustCredits(u)} title="Koreksi / Berikan AI Credits" iconLeft={<Coins className="h-3.5 w-3.5" aria-hidden="true" />}>
+            Credits
+          </Button>
+          {canManageRoles && (
+            <Button variant="outline" size="sm" disabled={roleActionDisabled} onClick={() => onOpenManageRole(u)} title={roleActionTitle} iconLeft={<Shield className="h-3.5 w-3.5" aria-hidden="true" />}>
+              Role
+            </Button>
+          )}
+        </div>
+      )
+    },
+    [currentUserId, canManageRoles, canAssignSuperAdmin, onOpenCsSummary, onOpenAdjustCredits, onOpenManageRole]
+  )
 
   const columns = useMemo<readonly DataTableColumn<AdminUserItem>[]>(
     () => [
@@ -173,7 +176,7 @@ export function AdminUsersTable({
         render: renderActions,
       },
     ],
-    [currentUserId, canManageRoles, canAssignSuperAdmin, onOpenCsSummary, onOpenAdjustCredits, onOpenManageRole]
+    [renderActions]
   )
 
   return (

@@ -29,7 +29,7 @@ export function DailyCheckinCard({
   const isBusy = Boolean(claimingSlug)
 
   const streakBadgeLabel =
-    currentStreakDays > 0 ? `Streak ${currentStreakDays} Hari 🔥` : 'Check-in Harian WIB'
+    currentStreakDays > 0 ? `Streak ${currentStreakDays} Hari 🔥` : 'Mulai Streak Hari Ini'
 
   const renderAction = (block: boolean) => {
     if (!loginMission) {

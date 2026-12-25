@@ -1,5 +1,6 @@
 import { AlertCircle, Coins, Loader2, UserCheck, Zap } from 'lucide-react'
 import { Alert, Badge, Button, DataTable, Modal, type BadgeVariant, type DataTableColumn } from '@/components/ui'
+import { formatSignedCredits, getCoinDirection, getCoinTypeLabel } from '@/utils/coinLedgerHelpers'
 import { formatIdrCurrency } from '@/utils/ledgerFormatters'
 import {
   getCsSubStatusMeta,
@@ -72,7 +73,11 @@ const invoiceColumns: readonly DataTableColumn<CsInvoiceItem>[] = [
     numeric: true,
     className: 'text-muted-foreground whitespace-nowrap',
     render: (inv) =>
-      new Date(inv.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }),
+      new Date(inv.created_at).toLocaleDateString('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        day: 'numeric',
+        month: 'short',
+      }),
   },
 ]
 
@@ -92,11 +97,11 @@ const coinTxColumns: readonly DataTableColumn<CsCoinTxItem>[] = [
               : 'text-muted-foreground'
         }
       >
-        {tx.amount > 0 ? `+${tx.amount}` : tx.amount}
+        {formatSignedCredits(tx.amount)}
       </span>
     ),
   },
-  { key: 'type', header: 'Tipe', render: (tx) => tx.type },
+  { key: 'type', header: 'Tipe', render: (tx) => getCoinTypeLabel(tx.type, getCoinDirection(tx.amount)) },
   {
     key: 'notes',
     header: 'Keterangan',
@@ -110,7 +115,11 @@ const coinTxColumns: readonly DataTableColumn<CsCoinTxItem>[] = [
     numeric: true,
     className: 'text-muted-foreground whitespace-nowrap',
     render: (tx) =>
-      new Date(tx.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }),
+      new Date(tx.created_at).toLocaleDateString('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        day: 'numeric',
+        month: 'short',
+      }),
   },
 ]
 
@@ -167,6 +176,7 @@ export function CsCustomerSummaryModal({
                   @{summary.username || 'user'} · Terdaftar sejak{' '}
                   {summary.registered_at
                     ? new Date(summary.registered_at).toLocaleDateString('id-ID', {
+                        timeZone: 'Asia/Jakarta',
                         dateStyle: 'medium',
                       })
                     : '-'}
@@ -203,6 +213,7 @@ export function CsCustomerSummaryModal({
               <div className="mt-1 text-base font-bold text-foreground tabular-nums">
                 {summary.subscription.expires_at
                   ? new Date(summary.subscription.expires_at).toLocaleDateString('id-ID', {
+                      timeZone: 'Asia/Jakarta',
                       dateStyle: 'medium',
                     })
                   : 'Tidak ada batas'}

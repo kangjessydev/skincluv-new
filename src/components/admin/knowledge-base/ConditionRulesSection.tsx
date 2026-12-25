@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { Edit2, Eye, EyeOff, Search, Trash2, X } from 'lucide-react'
 import { Badge, Button, Card, DataTable, Input, Select, type BadgeVariant, type DataTableColumn } from '@/components/ui'
 import { cn } from '@/lib/utils'
@@ -36,48 +36,51 @@ export function ConditionRulesSection({
   onEdit,
   onRequestDelete,
 }: ConditionRulesSectionProps) {
-  const renderActions = (rule: ConditionRule) => {
-    const isToggling = togglingRuleId === rule.id
-    return (
-      <div className="flex flex-row items-center justify-end gap-1.5 whitespace-nowrap">
-        <Button
-          variant="outline"
-          size="icon-sm"
-          onClick={() => onToggleActive(rule)}
-          disabled={isToggling}
-          title={rule.is_active ? 'Nonaktifkan aturan' : 'Aktifkan aturan'}
-          aria-label={
-            rule.is_active
-              ? `Nonaktifkan aturan ${rule.condition_flag}`
-              : `Aktifkan aturan ${rule.condition_flag}`
-          }
-        >
-          {rule.is_active ? (
-            <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-          ) : (
-            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-          )}
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onEdit(rule)}
-          iconLeft={<Edit2 className="h-3 w-3" aria-hidden="true" />}
-        >
-          Edit
-        </Button>
-        <Button
-          variant="danger-outline"
-          size="icon-sm"
-          onClick={() => onRequestDelete(rule)}
-          aria-label={`Hapus aturan ${rule.condition_flag} ${rule.ingredient_category}`}
-          title="Hapus aturan"
-        >
-          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-        </Button>
-      </div>
-    )
-  }
+  const renderActions = useCallback(
+    (rule: ConditionRule) => {
+      const isToggling = togglingRuleId === rule.id
+      return (
+        <div className="flex flex-row items-center justify-end gap-1.5 whitespace-nowrap">
+          <Button
+            variant="outline"
+            size="icon-sm"
+            onClick={() => onToggleActive(rule)}
+            disabled={isToggling}
+            title={rule.is_active ? 'Nonaktifkan aturan' : 'Aktifkan aturan'}
+            aria-label={
+              rule.is_active
+                ? `Nonaktifkan aturan ${rule.condition_flag}`
+                : `Aktifkan aturan ${rule.condition_flag}`
+            }
+          >
+            {rule.is_active ? (
+              <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : (
+              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onEdit(rule)}
+            iconLeft={<Edit2 className="h-3 w-3" aria-hidden="true" />}
+          >
+            Edit
+          </Button>
+          <Button
+            variant="danger-outline"
+            size="icon-sm"
+            onClick={() => onRequestDelete(rule)}
+            aria-label={`Hapus aturan ${rule.condition_flag} ${rule.ingredient_category}`}
+            title="Hapus aturan"
+          >
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+          </Button>
+        </div>
+      )
+    },
+    [togglingRuleId, onToggleActive, onEdit, onRequestDelete]
+  )
 
   const columns = useMemo<readonly DataTableColumn<ConditionRule>[]>(
     () => [
@@ -148,7 +151,7 @@ export function ConditionRulesSection({
         render: renderActions,
       },
     ],
-    [togglingRuleId, onToggleActive, onEdit, onRequestDelete]
+    [renderActions]
   )
 
   return (
