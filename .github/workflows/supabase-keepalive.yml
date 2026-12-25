@@ -8,52 +8,54 @@ on:
     - cron: '0 4 */3 * *'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   ping-databases:
-    name: Ping Dev & Prod Supabase DB
+    name: Ping Supabase DB (Public Endpoint)
     runs-on: ubuntu-latest
 
     steps:
-      - name: Ping Development Database (gapctakvmorjafqxaqjk)
+      - name: Ping Production Database (vxyyediuoyxbozbizswi)
+        env:
+          PROD_URL: ${{ secrets.SUPABASE_PROD_URL }}
+          PROD_KEY: ${{ secrets.SUPABASE_PROD_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}
         run: |
-          DEV_URL="${{ secrets.SUPABASE_DEV_URL || 'https://gapctakvmorjafqxaqjk.supabase.co' }}"
-          DEV_KEY="${{ secrets.SUPABASE_DEV_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}"
-          
-          if [ -z "$DEV_KEY" ]; then
-            echo "::warning ::DEV Anon key is not set in secrets, attempting ping without key"
-            STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$DEV_URL/rest/v1/")
-          else
-            STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
-              -H "apikey: $DEV_KEY" \
-              -H "Authorization: Bearer $DEV_KEY" \
-              "$DEV_URL/rest/v1/ai_features?select=slug&limit=1")
+          set -euo pipefail
+          TARGET_URL="${PROD_URL:-https://vxyyediuoyxbozbizswi.supabase.co}"
+          if [ -z "$PROD_KEY" ]; then
+            echo "::error ::Missing SUPABASE_PROD_ANON_KEY (or VITE_SUPABASE_ANON_KEY) secret."
+            exit 1
           fi
-          
-          echo "Development Supabase Ping HTTP Status: $STATUS"
-          if [ "$STATUS" -ge 200 ] && [ "$STATUS" -lt 400 ]; then
-            echo "✅ Development database is ACTIVE and refreshed!"
-          else
-            echo "⚠️ Unexpected status code: $STATUS (check credentials)"
+          # Query public read-only subscription_tiers (enabled since Migration 078)
+          STATUS=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 20 \
+            -H "apikey: $PROD_KEY" \
+            -H "Authorization: Bearer $PROD_KEY" \
+            "${TARGET_URL%/}/rest/v1/subscription_tiers?select=slug&limit=1")
+          echo "Production Supabase keepalive HTTP status: $STATUS"
+          if [ "$STATUS" -lt 200 ] || [ "$STATUS" -ge 300 ]; then
+            echo "::error ::Production keepalive failed with HTTP $STATUS"
+            exit 1
           fi
 
-      - name: Ping Production Database (vxyyediuoyxbozbizswi)
+      - name: Ping Development Database (Optional)
+        env:
+          DEV_URL: ${{ secrets.SUPABASE_DEV_URL }}
+          DEV_KEY: ${{ secrets.SUPABASE_DEV_ANON_KEY }}
         run: |
-          PROD_URL="${{ secrets.SUPABASE_PROD_URL || 'https://vxyyediuoyxbozbizswi.supabase.co' }}"
-          PROD_KEY="${{ secrets.SUPABASE_PROD_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}"
-          
-          if [ -z "$PROD_KEY" ]; then
-            echo "::warning ::PROD Anon key is not set in secrets, attempting ping without key"
-            STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$PROD_URL/rest/v1/")
-          else
-            STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
-              -H "apikey: $PROD_KEY" \
-              -H "Authorization: Bearer $PROD_KEY" \
-              "$PROD_URL/rest/v1/ai_features?select=slug&limit=1")
+          set -euo pipefail
+          if [ -z "$DEV_KEY" ]; then
+            echo "SUPABASE_DEV_ANON_KEY not configured; skipping optional dev ping."
+            exit 0
           fi
-          
-          echo "Production Supabase Ping HTTP Status: $STATUS"
-          if [ "$STATUS" -ge 200 ] && [ "$STATUS" -lt 400 ]; then
-            echo "✅ Production database is ACTIVE and refreshed!"
-          else
-            echo "⚠️ Unexpected status code: $STATUS (check credentials)"
+          TARGET_URL="${DEV_URL:-https://gapctakvmorjafqxaqjk.supabase.co}"
+          STATUS=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 20 \
+            -H "apikey: $DEV_KEY" \
+            -H "Authorization: Bearer $DEV_KEY" \
+            "${TARGET_URL%/}/rest/v1/subscription_tiers?select=slug&limit=1")
+          echo "Development Supabase keepalive HTTP status: $STATUS"
+          if [ "$STATUS" -lt 200 ] || [ "$STATUS" -ge 300 ]; then
+            echo "::error ::Development keepalive failed with HTTP $STATUS"
+            exit 1
           fi

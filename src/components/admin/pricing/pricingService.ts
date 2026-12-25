@@ -17,7 +17,7 @@ export async function fetchPricingMatrixData(): Promise<{
     supabase
       .from('subscription_tiers')
       .select(
-        'id, slug, name, price_idr, original_price_idr, features_list, promo_badge, is_popular, is_active'
+        'id, slug, name, price_idr, original_price_idr, promo_ends_at, features_list, promo_badge, is_popular, is_active'
       )
       .order('price_idr', { ascending: true })
       .limit(50),
@@ -42,6 +42,7 @@ export async function fetchPricingMatrixData(): Promise<{
     name: t.name,
     price_idr: t.price_idr,
     original_price_idr: t.original_price_idr,
+    promo_ends_at: (t as { promo_ends_at?: string | null }).promo_ends_at ?? null,
     features_list: t.features_list,
     promo_badge: t.promo_badge,
     is_popular: t.is_popular,
@@ -106,6 +107,33 @@ export async function updateSubscriptionTier(
         errorMessage: 'Harga normal coret tidak boleh bernilai negatif.',
       }
     }
+  }
+
+  const effectivePrice = updates.price_idr !== undefined ? updates.price_idr : tier.price_idr
+  const effectiveOrig =
+    updates.original_price_idr !== undefined ? updates.original_price_idr : tier.original_price_idr
+  const effectiveEnd =
+    updates.promo_ends_at !== undefined ? updates.promo_ends_at : tier.promo_ends_at
+
+  if (effectiveOrig !== null && effectiveOrig !== undefined && effectiveOrig > 0) {
+    if (!effectiveEnd) {
+      return {
+        ok: false,
+        errorMessage:
+          'Promo dengan harga coret wajib mencantumkan tanggal berakhir.',
+      }
+    }
+    if (effectiveOrig <= effectivePrice) {
+      return {
+        ok: false,
+        errorMessage: 'Harga normal coret wajib lebih besar dari Harga Tagih aktual.',
+      }
+    }
+  }
+
+  if (updates.original_price_idr === 0) {
+    cleanUpdates.original_price_idr = null
+    cleanUpdates.promo_ends_at = null
   }
 
   if (updates.name !== undefined) {

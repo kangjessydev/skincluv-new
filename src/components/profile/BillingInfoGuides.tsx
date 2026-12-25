@@ -44,7 +44,7 @@ export function BillingInfoGuides({ isPro }: BillingInfoGuidesProps) {
                 Riwayat Mutasi AI Credits
               </span>
               <span className="block text-xs text-muted-foreground">
-                Perolehan bonus misi &amp; penggunaan AI
+                Perolehan riwayat &amp; penggunaan AI
               </span>
             </div>
           </div>
@@ -99,8 +99,8 @@ export function BillingInfoGuides({ isPro }: BillingInfoGuidesProps) {
               </strong>
               <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                 {isPro
-                  ? 'Mesin penalaran AI tercepat serta pencarian referensi skincare terpercaya secara real-time.'
-                  : 'Klaim bonus AI Credits gratis setiap hari dari Misi Glow untuk pemakaian berkelanjutan.'}
+                  ? 'Mesin penalaran AI tercepat serta prioritas penanganan dukungan.'
+                  : 'Cek aturan kepatuhan Lapis 0 (Rp 0 AI) setiap hari tanpa biaya tambahan.'}
               </p>
             </div>
           </div>
@@ -123,9 +123,9 @@ export function BillingInfoGuides({ isPro }: BillingInfoGuidesProps) {
                 Apakah paket akses bisa di-refund?
               </strong>
               <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                Pembelian paket akses dan AI Credits bersifat final serta tidak dapat dibatalkan atau
-                di-refund, kecuali jika terjadi kendala teknis kegagalan sistem pada transaksi
-                payment gateway.
+                Anda berhak mengajukan pengembalian dana atau kompensasi penuh jika terjadi
+                kegagalan sistem pembayaran, tagihan ganda, atau layanan berbayar gagal diaktifkan
+                sesuai Ketentuan Pengembalian Dana (/refund-policy) dan UUPK No. 8/1999.
               </p>
             </div>
           </div>
@@ -154,9 +154,9 @@ export function BillingInfoGuides({ isPro }: BillingInfoGuidesProps) {
                 Apa yang terjadi jika kuota Universal AI bulanan habis?
               </strong>
               <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                Anda tetap dapat melakukan analisis kulit dan berkonsultasi dengan Skinsistant AI
-                menggunakan saldo AI Credits yang diperoleh gratis dari Misi Glow harian atau
-                melakukan isi ulang kapan saja.
+                Pemeriksaan aturan kepatuhan dasar (Lapis 0) tetap dapat digunakan sesuai batas
+                harian. Anda dapat memperpanjang atau meningkatkan paket kapan saja melalui halaman
+                Paket Akses tanpa tagihan otomatis.
               </p>
             </div>
           </div>

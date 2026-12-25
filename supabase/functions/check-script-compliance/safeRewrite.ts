@@ -1,6 +1,7 @@
 // check-script-compliance/safeRewrite.ts
-// Optional Layer-1 Safe Script Rewriter (T1.2): strict JWT, Age Gate 18+, daily circuit breaker,
-// 3x/month free account quota (user:<id>:YYYY-MM), gemini-2.5-flash-lite, zero Search Grounding.
+// Optional Layer-1 Safe Script Rewriter (T1.2 & T2.4): strict JWT, Age Gate 18+, daily circuit
+// breaker, per-minute burst guard, tier-aware monthly quota (Free 3 / Comply 100 / Brand Suite 300),
+// gemini-2.5-flash-lite, zero Search Grounding.
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { AI_ROUTER, estimateCostUsd } from '../_shared/aiPricing.ts'
@@ -11,7 +12,8 @@ import {
   buildMonthlyUserQuotaKey,
   COMPLIANCE_DISCLAIMER_ID,
   getWibMonthKey,
-  SAFE_REWRITE_MONTHLY_LIMIT,
+  resolveSafeRewriteMonthlyLimit,
+  SAFE_REWRITE_BURST_PER_MIN,
   summarizeFindings,
   type ComplianceFinding,
   type QuotaMeta,
@@ -22,10 +24,10 @@ Tugasmu: tulis ulang naskah penjual/kreator agar tetap persuasif dan alami namun
 
 Aturan wajib:
 1. Jangan gunakan kata medis/obat (menyembuhkan, mengobati, diagnosis, terapi, resep, klinis, memutihkan, menghilangkan jerawat/flek/kerutan, detoksifikasi).
-2. Gunakan frasa kosmetik yang defensible (mis. "membantu merawat", "membantu menyamarkan tampilan", "membantu menjaga kelembapan").
+2. Gunakan frasa kosmetik defensible (mis. "membantu merawat", "membantu menyamarkan tampilan", "membantu menjaga kelembapan").
 3. Jangan menjanjikan hasil instan/permanen, "100% aman", "dijamin lolos BPOM/TikTok", nomor WA/rekening, tautan eksternal, atau algospeak.
-4. Jangan mengarang nomor notifikasi BPOM (NA...) atau sertifikat halal (ID...). Jika naskah menyebut izin tanpa nomor, hapus klaim berlebihan atau tulis placeholder faktual "[isi nomor NA aktif jika ada]".
-5. Kembalikan HANYA teks naskah hasil tulis ulang dalam Bahasa Indonesia yang siap dibaca/ditempel, tanpa markdown heading atau penjelasan tambahan.`
+4. Jangan mengarang nomor notifikasi BPOM (NA...) atau sertifikat halal (ID...). Hapus klaim berlebihan atau tulis "[isi nomor NA aktif jika ada]".
+5. Kembalikan HANYA teks naskah hasil tulis ulang dalam Bahasa Indonesia siap pakai tanpa markdown heading atau penjelasan tambahan.`
 
 async function resolveGeminiKey(supabaseService: ReturnType<typeof createClient>): Promise<string> {
   try {
@@ -39,6 +41,31 @@ async function resolveGeminiKey(supabaseService: ReturnType<typeof createClient>
   return (Deno.env.get('AI_KEY_GEMINI_API_KEY') ?? Deno.env.get('GEMINI_API_KEY') ?? '').trim()
 }
 
+async function resolveUserRewriteEntitlement(
+  supabaseService: ReturnType<typeof createClient>,
+  userId: string
+): Promise<{ monthlyLimit: number; planName: string }> {
+  const { data: activeSub } = await supabaseService
+    .from('active_subscriptions')
+    .select('tier_slug, tier_name, tier_features')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+
+  const featuresObj =
+    activeSub?.tier_features && typeof activeSub.tier_features === 'object' && !Array.isArray(activeSub.tier_features)
+      ? (activeSub.tier_features as Record<string, unknown>)
+      : null
+  const slug = typeof activeSub?.tier_slug === 'string' ? activeSub.tier_slug : 'free'
+  const monthlyLimit = resolveSafeRewriteMonthlyLimit(slug, featuresObj)
+  const planName =
+    typeof activeSub?.tier_name === 'string' && activeSub.tier_name.trim()
+      ? activeSub.tier_name.trim()
+      : 'Gratis'
+  return { monthlyLimit, planName }
+}
+
 export async function handleSafeRewrite(params: {
   req: Request
   supabaseService: ReturnType<typeof createClient>
@@ -48,7 +75,6 @@ export async function handleSafeRewrite(params: {
 }): Promise<Response> {
   const { req, supabaseService, supabaseUrl, supabaseAnonKey, text } = params
 
-  // 1. Strict JWT verification (verify_jwt = false at gateway for public modes)
   const authHeader = req.headers.get('Authorization')?.trim() ?? ''
   if (!authHeader.startsWith('Bearer ') || authHeader === `Bearer ${supabaseAnonKey}`) {
     return jsonError(
@@ -68,7 +94,6 @@ export async function handleSafeRewrite(params: {
     return jsonError(req, 'Sesi tidak valid atau telah berakhir. Silakan masuk kembali.', 401, 'AUTH_INVALID')
   }
 
-  // 2. Age Gate 18+ audit check (Invariant 24)
   const { data: profile } = await supabaseService
     .from('profiles')
     .select('age_verified_at')
@@ -83,44 +108,32 @@ export async function handleSafeRewrite(params: {
     )
   }
 
-  // 3. Global daily spend circuit breaker (T0.2)
-  const breaker = await checkDailyCircuitBreaker(supabaseService)
-  if (!breaker.allowed) {
-    return jsonError(
-      req,
-      'Batas kuota harian AI global sedang tercapai. Gunakan saran kalimat aman gratis dari hasil pemeriksaan di bawah.',
-      503,
-      'AI_DAILY_CAP_REACHED'
-    )
+  const { data: burstAllowed } = await supabaseService.rpc('consume_rate_limit', {
+    p_user_id: user.id, p_feature_slug: 'safe_rewrite',
+    p_window_seconds: 60, p_max_requests: SAFE_REWRITE_BURST_PER_MIN,
+  })
+  if (burstAllowed === false) {
+    return jsonError(req, 'Terlalu banyak permintaan Tulis Ulang Aman dalam 1 menit. Tunggu sebentar lalu coba lagi.', 429, 'RATE_LIMITED')
   }
 
-  // 4. Atomic monthly free account quota (3x/month per user in WIB)
+  const breaker = await checkDailyCircuitBreaker(supabaseService)
+  if (!breaker.allowed) {
+    return jsonError(req, 'Batas kuota harian AI global sedang tercapai. Gunakan saran kalimat aman gratis di bawah.', 503, 'AI_DAILY_CAP_REACHED')
+  }
+
+  const { monthlyLimit, planName } = await resolveUserRewriteEntitlement(supabaseService, user.id)
   const quotaKey = buildMonthlyUserQuotaKey(user.id, getWibMonthKey())
-  const { data: quotaRows, error: quotaErr } = await supabaseService.rpc(
-    'check_and_increment_public_quota',
-    {
-      p_client_hash: quotaKey,
-      p_tool_type: 'safe_rewrite',
-      p_daily_limit: SAFE_REWRITE_MONTHLY_LIMIT,
-    }
-  )
+  const { data: quotaRows, error: quotaErr } = await supabaseService.rpc('check_and_increment_public_quota', {
+    p_client_hash: quotaKey, p_tool_type: 'safe_rewrite', p_daily_limit: monthlyLimit,
+  })
   if (quotaErr || !Array.isArray(quotaRows) || quotaRows.length === 0) {
     console.error('[check-script-compliance] safe_rewrite quota RPC failed:', quotaErr)
     return jsonError(req, 'Gagal memeriksa kuota bulanan Tulis Ulang Aman.', 500)
   }
 
-  const quotaRow = quotaRows[0] as {
-    allowed: boolean
-    current_count: number
-    remaining: number
-    limit_value: number
-  }
+  const row = quotaRows[0] as { allowed: boolean; current_count: number; remaining: number; limit_value: number }
   const quota: QuotaMeta = {
-    allowed: quotaRow.allowed,
-    current_count: quotaRow.current_count,
-    remaining: quotaRow.remaining,
-    limit_value: quotaRow.limit_value,
-    period: 'monthly',
+    allowed: row.allowed, current_count: row.current_count, remaining: row.remaining, limit_value: row.limit_value, period: 'monthly',
   }
 
   if (!quota.allowed) {
@@ -129,7 +142,7 @@ export async function handleSafeRewrite(params: {
       {
         success: false,
         code: 'SAFE_REWRITE_QUOTA_EXCEEDED',
-        error: `Kuota gratis Tulis Ulang Aman bulan ini (${SAFE_REWRITE_MONTHLY_LIMIT}x/bulan) sudah habis. Gunakan saran alternatif gratis di hasil pemeriksaan atau nantikan paket Skincluv Comply.`,
+        error: `Kuota Tulis Ulang Aman paket ${planName} bulan ini (${monthlyLimit}x/bulan) sudah habis. Gunakan saran alternatif gratis atau tingkatkan paket di /paket.`,
         quota,
         disclaimer: COMPLIANCE_DISCLAIMER_ID,
       },
@@ -144,7 +157,6 @@ export async function handleSafeRewrite(params: {
     })
   }
 
-  // 5. Evaluate findings server-side (never trust client-supplied findings)
   const { data: findingsData } = await supabaseService.rpc('evaluate_compliance_text', {
     p_input: text,
   })
@@ -204,13 +216,11 @@ export async function handleSafeRewrite(params: {
     )
   }
 
-  // 6. Re-verify AI output with deterministic Layer-0 rules (never guarantee zero penalty)
   const { data: postData } = await supabaseService.rpc('evaluate_compliance_text', {
     p_input: aiContent.slice(0, 5000),
   })
   const remainingFindings = Array.isArray(postData) ? (postData as ComplianceFinding[]) : []
 
-  // 7. Best-effort cost telemetry log so global circuit breaker counts safe_rewrite spend
   try {
     const { data: feat } = await supabaseService
       .from('ai_features')
@@ -242,9 +252,9 @@ export async function handleSafeRewrite(params: {
           feature_id: feat.id,
           prompt_version_id: promptRes.data.id,
           model_config_id: modelRes.data.id,
-          input_summary: 'compliance safe_rewrite',
+          input_summary: `compliance safe_rewrite (${planName})`.slice(0, 120),
           output_summary: `rewrite chars=${aiContent.length} remaining=${remainingFindings.length}`.slice(0, 200),
-          raw_output: { mode: 'safe_rewrite', model: modelUsed },
+          raw_output: { mode: 'safe_rewrite', model: modelUsed, monthly_limit: monthlyLimit },
           tokens_used: tokensUsed,
           latency_ms: Date.now() - startMs,
           cost_usd: estimateCostUsd(modelUsed, inputTokens, outputTokens, tokensUsed),

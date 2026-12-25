@@ -205,7 +205,9 @@ export default function CheckoutPage() {
   if (!reference && resolvedPlan) {
     return (
       <CheckoutOrderReview
-        isGlow={resolvedPlan.isGlow}
+        planTitle={resolvedPlan.title}
+        planDesc={resolvedPlan.quotaLabel}
+        isHighlight={resolvedPlan.tierSlug === 'brand_suite_monthly' || resolvedPlan.tierSlug === 'premium'}
         tierPrice={tierPrice}
         tierLoading={tierLoading}
         tierError={tierError}

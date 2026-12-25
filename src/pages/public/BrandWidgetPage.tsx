@@ -1,0 +1,227 @@
+// src/pages/public/BrandWidgetPage.tsx
+// Ultra-lightweight multi-tenant Hosted Link-in-Bio Widget `/w/:brandSlug` (100% Rp 0 AI).
+
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { ExternalLink, MessageCircle, RefreshCw, ShieldCheck, Store } from 'lucide-react'
+import InChatConflictMatrixCard from '@/components/chat/InChatConflictMatrixCard'
+import InChatProductComparisonCard from '@/components/chat/InChatProductComparisonCard'
+import InChatRoutineCard from '@/components/chat/InChatRoutineCard'
+import { InAppBrowserBanner } from '@/components/layout/InAppBrowserBanner'
+import { Alert, Badge, Button, Card, SkeletonCard } from '@/components/ui'
+import { BrandWidgetProfileSelector } from '@/components/widget/BrandWidgetProfileSelector'
+import {
+  fetchPublicBrandWidget,
+  fetchWidgetReferenceData,
+  type PublicBrandWidgetBundle,
+} from '@/lib/brandWidgetApi'
+import { cn } from '@/lib/utils'
+import {
+  evaluateBrandWidgetCatalog,
+  type WidgetReferenceData,
+  type WidgetVisitorSelection,
+} from '@/utils/brandWidgetEngine'
+import { getAccentTokenMeta, toStrictHttpsUrl } from '@/utils/brandWidgetValidation'
+import { COMPLIANCE_DISCLAIMER_TEXT } from '@/utils/complianceDisclaimer'
+
+const EMPTY_REFS: WidgetReferenceData = {
+  interactions: [],
+  conditionRules: [],
+  ingredients: [],
+}
+
+export default function BrandWidgetPage() {
+  const { brandSlug = '' } = useParams<{ brandSlug: string }>()
+  const [bundle, setBundle] = useState<PublicBrandWidgetBundle | null>(null)
+  const [refs, setRefs] = useState<WidgetReferenceData>(EMPTY_REFS)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [selection, setSelection] = useState<WidgetVisitorSelection>({
+    skinType: 'combination',
+    conditions: [],
+    homeActives: [],
+  })
+
+  const loadWidget = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+    try {
+      const [widgetRes, refRes] = await Promise.all([
+        fetchPublicBrandWidget(brandSlug),
+        fetchWidgetReferenceData(),
+      ])
+      setBundle(widgetRes)
+      setRefs(refRes)
+    } catch (err) {
+      console.error('[BrandWidgetPage] loadWidget error:', err)
+      setError('Gagal memuat halaman brand saat ini. Silakan coba beberapa saat lagi.')
+    } finally {
+      setLoading(false)
+    }
+  }, [brandSlug])
+
+  useEffect(() => {
+    void loadWidget()
+  }, [loadWidget])
+
+  const matchResult = useMemo(() => {
+    if (!bundle) return null
+    return evaluateBrandWidgetCatalog(bundle.widget.brand_name, bundle.products, selection, refs)
+  }, [bundle, refs, selection])
+
+  if (loading) {
+    return (
+      <main className="mx-auto min-h-dvh w-full max-w-2xl space-y-4 px-4 py-6">
+        <SkeletonCard height={120} />
+        <SkeletonCard height={180} />
+        <SkeletonCard height={220} />
+      </main>
+    )
+  }
+
+  if (error) {
+    return (
+      <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col justify-center px-4 py-10">
+        <Alert variant="danger" title="Halaman gagal dimuat">
+          <div className="space-y-3">
+            <p>{error}</p>
+            <Button
+              variant="outline"
+              size="sm"
+              iconLeft={<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
+              onClick={() => void loadWidget()}
+            >
+              Muat Ulang
+            </Button>
+          </div>
+        </Alert>
+      </main>
+    )
+  }
+
+  if (!bundle) {
+    return (
+      <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col justify-center px-4 py-10">
+        <Card className="space-y-4 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-secondary text-muted-foreground">
+            <Store className="h-6 w-6" aria-hidden="true" />
+          </div>
+          <div className="space-y-1">
+            <h1 className="font-display text-xl font-extrabold text-foreground">
+              Widget Brand Tidak Ditemukan
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Tautan <strong>/w/{brandSlug}</strong> belum dipublikasikan atau masa aktif paket
+              brand sedang tidak aktif.
+            </p>
+          </div>
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button variant="primary" size="sm" to="/w/demo-glowlab">
+              Lihat Demo GlowLab
+            </Button>
+            <Button variant="outline" size="sm" to="/">
+              Cek Skrip &amp; Bahan Gratis
+            </Button>
+          </div>
+        </Card>
+      </main>
+    )
+  }
+
+  const { widget, products } = bundle
+  const accent = getAccentTokenMeta(widget.accent_token)
+  const safeLogoUrl = toStrictHttpsUrl(widget.logo_url)
+  const safeWaUrl = toStrictHttpsUrl(widget.wa_cs_url)
+
+  return (
+    <div className="min-h-dvh bg-background">
+      <InAppBrowserBanner />
+      <main className="mx-auto w-full max-w-2xl space-y-4 px-4 py-5 sm:py-7">
+        <header className={cn('rounded-2xl border p-4 sm:p-5', accent.headerClass)}>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              {safeLogoUrl ? (
+                <img
+                  src={safeLogoUrl}
+                  alt={widget.brand_name}
+                  className="h-12 w-12 shrink-0 rounded-xl border border-border bg-card object-cover"
+                />
+              ) : (
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-foreground">
+                  <Store className="h-6 w-6" aria-hidden="true" />
+                </span>
+              )}
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Badge variant={accent.badgeVariant} size="sm">
+                    {widget.is_system_demo ? 'Demo Resmi' : 'Katalog Cek Bahan'}
+                  </Badge>
+                  <Badge variant="secondary" size="sm" className="tabular-nums">
+                    {products.length} SKU
+                  </Badge>
+                </div>
+                <h1 className="truncate font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+                  {widget.brand_name}
+                </h1>
+                <p className="text-xs text-muted-foreground">
+                  Cek kecocokan produk &amp; interaksi bahan secara instan tanpa login (Rp 0 AI).
+                </p>
+              </div>
+            </div>
+
+            {safeWaUrl && (
+              <a
+                href={safeWaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(
+                  'inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-xs font-bold transition-colors',
+                  accent.buttonClass
+                )}
+              >
+                <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Tanya CS WA</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        </header>
+
+        <BrandWidgetProfileSelector value={selection} onChange={setSelection} />
+
+        {matchResult?.conflictPayload ? (
+          <InChatConflictMatrixCard payload={matchResult.conflictPayload} />
+        ) : (
+          <Alert variant="success" compact icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}>
+            Tidak ditemukan bentrok bahan atau catatan kondisi khusus berdasarkan pilihanmu saat
+            ini. Tetap lakukan patch test pada kulit baru.
+          </Alert>
+        )}
+
+        {matchResult?.routinePayload && <InChatRoutineCard payload={matchResult.routinePayload} />}
+
+        {matchResult?.comparisonPayload ? (
+          <InChatProductComparisonCard payload={matchResult.comparisonPayload} />
+        ) : (
+          <Card size="sm" className="py-6 text-center text-sm text-muted-foreground">
+            Brand ini belum menambahkan SKU aktif ke katalog widget.
+          </Card>
+        )}
+
+        <footer className="space-y-2 border-t border-border pt-4 pb-6 text-center text-[11px] leading-relaxed text-muted-foreground">
+          <p>{COMPLIANCE_DISCLAIMER_TEXT}</p>
+          <p>
+            Ditenagai oleh{' '}
+            <Link to="/" className="font-semibold text-primary hover:underline">
+              Skincluv Sintesis
+            </Link>{' '}
+            ·{' '}
+            <Link to="/paket" className="font-semibold text-primary hover:underline">
+              Buat Widget untuk Brand Anda
+            </Link>
+          </p>
+        </footer>
+      </main>
+    </div>
+  )
+}

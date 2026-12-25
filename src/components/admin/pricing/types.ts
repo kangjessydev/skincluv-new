@@ -4,6 +4,7 @@ export interface AdminTier {
   name: string
   price_idr: number
   original_price_idr?: number | null
+  promo_ends_at?: string | null
   features_list?: string[] | null
   promo_badge?: string | null
   is_popular?: boolean

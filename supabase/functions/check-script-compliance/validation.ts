@@ -9,6 +9,10 @@ export const MAX_CAPTCHA_TOKEN_CHARS = 2048
 
 export const PUBLIC_DAILY_LIMIT = 3
 export const SAFE_REWRITE_MONTHLY_LIMIT = 3
+export const COMPLY_REWRITE_MONTHLY_LIMIT = 100
+export const BRAND_SUITE_REWRITE_MONTHLY_LIMIT = 300
+export const MAX_SAFE_REWRITE_MONTHLY_LIMIT = 500
+export const SAFE_REWRITE_BURST_PER_MIN = 10
 
 export const COMPLIANCE_DISCLAIMER_ID =
   'Alat bantu pre-check edukatif berbasis referensi regulasi, bukan nasihat hukum resmi maupun jaminan mutlak bebas penalti platform.'
@@ -43,12 +47,7 @@ export interface QuotaMeta {
 
 export type ValidatedComplianceRequest =
   | { mode: 'check_script'; text: string; captchaToken: string | null }
-  | {
-      mode: 'check_inci'
-      inciText: string
-      productQuery: string
-      captchaToken: string | null
-    }
+  | { mode: 'check_inci'; inciText: string; productQuery: string; captchaToken: string | null }
   | { mode: 'rewrite_safe'; text: string }
 
 const ZERO_WIDTH_RE = /[\u200B-\u200D\uFEFF]/g
@@ -64,6 +63,20 @@ export function sanitizeProductSearchQuery(raw: string): string {
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, MAX_PRODUCT_QUERY_CHARS)
+}
+
+export function resolveSafeRewriteMonthlyLimit(
+  tierSlug?: string | null,
+  tierFeatures?: Record<string, unknown> | null
+): number {
+  const configured = tierFeatures?.safe_rewrite_monthly_limit
+  if (typeof configured === 'number' && Number.isInteger(configured) && configured >= 1) {
+    return Math.min(Math.max(configured, SAFE_REWRITE_MONTHLY_LIMIT), MAX_SAFE_REWRITE_MONTHLY_LIMIT)
+  }
+  const normalized = String(tierSlug ?? '').trim().toLowerCase()
+  if (normalized === 'brand_suite_monthly') return BRAND_SUITE_REWRITE_MONTHLY_LIMIT
+  if (normalized === 'comply_monthly') return COMPLY_REWRITE_MONTHLY_LIMIT
+  return SAFE_REWRITE_MONTHLY_LIMIT
 }
 
 export function validateComplianceRequest(
@@ -137,21 +150,10 @@ export function validateComplianceRequest(
     typeof obj.product_query === 'string' ? sanitizeProductSearchQuery(obj.product_query) : ''
 
   if (!inciRaw && productQuery.length < 2) {
-    return {
-      ok: false,
-      error: 'Masukkan daftar bahan INCI atau nama produk minimal 2 karakter.',
-    }
+    return { ok: false, error: 'Masukkan daftar bahan INCI atau nama produk minimal 2 karakter.' }
   }
 
-  return {
-    ok: true,
-    data: {
-      mode: 'check_inci',
-      inciText: inciRaw,
-      productQuery,
-      captchaToken,
-    },
-  }
+  return { ok: true, data: { mode: 'check_inci', inciText: inciRaw, productQuery, captchaToken } }
 }
 
 const WIB_FORMATTER = new Intl.DateTimeFormat('en-CA', {
@@ -199,9 +201,5 @@ export function summarizeFindings(findings: ComplianceFinding[]): {
     if (f.severity === 'high') highCount += 1
     else mediumCount += 1
   }
-  return {
-    high_count: highCount,
-    medium_count: mediumCount,
-    total_findings: findings.length,
-  }
+  return { high_count: highCount, medium_count: mediumCount, total_findings: findings.length }
 }

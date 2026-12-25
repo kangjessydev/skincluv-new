@@ -1,40 +1,18 @@
 // src/hooks/useSubscriptionTiers.ts
-// Single source of truth for live DB subscription_tiers (Invariants 15 & 18, zero hardcoded prices).
+// Single source of truth for live DB subscription_tiers (Invariants 15, 18 & 26 time-boxed promos).
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '@/lib/supabase'
+import type { PricingTier } from '@/utils/tierPromoHelpers'
 
-export interface PricingTier {
-  id?: string
-  slug: string
-  name: string
-  price_idr: number
-  original_price_idr?: number | null
-  features_list?: string[] | null
-  promo_badge?: string | null
-  is_popular?: boolean
-  is_active?: boolean
-}
-
-export function stripLeadingEmoji(text?: string | null): string {
-  if (!text) return ''
-  return text.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '').trim()
-}
-
-export function formatTierDisplayName(slug: string, rawName?: string | null): string {
-  const s = slug.toLowerCase().trim()
-  const cleaned = rawName?.trim()
-  if (s === 'free') return cleaned || 'Mulai Santai (Free)'
-  if (s === 'glow') return 'Skincluv GLOW'
-  if (s === 'premium' || s === 'pro') return 'Skincluv PRO'
-  return cleaned || slug
-}
-
-export function getTierDailyPriceText(priceIdr: number): string {
-  if (!Number.isFinite(priceIdr) || priceIdr <= 0) return 'Rp 0'
-  const daily = Math.round(priceIdr / 30)
-  return `~Rp ${daily.toLocaleString('id-ID')}`
-}
+export {
+  evaluateTierPromoStatus,
+  formatTierDisplayName,
+  getTierDailyPriceText,
+  stripLeadingEmoji,
+  type PricingTier,
+  type PromoStatus,
+} from '@/utils/tierPromoHelpers'
 
 export function useSubscriptionTiers(options?: { paidOnly?: boolean }) {
   const paidOnly = Boolean(options?.paidOnly)
@@ -61,7 +39,7 @@ export function useSubscriptionTiers(options?: { paidOnly?: boolean }) {
       const { data, error: dbErr } = await supabase
         .from('subscription_tiers')
         .select(
-          'id, slug, name, price_idr, original_price_idr, features_list, promo_badge, is_popular, is_active'
+          'id, slug, name, price_idr, original_price_idr, promo_ends_at, features_list, promo_badge, is_popular, is_active'
         )
         .eq('is_active', true)
         .order('price_idr', { ascending: true })

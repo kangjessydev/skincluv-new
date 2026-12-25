@@ -27,12 +27,16 @@ const RefundPolicyPage = lazy(() => import('@/pages/public/RefundPolicyPage'))
 const ContactPage = lazy(() => import('@/pages/public/ContactPage'))
 const FaqPage = lazy(() => import('@/pages/public/FaqPage'))
 const NotFoundPage = lazy(() => import('@/pages/public/NotFoundPage'))
+const BrandWidgetPage = lazy(() => import('@/pages/public/BrandWidgetPage'))
 
 export default function ConsumerSubRouter() {
   const user = useAuthStore((state) => state.user)
 
   return (
     <Routes>
+      {/* Public lightweight Hosted Widget for brand Bio IG/TikTok/WA CS (ADR 005 Stage 2) */}
+      <Route path="w/:brandSlug" element={<BrandWidgetPage />} />
+
       {/* Public regulatory, trust, & informational routes */}
       <Route element={<PublicLayout />}>
         <Route index element={<LandingPage />} />

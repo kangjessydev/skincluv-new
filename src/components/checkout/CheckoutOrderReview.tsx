@@ -1,10 +1,10 @@
 // src/components/checkout/CheckoutOrderReview.tsx
-// Mode 1 Checkout UI: live DB tier price review, accessible radio group & zero secret exposure.
+// Mode 1 Checkout UI: live DB tier price review, auto-disable VA/Retail < Rp 50k & BI QRIS rule.
 
+import { useEffect } from 'react'
 import {
   ChevronRight,
   CreditCard,
-  Crown,
   QrCode,
   RefreshCw,
   ShieldCheck,
@@ -14,10 +14,16 @@ import {
 } from 'lucide-react'
 import { Alert, Badge, Button, Card, PageHeader, Separator, Skeleton } from '@/components/ui'
 import { cn } from '@/lib/utils'
-import { PAYMENT_CHANNELS } from '@/utils/tripayHelpers'
+import {
+  isChannelAllowedForAmount,
+  MIN_VA_RETAIL_AMOUNT_IDR,
+  PAYMENT_CHANNELS,
+} from '@/utils/tripayHelpers'
 
 export interface CheckoutOrderReviewProps {
-  isGlow: boolean
+  planTitle: string
+  planDesc: string
+  isHighlight?: boolean
   tierPrice: number | null
   tierLoading: boolean
   tierError: string | null
@@ -37,12 +43,14 @@ const CHANNEL_GROUPS: Array<{
   badgeVariant: 'brand' | 'secondary' | 'gold'
 }> = [
   { category: 'qris', title: 'QRIS & E-WALLET', badgeVariant: 'brand' },
-  { category: 'va', title: 'VIRTUAL ACCOUNT (BANK TRANSFER)', badgeVariant: 'secondary' },
-  { category: 'retail', title: 'GERAI RETAIL', badgeVariant: 'gold' },
+  { category: 'va', title: 'VIRTUAL ACCOUNT (MIN. RP 50.000)', badgeVariant: 'secondary' },
+  { category: 'retail', title: 'GERAI RETAIL (MIN. RP 50.000)', badgeVariant: 'gold' },
 ]
 
 export function CheckoutOrderReview({
-  isGlow,
+  planTitle,
+  planDesc,
+  isHighlight = false,
   tierPrice,
   tierLoading,
   tierError,
@@ -55,11 +63,15 @@ export function CheckoutOrderReview({
   errorMessage,
   onSubmit,
 }: CheckoutOrderReviewProps) {
-  const planTitle = isGlow ? 'Skincluv GLOW (Akses 30 Hari)' : 'Skincluv PRO (Akses 30 Hari)'
-  const planDesc = isGlow
-    ? '100 Kuota Universal AI / 30 Hari'
-    : '500 Kuota Universal AI & Skinsistant AI'
+  const isBelowVaRetailMin =
+    typeof tierPrice === 'number' && tierPrice > 0 && tierPrice < MIN_VA_RETAIL_AMOUNT_IDR
   const priceText = tierPrice !== null ? `Rp ${tierPrice.toLocaleString('id-ID')}` : null
+
+  useEffect(() => {
+    if (isBelowVaRetailMin && !isChannelAllowedForAmount(selectedMethod, tierPrice)) {
+      onSelectMethod('QRIS')
+    }
+  }, [isBelowVaRetailMin, selectedMethod, tierPrice, onSelectMethod])
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-4 px-4 pt-4 pb-8 animate-in fade-in-0 duration-200 lg:space-y-6 lg:px-8 lg:py-8">
@@ -83,15 +95,15 @@ export function CheckoutOrderReview({
               <div
                 className={cn(
                   'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border',
-                  isGlow
-                    ? 'border-brand-line bg-brand-soft text-primary'
-                    : 'border-gold-line bg-gold-soft text-gold'
+                  isHighlight
+                    ? 'border-gold-line bg-gold-soft text-gold'
+                    : 'border-brand-line bg-brand-soft text-primary'
                 )}
               >
-                {isGlow ? (
-                  <Sparkles className="h-5 w-5" aria-hidden="true" />
+                {isHighlight ? (
+                  <Store className="h-5 w-5" aria-hidden="true" />
                 ) : (
-                  <Crown className="h-5 w-5" aria-hidden="true" />
+                  <Sparkles className="h-5 w-5" aria-hidden="true" />
                 )}
               </div>
               <div className="min-w-0">
@@ -139,55 +151,69 @@ export function CheckoutOrderReview({
             <h2 className="text-base font-bold text-foreground">Pilih Metode Pembayaran</h2>
           </div>
 
+          {isBelowVaRetailMin && (
+            <Alert variant="info" compact>
+              Transaksi di bawah <strong>Rp 50.000</strong> otomatis menggunakan{' '}
+              <strong>QRIS &amp; e-wallet</strong> saja (Virtual Account dan Minimarket
+              dinonaktifkan).
+            </Alert>
+          )}
+
           <fieldset className="space-y-4 border-0 p-0">
             <legend className="sr-only">Pilih Metode Pembayaran</legend>
-            {CHANNEL_GROUPS.map((group) => (
-              <div key={group.category} className="space-y-2">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  {group.category === 'qris' ? (
-                    <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
-                  ) : group.category === 'retail' ? (
-                    <Store className="h-3.5 w-3.5" aria-hidden="true" />
-                  ) : (
-                    <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
-                  )}
-                  <span>{group.title}</span>
+            {CHANNEL_GROUPS.map((group) => {
+              const groupDisabled = isBelowVaRetailMin && group.category !== 'qris'
+              return (
+                <div key={group.category} className={cn('space-y-2', groupDisabled && 'opacity-50')}>
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    {group.category === 'qris' ? (
+                      <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : group.category === 'retail' ? (
+                      <Store className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    <span>{group.title}</span>
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    {PAYMENT_CHANNELS.filter((c) => c.category === group.category).map((ch) => {
+                      const isSelected = selectedMethod === ch.code && !groupDisabled
+                      return (
+                        <label
+                          key={ch.code}
+                          className={cn(
+                            'flex min-h-12 items-center gap-3 rounded-xl border px-3.5 py-2.5 transition-colors',
+                            groupDisabled
+                              ? 'cursor-not-allowed border-border bg-muted/40'
+                              : isSelected
+                                ? 'cursor-pointer border-primary bg-brand-soft/50 ring-1 ring-primary/20'
+                                : 'cursor-pointer border-border bg-card hover:bg-muted/40'
+                          )}
+                        >
+                          <input
+                            type="radio"
+                            name="payment_method"
+                            value={ch.code}
+                            checked={isSelected}
+                            disabled={groupDisabled}
+                            onChange={() => onSelectMethod(ch.code)}
+                            className="h-4 w-4 shrink-0 accent-primary disabled:cursor-not-allowed"
+                          />
+                          <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
+                            <span className="truncate text-sm font-semibold text-foreground">
+                              {ch.name}
+                            </span>
+                            <Badge variant={group.badgeVariant} size="sm">
+                              {groupDisabled ? 'Min. Rp 50rb' : ch.iconLabel}
+                            </Badge>
+                          </div>
+                        </label>
+                      )
+                    })}
+                  </div>
                 </div>
-                <div className="flex flex-col gap-2">
-                  {PAYMENT_CHANNELS.filter((c) => c.category === group.category).map((ch) => {
-                    const isSelected = selectedMethod === ch.code
-                    return (
-                      <label
-                        key={ch.code}
-                        className={cn(
-                          'flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 transition-colors',
-                          isSelected
-                            ? 'border-primary bg-brand-soft/50 ring-1 ring-primary/20'
-                            : 'border-border bg-card hover:bg-muted/40'
-                        )}
-                      >
-                        <input
-                          type="radio"
-                          name="payment_method"
-                          value={ch.code}
-                          checked={isSelected}
-                          onChange={() => onSelectMethod(ch.code)}
-                          className="h-4 w-4 shrink-0 accent-primary"
-                        />
-                        <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
-                          <span className="truncate text-sm font-semibold text-foreground">
-                            {ch.name}
-                          </span>
-                          <Badge variant={group.badgeVariant} size="sm">
-                            {ch.iconLabel}
-                          </Badge>
-                        </div>
-                      </label>
-                    )
-                  })}
-                </div>
-              </div>
-            ))}
+              )
+            })}
           </fieldset>
         </Card>
 
@@ -200,8 +226,7 @@ export function CheckoutOrderReview({
               </strong>
             </div>
             <p className="text-[11px] text-muted-foreground">
-              *Biaya administrasi bank/e-Wallet akan dihitung resmi oleh Tripay di halaman
-              berikutnya.
+              *Sesuai aturan Bank Indonesia, biaya MDR QRIS tidak dibebankan kepada pembeli.
             </p>
           </div>
 
@@ -213,8 +238,8 @@ export function CheckoutOrderReview({
               </strong>
               <p className="mt-0.5">
                 Ini <strong>bukan langganan berulang</strong>. Ini{' '}
-                <strong>Paket Akses 30 Hari</strong> — sekali bayar, kuota langsung aktif. Saldo{' '}
-                <strong>tidak akan</strong> terpotong otomatis di akhir periode.
+                <strong>Paket Akses 30 Hari</strong> — sekali bayar, kuota langsung aktif tanpa
+                auto-debit.
               </p>
             </div>
           </div>

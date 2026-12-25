@@ -1,11 +1,12 @@
 // src/components/billing/PricingTierCard.tsx
-// Reusable Pricing Tier Card driven by live subscription_tiers DB data (Invariants 15, 18, 23).
+// Reusable Pricing Tier Card driven by live DB subscription_tiers (Invariants 15, 18 & 26).
 
 import type { ReactNode } from 'react'
-import { CheckCircle2, Crown, HeartHandshake, Sparkles } from 'lucide-react'
+import { CheckCircle2, Crown, Sparkles, Store } from 'lucide-react'
 import { Badge, Card, Separator } from '@/components/ui'
 import { cn } from '@/lib/utils'
 import {
+  evaluateTierPromoStatus,
   formatTierDisplayName,
   getTierDailyPriceText,
   stripLeadingEmoji,
@@ -25,22 +26,38 @@ export function PricingTierCard({
   showDailyPrice = false,
   actionSlot,
 }: PricingTierCardProps) {
-  const isTierFree = tier.slug === 'free'
-  const isTierGlow = tier.slug === 'glow'
-  const isTierPro = tier.slug === 'premium' || tier.slug === 'pro'
-  const isHighlighted = Boolean(tier.is_popular || isTierPro)
+  const s = tier.slug.toLowerCase().trim()
+  const isTierFree = s === 'free'
+  const isTierBrandSuite = s === 'brand_suite_monthly'
+  const isTierComply = s === 'comply_monthly'
+  const isTierPro = isTierBrandSuite || s === 'premium' || s === 'pro'
+  const isHighlighted = Boolean(tier.is_popular || isTierBrandSuite)
 
-  const subtitle = isTierPro
-    ? 'Pendampingan komprehensif, riwayat panjang & analisis AI mendalam.'
-    : isTierGlow
-      ? 'Evaluasi berkala dan cek komposisi skincare secara rutin.'
-      : 'Mulai mengenal kebutuhan produk & kepatuhan kontenmu secara gratis.'
+  const promo = evaluateTierPromoStatus(tier)
+  const isPromoActive = promo.status === 'active'
+  const discountPct =
+    isPromoActive && tier.original_price_idr && tier.original_price_idr > tier.price_idr
+      ? Math.round(((tier.original_price_idr - tier.price_idr) / tier.original_price_idr) * 100)
+      : 0
 
-  const badgeText = stripLeadingEmoji(tier.promo_badge)
+  const subtitle = isTierBrandSuite
+    ? 'Untuk brand UMKM & maklon kosmetik lengkap dengan Hosted Widget /w/:brandSlug dan 30 SKU.'
+    : isTierComply
+      ? 'Untuk kreator & seller beauty: cek skrip anti-AHR, PerBPOM 18/2024 & kuota tulis ulang aman.'
+      : s === 'glow'
+        ? 'Evaluasi berkala dan cek komposisi skincare secara rutin.'
+        : 'Alat bantu gratis tanpa login untuk cek naskah live & bentrok bahan INCI dasar.'
+
+  const rawBadge = stripLeadingEmoji(tier.promo_badge)
+  // Invariant 26: Hide Early Bird/promo badge once promo_ends_at has passed
+  const shouldHideBadge = promo.status === 'expired' && /early bird|promo|diskon|hemat/i.test(rawBadge)
+  const badgeText = shouldHideBadge ? '' : rawBadge
   const badgeIcon = isTierPro ? (
-    <Crown className="h-3 w-3" aria-hidden="true" />
-  ) : variant === 'public' && isTierGlow ? (
-    <HeartHandshake className="h-3 w-3" aria-hidden="true" />
+    isTierBrandSuite ? (
+      <Store className="h-3 w-3" aria-hidden="true" />
+    ) : (
+      <Crown className="h-3 w-3" aria-hidden="true" />
+    )
   ) : variant === 'public' && isTierFree ? (
     <Sparkles className="h-3 w-3" aria-hidden="true" />
   ) : undefined
@@ -59,7 +76,7 @@ export function PricingTierCard({
         {badgeText && (
           <div className="mb-3">
             <Badge
-              variant={isTierPro ? 'gold' : isTierFree ? 'secondary' : 'brand'}
+              variant={isTierBrandSuite ? 'gold' : isTierFree ? 'secondary' : 'brand'}
               size="sm"
               icon={badgeIcon}
             >
@@ -79,6 +96,15 @@ export function PricingTierCard({
               <Badge variant="secondary" size="sm">
                 Bebas Biaya
               </Badge>
+            ) : isPromoActive && tier.original_price_idr ? (
+              <>
+                <span className="text-xs font-semibold text-muted-foreground line-through tabular-nums">
+                  Rp {tier.original_price_idr.toLocaleString('id-ID')}
+                </span>
+                <Badge variant="rose" size="sm" className="tabular-nums">
+                  Hemat {discountPct}%
+                </Badge>
+              </>
             ) : (
               <span className="text-xs text-muted-foreground">Harga Resmi Transparan</span>
             )}
@@ -89,7 +115,7 @@ export function PricingTierCard({
               <span>
                 Rp 0{' '}
                 <span className="text-sm font-semibold text-muted-foreground">
-                  / gratis selamanya
+                  / gratis tanpa login
                 </span>
               </span>
             ) : (
@@ -103,14 +129,18 @@ export function PricingTierCard({
           <p
             className={cn(
               'text-xs font-bold tabular-nums',
-              isTierPro ? 'text-gold' : 'text-primary'
+              isTierBrandSuite ? 'text-gold' : 'text-primary'
             )}
           >
-            {showDailyPrice && tier.price_idr > 0
-              ? `Hanya ${getTierDailyPriceText(tier.price_idr)} per hari • Sekali bayar tanpa auto-debit`
-              : isTierFree
-                ? 'Tanpa kartu kredit • Akses alat cek aturan dasar'
-                : 'Sekali bayar via QRIS / e-wallet • Tanpa auto-debit'}
+            {isPromoActive && promo.endsAtLabel && tier.original_price_idr
+              ? `Berakhir ${promo.endsAtLabel} WIB • Normal Rp ${tier.original_price_idr.toLocaleString('id-ID')}/30 hari`
+              : showDailyPrice && tier.price_idr > 0
+                ? `Hanya ${getTierDailyPriceText(tier.price_idr)} per hari • Sekali bayar tanpa auto-debit`
+                : isTierFree
+                  ? 'Tanpa kartu kredit • Cek aturan Lapis 0 (Rp 0 AI)'
+                  : tier.price_idr > 0 && tier.price_idr < 50_000
+                    ? 'Pembayaran < Rp 50.000 via QRIS & e-wallet • Tanpa auto-debit'
+                    : 'Sekali bayar via QRIS / e-wallet / VA • Tanpa auto-debit'}
           </p>
         </div>
 
@@ -123,7 +153,7 @@ export function PricingTierCard({
                 <CheckCircle2
                   className={cn(
                     'mt-0.5 h-4 w-4 shrink-0',
-                    isTierPro ? 'text-gold' : 'text-primary'
+                    isTierBrandSuite ? 'text-gold' : 'text-primary'
                   )}
                   aria-hidden="true"
                 />

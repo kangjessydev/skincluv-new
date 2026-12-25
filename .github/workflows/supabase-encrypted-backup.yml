@@ -1,0 +1,68 @@
+name: Supabase Encrypted Backup (Daily)
+
+# Runs daily at 19:00 UTC (02:00 WIB) to back up schema `public` into an
+# AES-256-CBC encrypted custom dump artifact (zero credentials in repo).
+#
+# Required GitHub Repository Secrets:
+#   - SUPABASE_DB_URL: MUST be the IPv4 **Session Pooler** URL
+#       (host: *.pooler.supabase.com, port: 5432, ?sslmode=require).
+#       DO NOT use direct host `db.<ref>.supabase.co` (IPv6-only on Supabase Free
+#       -> fails with "Network is unreachable" on GitHub Actions runners).
+#       DO NOT use Transaction Pooler port `6543` (incompatible with pg_dump).
+#   - BACKUP_ENCRYPTION_PASSPHRASE: Strong random passphrase (>= 24 chars).
+
+on:
+  schedule:
+    - cron: '0 19 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  encrypted-backup:
+    name: Dump & Encrypt Supabase Public Schema (PG 17)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL 17 client tools
+        run: |
+          set -euo pipefail
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+            https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+          /usr/lib/postgresql/17/bin/pg_dump --version
+
+      - name: Run encrypted backup script
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_ENCRYPTION_PASSPHRASE: ${{ secrets.BACKUP_ENCRYPTION_PASSPHRASE }}
+          PATH: /usr/lib/postgresql/17/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+        run: |
+          set -euo pipefail
+          chmod +x scripts/backup-supabase-encrypted.sh
+          ./scripts/backup-supabase-encrypted.sh ./backup-out
+          # Sanity check: ensure no unencrypted .dump file remains
+          if find ./backup-out -maxdepth 1 -name '*.dump' | grep -q .; then
+            echo "::error ::Plaintext .dump file detected; aborting upload."
+            exit 1
+          fi
+          ls -lh ./backup-out
+
+      - name: Upload encrypted backup artifact (14-day retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: supabase-public-encrypted-${{ github.run_id }}
+          path: |
+            backup-out/*.dump.enc
+            backup-out/*.dump.enc.sha256
+          if-no-files-found: error
+          retention-days: 14

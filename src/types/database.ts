@@ -143,12 +143,45 @@ export interface ModelConfig {
   created_at: string
 }
 
+export type BrandWidgetAccentToken = 'brand' | 'gold' | 'info' | 'purple' | 'success'
+
+export interface BrandWidget {
+  id: string
+  owner_user_id?: string | null
+  is_system_demo: boolean
+  brand_slug: string
+  brand_name: string
+  logo_url: string | null
+  wa_cs_url: string | null
+  accent_token: BrandWidgetAccentToken
+  is_published: boolean
+  created_at?: string
+  updated_at: string
+}
+
+export interface BrandWidgetProduct {
+  id: string
+  widget_id?: string
+  product_name: string
+  bpom_nie: string | null
+  category: string
+  inci_list: string[]
+  skin_types: string[]
+  buy_url: string
+  price_idr: number
+  is_active?: boolean
+  sort_order: number
+  created_at?: string
+  updated_at?: string
+}
+
 export interface SubscriptionTier {
   id: string
   slug: string
   name: string
   price_idr: number
   original_price_idr?: number | null
+  promo_ends_at?: string | null
   features: Json
   features_list?: string[] | null
   promo_badge?: string | null

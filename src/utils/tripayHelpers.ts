@@ -1,5 +1,5 @@
 // src/utils/tripayHelpers.ts
-// Safe types, plan resolver (DB invoice.plan), Tripay URL/ref validation & error sanitizer.
+// Safe types, plan resolver (DB invoice.plan), channel gating < Rp 50k & Tripay URL/ref validator.
 
 export interface PaymentChannel {
   code: string
@@ -63,12 +63,16 @@ export type NormalizedInvoiceStatus =
   | 'REFUND'
 
 export const TRIPAY_REF_REGEX = /^[A-Za-z0-9_-]{3,80}$/
+export const MIN_VA_RETAIL_AMOUNT_IDR = 50_000
 
 export const PUBLIC_INVOICE_SELECT =
   'id, merchant_ref, reference, user_id, amount_idr, total_amount_idr, plan, status, checkout_url, pay_url, qr_url, expired_at, paid_at, created_at'
 
 export const PAYMENT_CHANNELS: PaymentChannel[] = [
-  { code: 'QRIS', name: 'QRIS (GoPay, OVO, Dana, ShopeePay)', category: 'qris', iconLabel: 'Instan' },
+  { code: 'QRIS', name: 'QRIS (Semua Bank & E-Wallet)', category: 'qris', iconLabel: 'Instan' },
+  { code: 'SHOPEEPAY', name: 'ShopeePay', category: 'qris', iconLabel: 'E-Wallet' },
+  { code: 'DANA', name: 'DANA', category: 'qris', iconLabel: 'E-Wallet' },
+  { code: 'OVO', name: 'OVO', category: 'qris', iconLabel: 'E-Wallet' },
   { code: 'BRIVA', name: 'BRI Virtual Account', category: 'va', iconLabel: 'Bank BRI' },
   { code: 'BCAVA', name: 'BCA Virtual Account', category: 'va', iconLabel: 'Bank BCA' },
   { code: 'MANDIRIVA', name: 'Mandiri Virtual Account', category: 'va', iconLabel: 'Mandiri' },
@@ -77,6 +81,23 @@ export const PAYMENT_CHANNELS: PaymentChannel[] = [
   { code: 'ALFAMART', name: 'Alfamart / Alfamidi', category: 'retail', iconLabel: 'Retail' },
   { code: 'INDOMARET', name: 'Indomaret', category: 'retail', iconLabel: 'Retail' },
 ]
+
+export function isChannelAllowedForAmount(channelCode: string, amountIdr?: number | null): boolean {
+  const code = channelCode.trim().toUpperCase()
+  const ch = PAYMENT_CHANNELS.find((item) => item.code === code)
+  if (!ch) return false
+  if (typeof amountIdr === 'number' && Number.isFinite(amountIdr) && amountIdr < MIN_VA_RETAIL_AMOUNT_IDR) {
+    return ch.category === 'qris'
+  }
+  return true
+}
+
+export function getEligiblePaymentChannels(amountIdr?: number | null): PaymentChannel[] {
+  if (typeof amountIdr === 'number' && Number.isFinite(amountIdr) && amountIdr < MIN_VA_RETAIL_AMOUNT_IDR) {
+    return PAYMENT_CHANNELS.filter((item) => item.category === 'qris')
+  }
+  return PAYMENT_CHANNELS
+}
 
 export function isValidTripayRef(ref?: string | null): boolean {
   return typeof ref === 'string' && TRIPAY_REF_REGEX.test(ref.trim())
@@ -93,17 +114,56 @@ export function isSafeTripayUrl(url?: string | null): boolean {
   }
 }
 
-export function resolveCheckoutPlanParam(rawPlan?: string | null): {
-  planApi: 'GLOW' | 'PREMIUM'
-  tierSlug: 'glow' | 'premium'
+export interface ResolvedCheckoutPlan {
+  planApi: 'COMPLY_MONTHLY' | 'BRAND_SUITE_MONTHLY' | 'GLOW' | 'PREMIUM'
+  tierSlug: 'comply_monthly' | 'brand_suite_monthly' | 'glow' | 'premium'
   isGlow: boolean
-} | null {
+  title: string
+  quotaLabel: string
+}
+
+export function resolveCheckoutPlanParam(rawPlan?: string | null): ResolvedCheckoutPlan | null {
   const normalized = String(rawPlan || '').toLowerCase().trim()
+  if (normalized === 'comply_monthly' || normalized === 'comply') {
+    return {
+      planApi: 'COMPLY_MONTHLY',
+      tierSlug: 'comply_monthly',
+      isGlow: false,
+      title: 'Skincluv Comply (Akses 30 Hari)',
+      quotaLabel: '100x / bulan Tulis Ulang Aman (AI) + Cek Lapis 0',
+    }
+  }
+  if (
+    normalized === 'brand_suite_monthly' ||
+    normalized === 'brand_suite' ||
+    normalized === 'brandsuite' ||
+    normalized === 'brand-suite'
+  ) {
+    return {
+      planApi: 'BRAND_SUITE_MONTHLY',
+      tierSlug: 'brand_suite_monthly',
+      isGlow: false,
+      title: 'Skincluv Brand Suite (Akses 30 Hari)',
+      quotaLabel: '1 Hosted Widget (/w/:brandSlug) + 30 SKU + 300x Rewrite AI',
+    }
+  }
   if (normalized === 'glow') {
-    return { planApi: 'GLOW', tierSlug: 'glow', isGlow: true }
+    return {
+      planApi: 'GLOW',
+      tierSlug: 'glow',
+      isGlow: true,
+      title: 'Skincluv GLOW (Akses 30 Hari)',
+      quotaLabel: '100 Kuota Universal AI / 30 Hari',
+    }
   }
   if (normalized === 'premium' || normalized === 'pro') {
-    return { planApi: 'PREMIUM', tierSlug: 'premium', isGlow: false }
+    return {
+      planApi: 'PREMIUM',
+      tierSlug: 'premium',
+      isGlow: false,
+      title: 'Skincluv PRO (Akses 30 Hari)',
+      quotaLabel: '500 Kuota Universal AI / 30 Hari',
+    }
   }
   return null
 }
@@ -113,31 +173,30 @@ export function resolveInvoicePlan(
   fallbackIsGlow = false
 ): {
   isGlow: boolean
-  shortLabel: 'GLOW' | 'PRO'
+  isBrandSuite: boolean
+  shortLabel: 'COMPLY' | 'BRAND SUITE' | 'GLOW' | 'PRO'
   fullTitle: string
   quotaLabel: string
 } {
   const rawPlan = String(invoice?.plan || '').toUpperCase().trim()
-  const isGlow =
-    rawPlan === 'GLOW'
-      ? true
-      : rawPlan === 'PREMIUM' || rawPlan === 'PRO'
-      ? false
-      : fallbackIsGlow
-
+  if (rawPlan === 'COMPLY_MONTHLY' || rawPlan === 'COMPLY') {
+    return {
+      isGlow: false, isBrandSuite: false, shortLabel: 'COMPLY',
+      fullTitle: 'Skincluv Comply (Akses 30 Hari)',
+      quotaLabel: '100x / bulan Tulis Ulang Aman (AI) & Cek Aturan Lapis 0',
+    }
+  }
+  if (['BRAND_SUITE_MONTHLY', 'BRAND_SUITE', 'BRANDSUITE', 'BRAND-SUITE'].includes(rawPlan)) {
+    return {
+      isGlow: false, isBrandSuite: true, shortLabel: 'BRAND SUITE',
+      fullTitle: 'Skincluv Brand Suite (Akses 30 Hari)',
+      quotaLabel: '1 Hosted Widget /w/:brandSlug + 30 SKU + 300x Rewrite AI',
+    }
+  }
+  const isGlow = rawPlan === 'GLOW' ? true : rawPlan === 'PREMIUM' || rawPlan === 'PRO' ? false : fallbackIsGlow
   return isGlow
-    ? {
-        isGlow: true,
-        shortLabel: 'GLOW',
-        fullTitle: 'Skincluv GLOW (Akses 30 Hari)',
-        quotaLabel: '100 Kuota Universal AI / 30 Hari',
-      }
-    : {
-        isGlow: false,
-        shortLabel: 'PRO',
-        fullTitle: 'Skincluv PRO (Akses 30 Hari)',
-        quotaLabel: '500 Kuota Universal AI / 30 Hari',
-      }
+    ? { isGlow: true, isBrandSuite: false, shortLabel: 'GLOW', fullTitle: 'Skincluv GLOW (Akses 30 Hari)', quotaLabel: '100 Kuota Universal AI / 30 Hari' }
+    : { isGlow: false, isBrandSuite: false, shortLabel: 'PRO', fullTitle: 'Skincluv PRO (Akses 30 Hari)', quotaLabel: '500 Kuota Universal AI / 30 Hari' }
 }
 
 export function resolveInvoiceStatus(

@@ -1,5 +1,6 @@
-import { CreditCard, Tag } from 'lucide-react'
-import { Badge, Button, Card } from '@/components/ui'
+import { AlertTriangle, CreditCard, Tag } from 'lucide-react'
+import { Alert, Badge, Button, Card } from '@/components/ui'
+import { evaluateTierPromoStatus } from '@/hooks/useSubscriptionTiers'
 import { InlineCommitInput } from './InlineCommitInput'
 import { computeTierDiscount, isFreeTier, type AdminTier } from './types'
 
@@ -9,11 +10,27 @@ interface SubscriptionTiersTableProps {
   onOpenBulletsModal: (tier: AdminTier) => void
 }
 
+function toWibDateInputValue(iso?: string | null): string {
+  if (!iso) return ''
+  const d = new Date(iso)
+  if (!Number.isFinite(d.getTime())) return ''
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(d)
+}
+
 export function SubscriptionTiersTable({
   tiers,
   onCommitTierUpdate,
   onOpenBulletsModal,
 }: SubscriptionTiersTableProps) {
+  const expiredPromoTiers = tiers.filter(
+    (t) => t.is_active && evaluateTierPromoStatus(t).status === 'expired'
+  )
+
   return (
     <Card size="none" className="overflow-hidden" aria-label="Daftar Paket Akses dan Promo">
       <div className="flex items-start gap-3 border-b border-border p-5">
@@ -29,13 +46,30 @@ export function SubscriptionTiersTable({
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             Kolom <strong className="text-foreground">Harga Tagih</strong> adalah nominal aktual
-            yang ditagihkan Tripay. Kolom{' '}
-            <strong className="text-foreground">Harga Normal Coret</strong> hanya dipakai untuk
-            menampilkan persentase hemat di halaman harga. Tekan Enter atau keluar kolom untuk
-            menyimpan.
+            yang ditagihkan Tripay. Sesuai aturan transparansi harga,
+            harga coret wajib memiliki <strong className="text-foreground">Tanggal Berakhir</strong>{' '}
+            eksplisit (kosongkan kedua kolom jika harga normal).
           </p>
         </div>
       </div>
+
+      {expiredPromoTiers.length > 0 && (
+        <div className="border-b border-border px-5 py-3">
+          <Alert
+            variant="warning"
+            compact
+            icon={<AlertTriangle className="h-4 w-4" aria-hidden="true" />}
+            title="Promo Kedaluwarsa — Segera Sinkronkan Harga Tagih"
+          >
+            Promo untuk{' '}
+            <strong>{expiredPromoTiers.map((t) => t.name).join(', ')}</strong> telah melewati{' '}
+            <code>promo_ends_at</code>. UI publik sudah menyembunyikan harga coret/badge Early Bird,
+            namun <strong>Harga Tagih</strong> di Tripay tetap memakai kolom{' '}
+            <code>price_idr</code> aktual. Perbarui <code>price_idr</code> ke harga normal dan
+            hapus harga coret segera.
+          </Alert>
+        </div>
+      )}
 
       <div className="w-full overflow-x-auto">
         <table className="w-full border-collapse">
@@ -53,8 +87,11 @@ export function SubscriptionTiersTable({
               <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
                 Harga Normal Coret
               </th>
+              <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+                Berakhir Promo (WIB)
+              </th>
               <th className="px-4 py-3 text-center text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
-                Diskon UI
+                Status Promo
               </th>
               <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
                 Badge Promosi
@@ -73,13 +110,14 @@ export function SubscriptionTiersTable({
           <tbody>
             {tiers.length === 0 ? (
               <tr className="border-t border-border">
-                <td colSpan={9} className="px-4 py-8 text-center text-sm text-muted-foreground">
+                <td colSpan={10} className="px-4 py-8 text-center text-sm text-muted-foreground">
                   Belum ada data Paket Akses ditemukan.
                 </td>
               </tr>
             ) : (
               tiers.map((t) => {
                 const freeTier = isFreeTier(t.slug)
+                const promoEval = evaluateTierPromoStatus(t)
                 const { hasDiscount, discountPct } = computeTierDiscount(
                   t.price_idr,
                   t.original_price_idr
@@ -137,8 +175,11 @@ export function SubscriptionTiersTable({
                           ariaLabel={`Harga normal coret ${t.name}`}
                           className="w-28 text-muted-foreground"
                           onCommit={async (raw) => {
-                            if (raw.trim() === '') {
-                              return onCommitTierUpdate(t, { original_price_idr: null })
+                            if (raw.trim() === '' || raw.trim() === '0') {
+                              return onCommitTierUpdate(t, {
+                                original_price_idr: null,
+                                promo_ends_at: null,
+                              })
                             }
                             const val = Number.parseInt(raw, 10)
                             if (Number.isNaN(val)) return false
@@ -148,20 +189,43 @@ export function SubscriptionTiersTable({
                       </div>
                     </td>
 
-                    <td className="px-4 py-3 text-center tabular-nums">
-                      {hasDiscount ? (
+                    <td className="px-4 py-3">
+                      <InlineCommitInput
+                        type="date"
+                        value={toWibDateInputValue(t.promo_ends_at)}
+                        ariaLabel={`Tanggal berakhir promo ${t.name}`}
+                        className="w-36"
+                        disabled={freeTier}
+                        onCommit={async (raw) => {
+                          const trimmed = raw.trim()
+                          if (!trimmed) {
+                            return onCommitTierUpdate(t, { promo_ends_at: null })
+                          }
+                          return onCommitTierUpdate(t, {
+                            promo_ends_at: `${trimmed}T23:59:59+07:00`,
+                          })
+                        }}
+                      />
+                    </td>
+
+                    <td className="px-4 py-3 text-center tabular-nums whitespace-nowrap">
+                      {promoEval.status === 'expired' ? (
+                        <Badge variant="gold" size="sm" icon={<AlertTriangle className="h-3 w-3" aria-hidden="true" />}>
+                          Kedaluwarsa
+                        </Badge>
+                      ) : promoEval.status === 'active' && hasDiscount ? (
                         <Badge variant="rose" size="sm">
                           -{discountPct}%
                         </Badge>
                       ) : (
-                        <span className="text-xs text-muted-foreground">-</span>
+                        <span className="text-xs text-muted-foreground">Normal</span>
                       )}
                     </td>
 
                     <td className="px-4 py-3">
                       <InlineCommitInput
                         value={t.promo_badge || ''}
-                        placeholder="Contoh: Paling Hemat"
+                        placeholder="Contoh: Early Bird Beta"
                         ariaLabel={`Badge promosi ${t.name}`}
                         className="w-36"
                         onCommit={async (raw) => {

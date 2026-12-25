@@ -105,7 +105,7 @@ export function BillingPlanCard({
           </span>
 
           {isFree ? (
-            <span className="text-muted-foreground">Gratis via Credits Misi</span>
+            <span className="text-muted-foreground">Akses Dasar &amp; Rewrite 3x/bln</span>
           ) : loading ? (
             <span className="text-muted-foreground">Memuat kuota...</span>
           ) : error ? (

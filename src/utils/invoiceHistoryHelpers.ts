@@ -19,6 +19,10 @@ export function getInvoiceEffectiveStatus(
 export function getInvoicePlanTitle(plan?: string | null): string {
   if (!plan || !plan.trim()) return 'Paket Akses Skincluv'
   const lower = plan.toLowerCase().trim()
+  if (lower.includes('brand_suite') || lower.includes('brand-suite') || lower.includes('brandsuite')) {
+    return 'Skincluv Brand Suite — 30 Hari'
+  }
+  if (lower.includes('comply')) return 'Skincluv Comply — 30 Hari'
   if (lower.includes('glow')) return 'Skincluv GLOW — 30 Hari'
   if (lower === 'premium' || lower === 'pro' || lower.includes('pro')) {
     return 'Skincluv PRO — 30 Hari'

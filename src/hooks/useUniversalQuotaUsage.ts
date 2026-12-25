@@ -4,7 +4,12 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { supabase } from '@/lib/supabase'
 import type { Subscription } from '@/types/database'
-import { isActivePremium, isActiveGlow } from '@/utils/subscriptionHelpers'
+import {
+  isActiveBrandSuite,
+  isActiveComply,
+  isActiveGlow,
+  isActivePremium,
+} from '@/utils/subscriptionHelpers'
 
 interface ActiveSubRow {
   id: string
@@ -48,9 +53,11 @@ export function useUniversalQuotaUsage({
     }
   }, [])
 
+  const clientBrandSuite = isActiveBrandSuite(subscription)
+  const clientComply = isActiveComply(subscription)
   const clientPro = isActivePremium(subscription)
   const clientGlow = isActiveGlow(subscription)
-  const clientPaid = clientPro || clientGlow
+  const clientPaid = clientBrandSuite || clientComply || clientPro || clientGlow
 
   const loadQuota = useCallback(async () => {
     const reqId = ++reqSeqRef.current
@@ -147,10 +154,24 @@ export function useUniversalQuotaUsage({
 
   const isFree = !clientPaid || (hasFetched && !error && activeSub === null)
   const slug = (activeSub?.tier_slug || '').toLowerCase()
-  const isPro = !isFree && (activeSub ? slug === 'premium' || slug === 'pro' : clientPro)
-  const isGlow = !isFree && !isPro && (activeSub ? slug === 'glow' : clientGlow)
+  const isBrandSuite = !isFree && (activeSub ? slug === 'brand_suite_monthly' : clientBrandSuite)
+  const isComply = !isFree && !isBrandSuite && (activeSub ? slug === 'comply_monthly' : clientComply)
+  const isPro =
+    !isFree &&
+    !isBrandSuite &&
+    !isComply &&
+    (activeSub ? slug === 'premium' || slug === 'pro' : clientPro)
+  const isGlow = !isFree && !isBrandSuite && !isComply && !isPro && (activeSub ? slug === 'glow' : clientGlow)
 
-  const tierLabel = isPro ? 'VIP PRO MEMBER' : isGlow ? 'GLOW MEMBER' : 'FREE ACCOUNT'
+  const tierLabel = isBrandSuite
+    ? 'BRAND SUITE'
+    : isComply
+      ? 'SKINCLUV COMPLY'
+      : isPro
+        ? 'VIP PRO MEMBER'
+        : isGlow
+          ? 'GLOW MEMBER'
+          : 'FREE ACCOUNT'
   const isUnlimited = usageInfo !== null && usageInfo.limit < 0
   const hasQuotaData = usageInfo !== null
   const usedCount = usageInfo?.used ?? 0
@@ -171,7 +192,7 @@ export function useUniversalQuotaUsage({
   }, [isFree, activeSub?.expires_at, subscription?.expires_at, includeYearInExpiry])
 
   return {
-    isPro, isGlow, isFree, tierLabel, expiryDateStr,
+    isBrandSuite, isComply, isPro, isGlow, isFree, tierLabel, expiryDateStr,
     usageInfo, isUnlimited, hasQuotaData, usedCount, limitCount, usedPercent, remainingPercent,
     loading, error, reload: loadQuota,
   }

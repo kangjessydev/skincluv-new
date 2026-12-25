@@ -88,11 +88,15 @@ describe('tripayHelpers — Allowlist URL, Validasi Ref & Status Invoice', () =>
       planApi: 'GLOW',
       tierSlug: 'glow',
       isGlow: true,
+      title: 'Skincluv GLOW (Akses 30 Hari)',
+      quotaLabel: '100 Kuota Universal AI / 30 Hari',
     })
     expect(resolveCheckoutPlanParam('PRO')).toEqual({
       planApi: 'PREMIUM',
       tierSlug: 'premium',
       isGlow: false,
+      title: 'Skincluv PRO (Akses 30 Hari)',
+      quotaLabel: '500 Kuota Universal AI / 30 Hari',
     })
     expect(resolveCheckoutPlanParam('free')).toBeNull()
 

@@ -1308,6 +1308,7 @@ export type Database = {
           original_price_idr: number | null
           price_idr: number
           promo_badge: string | null
+          promo_ends_at: string | null
           slug: string
         }
         Insert: {
@@ -1321,6 +1322,7 @@ export type Database = {
           original_price_idr?: number | null
           price_idr?: number
           promo_badge?: string | null
+          promo_ends_at?: string | null
           slug: string
         }
         Update: {
@@ -1334,9 +1336,108 @@ export type Database = {
           original_price_idr?: number | null
           price_idr?: number
           promo_badge?: string | null
+          promo_ends_at?: string | null
           slug?: string
         }
         Relationships: []
+      }
+      brand_widgets: {
+        Row: {
+          accent_token: string
+          brand_name: string
+          brand_slug: string
+          created_at: string
+          id: string
+          is_published: boolean
+          is_system_demo: boolean
+          logo_url: string | null
+          owner_user_id: string | null
+          updated_at: string
+          wa_cs_url: string | null
+        }
+        Insert: {
+          accent_token?: string
+          brand_name: string
+          brand_slug: string
+          created_at?: string
+          id?: string
+          is_published?: boolean
+          is_system_demo?: boolean
+          logo_url?: string | null
+          owner_user_id?: string | null
+          updated_at?: string
+          wa_cs_url?: string | null
+        }
+        Update: {
+          accent_token?: string
+          brand_name?: string
+          brand_slug?: string
+          created_at?: string
+          id?: string
+          is_published?: boolean
+          is_system_demo?: boolean
+          logo_url?: string | null
+          owner_user_id?: string | null
+          updated_at?: string
+          wa_cs_url?: string | null
+        }
+        Relationships: []
+      }
+      brand_widget_products: {
+        Row: {
+          bpom_nie: string | null
+          buy_url: string
+          category: string
+          created_at: string
+          id: string
+          inci_list: string[]
+          is_active: boolean
+          price_idr: number
+          product_name: string
+          skin_types: string[]
+          sort_order: number
+          updated_at: string
+          widget_id: string
+        }
+        Insert: {
+          bpom_nie?: string | null
+          buy_url: string
+          category: string
+          created_at?: string
+          id?: string
+          inci_list?: string[]
+          is_active?: boolean
+          price_idr?: number
+          product_name: string
+          skin_types?: string[]
+          sort_order?: number
+          updated_at?: string
+          widget_id: string
+        }
+        Update: {
+          bpom_nie?: string | null
+          buy_url?: string
+          category?: string
+          created_at?: string
+          id?: string
+          inci_list?: string[]
+          is_active?: boolean
+          price_idr?: number
+          product_name?: string
+          skin_types?: string[]
+          sort_order?: number
+          updated_at?: string
+          widget_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_widget_products_widget_id_fkey"
+            columns: ["widget_id"]
+            isOneToOne: false
+            referencedRelation: "brand_widgets"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       subscriptions: {
         Row: {
@@ -1960,6 +2061,18 @@ export type Database = {
       }
     }
     Functions: {
+      can_publish_brand_widget: {
+        Args: {
+          p_user_id: string
+        }
+        Returns: boolean
+      }
+      get_public_brand_widget: {
+        Args: {
+          p_brand_slug: string
+        }
+        Returns: Json
+      }
       process_tripay_payment: {
         Args: {
           p_amount_received: number

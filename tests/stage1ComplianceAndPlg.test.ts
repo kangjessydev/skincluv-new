@@ -198,7 +198,7 @@ describe('Stage 1 — Compliance Engine, PLG Workbench, WebView & OTP Guards (T1
     expect(safeRewrite).toContain('supabaseUser.auth.getUser()')
     expect(safeRewrite).toContain('age_verified_at')
     expect(safeRewrite).toContain('checkDailyCircuitBreaker(')
-    expect(safeRewrite).toContain('SAFE_REWRITE_MONTHLY_LIMIT')
+    expect(safeRewrite).toContain('resolveSafeRewriteMonthlyLimit')
     expect(safeRewrite).toContain('AI_ROUTER.DEFAULT_MODEL')
     expect(safeRewrite).toContain('rollback_public_quota')
     expect(safeRewrite).not.toContain('enableGoogleSearch')

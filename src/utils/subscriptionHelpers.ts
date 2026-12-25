@@ -1,5 +1,5 @@
 // src/utils/subscriptionHelpers.ts
-// Centralized helper for subscription tier status checks & feature credit costs.
+// Centralized helper for subscription tier status checks, Stage 2 entitlements & feature costs.
 
 export interface SubscriptionTierMeta {
   slug?: string | null
@@ -44,6 +44,18 @@ export function getDaysRemaining(subscription?: SubscriptionLike | null): number
   return Math.ceil(diffMs / (1000 * 60 * 60 * 24))
 }
 
+export function isActiveBrandSuite(subscription?: SubscriptionLike | null): boolean {
+  if (isSubscriptionExpired(subscription)) return false
+  const { slug, name } = extractTierMeta(subscription)
+  return slug === 'brand_suite_monthly' || name === 'skincluv brand suite'
+}
+
+export function isActiveComply(subscription?: SubscriptionLike | null): boolean {
+  if (isSubscriptionExpired(subscription)) return false
+  const { slug, name } = extractTierMeta(subscription)
+  return slug === 'comply_monthly' || name === 'skincluv comply'
+}
+
 export function isActivePremium(subscription?: SubscriptionLike | null): boolean {
   if (isSubscriptionExpired(subscription)) return false
   const { slug, name } = extractTierMeta(subscription)
@@ -62,14 +74,30 @@ export function isActiveGlow(subscription?: SubscriptionLike | null): boolean {
   return slug === 'glow' || name === 'glow' || name === 'skincluv glow'
 }
 
-export function getSubscriptionTier(subscription?: SubscriptionLike | null): 'pro' | 'glow' | 'free' {
+export function getSubscriptionTier(
+  subscription?: SubscriptionLike | null
+): 'brand_suite' | 'comply' | 'pro' | 'glow' | 'free' {
+  if (isActiveBrandSuite(subscription)) return 'brand_suite'
+  if (isActiveComply(subscription)) return 'comply'
   if (isActivePremium(subscription)) return 'pro'
   if (isActiveGlow(subscription)) return 'glow'
   return 'free'
 }
 
 export function hasPaidAiQuota(subscription?: SubscriptionLike | null): boolean {
-  return isActivePremium(subscription) || isActiveGlow(subscription)
+  return (
+    isActiveBrandSuite(subscription) ||
+    isActiveComply(subscription) ||
+    isActivePremium(subscription) ||
+    isActiveGlow(subscription)
+  )
+}
+
+export function canManageBrandWidget(
+  subscription?: SubscriptionLike | null,
+  isAdmin = false
+): boolean {
+  return isAdmin || isActiveBrandSuite(subscription)
 }
 
 export const DEFAULT_FEATURE_CREDIT_COSTS: Record<string, number> = {

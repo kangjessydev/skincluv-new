@@ -43,8 +43,8 @@ export function AdminPricingPanel() {
             Paket Akses, Promo &amp; Kuota AI
           </h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Atur harga tagih aktual Tripay, harga normal coret, biaya AI Credits, dan kuota bulanan
-            per paket.
+            Atur harga tagih aktual Tripay, tanggal berakhir promo, biaya AI Credits,
+            dan kuota bulanan per paket.
           </p>
         </div>
 

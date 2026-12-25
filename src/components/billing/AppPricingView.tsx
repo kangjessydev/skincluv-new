@@ -1,7 +1,13 @@
 import { Link } from 'react-router-dom'
-import { Crown, HelpCircle, Receipt, RefreshCw, ShieldCheck, Sparkles, Zap } from 'lucide-react'
+import { Crown, HelpCircle, Receipt, RefreshCw, ShieldCheck, Sparkles, Store } from 'lucide-react'
 import type { Subscription } from '@/types/database'
-import { getDaysRemaining, isActiveGlow, isActivePremium } from '@/utils/subscriptionHelpers'
+import {
+  getDaysRemaining,
+  isActiveBrandSuite,
+  isActiveComply,
+  isActiveGlow,
+  isActivePremium,
+} from '@/utils/subscriptionHelpers'
 import { formatTierDisplayName, type PricingTier } from '@/hooks/useSubscriptionTiers'
 import { PricingComingSoonState } from '@/components/billing/PricingComingSoonState'
 import { PricingTierCard } from '@/components/billing/PricingTierCard'
@@ -11,7 +17,12 @@ function formatSubscriptionExpiry(expiresAt?: string | null): string | null {
   if (!expiresAt) return null
   const d = new Date(expiresAt)
   if (Number.isNaN(d.getTime())) return null
-  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+  return d.toLocaleDateString('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
 }
 
 export interface AppPricingViewProps {
@@ -33,11 +44,23 @@ export function AppPricingView({
   onRefetch,
   onSelectPlan,
 }: AppPricingViewProps) {
+  const isBrandSuite = isActiveBrandSuite(subscription)
+  const isComply = isActiveComply(subscription)
   const isPro = isActivePremium(subscription)
   const isGlow = isActiveGlow(subscription)
-  const hasPaid = isPro || isGlow
+  const hasPaid = isBrandSuite || isComply || isPro || isGlow
   const daysRemaining = getDaysRemaining(subscription)
   const formattedExpiry = formatSubscriptionExpiry(subscription?.expires_at)
+
+  const currentPlanLabel = isBrandSuite
+    ? 'Skincluv Brand Suite Aktif'
+    : isComply
+      ? 'Skincluv Comply Aktif'
+      : isPro
+        ? 'Skincluv PRO Aktif (Legacy)'
+        : isGlow
+          ? 'Skincluv GLOW Aktif (Legacy)'
+          : 'Paket Dasar Gratis'
 
   const statusMeta = hasPaid ? (
     formattedExpiry ? (
@@ -59,7 +82,7 @@ export function AppPricingView({
       <PageHeader
         hideTitleOnMobile
         title="Kelola Paket & Akses"
-        subtitle="Pilih paket akses 30 hari sesuai kebutuhan perawatan kulitmu. 100% prabayar, sekali bayar tanpa auto-debit."
+        subtitle="Pilih paket prabayar 30 hari untuk kreator/seller atau brand UMKM. Sekali bayar tanpa auto-debit."
         badge={
           <Badge variant="brand" size="sm" icon={<Crown className="h-3.5 w-3.5" aria-hidden="true" />}>
             AKSES PRABAYAR
@@ -72,26 +95,24 @@ export function AppPricingView({
           <div className="flex items-center gap-3">
             <div
               className={
-                isPro
+                isBrandSuite || isPro
                   ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-gold'
-                  : isGlow
+                  : isComply || isGlow
                     ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-foreground'
                     : 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground'
               }
             >
-              {isPro ? (
+              {isBrandSuite ? (
+                <Store className="h-[18px] w-[18px]" aria-hidden="true" />
+              ) : isPro ? (
                 <Crown className="h-[18px] w-[18px]" aria-hidden="true" />
-              ) : isGlow ? (
-                <Zap className="h-[18px] w-[18px]" aria-hidden="true" />
               ) : (
                 <Sparkles className="h-[18px] w-[18px]" aria-hidden="true" />
               )}
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs sm:text-sm">
-                <span className="font-bold text-foreground">
-                  {isPro ? 'Skincluv PRO Aktif' : isGlow ? 'Skincluv GLOW Aktif' : 'Tier Dasar Free Explorer'}
-                </span>
+                <span className="font-bold text-foreground">{currentPlanLabel}</span>
                 <span className="hidden text-muted-foreground sm:inline">•</span>
                 <span className="hidden text-muted-foreground sm:inline">{statusMeta}</span>
               </div>
@@ -109,8 +130,8 @@ export function AppPricingView({
             >
               Riwayat Tagihan
             </Button>
-            <Button variant="ghost" size="sm" to="/profile/billing" className="flex-1 sm:flex-none">
-              Info Paket Akses →
+            <Button variant="ghost" size="sm" to="/dashboard" className="flex-1 sm:flex-none">
+              Kelola Widget →
             </Button>
           </div>
         </div>
@@ -142,67 +163,23 @@ export function AppPricingView({
       ) : (
         <div className="mb-6 grid grid-cols-1 gap-6 md:grid-cols-2">
           {tiers.map((tier) => {
-            const isTierPro = tier.slug === 'premium' || tier.slug === 'pro'
-            const isTierGlow = tier.slug === 'glow'
+            const isTierBrandSuite = tier.slug === 'brand_suite_monthly'
+            const isTierComply = tier.slug === 'comply_monthly'
             const priceText = `Rp ${tier.price_idr.toLocaleString('id-ID')}`
+            const displayName = formatTierDisplayName(tier.slug, tier.name)
 
-            let ctaButton = (
-              <Button
-                variant={isTierPro ? 'primary' : 'secondary'}
-                size="md"
-                block
-                iconLeft={isTierPro ? <Crown className="h-4 w-4" aria-hidden="true" /> : undefined}
-                onClick={() => onSelectPlan(tier.slug)}
-                className="tabular-nums"
-              >
-                Pilih {formatTierDisplayName(tier.slug, tier.name)} ({priceText})
-              </Button>
-            )
+            let label = `Pilih ${displayName} (${priceText})`
+            let disabled = false
 
-            if (isPro && isTierPro) {
-              ctaButton = (
-                <Button
-                  variant="primary"
-                  size="md"
-                  block
-                  iconLeft={<Crown className="h-4 w-4" aria-hidden="true" />}
-                  onClick={() => onSelectPlan(tier.slug)}
-                  className="tabular-nums"
-                >
-                  Perpanjang PRO ({priceText})
-                </Button>
-              )
-            } else if (isPro && isTierGlow) {
-              ctaButton = (
-                <Button variant="secondary" size="md" block disabled>
-                  Sudah Termasuk di PRO
-                </Button>
-              )
-            } else if (isGlow && isTierGlow) {
-              ctaButton = (
-                <Button
-                  variant="secondary"
-                  size="md"
-                  block
-                  onClick={() => onSelectPlan(tier.slug)}
-                  className="tabular-nums"
-                >
-                  Perpanjang GLOW ({priceText})
-                </Button>
-              )
-            } else if (isGlow && isTierPro) {
-              ctaButton = (
-                <Button
-                  variant="primary"
-                  size="md"
-                  block
-                  iconLeft={<Crown className="h-4 w-4" aria-hidden="true" />}
-                  onClick={() => onSelectPlan(tier.slug)}
-                  className="tabular-nums"
-                >
-                  Upgrade ke PRO ({priceText})
-                </Button>
-              )
+            if (isBrandSuite && isTierBrandSuite) {
+              label = `Perpanjang Brand Suite (${priceText})`
+            } else if (isBrandSuite && isTierComply) {
+              label = 'Sudah Termasuk di Brand Suite'
+              disabled = true
+            } else if (isComply && isTierComply) {
+              label = `Perpanjang Comply (${priceText})`
+            } else if (isComply && isTierBrandSuite) {
+              label = `Upgrade ke Brand Suite (${priceText})`
             }
 
             return (
@@ -211,7 +188,23 @@ export function AppPricingView({
                 tier={tier}
                 variant="app"
                 showDailyPrice={true}
-                actionSlot={ctaButton}
+                actionSlot={
+                  <Button
+                    variant={isTierBrandSuite ? 'primary' : 'secondary'}
+                    size="md"
+                    block
+                    disabled={disabled}
+                    iconLeft={
+                      isTierBrandSuite && !disabled ? (
+                        <Store className="h-4 w-4" aria-hidden="true" />
+                      ) : undefined
+                    }
+                    onClick={() => onSelectPlan(tier.slug)}
+                    className="tabular-nums"
+                  >
+                    {label}
+                  </Button>
+                }
               />
             )
           })}
@@ -222,7 +215,7 @@ export function AppPricingView({
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           <span>
-            100% Prabayar 30 Hari • Tanpa auto-debit • Pembayaran resmi via Tripay (QRIS &amp; Virtual Account)
+            100% Prabayar 30 Hari • Tanpa auto-debit • Transaksi &lt; Rp 50.000 khusus QRIS &amp; e-wallet via Tripay
           </span>
         </div>
         <Link to="/faq" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">

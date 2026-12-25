@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils'
 
 interface InlineCommitInputProps {
   value: string | number
-  type?: 'text' | 'number'
+  type?: 'text' | 'number' | 'date'
   min?: number
   max?: number
   step?: number

@@ -4,17 +4,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
-  AlertCircle,
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle,
-  Clock,
-  Crown,
-  MessageSquare,
-  RefreshCw,
-  ScanFace,
-  ShieldAlert,
-  Sparkles,
+  AlertCircle, ArrowLeft, ArrowRight, CheckCircle, Clock, Crown,
+  FileSearch, LayoutGrid, RefreshCw, ShieldAlert, Sparkles,
 } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
 import { isActiveGlow } from '@/utils/subscriptionHelpers'
@@ -180,15 +171,19 @@ export default function PaymentSuccessPage() {
               </li>
               <li className="flex items-start gap-2.5">
                 <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                <span>Analisis Kulit AI &amp; Rekomendasi Bahan yang Dipersonalisasi</span>
+                <span>Cek Skrip Anti-AHR TikTok Shop &amp; PerBPOM 18/2024</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                <span>Peringatan Komposisi &amp; Pemeriksaan Layering Skincare</span>
+                <span>Cek Bentrok Bahan INCI &amp; Batas PerBPOM 25/2025</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                <span>Tanya Jawab Edukatif Bersama Skinsistant AI 24/7</span>
+                <span>
+                  {planMeta.isBrandSuite
+                    ? 'Akses publikasi Hosted Widget /w/:brandSlug & ekspor QR Code'
+                    : 'Kuota bulanan Tulis Ulang Aman (AI) dengan pagar anti-abuse'}
+                </span>
               </li>
             </ul>
           </div>
@@ -196,9 +191,9 @@ export default function PaymentSuccessPage() {
           <div className="mb-6 flex w-full items-start gap-2.5 rounded-xl border border-brand-line/70 bg-brand-soft/45 p-3.5 text-left">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
             <p className="text-xs leading-relaxed text-foreground/85">
-              <strong>Pemberitahuan Kepatuhan:</strong> Skincluv adalah panduan perawatan kosmetik
-              berbasis AI — bukan layanan kesehatan ataupun pengganti konsultasi dokter spesialis
-              kulit.
+              <strong>Pemberitahuan Kepatuhan:</strong> Alat bantu pre-check edukatif berbasis
+              referensi regulasi, bukan nasihat hukum resmi maupun jaminan mutlak bebas penalti
+              platform.
             </p>
           </div>
 
@@ -207,20 +202,20 @@ export default function PaymentSuccessPage() {
               variant="primary"
               size="lg"
               block
-              iconLeft={<ScanFace className="h-4.5 w-4.5" aria-hidden="true" />}
-              to="/face-scan"
+              iconLeft={<LayoutGrid className="h-4.5 w-4.5" aria-hidden="true" />}
+              to="/dashboard"
             >
-              Coba Scan Wajah Sekarang
+              Buka Workspace &amp; Widget
             </Button>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <Button
                 variant="outline"
                 size="md"
                 block
-                iconLeft={<MessageSquare className="h-4 w-4" aria-hidden="true" />}
-                to="/chatbot"
+                iconLeft={<FileSearch className="h-4 w-4" aria-hidden="true" />}
+                to="/"
               >
-                Skinsistant AI
+                Cek Skrip &amp; Bahan
               </Button>
               <Button
                 variant="ghost"
