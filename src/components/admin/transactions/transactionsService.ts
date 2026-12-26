@@ -259,20 +259,15 @@ export async function executeCreateManualPass(
   userId: string,
   planSlug: string,
   notes: string,
-  reloadInvoices: () => Promise<void>
+  reloadInvoices: () => Promise<void>,
+  durationDays = 30,
+  isComped = false
 ): Promise<{ ok: boolean; errorMessage?: string }> {
   const cleanNotes = notes.trim()
-  if (!userId) {
-    return { ok: false, errorMessage: 'Pilih akun pengguna terlebih dahulu.' }
-  }
-  if (!planSlug) {
-    return { ok: false, errorMessage: 'Pilih paket akses yang valid.' }
-  }
+  if (!userId) return { ok: false, errorMessage: 'Pilih akun pengguna terlebih dahulu.' }
+  if (!planSlug) return { ok: false, errorMessage: 'Pilih paket akses yang valid.' }
   if (cleanNotes.length < 3) {
-    return {
-      ok: false,
-      errorMessage: 'Catatan alasan atau nomor referensi transfer minimal 3 karakter wajib diisi.',
-    }
+    return { ok: false, errorMessage: 'Catatan alasan atau nomor referensi transfer minimal 3 karakter wajib diisi.' }
   }
 
   try {
@@ -280,21 +275,16 @@ export async function executeCreateManualPass(
       p_user_id: userId,
       p_plan: planSlug,
       p_notes: cleanNotes,
-    })
+      p_duration_days: durationDays,
+      p_is_comped: isComped,
+    } as never)
     if (error) throw error
-
     const parsed = parseRpcSettlementResponse(data)
-    if (!parsed.success) {
-      throw new Error(parsed.message || 'Gagal mengaktifkan paket manual.')
-    }
-
+    if (!parsed.success) throw new Error(parsed.message || 'Gagal mengaktifkan paket manual.')
     await reloadInvoices()
     return { ok: true }
   } catch (err) {
     console.error('[useAdminTransactions] Create manual pass error:', err)
-    return {
-      ok: false,
-      errorMessage: sanitizeAdminError(err, 'Gagal mengaktifkan paket manual.'),
-    }
+    return { ok: false, errorMessage: sanitizeAdminError(err, 'Gagal mengaktifkan paket manual.') }
   }
 }

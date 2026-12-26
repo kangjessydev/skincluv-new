@@ -100,9 +100,15 @@ export function AdminTransactionsPanel() {
     setIsSubmittingSettle(false)
   }
 
-  const handleCreatePassSubmit = async (userId: string, planSlug: string, notes: string) => {
+  const handleCreatePassSubmit = async (
+    userId: string,
+    planSlug: string,
+    notes: string,
+    durationDays: number,
+    isComped: boolean
+  ) => {
     setIsCreatingPass(true)
-    const res = await createManualPass(userId, planSlug, notes)
+    const res = await createManualPass(userId, planSlug, notes, durationDays, isComped)
     setIsCreatingPass(false)
     if (res.ok) {
       setShowCreatePassModal(false)

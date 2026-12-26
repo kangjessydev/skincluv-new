@@ -8,6 +8,8 @@ import { formatIdrCurrency } from '@/utils/ledgerFormatters'
 import { sanitizeAdminError } from '@/utils/adminPermissions'
 import { cn } from '@/lib/utils'
 
+const DURATION_OPTIONS = [14, 30, 60, 90] as const
+
 interface CreateManualPassModalProps {
   isOpen: boolean
   paidTiers: PricingTier[]
@@ -17,7 +19,9 @@ interface CreateManualPassModalProps {
   onSubmit: (
     userId: string,
     planSlug: string,
-    notes: string
+    notes: string,
+    durationDays: number,
+    isComped: boolean
   ) => Promise<{ ok: boolean; errorMessage?: string }>
 }
 
@@ -31,6 +35,8 @@ export function CreateManualPassModal({
 }: CreateManualPassModalProps) {
   const [selectedUserId, setSelectedUserId] = useState('')
   const [selectedPlanSlug, setSelectedPlanSlug] = useState('')
+  const [durationDays, setDurationDays] = useState<number>(30)
+  const [isComped, setIsComped] = useState(false)
   const [notes, setNotes] = useState('')
   const [userSearchText, setUserSearchText] = useState('')
   const [users, setUsers] = useState<AdminUserItem[]>([])
@@ -40,6 +46,8 @@ export function CreateManualPassModal({
   const formId = useId()
   const searchFieldId = useId()
   const selectFieldId = useId()
+  const durationFieldId = useId()
+  const compedFieldId = useId()
   const notesFieldId = useId()
   const reqSeqRef = useRef(0)
 
@@ -72,6 +80,8 @@ export function CreateManualPassModal({
     if (!isOpen) return
     setFormError(null)
     setSelectedUserId('')
+    setDurationDays(30)
+    setIsComped(false)
     setNotes('')
     setUserSearchText('')
     if (paidTiers.length > 0) {
@@ -92,7 +102,7 @@ export function CreateManualPassModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setFormError(null)
-    const res = await onSubmit(selectedUserId, selectedPlanSlug, notes)
+    const res = await onSubmit(selectedUserId, selectedPlanSlug, notes, durationDays, isComped)
     if (!res.ok) {
       setFormError(res.errorMessage || 'Gagal mengaktifkan paket manual.')
     }
@@ -111,7 +121,7 @@ export function CreateManualPassModal({
           <span>Aktifkan Paket Manual</span>
         </span>
       }
-      description="Terbitkan paket aktif 30 hari jika pelanggan membayar transfer bank manual di luar checkout Tripay."
+      description="Terbitkan atau perpanjang paket untuk transfer bank manual maupun akses gratis Founding Partner."
       footer={
         <>
           <Button variant="secondary" size="sm" onClick={onClose} disabled={isSubmitting}>
@@ -170,7 +180,7 @@ export function CreateManualPassModal({
 
         <div className="space-y-2">
           <span className="block text-xs font-semibold text-foreground sm:text-sm">
-            Pilih Paket Akses 30 Hari
+            Pilih Paket Akses
           </span>
           {tiersLoading ? (
             <p className="text-xs text-muted-foreground">Memuat daftar paket dari server…</p>
@@ -208,7 +218,7 @@ export function CreateManualPassModal({
                         {formatIdrCurrency(tier.price_idr)})
                       </span>
                       <span className="mt-0.5 block text-xs text-muted-foreground">
-                        Masa aktif 30 hari sesuai konfigurasi kuota server ({tier.slug})
+                        Durasi {durationDays} hari ({isComped ? 'Rp 0 Partner Gratis' : tier.slug})
                       </span>
                     </div>
                   </label>
@@ -217,6 +227,41 @@ export function CreateManualPassModal({
             </div>
           )}
         </div>
+
+        <Field id={durationFieldId} label="Durasi Aktif">
+          <Select
+            id={durationFieldId}
+            value={String(durationDays)}
+            onChange={(e) => setDurationDays(Number.parseInt(e.target.value, 10) || 30)}
+            disabled={isSubmitting}
+          >
+            {DURATION_OPTIONS.map((days) => (
+              <option key={days} value={String(days)}>
+                {days} hari{days === 30 ? ' (Standar)' : ''}
+              </option>
+            ))}
+          </Select>
+        </Field>
+
+        <label
+          htmlFor={compedFieldId}
+          className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-brand-line/70 bg-brand-soft/45 p-3 text-xs text-foreground"
+        >
+          <input
+            id={compedFieldId}
+            type="checkbox"
+            checked={isComped}
+            onChange={(e) => setIsComped(e.target.checked)}
+            disabled={isSubmitting}
+            className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-primary"
+          />
+          <span>
+            <strong className="block font-semibold">Akses Gratis Founding Partner</strong>
+            <span className="text-muted-foreground">
+              Tercatat Rp 0 (status Partner) dan tidak mengotori KPI Omzet.
+            </span>
+          </span>
+        </label>
 
         <Field
           id={notesFieldId}

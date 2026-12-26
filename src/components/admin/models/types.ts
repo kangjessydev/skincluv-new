@@ -95,19 +95,24 @@ export const GEMINI_FLASH_FALLBACKS = [
   'gemini-2.5-flash-lite',
 ] as const
 
+export const FROZEN_FEATURE_SLUGS = ['face_analysis', 'face_validation'] as const
+
+export function isFrozenFeature(slug?: string | null): boolean {
+  if (!slug) return false
+  return (FROZEN_FEATURE_SLUGS as ReadonlyArray<string>).includes(slug)
+}
+
 export const RECOMMENDED_MODELS: Record<
   SupportedModelProvider,
   ReadonlyArray<{ name: string; desc: string }>
 > = {
   google: [
     { name: 'gemini-2.5-flash-lite', desc: 'Default AI_ROUTER (Hemat $0.10/$0.40 per 1M token)' },
-    { name: 'gpt-6-luna', desc: 'Fallback Multimodal Hemat ($0.10/$0.50 per 1M token)' },
   ],
   groq: [
     { name: 'llama-3.3-70b-versatile', desc: 'Rekomendasi Utama (70B, Cepat & Konsisten)' },
     { name: 'qwen/qwen3.8-27b', desc: 'Skinsistant AI & Edukasi Skincare Hemat' },
     { name: 'llama-3.1-8b-instant', desc: 'Ultra Cepat & Hemat' },
-    { name: 'deepseek-r1-distill-llama-70b', desc: 'Reasoning Model' },
   ],
   anthropic: [
     { name: 'claude-3-5-sonnet-20241022', desc: 'Analisis Terstruktur & Penalaran Tinggi' },

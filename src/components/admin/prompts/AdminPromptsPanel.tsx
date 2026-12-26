@@ -1,10 +1,13 @@
-import { RefreshCw } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Eye, EyeOff, RefreshCw } from 'lucide-react'
 import { Alert, Button } from '@/components/ui'
 import { useAdminPrompts } from '@/hooks/useAdminPrompts'
+import { isFrozenFeature } from '@/components/admin/models/types'
 import { PromptFeatureSidebar } from './PromptFeatureSidebar'
 import { PromptEditorPanel } from './PromptEditorPanel'
 
 export function AdminPromptsPanel() {
+  const [showFrozen, setShowFrozen] = useState(false)
   const {
     features,
     activePrompts,
@@ -27,6 +30,19 @@ export function AdminPromptsPanel() {
     handleDirectActivate,
   } = useAdminPrompts()
 
+  const visibleFeatures = useMemo(
+    () => (showFrozen ? features : features.filter((f) => !isFrozenFeature(f.slug))),
+    [showFrozen, features]
+  )
+  const frozenCount = features.length - visibleFeatures.length
+
+  useEffect(() => {
+    if (visibleFeatures.length === 0) return
+    if (!selectedFeatureId || !visibleFeatures.some((f) => f.id === selectedFeatureId)) {
+      selectFeature(visibleFeatures[0].id)
+    }
+  }, [visibleFeatures, selectedFeatureId, selectFeature])
+
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -38,15 +54,34 @@ export function AdminPromptsPanel() {
           </p>
         </div>
 
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => void loadData()}
-          loading={isLoading}
-          iconLeft={!isLoading ? <RefreshCw size={14} aria-hidden="true" /> : undefined}
-        >
-          Segarkan
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {frozenCount > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              aria-pressed={showFrozen}
+              onClick={() => setShowFrozen((prev) => !prev)}
+              iconLeft={
+                showFrozen ? (
+                  <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                )
+              }
+            >
+              {showFrozen ? 'Sembunyikan Fitur Dibekukan' : `Arsip Dibekukan (${frozenCount})`}
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void loadData()}
+            loading={isLoading}
+            iconLeft={!isLoading ? <RefreshCw size={14} aria-hidden="true" /> : undefined}
+          >
+            Segarkan
+          </Button>
+        </div>
       </div>
 
       {errorMessage && (
@@ -69,7 +104,7 @@ export function AdminPromptsPanel() {
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
         <PromptFeatureSidebar
-          features={features}
+          features={visibleFeatures}
           activePrompts={activePrompts}
           selectedFeatureId={selectedFeatureId}
           onSelectFeature={selectFeature}

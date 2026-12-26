@@ -66,7 +66,10 @@ export function ModelConfigForm({
   )
 
   useEffect(() => {
-    if (!form.featureId && features.length > 0) syncFeatureSelection(features[0].id)
+    if (features.length === 0) return
+    if (!form.featureId || !features.some((f) => f.id === form.featureId)) {
+      syncFeatureSelection(features[0].id)
+    }
   }, [form.featureId, features, syncFeatureSelection])
 
   const selectedFeature = useMemo(

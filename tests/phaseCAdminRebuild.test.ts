@@ -268,40 +268,42 @@ describe('Phase C — Admin 5-Menu Rebuild (ADR 003)', () => {
       expect(settingsPage).toContain("{activeTab === 'pesan-cs' && <AdminContactInboxPanel />}")
     })
 
-    it('memastikan isolasi mount panel per-tab di AdminProductsPage (clinical_reviewer hanya bahan)', () => {
+    it('memastikan isolasi mount panel per-tab di AdminProductsPage (clinical_reviewer hanya bahan & aturan)', () => {
       const deriveProductsTabs = (roles: string[], isAdmin: boolean) => {
         const p = getAdminPermissions(roles, isAdmin)
-        const tabs: Array<'produk' | 'bahan'> = []
-        if (p.canSeeConfig) tabs.push('produk')
-        if (p.canSeeAiBrain) tabs.push('bahan')
+        const tabs: Array<'widget' | 'bahan' | 'aturan'> = []
+        if (p.canSeeConfig) tabs.push('widget')
+        if (p.canSeeAiBrain) tabs.push('bahan', 'aturan')
         return tabs
       }
 
-      // clinical_reviewer hanya mendapat bahan, bahkan bila URL memaksa ?tab=produk
-      expect(deriveProductsTabs(['clinical_reviewer'], false)).toEqual(['bahan'])
-      expect(resolveAllowedAdminTab('produk', deriveProductsTabs(['clinical_reviewer'], false), 'bahan')).toBe(
+      // clinical_reviewer hanya mendapat bahan & aturan, bahkan bila URL memaksa ?tab=widget
+      expect(deriveProductsTabs(['clinical_reviewer'], false)).toEqual(['bahan', 'aturan'])
+      expect(resolveAllowedAdminTab('widget', deriveProductsTabs(['clinical_reviewer'], false), 'bahan')).toBe(
         'bahan'
       )
       expect(deriveProductsTabs(['support_agent'], true)).toEqual([])
       expect(deriveProductsTabs(['business_lead'], false)).toEqual([])
-      expect(deriveProductsTabs(['tech_lead'], false)).toEqual(['produk', 'bahan'])
-      expect(deriveProductsTabs(['super_admin'], true)).toEqual(['produk', 'bahan'])
+      expect(deriveProductsTabs(['tech_lead'], false)).toEqual(['widget', 'bahan', 'aturan'])
+      expect(deriveProductsTabs(['super_admin'], true)).toEqual(['widget', 'bahan', 'aturan'])
 
       expect(productsPage).toContain('if (permissions.canSeeConfig)')
       expect(productsPage).toContain('if (permissions.canSeeAiBrain)')
       expect(productsPage).toContain('if (!allowedTabs.includes(nextTab)) return')
       expect(productsPage).toContain('if (tabItems.length === 0) return null')
 
-      // Cabang tunggal menjaga kedua kemungkinan dengan guard izin eksplisit
+      // Cabang tunggal menjaga guard izin eksplisit
       const singleBranch = productsPage.match(/tabItems\.length\s*===\s*1\s*\?([\s\S]*?):\s*\(/)?.[1] ?? ''
-      expect(singleBranch).toContain("activeTab === 'produk' && permissions.canSeeConfig")
+      expect(singleBranch).toContain("activeTab === 'widget' && permissions.canSeeConfig")
       expect(singleBranch).toContain('permissions.canSeeAiBrain')
       expect(singleBranch).toContain('<AdminKnowledgeBasePanel')
 
-      expect(productsPage.match(/<AdminProductsPanel/g)).toHaveLength(2)
+      expect(productsPage.match(/<AdminBrandWidgetsPanel/g)).toHaveLength(2)
       expect(productsPage.match(/<AdminKnowledgeBasePanel/g)).toHaveLength(2)
-      expect(productsPage).toContain("{activeTab === 'produk' && <AdminProductsPanel />}")
+      expect(productsPage.match(/<AdminComplianceRulesPanel/g)).toHaveLength(1)
+      expect(productsPage).toContain("{activeTab === 'widget' && <AdminBrandWidgetsPanel />}")
       expect(productsPage).toContain("{activeTab === 'bahan' && <AdminKnowledgeBasePanel />}")
+      expect(productsPage).toContain("{activeTab === 'aturan' && <AdminComplianceRulesPanel />}")
     })
   })
 
@@ -724,8 +726,9 @@ describe('Phase C — Admin 5-Menu Rebuild (ADR 003)', () => {
       expect(txPage).toContain("label: 'Paket'")
       expect(txPage).toContain("label: 'Biaya AI'")
       const prodPage = stripJsComments(readRepo('src/pages/admin/AdminProductsPage.tsx'))
-      expect(prodPage).toContain("label: 'Produk'")
+      expect(prodPage).toContain("label: 'Widget Brand'")
       expect(prodPage).toContain("label: 'Bahan AI'")
+      expect(prodPage).toContain("label: 'Aturan Kepatuhan'")
       const setPage = stripJsComments(readRepo('src/pages/admin/AdminSettingsPage.tsx'))
       expect(setPage).toContain("label: 'Model & Key'")
       expect(setPage).toContain("label: 'Prompt'")

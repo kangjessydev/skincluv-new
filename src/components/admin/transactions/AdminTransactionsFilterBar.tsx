@@ -77,8 +77,8 @@ export function AdminTransactionsFilterBar({
                 ))
               ) : (
                 <>
-                  <option value="GLOW">Skincluv GLOW</option>
-                  <option value="PRO">Skincluv PRO</option>
+                  <option value="COMPLY_MONTHLY">Skincluv Comply</option>
+                  <option value="BRAND_SUITE_MONTHLY">Skincluv Brand Suite</option>
                 </>
               )}
             </Select>

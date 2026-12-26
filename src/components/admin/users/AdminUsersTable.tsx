@@ -2,7 +2,7 @@ import { useCallback, useMemo } from 'react'
 import { ChevronLeft, ChevronRight, Coins, Crown, Shield, ShieldCheck, UserCheck, Zap } from 'lucide-react'
 import { Badge, Button, DataTable, type BadgeVariant, type DataTableColumn } from '@/components/ui'
 import { USERS_PAGE_SIZE } from '@/hooks/useAdminUsers'
-import { getCsRoleBadgeMeta, type AdminUserItem } from './types'
+import { getCsRoleBadgeMeta, getUserTierBadgeMeta, type AdminUserItem } from './types'
 
 interface AdminUsersTableProps {
   users: AdminUserItem[]
@@ -55,14 +55,18 @@ function UserAvatar({ user }: { user: AdminUserItem }) {
 }
 
 function renderTierBadge(u: AdminUserItem) {
-  const tierLower = u.tier_slug.toLowerCase()
-  const isPro = tierLower === 'premium' || tierLower === 'pro'
-  const isGlow = tierLower === 'glow'
-  const icon = isPro ? <Crown className="h-3 w-3" aria-hidden="true" /> : isGlow ? <Zap className="h-3 w-3" aria-hidden="true" /> : undefined
+  const effectiveSlug = u.is_sub_active ? u.tier_slug : 'free'
+  const meta = getUserTierBadgeMeta(effectiveSlug, u.is_sub_active ? u.tier_name : 'FREE')
+  const icon =
+    meta.iconKind === 'pro' || meta.iconKind === 'brand' ? (
+      <Crown className="h-3 w-3" aria-hidden="true" />
+    ) : meta.iconKind === 'glow' ? (
+      <Zap className="h-3 w-3" aria-hidden="true" />
+    ) : undefined
   return (
     <div className="flex flex-col items-start gap-1">
-      <Badge size="sm" variant={isPro ? 'purple' : isGlow ? 'gold' : 'neutral'} icon={icon}>
-        {isPro ? 'PRO' : isGlow ? 'GLOW' : 'FREE'}
+      <Badge size="sm" variant={meta.variant} icon={icon}>
+        {meta.label}
       </Badge>
       {u.expires_at && u.is_sub_active && (
         <span className="text-[11px] text-muted-foreground tabular-nums">s/d {formatDate(u.expires_at, false)}</span>

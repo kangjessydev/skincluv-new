@@ -3,6 +3,7 @@ import { RefreshCw } from 'lucide-react'
 import { Alert, Button } from '@/components/ui'
 import { useSubscriptionTiers } from '@/hooks/useSubscriptionTiers'
 import { useAdminFinancials } from '@/hooks/useAdminFinancials'
+import { DailyCircuitBreakerCard } from '@/components/admin/dashboard/DailyCircuitBreakerCard'
 import type { DepositFormState, ProviderDepositRecord, VendorFormState } from './types'
 import { FinancialPeriodBar } from './FinancialPeriodBar'
 import { FinancialKpiGrid } from './FinancialKpiGrid'
@@ -48,6 +49,7 @@ export function AdminFinancialsPanel() {
 
   const { tiers, loading: tiersLoading } = useSubscriptionTiers({ paidOnly: true })
 
+  const [breakerTick, setBreakerTick] = useState(0)
   const [showDepositModal, setShowDepositModal] = useState(false)
   const [editingDeposit, setEditingDeposit] = useState<ProviderDepositRecord | null>(null)
   const [isSavingDeposit, setIsSavingDeposit] = useState(false)
@@ -115,13 +117,18 @@ export function AdminFinancialsPanel() {
         <Button
           variant="outline"
           size="sm"
-          onClick={() => void loadAll()}
+          onClick={() => {
+            setBreakerTick((t) => t + 1)
+            void loadAll()
+          }}
           loading={isLoading}
           iconLeft={!isLoading ? <RefreshCw size={15} aria-hidden="true" /> : undefined}
         >
           Segarkan
         </Button>
       </div>
+
+      <DailyCircuitBreakerCard refreshToken={breakerTick} />
 
       {errorMessage && (
         <Alert variant="danger" title="Gagal Memuat Biaya & Saldo AI">

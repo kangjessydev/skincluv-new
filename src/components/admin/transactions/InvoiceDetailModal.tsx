@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Check, Copy, CreditCard } from 'lucide-react'
 import { Badge, Button, Modal, type BadgeVariant } from '@/components/ui'
 import { formatIdrCurrency, formatWibBriefDate } from '@/utils/ledgerFormatters'
+import { formatTierDisplayName } from '@/utils/tierPromoHelpers'
 import { isSafeTripayUrl } from '@/utils/tripayHelpers'
 import { InvoiceResolutionBox } from './InvoiceResolutionBox'
 import {
@@ -42,6 +43,7 @@ function getStatusVariant(kind: 'paid' | 'unpaid' | 'expired' | 'refund' | 'fail
 }
 
 function getSettleVariant(cls: string): BadgeVariant {
+  if (cls.includes('comped')) return 'teal'
   if (cls.includes('manual')) return 'purple'
   if (cls.includes('sync')) return 'info'
   return 'neutral'
@@ -215,7 +217,9 @@ export function InvoiceDetailModal({
               <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Paket Akses
               </span>
-              <span className="text-sm font-bold text-brand-foreground">{invoice.plan}</span>
+              <span className="text-sm font-bold text-brand-foreground">
+                {formatTierDisplayName(invoice.plan)}
+              </span>
             </div>
 
             <div className="space-y-1">

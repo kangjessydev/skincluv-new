@@ -80,6 +80,9 @@ export function getSettlementLabelMeta(settlementType: string): {
   longLabel: string
   className: string
 } {
+  if (settlementType === 'ADMIN_COMPED') {
+    return { shortLabel: 'Partner', longLabel: 'Gratis Partner', className: 'is-comped' }
+  }
   if (settlementType === 'ADMIN_MANUAL') {
     return { shortLabel: 'Manual', longLabel: 'Manual Admin', className: 'is-manual' }
   }

@@ -1,14 +1,15 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { BookOpen, Package } from 'lucide-react'
+import { BookOpen, LayoutGrid, ShieldCheck } from 'lucide-react'
 import { PageHeader, Tabs, TabsPanel, type TabItem } from '@/components/ui'
 import { useAuthStore } from '@/store/authStore'
 import { getAdminPermissions } from '@/utils/adminPermissions'
 import { resolveAllowedAdminTab } from '@/components/admin/adminNavConfig'
-import { AdminProductsPanel } from '@/components/admin/products/AdminProductsPanel'
+import { AdminBrandWidgetsPanel } from '@/components/admin/brand-widgets/AdminBrandWidgetsPanel'
+import { AdminComplianceRulesPanel } from '@/components/admin/compliance-rules/AdminComplianceRulesPanel'
 import { AdminKnowledgeBasePanel } from '@/components/admin/knowledge-base/AdminKnowledgeBasePanel'
 
-type ProductsTab = 'produk' | 'bahan'
+type ProductsTab = 'widget' | 'bahan' | 'aturan'
 
 export default function AdminProductsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -19,17 +20,24 @@ export default function AdminProductsPage() {
     const items: TabItem<ProductsTab>[] = []
     if (permissions.canSeeConfig) {
       items.push({
-        value: 'produk',
-        label: 'Produk',
-        icon: <Package size={15} aria-hidden="true" />,
+        value: 'widget',
+        label: 'Widget Brand',
+        icon: <LayoutGrid size={15} aria-hidden="true" />,
       })
     }
     if (permissions.canSeeAiBrain) {
-      items.push({
-        value: 'bahan',
-        label: 'Bahan AI',
-        icon: <BookOpen size={15} aria-hidden="true" />,
-      })
+      items.push(
+        {
+          value: 'bahan',
+          label: 'Bahan AI',
+          icon: <BookOpen size={15} aria-hidden="true" />,
+        },
+        {
+          value: 'aturan',
+          label: 'Aturan Kepatuhan',
+          icon: <ShieldCheck size={15} aria-hidden="true" />,
+        }
+      )
     }
     return items
   }, [permissions.canSeeConfig, permissions.canSeeAiBrain])
@@ -50,13 +58,13 @@ export default function AdminProductsPage() {
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <PageHeader
-        title="Katalog Produk"
-        subtitle="Kelola daftar produk rekomendasi skincare dan kamus bahan aktif sesuai peran akses Anda."
+        title="Katalog & Kepatuhan"
+        subtitle="Moderasi Widget Brand (/w/:brandSlug), kamus bahan aktif, dan aturan kepatuhan BPOM/AHR."
       />
 
       {tabItems.length === 1 ? (
-        activeTab === 'produk' && permissions.canSeeConfig ? (
-          <AdminProductsPanel />
+        activeTab === 'widget' && permissions.canSeeConfig ? (
+          <AdminBrandWidgetsPanel />
         ) : permissions.canSeeAiBrain ? (
           <AdminKnowledgeBasePanel />
         ) : null
@@ -66,17 +74,22 @@ export default function AdminProductsPage() {
           value={activeTab}
           onValueChange={handleTabChange}
           variant="segmented"
-          ariaLabel="Bagian Katalog Produk dan Bahan"
+          ariaLabel="Bagian Widget Brand, Kamus Bahan, dan Aturan Kepatuhan"
         >
           {permissions.canSeeConfig && (
-            <TabsPanel value="produk">
-              {activeTab === 'produk' && <AdminProductsPanel />}
+            <TabsPanel value="widget">
+              {activeTab === 'widget' && <AdminBrandWidgetsPanel />}
             </TabsPanel>
           )}
           {permissions.canSeeAiBrain && (
-            <TabsPanel value="bahan">
-              {activeTab === 'bahan' && <AdminKnowledgeBasePanel />}
-            </TabsPanel>
+            <>
+              <TabsPanel value="bahan">
+                {activeTab === 'bahan' && <AdminKnowledgeBasePanel />}
+              </TabsPanel>
+              <TabsPanel value="aturan">
+                {activeTab === 'aturan' && <AdminComplianceRulesPanel />}
+              </TabsPanel>
+            </>
           )}
         </Tabs>
       )}

@@ -1,4 +1,6 @@
-export type UserTierFilter = 'ALL' | 'FREE' | 'GLOW' | 'PRO'
+import { formatTierDisplayName } from '@/utils/tierPromoHelpers'
+
+export type UserTierFilter = 'ALL' | 'FREE' | 'COMPLY_MONTHLY' | 'BRAND_SUITE_MONTHLY' | 'GLOW' | 'PRO' | (string & {})
 export type UserRoleFilter =
   | 'ALL'
   | 'CUSTOMER'
@@ -22,13 +24,22 @@ export interface AdminUserItem {
   expires_at: string | null
 }
 
+export interface TierBreakdownItem {
+  tier_slug: string
+  tier_name: string
+  count: number
+}
+
 export interface AdminUsersKpis {
   total_users: number
   active_subscribers: number
+  comply_subscribers: number
+  brand_suite_subscribers: number
   glow_subscribers: number
   pro_subscribers: number
   staff_count: number
   total_credits_circulating: number
+  tier_breakdown: TierBreakdownItem[]
 }
 
 export interface CsListCustomersResponse {
@@ -99,7 +110,7 @@ export const ROLE_OPTIONS: RoleOptionConfig[] = [
   {
     value: 'tech_lead',
     title: 'Tech Lead',
-    description: 'Mengelola model AI, prompt engineering, produk, misi, dan log telemetri.',
+    description: 'Mengelola model AI, prompt engineering, widget brand, dan aturan kepatuhan.',
   },
   {
     value: 'business_lead',
@@ -127,10 +138,36 @@ export const ROLE_OPTIONS: RoleOptionConfig[] = [
 export const EMPTY_USERS_KPIS: AdminUsersKpis = {
   total_users: 0,
   active_subscribers: 0,
+  comply_subscribers: 0,
+  brand_suite_subscribers: 0,
   glow_subscribers: 0,
   pro_subscribers: 0,
   staff_count: 0,
   total_credits_circulating: 0,
+  tier_breakdown: [],
+}
+
+export function getUserTierBadgeMeta(
+  tierSlug: string,
+  tierName?: string | null
+): { label: string; variant: 'teal' | 'purple' | 'gold' | 'neutral'; iconKind: 'brand' | 'pro' | 'glow' | 'none' } {
+  const s = tierSlug.trim().toLowerCase()
+  if (s === 'brand_suite_monthly' || s === 'brand_suite') {
+    return { label: tierName?.trim() || formatTierDisplayName(s), variant: 'purple', iconKind: 'brand' }
+  }
+  if (s === 'comply_monthly' || s === 'comply') {
+    return { label: tierName?.trim() || formatTierDisplayName(s), variant: 'teal', iconKind: 'glow' }
+  }
+  if (s === 'premium' || s === 'pro') {
+    return { label: 'PRO', variant: 'purple', iconKind: 'pro' }
+  }
+  if (s === 'glow') {
+    return { label: 'GLOW', variant: 'gold', iconKind: 'glow' }
+  }
+  if (s && s !== 'free') {
+    return { label: tierName?.trim() || formatTierDisplayName(s), variant: 'teal', iconKind: 'glow' }
+  }
+  return { label: 'FREE', variant: 'neutral', iconKind: 'none' }
 }
 
 export function getCsRoleBadgeMeta(role: string | null): { label: string; className: string } {
@@ -198,10 +235,22 @@ export function parseCsListResponse(raw: unknown): CsListCustomersResponse | nul
     kpis: {
       total_users: Number(rawKpis.total_users ?? 0),
       active_subscribers: Number(rawKpis.active_subscribers ?? 0),
+      comply_subscribers: Number(rawKpis.comply_subscribers ?? 0),
+      brand_suite_subscribers: Number(rawKpis.brand_suite_subscribers ?? 0),
       glow_subscribers: Number(rawKpis.glow_subscribers ?? 0),
       pro_subscribers: Number(rawKpis.pro_subscribers ?? 0),
       staff_count: Number(rawKpis.staff_count ?? 0),
       total_credits_circulating: Number(rawKpis.total_credits_circulating ?? 0),
+      tier_breakdown: Array.isArray(rawKpis.tier_breakdown)
+        ? rawKpis.tier_breakdown
+            .filter((entry): entry is Record<string, unknown> => Boolean(entry && typeof entry === 'object'))
+            .map((entry) => ({
+              tier_slug: String(entry.tier_slug ?? ''),
+              tier_name: String(entry.tier_name ?? entry.tier_slug ?? ''),
+              count: Number(entry.count ?? 0),
+            }))
+            .filter((entry) => entry.tier_slug.length > 0 && entry.count > 0)
+        : [],
     },
   }
 }

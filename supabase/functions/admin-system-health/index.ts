@@ -68,9 +68,10 @@ Deno.serve(async (req: Request) => {
 
     const supabaseService = createClient(supabaseUrl, supabaseServiceKey)
     const telemetry = await fetchTelemetry24h(supabaseService)
+    // Default 'all' probes active beta infra only (excludes disabled tavily_search & frozen face-images/app-releases)
     const targets: HealthServiceId[] =
       rawServiceId === 'all'
-        ? ['supabase_db', 'supabase_storage', 'google_gemini', 'tavily_search', 'tripay_gateway']
+        ? ['supabase_db', 'google_gemini', 'tripay_gateway']
         : [rawServiceId as HealthServiceId]
 
     const probes: Promise<ServiceProbeResult>[] = targets.map((id) => {

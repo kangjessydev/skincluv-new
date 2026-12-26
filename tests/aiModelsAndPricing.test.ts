@@ -54,11 +54,14 @@ describe('AI Models, Pricing & ThinkingConfig Guards (Dec 2026)', () => {
 
     const recommendedNames = RECOMMENDED_MODELS.google.map((m) => m.name)
     expect(recommendedNames).toContain('gemini-2.5-flash-lite')
-    expect(recommendedNames).toContain('gpt-6-luna')
+    expect(recommendedNames).not.toContain('gpt-6-luna')
     expect(recommendedNames).not.toContain('gemini-3.6-flash')
     expect(recommendedNames).not.toContain('gemini-3.8-flash')
     expect(recommendedNames).not.toContain('gemini-3.1-flash-lite')
     expect(recommendedNames).not.toContain('gpt-5.4-nano')
     expect(recommendedNames).not.toContain('gemini-3.5-flash')
+
+    const groqNames = RECOMMENDED_MODELS.groq.map((m) => m.name)
+    expect(groqNames.some((n) => n.toLowerCase().includes('deepseek'))).toBe(false)
   })
 })

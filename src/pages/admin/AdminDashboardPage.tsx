@@ -5,6 +5,7 @@ import { useAuthStore } from '@/store/authStore'
 import { getAdminPermissions } from '@/utils/adminPermissions'
 import { useAdminDashboardSummary } from '@/hooks/useAdminDashboardSummary'
 import { AdminKpiGrid } from '@/components/admin/dashboard/AdminKpiGrid'
+import { DailyCircuitBreakerCard } from '@/components/admin/dashboard/DailyCircuitBreakerCard'
 import {
   Badge,
   Button,
@@ -55,7 +56,8 @@ export default function AdminDashboardPage() {
       { to: '/admin/users', label: 'Lihat Pengguna & Saldo Credits', badge: 'Pengguna', show: permissions.canSeeUsers },
       { to: '/admin/transactions?tab=tagihan', label: 'Cek Tagihan & Aktifkan Paket', badge: 'Tagihan', show: permissions.canSeeBusiness },
       { to: '/admin/transactions?tab=paket', label: 'Atur Harga & Paket Akses', badge: 'Paket', show: permissions.canSeeBusiness },
-      { to: '/admin/products?tab=produk', label: 'Kelola Katalog Produk', badge: 'Produk', show: permissions.canSeeConfig },
+      { to: '/admin/products?tab=widget', label: 'Moderasi Widget Brand', badge: 'Widget', show: permissions.canSeeConfig },
+      { to: '/admin/products?tab=aturan', label: 'Aturan Kepatuhan BPOM/AHR', badge: 'Aturan', show: permissions.canSeeAiBrain },
       { to: '/admin/products?tab=bahan', label: 'Kamus Bahan AI', badge: 'Bahan', show: permissions.canSeeAiBrain },
       { to: '/admin/settings?tab=model', label: 'Model AI & API Key', badge: 'AI', show: permissions.canSeeConfig },
       { to: '/admin/settings?tab=pesan-cs', label: 'Baca Pesan Masuk CS', badge: 'CS', show: permissions.canSeeUsers },
@@ -96,6 +98,10 @@ export default function AdminDashboardPage() {
         activeProductsCount={summary.activeProductsCount}
         errors={summary.errors}
       />
+
+      {(permissions.canSeeBusiness || permissions.canSeeConfig) && (
+        <DailyCircuitBreakerCard refreshToken={summary.lastUpdatedAt} compact />
+      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>

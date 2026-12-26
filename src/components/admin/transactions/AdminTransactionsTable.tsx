@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { CheckCircle2, Clock, Eye, RotateCcw, TimerOff, User, XCircle } from 'lucide-react'
 import { Badge, Button, DataTable, type BadgeVariant, type DataTableColumn } from '@/components/ui'
 import { formatIdrCurrency, formatWibBriefDate } from '@/utils/ledgerFormatters'
+import { formatTierDisplayName } from '@/utils/tierPromoHelpers'
 import { INVOICES_PAGE_SIZE } from '@/hooks/useAdminTransactions'
 import {
   getInvoiceStatusBadgeMeta,
@@ -50,9 +51,18 @@ function renderStatusIcon(kind: 'paid' | 'unpaid' | 'expired' | 'refund' | 'fail
 }
 
 function getSettleVariant(cls: string): BadgeVariant {
+  if (cls.includes('comped')) return 'teal'
   if (cls.includes('manual')) return 'purple'
   if (cls.includes('sync')) return 'info'
   return 'neutral'
+}
+
+function getPlanBadgeVariant(plan: string): BadgeVariant {
+  const norm = plan.trim().toLowerCase()
+  if (norm === 'comply_monthly' || norm === 'comply') return 'teal'
+  if (norm === 'brand_suite_monthly' || norm === 'brand_suite') return 'purple'
+  if (norm === 'glow') return 'gold'
+  return 'purple'
 }
 
 export function AdminTransactionsTable({
@@ -117,14 +127,11 @@ export function AdminTransactionsTable({
       {
         key: 'plan',
         header: 'Paket Akses',
-        render: (inv) => {
-          const isGlow = inv.plan.toUpperCase() === 'GLOW'
-          return (
-            <Badge size="sm" variant={isGlow ? 'gold' : 'purple'}>
-              {inv.plan}
-            </Badge>
-          )
-        },
+        render: (inv) => (
+          <Badge size="sm" variant={getPlanBadgeVariant(inv.plan)}>
+            {formatTierDisplayName(inv.plan)}
+          </Badge>
+        ),
       },
       {
         key: 'amount',
@@ -191,7 +198,6 @@ export function AdminTransactionsTable({
         emptyState="Tidak ada tagihan yang cocok dengan filter saat ini."
         mobileCardRender={(inv) => {
           const badgeMeta = getInvoiceStatusBadgeMeta(inv.status)
-          const isGlow = inv.plan.toUpperCase() === 'GLOW'
           const isDeletedUser = inv.user_id === null
           const displayName = isDeletedUser
             ? 'Akun Dihapus (UU PDP)'
@@ -212,8 +218,8 @@ export function AdminTransactionsTable({
                 </Badge>
               </div>
               <div className="flex items-center justify-between gap-2 rounded-xl bg-muted/50 px-3 py-2 text-xs">
-                <Badge size="sm" variant={isGlow ? 'gold' : 'purple'}>
-                  {inv.plan}
+                <Badge size="sm" variant={getPlanBadgeVariant(inv.plan)}>
+                  {formatTierDisplayName(inv.plan)}
                 </Badge>
                 <span className="font-bold text-foreground tabular-nums">
                   {formatIdrCurrency(inv.total_amount_idr ?? inv.amount_idr)}

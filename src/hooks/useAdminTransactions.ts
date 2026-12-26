@@ -91,12 +91,27 @@ export function useAdminTransactions() {
   )
 
   const createManualPass = useCallback(
-    async (userId: string, planSlug: string, notes: string) => {
-      const res = await executeCreateManualPass(userId, planSlug, notes, loadInvoices)
+    async (
+      userId: string,
+      planSlug: string,
+      notes: string,
+      durationDays = 30,
+      isComped = false
+    ) => {
+      const res = await executeCreateManualPass(
+        userId,
+        planSlug,
+        notes,
+        loadInvoices,
+        durationDays,
+        isComped
+      )
       if (res.ok) {
         setPageFeedback({
           type: 'success',
-          message: `Pass manual ${planSlug.toUpperCase()} 30 hari berhasil diterbitkan dan diaktifkan.`,
+          message: isComped
+            ? `Akses gratis partner ${planSlug.toUpperCase()} (${durationDays} hari) berhasil diaktifkan (Rp 0).`
+            : `Paket manual ${planSlug.toUpperCase()} (${durationDays} hari) berhasil diterbitkan dan diaktifkan.`,
         })
       }
       return res

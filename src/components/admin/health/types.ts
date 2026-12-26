@@ -93,22 +93,8 @@ export const INITIAL_HEALTH_SERVICES: ServiceHealthItem[] = [
       'Basis data relasional utama, kebijakan Row Level Security (RLS), dan Stored Procedures atomik.',
   },
   {
-    id: 'supabase_storage',
-    name: 'Cloud Storage Buckets',
-    provider: 'Supabase Storage',
-    category: 'storage',
-    endpoint: 'Storage API (getBucket)',
-    status: 'testing',
-    latencyMs: null,
-    lastChecked: null,
-    probeMode: null,
-    message: null,
-    description:
-      'Verifikasi server-side status bucket privat face-images dan ketersediaan bucket app-releases.',
-  },
-  {
     id: 'google_gemini',
-    name: 'Google Gemini Multimodal API',
+    name: 'Google Gemini API',
     provider: 'Google AI Studio',
     category: 'ai',
     endpoint: 'generativelanguage.googleapis.com/v1beta/models',
@@ -118,21 +104,7 @@ export const INITIAL_HEALTH_SERVICES: ServiceHealthItem[] = [
     probeMode: null,
     message: null,
     description:
-      'Model inferensi aktif untuk pemetaan kulit, validasi gambar, dan pemindaian komposisi bahan.',
-  },
-  {
-    id: 'tavily_search',
-    name: 'Web Search API (Tavily)',
-    provider: 'Tavily Search',
-    category: 'search',
-    endpoint: 'api.tavily.com/usage',
-    status: 'testing',
-    latencyMs: null,
-    lastChecked: null,
-    probeMode: null,
-    message: null,
-    description:
-      'Mesin pencarian web tepercaya untuk verifikasi referensi bahan skincare & respons Skinsistant AI.',
+      'Model inferensi aktif untuk Tulis Ulang Aman (AI) dan pemindaian komposisi bahan.',
   },
   {
     id: 'tripay_gateway',
@@ -146,6 +118,6 @@ export const INITIAL_HEALTH_SERVICES: ServiceHealthItem[] = [
     probeMode: null,
     message: null,
     description:
-      'Gerbang pembayaran agregator QRIS, Virtual Account, dan verifikasi faktur otomatis.',
+      'Gerbang pembayaran agregator QRIS dan verifikasi faktur otomatis.',
   },
 ]

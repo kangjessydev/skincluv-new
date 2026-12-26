@@ -73,18 +73,36 @@ export function AdminUsersFilterBar({
             </button>
             <button
               type="button"
-              className={chipClass(tierFilter === 'PRO')}
-              onClick={() => onTierFilterChange('PRO')}
+              className={chipClass(tierFilter === 'COMPLY_MONTHLY')}
+              onClick={() => onTierFilterChange('COMPLY_MONTHLY')}
             >
-              <Crown className="h-3 w-3" aria-hidden="true" /> PRO ({kpis.pro_subscribers})
+              <Zap className="h-3 w-3" aria-hidden="true" /> Comply ({kpis.comply_subscribers})
             </button>
             <button
               type="button"
-              className={chipClass(tierFilter === 'GLOW')}
-              onClick={() => onTierFilterChange('GLOW')}
+              className={chipClass(tierFilter === 'BRAND_SUITE_MONTHLY')}
+              onClick={() => onTierFilterChange('BRAND_SUITE_MONTHLY')}
             >
-              <Zap className="h-3 w-3" aria-hidden="true" /> Glow ({kpis.glow_subscribers})
+              <Crown className="h-3 w-3" aria-hidden="true" /> Brand Suite ({kpis.brand_suite_subscribers})
             </button>
+            {kpis.pro_subscribers > 0 && (
+              <button
+                type="button"
+                className={chipClass(tierFilter === 'PRO')}
+                onClick={() => onTierFilterChange('PRO')}
+              >
+                <Crown className="h-3 w-3" aria-hidden="true" /> PRO ({kpis.pro_subscribers})
+              </button>
+            )}
+            {kpis.glow_subscribers > 0 && (
+              <button
+                type="button"
+                className={chipClass(tierFilter === 'GLOW')}
+                onClick={() => onTierFilterChange('GLOW')}
+              >
+                <Zap className="h-3 w-3" aria-hidden="true" /> Glow ({kpis.glow_subscribers})
+              </button>
+            )}
             <button
               type="button"
               className={chipClass(tierFilter === 'FREE')}

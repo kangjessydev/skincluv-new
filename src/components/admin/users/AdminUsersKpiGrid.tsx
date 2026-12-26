@@ -8,6 +8,15 @@ interface AdminUsersKpiGridProps {
 
 export function AdminUsersKpiGrid({ kpis }: AdminUsersKpiGridProps) {
   const freeUsers = Math.max(0, kpis.total_users - kpis.active_subscribers)
+  const breakdownParts: string[] =
+    kpis.tier_breakdown.length > 0
+      ? kpis.tier_breakdown.map((b) => `${b.tier_name.replace(/^Skincluv\s+/i, '')} ${b.count}`)
+      : [
+          `Comply ${kpis.comply_subscribers}`,
+          `Brand Suite ${kpis.brand_suite_subscribers}`,
+          ...(kpis.glow_subscribers > 0 ? [`Glow ${kpis.glow_subscribers}`] : []),
+          ...(kpis.pro_subscribers > 0 ? [`PRO ${kpis.pro_subscribers}`] : []),
+        ]
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -39,7 +48,7 @@ export function AdminUsersKpiGrid({ kpis }: AdminUsersKpiGridProps) {
           {kpis.active_subscribers.toLocaleString('id-ID')}
         </span>
         <span className="text-xs text-muted-foreground tabular-nums">
-          Glow {kpis.glow_subscribers} · PRO {kpis.pro_subscribers} aktif
+          {breakdownParts.join(' · ')} aktif
         </span>
       </Card>
 
@@ -54,7 +63,7 @@ export function AdminUsersKpiGrid({ kpis }: AdminUsersKpiGridProps) {
         <span className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
           {freeUsers.toLocaleString('id-ID')}
         </span>
-        <span className="text-xs text-muted-foreground">Akses kuota gratis &amp; Misi Glow</span>
+        <span className="text-xs text-muted-foreground">Akses alat gratis &amp; kuota terbatas</span>
       </Card>
 
       <Card size="sm" className="flex flex-col gap-1.5">

@@ -1341,6 +1341,48 @@ export type Database = {
         }
         Relationships: []
       }
+      compliance_rules: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          is_active: boolean
+          match_type: string
+          pattern: string
+          reason_id: string
+          regulation_ref: string
+          safe_alternative_id: string
+          severity: string
+          updated_at: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          match_type: string
+          pattern: string
+          reason_id: string
+          regulation_ref: string
+          safe_alternative_id: string
+          severity: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          match_type?: string
+          pattern?: string
+          reason_id?: string
+          regulation_ref?: string
+          safe_alternative_id?: string
+          severity?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       brand_widgets: {
         Row: {
           accent_token: string
