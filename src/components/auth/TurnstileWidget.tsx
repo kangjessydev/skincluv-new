@@ -166,10 +166,17 @@ export const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidget
                 }
               }
             },
-            'error-callback': () => {
+            'error-callback': (errorCode) => {
               if (cancelled) return
               callbacksRef.current.onTokenChange(null)
-              const msg = 'Gagal memverifikasi keamanan perangkat. Coba muat ulang verifikasi.'
+              const safeCode =
+                typeof errorCode === 'string' && /^\d{3,10}$/.test(errorCode.trim())
+                  ? errorCode.trim()
+                  : null
+              console.warn('[Turnstile] error-callback:', safeCode ?? errorCode ?? 'unknown')
+              const msg = safeCode
+                ? `Gagal memverifikasi keamanan perangkat (kode: ${safeCode}). Coba muat ulang verifikasi.`
+                : 'Gagal memverifikasi keamanan perangkat. Coba muat ulang verifikasi.'
               setLoadError(msg)
               callbacksRef.current.onWidgetError?.(msg)
             },

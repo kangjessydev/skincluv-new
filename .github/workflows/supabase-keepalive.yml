@@ -25,6 +25,18 @@ jobs:
           set -euo pipefail
           TARGET_URL="$(printf '%s' "${PROD_URL:-}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's:/*$::')"
           TARGET_KEY="$(printf '%s' "${PROD_KEY:-}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+          if [ -z "$TARGET_KEY" ]; then
+            KEY_FORMAT="empty"
+          elif [[ "$TARGET_KEY" == eyJ* ]]; then
+            KEY_FORMAT="eyJ... (legacy JWT)"
+          elif [[ "$TARGET_KEY" == sb_publishable_* ]]; then
+            KEY_FORMAT="sb_publishable_..."
+          elif [[ "$TARGET_KEY" == sb_secret_* ]]; then
+            KEY_FORMAT="sb_secret_... (WARNING: avoid secret key in keepalive)"
+          else
+            KEY_FORMAT="unknown (len=${#TARGET_KEY})"
+          fi
+          echo "Production key format detected: $KEY_FORMAT"
           if [ -z "$TARGET_URL" ] || [[ ! "$TARGET_URL" =~ ^https:// ]]; then
             echo "::error ::Missing or invalid SUPABASE_PROD_URL secret (must be a non-empty https:// URL)."
             exit 1
@@ -38,13 +50,20 @@ jobs:
           if [[ "$TARGET_KEY" == eyJ* ]]; then
             CURL_HEADERS+=(-H "Authorization: Bearer $TARGET_KEY")
           fi
-          # Query public read-only subscription_tiers (enabled since Migration 078)
-          STATUS=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 20 \
+          BODY_FILE="$(mktemp)"
+          trap 'rm -f "$BODY_FILE"' EXIT
+          # Query public read-only subscription_tiers (enabled since Migration 078; anon GRANT in Migration 108)
+          STATUS=$(curl -sS -o "$BODY_FILE" -w "%{http_code}" --max-time 20 \
             "${CURL_HEADERS[@]}" \
             "${TARGET_URL}/rest/v1/subscription_tiers?select=slug&limit=1")
           echo "Production Supabase keepalive HTTP status: $STATUS"
           if [ "$STATUS" -lt 200 ] || [ "$STATUS" -ge 300 ]; then
-            echo "::error ::Production keepalive failed with HTTP $STATUS"
+            RESP_BODY="$(head -c 500 "$BODY_FILE" | tr '\r\n' ' ')"
+            echo "Production Supabase error body: ${RESP_BODY:-<empty>}"
+            if [ "$STATUS" -eq 401 ] && [[ "$RESP_BODY" == *42501* ]]; then
+              echo "::error ::Missing SQL privilege on public.subscription_tiers. Apply Migration 108 (GRANT SELECT ON public.subscription_tiers TO anon;)."
+            fi
+            echo "::error ::Production keepalive failed with HTTP $STATUS (key format: $KEY_FORMAT)"
             exit 1
           fi
 
@@ -60,6 +79,16 @@ jobs:
             echo "SUPABASE_DEV_URL or SUPABASE_DEV_ANON_KEY not configured; skipping optional dev ping."
             exit 0
           fi
+          if [[ "$TARGET_DEV_KEY" == eyJ* ]]; then
+            DEV_KEY_FORMAT="eyJ... (legacy JWT)"
+          elif [[ "$TARGET_DEV_KEY" == sb_publishable_* ]]; then
+            DEV_KEY_FORMAT="sb_publishable_..."
+          elif [[ "$TARGET_DEV_KEY" == sb_secret_* ]]; then
+            DEV_KEY_FORMAT="sb_secret_... (WARNING: avoid secret key in keepalive)"
+          else
+            DEV_KEY_FORMAT="unknown (len=${#TARGET_DEV_KEY})"
+          fi
+          echo "Development key format detected: $DEV_KEY_FORMAT"
           if [[ ! "$TARGET_DEV_URL" =~ ^https:// ]]; then
             echo "::error ::Invalid SUPABASE_DEV_URL (must start with https://)."
             exit 1
@@ -69,11 +98,15 @@ jobs:
           if [[ "$TARGET_DEV_KEY" == eyJ* ]]; then
             DEV_HEADERS+=(-H "Authorization: Bearer $TARGET_DEV_KEY")
           fi
-          STATUS=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 20 \
+          DEV_BODY_FILE="$(mktemp)"
+          trap 'rm -f "$DEV_BODY_FILE"' EXIT
+          STATUS=$(curl -sS -o "$DEV_BODY_FILE" -w "%{http_code}" --max-time 20 \
             "${DEV_HEADERS[@]}" \
             "${TARGET_DEV_URL}/rest/v1/subscription_tiers?select=slug&limit=1")
           echo "Development Supabase keepalive HTTP status: $STATUS"
           if [ "$STATUS" -lt 200 ] || [ "$STATUS" -ge 300 ]; then
-            echo "::error ::Development keepalive failed with HTTP $STATUS"
+            DEV_RESP_BODY="$(head -c 500 "$DEV_BODY_FILE" | tr '\r\n' ' ')"
+            echo "Development Supabase error body: ${DEV_RESP_BODY:-<empty>}"
+            echo "::error ::Development keepalive failed with HTTP $STATUS (key format: $DEV_KEY_FORMAT)"
             exit 1
           fi
