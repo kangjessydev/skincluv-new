@@ -36,6 +36,7 @@ function renderRoleIcon(role: string | null) {
 function formatDate(value: string, includeYear = true): string {
   if (!value) return '-'
   return new Date(value).toLocaleDateString('id-ID', {
+    timeZone: 'Asia/Jakarta',
     day: 'numeric',
     month: 'short',
     ...(includeYear ? { year: 'numeric' as const } : {}),

@@ -225,6 +225,12 @@ describe('Batch 2.2 — Behavioral Currency Formatters (negatif, -0, 0, positif 
 
     expect(formatUsd(-0.02, 2)).not.toContain('$-')
   })
+
+  it('formatUsd menormalkan nilai negatif yang membulat ke nol menjadi $0.00 (tanpa -$0.00)', () => {
+    expect(formatUsd(-0.001, 2)).toBe('$0.00')
+    expect(formatUsd(-0.004, 2)).toBe('$0.00')
+    expect(formatUsd(-0.006, 2)).toBe('-$0.01')
+  })
 })
 
 describe('Batch 2.2 — CS Modal, Responsive Table & UI Polish Regression Guards', () => {
@@ -296,6 +302,20 @@ describe('Batch 2.2 — CS Modal, Responsive Table & UI Polish Regression Guards
     expect(code).not.toMatch(/\bxl:max-w-/)
     expect(code).toContain('{item.comedogenic_rating}/5')
     expect(code).toContain('useCallback')
+  })
+
+  it('AdminUsersTable memastikan helper formatDate menyertakan timeZone Asia/Jakarta', () => {
+    const code = stripJsCommentsKeepStrings(readRepo('src/components/admin/users/AdminUsersTable.tsx'))
+    const formatDateBlock = extractCssAtRuleBlock(code, /function\s+formatDate\s*\([^)]*\)(?:\s*:\s*[^{]+)?\{/)
+
+    expect(formatDateBlock, 'Fungsi formatDate wajib ada di AdminUsersTable.tsx').not.toBeNull()
+
+    const dateCalls = extractCallArguments(formatDateBlock ?? '', 'toLocaleDateString(')
+    expect(dateCalls.length).toBeGreaterThanOrEqual(1)
+    for (const args of dateCalls) {
+      expect(args).toContain("'id-ID'")
+      expect(args).toMatch(/timeZone\s*:\s*['"]Asia\/Jakarta['"]/)
+    }
   })
 })
 

@@ -126,3 +126,20 @@ Finished in 257ms on 319 files with 104 rules using 2 threads.
 
 ## Rangkuman sesi
 Clean-room testing Batch 2.2 selesai: `tests/batch22ZeroP2AndPolish.test.ts` menambahkan `11` tes perilaku dan guard regresi permanen (`10` lulus, `1` RED nyata pada `formatIdrCurrency(-0)` → `'Rp -0'` di `src/utils/ledgerFormatters.ts:45-49`). `oxlint` lulus dengan `0` warning di `tests/` dan `0` warning `react-hooks(exhaustive-deps)` di `src/ tests/`. Perlu follow-up 1 baris dari `role-frontend` di `src/utils/ledgerFormatters.ts` (dan opsional normalisasi `-0.00` di `formatUsd`) lalu re-run `npm test` sebelum Batch 2.2 dinyatakan hijau penuh.
+
+---
+
+## Re-Verification Addendum (All Green — 2026-12-27)
+
+- **Status Hasil Re-Verifikasi:** **100% PASS (ALL GREEN)** — `22/22` file tes, `212/212` tes lulus (`0` gagal).
+- **Perbaikan Produksi yang Terverifikasi (tanpa menyentuh `src/` oleh `role-tester`):**
+  1. `formatIdrCurrency(-0)` → `'Rp 0'` di [`src/utils/ledgerFormatters.ts:45-49`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/src/utils/ledgerFormatters.ts#L45-L49) — tes yang sebelumnya **RED** kini **GREEN** tanpa melonggarkan assertion.
+  2. P3-1: `formatUsd` menormalkan negatif yang membulat ke nol (`safe < 0 && Number(absFormatted) !== 0`) di [`src/components/admin/financials/financialCalculations.ts:290-295`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/src/components/admin/financials/financialCalculations.ts#L290-L295).
+  3. P3-2: Helper `formatDate` di [`src/components/admin/users/AdminUsersTable.tsx:36-44`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/src/components/admin/users/AdminUsersTable.tsx#L36-L44) kini menyertakan `timeZone: 'Asia/Jakarta'`.
+- **Tes Regresi Baru di [`tests/batch22ZeroP2AndPolish.test.ts`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/tests/batch22ZeroP2AndPolish.test.ts) (`+2` tes, total `13/13` PASS):**
+  - `formatUsd menormalkan nilai negatif yang membulat ke nol menjadi $0.00 (tanpa -$0.00)`: `formatUsd(-0.001, 2) === '$0.00'`, `formatUsd(-0.004, 2) === '$0.00'`, `formatUsd(-0.006, 2) === '-$0.01'` (menghindari `-0.005` akibat pembulatan biner IEEE-754).
+  - `AdminUsersTable memastikan helper formatDate menyertakan timeZone Asia/Jakarta`: mengekstrak blok `function formatDate(...)` dan memvalidasi panggilan `toLocaleDateString(...)` memuat `'id-ID'` serta `timeZone: 'Asia/Jakarta'`.
+- **Bukti Perintah:**
+  - `npm test` (`exit 0`, `Duration 10.05s`): `Test Files 22 passed (22)` | `Tests 212 passed (212)` (termasuk `tests/batch22ZeroP2AndPolish.test.ts (13 tests) 189ms`).
+  - `npx oxlint tests/` (`exit 0`): `Found 0 warnings and 0 errors.` pada `22` file.
+  - `npx oxlint --format=github src/ tests/` (`exit 0`): `Found 2 warnings and 0 errors.` pada `319` file (hanya 2 warning eksisting `react(only-export-components)` di `src/components/ui/Button.tsx:213` dan `src/components/ui/Badge.tsx:76`; `0` warning `exhaustive-deps`, `0` warning/error di `tests/`).
