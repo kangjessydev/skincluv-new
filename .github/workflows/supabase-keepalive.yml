@@ -17,26 +17,30 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Ping Production Database (vxyyediuoyxbozbizswi)
+      - name: Ping Production Database
         env:
           PROD_URL: ${{ secrets.SUPABASE_PROD_URL }}
           PROD_KEY: ${{ secrets.SUPABASE_PROD_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}
         run: |
           set -euo pipefail
-          TARGET_URL="$(printf '%s' "${PROD_URL:-https://vxyyediuoyxbozbizswi.supabase.co}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's:/*$::')"
+          TARGET_URL="$(printf '%s' "${PROD_URL:-}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's:/*$::')"
           TARGET_KEY="$(printf '%s' "${PROD_KEY:-}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
           if [ -z "$TARGET_URL" ] || [[ ! "$TARGET_URL" =~ ^https:// ]]; then
-            echo "::error ::Invalid SUPABASE_PROD_URL (must be a non-empty https:// URL)."
+            echo "::error ::Missing or invalid SUPABASE_PROD_URL secret (must be a non-empty https:// URL)."
             exit 1
           fi
           if [ -z "$TARGET_KEY" ]; then
             echo "::error ::Missing SUPABASE_PROD_ANON_KEY (or VITE_SUPABASE_ANON_KEY) secret."
             exit 1
           fi
+          CURL_HEADERS=(-H "apikey: $TARGET_KEY")
+          # Only attach Bearer header for legacy JWT keys (eyJ...); sb_publishable_* fails with HTTP 401
+          if [[ "$TARGET_KEY" == eyJ* ]]; then
+            CURL_HEADERS+=(-H "Authorization: Bearer $TARGET_KEY")
+          fi
           # Query public read-only subscription_tiers (enabled since Migration 078)
           STATUS=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 20 \
-            -H "apikey: $TARGET_KEY" \
-            -H "Authorization: Bearer $TARGET_KEY" \
+            "${CURL_HEADERS[@]}" \
             "${TARGET_URL}/rest/v1/subscription_tiers?select=slug&limit=1")
           echo "Production Supabase keepalive HTTP status: $STATUS"
           if [ "$STATUS" -lt 200 ] || [ "$STATUS" -ge 300 ]; then
@@ -60,9 +64,13 @@ jobs:
             echo "::error ::Invalid SUPABASE_DEV_URL (must start with https://)."
             exit 1
           fi
+          DEV_HEADERS=(-H "apikey: $TARGET_DEV_KEY")
+          # Only attach Bearer header for legacy JWT keys (eyJ...); sb_publishable_* fails with HTTP 401
+          if [[ "$TARGET_DEV_KEY" == eyJ* ]]; then
+            DEV_HEADERS+=(-H "Authorization: Bearer $TARGET_DEV_KEY")
+          fi
           STATUS=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 20 \
-            -H "apikey: $TARGET_DEV_KEY" \
-            -H "Authorization: Bearer $TARGET_DEV_KEY" \
+            "${DEV_HEADERS[@]}" \
             "${TARGET_DEV_URL}/rest/v1/subscription_tiers?select=slug&limit=1")
           echo "Development Supabase keepalive HTTP status: $STATUS"
           if [ "$STATUS" -lt 200 ] || [ "$STATUS" -ge 300 ]; then
