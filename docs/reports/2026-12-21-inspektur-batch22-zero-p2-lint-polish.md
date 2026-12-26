@@ -105,3 +105,39 @@ Dev server sementara dijalankan via `npm run dev -- --port 5173 --strictPort` (s
 
 ## 6. Referensi Standar (Open Attribution)
 - Pemeriksaan tata letak, kontras, fokus keyboard, dan aksesibilitas dialog mengacu pada **Vercel Web Interface Guidelines** dan **WAI-ARIA Authoring Practices Guide (Dialog/Tabs)**.
+
+---
+
+## Addendum P3 Polish Re-Verification (`APPROVED` — 2026-12-27)
+
+- **Peran:** `role-inspektur` (Mode *Strict Audit-Only*, *Clean-Room Trust Boundary*)
+- **Verdict Akhir:** **`APPROVED`** (**`0 P0`, `0 P1`, `0 P2`**, kedua catatan P3 non-blocking §4.2 resmi **TERTUTUP**).
+- **Batas Wewenang & Kebersihan:** `0` perubahan pada `src/`, `tests/`, `supabase/`, `CHANGELOG.md`, package/config, `docs/decisions.md`, `docs/project-brief.md`, atau `.env*`; `0` `git commit`/`git push`; `0` panggilan Gemini API berbayar; `0` tab Orca browser dibuka / `0` dev server sementara dijalankan.
+
+### 1. Audit Diff, Allowlist & Protected Paths
+- **`git status --short` / `git diff --stat` (`6 files changed, 62 insertions(+), 3 deletions(-)`):**
+  - `src/components/admin/financials/financialCalculations.ts` (`+3/-2`): guard `const absFormatted = Math.abs(safe).toFixed(decimals)` dan `if (safe < 0 && Number(absFormatted) !== 0) return \`-$\${absFormatted}\`` sehingga nilai negatif yang membulat ke nol (`-0.001`, `-0.004`, `-0`) menghasilkan `'$0.00'`, bukan `'-$0.00'`, sementara `-0.006` menghasilkan `'-$0.01'`.
+  - `src/components/admin/users/AdminUsersTable.tsx` (`+1/-0`): menambahkan `timeZone: 'Asia/Jakarta'` pada satu-satunya pemanggilan `toLocaleDateString('id-ID', ...)` di `formatDate` (`baris 38–44`).
+  - `tests/batch22ZeroP2AndPolish.test.ts` (`+20/-0`): menambah `2` tes regresi non-tautologis (perilaku `formatUsd` untuk `-0.001`/`-0.004`/`-0.006` serta guard AST/brace-balanced untuk `formatDate` di `AdminUsersTable.tsx`). `extractCssAtRuleBlock` dan `extractCallArguments` terverifikasi menghitung kedalaman `{}`/`()` dan literal string dengan akurat.
+  - `CHANGELOG.md` (`+1/-1`): sinkronisasi catatan P3 Batch 2.2.
+  - File laporan pendamping di working tree (diharapkan): `docs/reports/2026-12-21-frontend-batch22-zero-p2-lint-polish.md` (`+20/-0`) dan `docs/reports/2026-12-21-tester-batch22-zero-p2-lint-polish.md` (`+17/-0`).
+  - Untracked pra-eksis: `supabase/.branches/_current_branch` (timestamp `Dec 20 08:42`, tidak diubah).
+- **Protected Paths (`git diff -- supabase/ src/store/ src/types/ src/hooks/ package.json .oxlintrc.json vite.config.ts docs/decisions.md docs/project-brief.md '.env*'`):** **`0` perubahan** (output kosong).
+- **Grep pola terlarang** (`any`, `#hex`, `rgb()/rgba()`, `transition-all`, `transition: all`, `cluv-`, `--cluv-`, `@layer legacy`, `outline-none`) pada 2 file `src/` berubah: **`CLEAN_0_MATCHES`**.
+
+### 2. Bukti Output Verifikasi Independen (`2026-12-27`)
+
+| Pemeriksaan | Status | Bukti Empiris |
+| :--- | :---: | :--- |
+| `wc -l` | **LULUS** | `295 src/components/admin/financials/financialCalculations.ts` (`<= 300L`), `242 src/components/admin/users/AdminUsersTable.tsx` (`<= 300L`). |
+| `npm run lint` (`oxlint`) | **LULUS** | `exit 0` — `Found 2 warnings and 0 errors.` (`335ms` pada `366` file, `104` rules). Hanya `2` warning CVA `react(only-export-components)` di `src/components/ui/Button.tsx:213` (`buttonVariants`) dan `src/components/ui/Badge.tsx:76` (`badgeVariants`). |
+| `npm test` (`vitest run`) | **LULUS** | `exit 0` — `Test Files  22 passed (22)`, `Tests  212 passed (212)`, `Duration  18.42s` (termasuk `tests/batch22ZeroP2AndPolish.test.ts` `13/13` PASS). |
+| `npm run build:app` | **LULUS** | `exit 0` — `2577` modules, `built in 4.04s`, **`43` JS chunks**, **`0` Admin chunks** (`ZERO_ADMIN_CHUNKS`), `dist/assets/index-B4vFsj1Y.css` (`105,012` B / `105.01 kB │ gzip: 16.10 kB`), PWA `precache  53 entries (1614.55 KiB)`. |
+| `npm run build:admin` | **LULUS** | `exit 0` — `2530` modules, `built in 9.97s`, **`23` JS chunks**, **`0` Consumer chunks** (inspeksi manual seluruh `23` chunk; match regex awal hanya false-positive `AdminDashboardPage` & `adminPermissions`), `dist/assets/index-B4vFsj1Y.css` (`105,012` B / `105.01 kB │ gzip: 16.10 kB`). |
+| CSS Token Dinamis (`dist/assets/index-B4vFsj1Y.css`) | **LULUS** | Keduanya memuat `.font-admin{font-family:var(--font-admin)}`, `.font-display{font-family:var(--font-display)}`, `--font-display:var(--font-admin)`; `0` hit `cluv-`/`--cluv-`/`@layer legacy`. |
+| `npm audit --omit=dev --audit-level=moderate` | **LULUS** | `exit 0` — `found 0 vulnerabilities`. |
+
+### 3. Status Penutupan Catatan P3 §4.2
+1. **`formatUsd(-0.001, 2)` (`financialCalculations.ts:290-295`):** **TERTUTUP** — terverifikasi kode & unit test (`-0.001`/`-0.004` → `'$0.00'`, `-0.006` → `'-$0.01'`).
+2. **`AdminUsersTable.tsx` `formatDate` timezone WIB (`AdminUsersTable.tsx:36-44`):** **TERTUTUP** — menyertakan `timeZone: 'Asia/Jakarta'` & dijaga regresi di `tests/batch22ZeroP2AndPolish.test.ts:307-319`.
+3. *(Catatan diff §4.2 poin 3 mengenai `docs/project-brief.md` sudah tidak muncul dalam `git status --short` / `git diff` saat ini.)*
