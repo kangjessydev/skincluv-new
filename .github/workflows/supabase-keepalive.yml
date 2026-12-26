@@ -23,16 +23,21 @@ jobs:
           PROD_KEY: ${{ secrets.SUPABASE_PROD_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}
         run: |
           set -euo pipefail
-          TARGET_URL="${PROD_URL:-https://vxyyediuoyxbozbizswi.supabase.co}"
-          if [ -z "$PROD_KEY" ]; then
+          TARGET_URL="$(printf '%s' "${PROD_URL:-https://vxyyediuoyxbozbizswi.supabase.co}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's:/*$::')"
+          TARGET_KEY="$(printf '%s' "${PROD_KEY:-}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+          if [ -z "$TARGET_URL" ] || [[ ! "$TARGET_URL" =~ ^https:// ]]; then
+            echo "::error ::Invalid SUPABASE_PROD_URL (must be a non-empty https:// URL)."
+            exit 1
+          fi
+          if [ -z "$TARGET_KEY" ]; then
             echo "::error ::Missing SUPABASE_PROD_ANON_KEY (or VITE_SUPABASE_ANON_KEY) secret."
             exit 1
           fi
           # Query public read-only subscription_tiers (enabled since Migration 078)
           STATUS=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 20 \
-            -H "apikey: $PROD_KEY" \
-            -H "Authorization: Bearer $PROD_KEY" \
-            "${TARGET_URL%/}/rest/v1/subscription_tiers?select=slug&limit=1")
+            -H "apikey: $TARGET_KEY" \
+            -H "Authorization: Bearer $TARGET_KEY" \
+            "${TARGET_URL}/rest/v1/subscription_tiers?select=slug&limit=1")
           echo "Production Supabase keepalive HTTP status: $STATUS"
           if [ "$STATUS" -lt 200 ] || [ "$STATUS" -ge 300 ]; then
             echo "::error ::Production keepalive failed with HTTP $STATUS"
@@ -45,15 +50,20 @@ jobs:
           DEV_KEY: ${{ secrets.SUPABASE_DEV_ANON_KEY }}
         run: |
           set -euo pipefail
-          if [ -z "$DEV_KEY" ]; then
-            echo "SUPABASE_DEV_ANON_KEY not configured; skipping optional dev ping."
+          TARGET_DEV_URL="$(printf '%s' "${DEV_URL:-}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's:/*$::')"
+          TARGET_DEV_KEY="$(printf '%s' "${DEV_KEY:-}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+          if [ -z "$TARGET_DEV_URL" ] || [ -z "$TARGET_DEV_KEY" ]; then
+            echo "SUPABASE_DEV_URL or SUPABASE_DEV_ANON_KEY not configured; skipping optional dev ping."
             exit 0
           fi
-          TARGET_URL="${DEV_URL:-https://gapctakvmorjafqxaqjk.supabase.co}"
+          if [[ ! "$TARGET_DEV_URL" =~ ^https:// ]]; then
+            echo "::error ::Invalid SUPABASE_DEV_URL (must start with https://)."
+            exit 1
+          fi
           STATUS=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 20 \
-            -H "apikey: $DEV_KEY" \
-            -H "Authorization: Bearer $DEV_KEY" \
-            "${TARGET_URL%/}/rest/v1/subscription_tiers?select=slug&limit=1")
+            -H "apikey: $TARGET_DEV_KEY" \
+            -H "Authorization: Bearer $TARGET_DEV_KEY" \
+            "${TARGET_DEV_URL}/rest/v1/subscription_tiers?select=slug&limit=1")
           echo "Development Supabase keepalive HTTP status: $STATUS"
           if [ "$STATUS" -lt 200 ] || [ "$STATUS" -ge 300 ]; then
             echo "::error ::Development keepalive failed with HTTP $STATUS"

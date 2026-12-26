@@ -18,8 +18,8 @@ export default defineConfig(() => {
           const distDir = path.resolve(import.meta.dirname, 'dist')
           const indexHtml = path.join(distDir, 'index.html')
           if (fs.existsSync(indexHtml)) {
+            // Cloudflare Pages serves SPA fallback (HTTP 200) when 404.html is absent.
             fs.copyFileSync(indexHtml, path.join(distDir, '200.html'))
-            fs.copyFileSync(indexHtml, path.join(distDir, '404.html'))
           }
         },
       },
