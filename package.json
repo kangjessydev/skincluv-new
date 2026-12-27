@@ -16,8 +16,8 @@
     "test:watch": "vitest",
     "preview": "vite preview",
     "cap:sync": "npm run build && npx cap sync",
-    "db:link:dev": "supabase link --project-ref gapctakvmorjafqxaqjk",
-    "db:link:prod": "supabase link --project-ref vxyyediuoyxbozbizswi",
+    "db:link": "supabase link",
+    "db:link:prod": "supabase link --project-ref ekzpfjcjycxzubneqfnf",
     "db:push": "supabase db push"
   },
   "dependencies": {

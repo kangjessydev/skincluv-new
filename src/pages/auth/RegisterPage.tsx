@@ -1,17 +1,26 @@
 // src/pages/auth/RegisterPage.tsx
-// Halaman Pendaftaran Akun Skincluv — Tailwind CSS v4 + unified @/components/ui (Age Gate 18+ Invariant 24).
+// Halaman Pendaftaran Akun Skincluv — Konfirmasi Password, Verifikasi OTP Inline 6-8 Digit, Age Gate 18+ (Invarian 24).
 import { useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { CheckCircle2, Eye, EyeOff, Lock, Mail, ShieldCheck, User } from 'lucide-react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Eye, EyeOff, Lock, Mail, ShieldCheck, User } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { getDefaultAuthenticatedPath } from '@/utils/appSurface'
+import {
+  isAlreadyRegisteredError,
+  isGoogleOAuthEnabled,
+  isValidAuthEmail,
+  mapSignupErrorMessage,
+  normalizeAuthEmail,
+} from '@/utils/authOtp'
 import { resolveCheckoutPlanParam } from '@/utils/tripayHelpers'
 import { TurnstileWidget, type TurnstileWidgetHandle } from '@/components/auth/TurnstileWidget'
 import { AgeGateCheckbox } from '@/components/auth/AgeGateCheckbox'
+import { RegisterOtpVerifyStep } from '@/components/auth/RegisterOtpVerifyStep'
 import { Alert, Button, Field, Input } from '@/components/ui'
 import { markPendingAgeGateConsent } from '@/utils/ageGate'
 import {
-  buildAuthCaptchaOption, CAPTCHA_FAILED_MSG, CAPTCHA_REQUIRED_MSG,
-  isCaptchaAuthError, isTurnstileEnabled, isTurnstileUiError, TURNSTILE_ACTIONS,
+  buildAuthCaptchaOption, CAPTCHA_REQUIRED_MSG,
+  isTurnstileEnabled, isTurnstileUiError, TURNSTILE_ACTIONS,
 } from '@/utils/turnstile'
 
 function GoogleMark() {
@@ -23,33 +32,51 @@ function GoogleMark() {
 }
 
 export default function RegisterPage() {
+  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const selectedPlan = resolveCheckoutPlanParam(searchParams.get('plan'))
   const postAuthNext = selectedPlan ? `/checkout?plan=${selectedPlan.tierSlug}` : null
+  const showGoogleOAuth = isGoogleOAuthEnabled()
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [ageVerified, setAgeVerified] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [registered, setRegistered] = useState(false)
+  const [pendingVerifyEmail, setPendingVerifyEmail] = useState<string | null>(null)
   const [captchaToken, setCaptchaToken] = useState<string | null>(null)
   const turnstileRef = useRef<TurnstileWidgetHandle>(null)
   const submittingRef = useRef(false)
   const turnstileEnabled = isTurnstileEnabled()
 
+  const buildSignupRedirectTo = () =>
+    postAuthNext
+      ? `${window.location.origin}/auth/callback?type=signup&next=${encodeURIComponent(postAuthNext)}`
+      : `${window.location.origin}/auth/callback?type=signup`
+
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault()
     if (submittingRef.current) return
     setError(null)
+    const cleanEmail = normalizeAuthEmail(email)
     if (!ageVerified) {
       setError('Anda wajib mengonfirmasi bahwa usia Anda minimal 18 tahun.')
       return
     }
+    if (!isValidAuthEmail(cleanEmail)) {
+      setError('Masukkan alamat email yang valid terlebih dahulu.')
+      return
+    }
     if (password.length < 8) {
       setError('Password minimal 8 karakter.')
+      return
+    }
+    if (password !== confirmPassword) {
+      setError('Konfirmasi password tidak cocok dengan password.')
       return
     }
     if (turnstileEnabled && !captchaToken) {
@@ -59,32 +86,30 @@ export default function RegisterPage() {
     submittingRef.current = true
     setIsLoading(true)
     try {
-      const emailRedirectTo = postAuthNext
-        ? `${window.location.origin}/auth/callback?type=signup&next=${encodeURIComponent(postAuthNext)}`
-        : `${window.location.origin}/auth/callback?type=signup`
-      const { error: signupErr } = await supabase.auth.signUp({
-        email,
+      const emailRedirectTo = buildSignupRedirectTo()
+      const { data, error: signupErr } = await supabase.auth.signUp({
+        email: cleanEmail,
         password,
         options: {
-          data: { full_name: fullName, age_verified_18_plus: true },
+          data: { full_name: fullName.trim(), age_verified_18_plus: true },
           emailRedirectTo,
           ...buildAuthCaptchaOption(captchaToken),
         },
       })
       if (signupErr) {
-        const lowerMsg = signupErr.message?.toLowerCase() || ''
-        if (lowerMsg.includes('already registered') || lowerMsg.includes('already exists') || lowerMsg.includes('already been registered')) {
-          setRegistered(true)
-        } else if (isCaptchaAuthError(signupErr.message)) {
-          setError(CAPTCHA_FAILED_MSG)
-        } else if (lowerMsg.includes('rate limit') || lowerMsg.includes('too many')) {
-          setError('Terlalu banyak percobaan pendaftaran. Silakan tunggu beberapa menit lalu coba lagi.')
+        if (isAlreadyRegisteredError(signupErr.message)) {
+          setError('Email ini sudah terdaftar. Silakan masuk di halaman Login atau gunakan Lupa kata sandi.')
         } else {
-          setError('Gagal mendaftar akun. Periksa kembali data Anda dan coba lagi.')
+          setError(mapSignupErrorMessage(signupErr.message, signupErr.status))
         }
-      } else {
-        setRegistered(true)
+        return
       }
+      if (data.session) {
+        navigate(postAuthNext ?? getDefaultAuthenticatedPath(), { replace: true })
+        return
+      }
+      setEmail(cleanEmail)
+      setPendingVerifyEmail(cleanEmail)
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Gagal mendaftar akun.')
     } finally {
@@ -121,21 +146,18 @@ export default function RegisterPage() {
     }
   }
 
-  if (registered) {
+  if (pendingVerifyEmail) {
     return (
-      <div className="flex flex-col items-center py-4 text-center">
-        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-primary">
-          <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
-        </div>
-        <h1 className="mb-2 font-display text-xl font-extrabold text-foreground">Permintaan Pendaftaran Diterima</h1>
-        <p className="mb-5 text-sm leading-relaxed text-muted-foreground">
-          Jika email <strong className="text-foreground">{email}</strong> belum terdaftar di sistem kami, tautan
-          konfirmasi telah dikirimkan. Silakan periksa kotak masuk atau folder spam Anda, atau langsung masuk jika Anda sudah memiliki akun.
-        </p>
-        <Button variant="primary" size="md" block to="/login" state={postAuthNext ? { from: postAuthNext } : undefined}>
-          Masuk Sekarang
-        </Button>
-      </div>
+      <RegisterOtpVerifyStep
+        email={pendingVerifyEmail}
+        emailRedirectTo={buildSignupRedirectTo()}
+        postAuthNext={postAuthNext}
+        onVerified={() => navigate(postAuthNext ?? getDefaultAuthenticatedPath(), { replace: true })}
+        onBackToForm={() => {
+          setPendingVerifyEmail(null)
+          setError(null)
+        }}
+      />
     )
   }
 
@@ -159,17 +181,21 @@ export default function RegisterPage() {
           disabled={isLoading || googleLoading}
         />
       </div>
-      <Button variant="outline" size="md" block loading={googleLoading} disabled={isLoading || !ageVerified} iconLeft={<GoogleMark />} onClick={handleGoogleRegister}>
-        Daftar dengan Google
-      </Button>
-      <div className="mt-2.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+      {showGoogleOAuth && (
+        <>
+          <Button variant="outline" size="md" block loading={googleLoading} disabled={isLoading || !ageVerified} iconLeft={<GoogleMark />} onClick={handleGoogleRegister}>
+            Daftar dengan Google
+          </Button>
+          <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
+            <span className="h-px flex-1 bg-border" aria-hidden="true" />
+            <span>atau dengan email</span>
+            <span className="h-px flex-1 bg-border" aria-hidden="true" />
+          </div>
+        </>
+      )}
+      <div className="mb-4 flex items-center gap-1.5 text-xs text-muted-foreground">
         <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
         <span>Privasi data terlindungi penuh (UU PDP &amp; PP 33/2026)</span>
-      </div>
-      <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
-        <span className="h-px flex-1 bg-border" aria-hidden="true" />
-        <span>atau dengan email</span>
-        <span className="h-px flex-1 bg-border" aria-hidden="true" />
       </div>
       <form onSubmit={handleRegister} className="flex flex-col gap-4">
         <Field id="register-full-name" label="Nama Lengkap">
@@ -190,6 +216,23 @@ export default function RegisterPage() {
             trailingIcon={
               <button type="button" onClick={() => setShowPassword((prev) => !prev)} className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={showPassword ? 'Sembunyikan password' : 'Lihat password'}>
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            }
+            required
+          />
+        </Field>
+        <Field id="register-confirm-password" label="Konfirmasi Password">
+          <Input
+            id="register-confirm-password"
+            type={showConfirmPassword ? 'text' : 'password'}
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            placeholder="Ulangi password Anda"
+            autoComplete="new-password"
+            leadingIcon={<Lock className="h-4 w-4" />}
+            trailingIcon={
+              <button type="button" onClick={() => setShowConfirmPassword((prev) => !prev)} className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={showConfirmPassword ? 'Sembunyikan konfirmasi password' : 'Lihat konfirmasi password'}>
+                {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             }
             required

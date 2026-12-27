@@ -1,0 +1,105 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { describe, expect, it } from 'vitest'
+import {
+  isAlreadyRegisteredError,
+  isGoogleOAuthEnabled,
+  isValidOtpCode,
+  mapOtpSendErrorMessage,
+  mapSignupErrorMessage,
+  normalizeAuthEmail,
+  OTP_INBOX_HINT,
+  OTP_MAX_LENGTH,
+  OTP_MIN_LENGTH,
+  sanitizeOtpInput,
+} from '../src/utils/authOtp'
+
+const ROOT_DIR = process.cwd()
+const readRepo = (rel: string) => fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8')
+
+describe('Auth Hardening & Flow Fix (Adaptive 6-8 OTP, Admin Guard, OAuth Gate)', () => {
+  it('menerima panjang OTP adaptif 6 hingga 8 digit tanpa memotong di 6 digit', () => {
+    expect(OTP_MIN_LENGTH).toBe(6)
+    expect(OTP_MAX_LENGTH).toBe(8)
+
+    expect(sanitizeOtpInput('123456')).toBe('123456')
+    expect(sanitizeOtpInput('1234-5678')).toBe('12345678')
+    expect(sanitizeOtpInput('1234567890')).toBe('12345678')
+    expect(sanitizeOtpInput('ab12 34cd567')).toBe('1234567')
+
+    expect(isValidOtpCode('12345')).toBe(false)
+    expect(isValidOtpCode('123456')).toBe(true)
+    expect(isValidOtpCode('1234567')).toBe(true)
+    expect(isValidOtpCode('12345678')).toBe(true)
+    expect(isValidOtpCode('123456789')).toBe(false)
+  })
+
+  it('menormalisasi email dengan trim & lowercase serta menyembunyikan Google OAuth secara default', () => {
+    expect(normalizeAuthEmail('  SkinCluvCare@GMAIL.com \n')).toBe('skincluvcare@gmail.com')
+
+    expect(isGoogleOAuthEnabled(undefined)).toBe(false)
+    expect(isGoogleOAuthEnabled('')).toBe(false)
+    expect(isGoogleOAuthEnabled('false')).toBe(false)
+    expect(isGoogleOAuthEnabled('TRUE')).toBe(false)
+    expect(isGoogleOAuthEnabled('true')).toBe(true)
+  })
+
+  it('memetakan error signup & OTP 429 / 500 / admin signups-not-allowed secara jujur', () => {
+    expect(isAlreadyRegisteredError('User already registered')).toBe(true)
+    expect(mapSignupErrorMessage('For security purposes, you can only request this after 23 seconds', 429))
+      .toContain('60 detik')
+    expect(mapSignupErrorMessage('Error sending confirmation email', 500)).toContain('500')
+    expect(mapSignupErrorMessage('captcha verification process failed', 400)).toContain('Verifikasi keamanan')
+
+    expect(mapOtpSendErrorMessage('Signups not allowed for otp', 422, false)).toContain('belum terdaftar')
+    expect(mapOtpSendErrorMessage('over_email_send_rate_limit', 429, true)).toContain('60 detik')
+  })
+
+  it('menjaga kontrak EmailOtpLoginForm: adaptif 6-8 digit, no double Turnstile di step 2, dan allowCreateUser=false di admin', () => {
+    const otpForm = readRepo('src/components/auth/EmailOtpLoginForm.tsx')
+    expect(otpForm).not.toContain('const OTP_LENGTH = 6')
+    expect(otpForm).toContain('minLength={OTP_MIN_LENGTH}')
+    expect(otpForm).toContain('maxLength={OTP_MAX_LENGTH}')
+    expect(otpForm).toContain('shouldCreateUser: allowCreateUser')
+    expect(otpForm).toContain('showResendCaptcha && turnstileEnabled')
+    expect(otpForm).toContain('OTP_INBOX_HINT')
+    expect(OTP_INBOX_HINT).toContain('Inbox, Promosi, atau Spam')
+
+    const loginPage = readRepo('src/pages/auth/LoginPage.tsx')
+    expect(loginPage).toContain('allowCreateUser={!isAdminSurface}')
+    expect(loginPage).toContain("isAdminSurface ? 'password' : 'otp'")
+    expect(loginPage).toContain('const showGoogleOAuth = isGoogleOAuthEnabled() && !isAdminSurface')
+    expect(loginPage).toContain('{showGoogleOAuth && (')
+    expect(loginPage).toContain('normalizeAuthEmail(email)')
+  })
+
+  it('menjaga kontrak RegisterPage & RegisterOtpVerifyStep: konfirmasi password, inline OTP signup->email fallback, dan Google OAuth tersembunyi default', () => {
+    const regPage = readRepo('src/pages/auth/RegisterPage.tsx')
+    expect(regPage).toContain('id="register-confirm-password"')
+    expect(regPage).toContain('password !== confirmPassword')
+    expect(regPage).toContain('normalizeAuthEmail(email)')
+    expect(regPage).toContain('<RegisterOtpVerifyStep')
+    expect(regPage).toContain('const showGoogleOAuth = isGoogleOAuthEnabled()')
+    expect(regPage).toContain('{showGoogleOAuth && (')
+
+    const verifyStep = readRepo('src/components/auth/RegisterOtpVerifyStep.tsx')
+    expect(verifyStep).toContain("type: 'signup'")
+    expect(verifyStep).toContain("type: 'email'")
+    expect(verifyStep).toContain('supabase.auth.resend(')
+    expect(verifyStep).toContain('RESEND_COOLDOWN_SECONDS')
+    expect(verifyStep).toContain('minLength={OTP_MIN_LENGTH}')
+    expect(verifyStep).toContain('maxLength={OTP_MAX_LENGTH}')
+  })
+
+  it('mensinkronkan project-ref aktif di package.json dan auth.email di supabase/config.toml', () => {
+    const pkg = readRepo('package.json')
+    expect(pkg).not.toContain('gapctakvmorjafqxaqjk')
+    expect(pkg).not.toContain('vxyyediuoyxbozbizswi')
+    expect(pkg).toContain('ekzpfjcjycxzubneqfnf')
+
+    const supaCfg = readRepo('supabase/config.toml')
+    expect(supaCfg).toContain('enable_confirmations = true')
+    expect(supaCfg).toContain('max_frequency = "1m0s"')
+    expect(supaCfg).toContain('otp_length = 6')
+  })
+})

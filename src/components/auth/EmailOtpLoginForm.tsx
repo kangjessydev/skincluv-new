@@ -1,5 +1,5 @@
 // src/components/auth/EmailOtpLoginForm.tsx
-// Primary 6-digit Email OTP sign-in form compatible with TikTok/Instagram WebView (Invariant 27).
+// Adaptive 6-8 digit Email OTP sign-in form compatible with TikTok/Instagram WebView (Invariant 27).
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { KeyRound, Mail, RotateCcw } from 'lucide-react'
@@ -7,24 +7,35 @@ import { supabase } from '@/lib/supabase'
 import { TurnstileWidget, type TurnstileWidgetHandle } from '@/components/auth/TurnstileWidget'
 import { Alert, Button, Field, Input } from '@/components/ui'
 import {
+  isValidAuthEmail,
+  isValidOtpCode,
+  mapOtpSendErrorMessage,
+  normalizeAuthEmail,
+  OTP_INBOX_HINT,
+  OTP_MAX_LENGTH,
+  OTP_MIN_LENGTH,
+  RESEND_COOLDOWN_SECONDS,
+  sanitizeOtpInput,
+} from '@/utils/authOtp'
+import {
   buildAuthCaptchaOption,
-  CAPTCHA_FAILED_MSG,
   CAPTCHA_REQUIRED_MSG,
-  isCaptchaAuthError,
   isTurnstileEnabled,
   isTurnstileUiError,
   TURNSTILE_ACTIONS,
 } from '@/utils/turnstile'
 
-const OTP_LENGTH = 6
-const RESEND_COOLDOWN_SECONDS = 60
-
 interface EmailOtpLoginFormProps {
+  allowCreateUser?: boolean
   disabled?: boolean
   onVerified: () => void
 }
 
-export function EmailOtpLoginForm({ disabled = false, onVerified }: EmailOtpLoginFormProps) {
+export function EmailOtpLoginForm({
+  allowCreateUser = true,
+  disabled = false,
+  onVerified,
+}: EmailOtpLoginFormProps) {
   const [step, setStep] = useState<'email' | 'code'>('email')
   const [email, setEmail] = useState('')
   const [otpCode, setOtpCode] = useState('')
@@ -33,6 +44,7 @@ export function EmailOtpLoginForm({ disabled = false, onVerified }: EmailOtpLogi
   const [notice, setNotice] = useState<string | null>(null)
   const [cooldown, setCooldown] = useState(0)
   const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const [showResendCaptcha, setShowResendCaptcha] = useState(false)
   const turnstileRef = useRef<TurnstileWidgetHandle>(null)
   const submittingRef = useRef(false)
   const turnstileEnabled = isTurnstileEnabled()
@@ -43,10 +55,19 @@ export function EmailOtpLoginForm({ disabled = false, onVerified }: EmailOtpLogi
     return () => window.clearTimeout(timer)
   }, [cooldown])
 
+  const handleTokenChange = (tok: string | null) => {
+    setCaptchaToken(tok)
+    if (tok) setError((prev) => (isTurnstileUiError(prev) ? null : prev))
+  }
+
+  const handleWidgetError = (msg: string | null) => {
+    setError((prev) => (msg === null ? (isTurnstileUiError(prev) ? null : prev) : msg))
+  }
+
   const sendOtpCode = async (targetEmail: string, isResend: boolean) => {
     if (submittingRef.current) return
-    const cleanEmail = targetEmail.trim().toLowerCase()
-    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    const cleanEmail = normalizeAuthEmail(targetEmail)
+    if (!isValidAuthEmail(cleanEmail)) {
       setError('Masukkan alamat email yang valid terlebih dahulu.')
       return
     }
@@ -55,7 +76,8 @@ export function EmailOtpLoginForm({ disabled = false, onVerified }: EmailOtpLogi
       return
     }
     if (isResend && turnstileEnabled && !captchaToken) {
-      setError('Selesaikan verifikasi keamanan terlebih dahulu sebelum kirim ulang kode.')
+      setShowResendCaptcha(true)
+      setError('Selesaikan verifikasi keamanan di bawah terlebih dahulu untuk mengirim ulang kode.')
       return
     }
 
@@ -63,34 +85,23 @@ export function EmailOtpLoginForm({ disabled = false, onVerified }: EmailOtpLogi
     setError(null)
     setNotice(null)
     setIsLoading(true)
-
     try {
       const { error: otpErr } = await supabase.auth.signInWithOtp({
         email: cleanEmail,
         options: {
-          shouldCreateUser: true,
+          shouldCreateUser: allowCreateUser,
           ...buildAuthCaptchaOption(captchaToken),
         },
       })
-
       if (otpErr) {
-        const lower = otpErr.message?.toLowerCase() ?? ''
-        if (isCaptchaAuthError(otpErr.message)) {
-          setError(CAPTCHA_FAILED_MSG)
-        } else if (lower.includes('rate limit') || lower.includes('too many') || lower.includes('security purposes')) {
-          setError('Terlalu cepat meminta kode. Tunggu sebentar lalu coba kirim ulang.')
-        } else {
-          setError(`Gagal mengirim kode OTP: ${otpErr.message}`)
-        }
+        setError(mapOtpSendErrorMessage(otpErr.message, otpErr.status, allowCreateUser))
         return
       }
-
       setEmail(cleanEmail)
       setStep('code')
+      setShowResendCaptcha(false)
       setCooldown(RESEND_COOLDOWN_SECONDS)
-      setNotice(
-        `Kode OTP 6 digit telah dikirim ke ${cleanEmail}. Periksa kotak masuk atau folder spam.`
-      )
+      setNotice(`Kode OTP telah dikirim ke ${cleanEmail}. ${OTP_INBOX_HINT}`)
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Gagal mengirim kode OTP.')
     } finally {
@@ -108,36 +119,44 @@ export function EmailOtpLoginForm({ disabled = false, onVerified }: EmailOtpLogi
     void sendOtpCode(email, false)
   }
 
+  const handleResendClick = () => {
+    if (cooldown > 0 || isLoading) return
+    if (turnstileEnabled && !showResendCaptcha) {
+      setShowResendCaptcha(true)
+      setCaptchaToken(null)
+      setError(null)
+      return
+    }
+    void sendOtpCode(email, true)
+  }
+
   const handleVerifySubmit = async (e: FormEvent) => {
     e.preventDefault()
     if (submittingRef.current) return
-    const cleanCode = otpCode.replace(/\D/g, '').slice(0, OTP_LENGTH)
-    if (cleanCode.length !== OTP_LENGTH) {
-      setError('Masukkan tepat 6 digit angka kode OTP dari email Anda.')
+    const cleanCode = sanitizeOtpInput(otpCode)
+    if (!isValidOtpCode(cleanCode)) {
+      setError(`Masukkan ${OTP_MIN_LENGTH}–${OTP_MAX_LENGTH} digit angka kode OTP dari email Anda.`)
       return
     }
 
     submittingRef.current = true
     setError(null)
     setIsLoading(true)
-
     try {
       const { error: verifyErr } = await supabase.auth.verifyOtp({
-        email: email.trim().toLowerCase(),
+        email: normalizeAuthEmail(email),
         token: cleanCode,
         type: 'email',
       })
-
       if (verifyErr) {
         const lower = verifyErr.message?.toLowerCase() ?? ''
-        if (lower.includes('expired') || lower.includes('invalid')) {
-          setError('Kode OTP salah atau sudah kedaluwarsa. Periksa kembali atau kirim ulang kode.')
-        } else {
-          setError(verifyErr.message)
-        }
+        setError(
+          lower.includes('expired') || lower.includes('invalid')
+            ? 'Kode OTP salah atau sudah kedaluwarsa. Periksa kembali atau kirim ulang kode.'
+            : verifyErr.message
+        )
         return
       }
-
       onVerified()
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Gagal memverifikasi kode OTP.')
@@ -149,23 +168,19 @@ export function EmailOtpLoginForm({ disabled = false, onVerified }: EmailOtpLogi
 
   return (
     <div className="flex flex-col gap-3.5">
-      {error && (
-        <Alert variant="danger" compact>
-          {error}
-        </Alert>
-      )}
-      {notice && (
-        <Alert variant="success" compact>
-          {notice}
-        </Alert>
-      )}
+      {error && <Alert variant="danger" compact>{error}</Alert>}
+      {notice && <Alert variant="success" compact>{notice}</Alert>}
 
       {step === 'email' ? (
         <form onSubmit={handleSendSubmit} className="flex flex-col gap-4">
           <Field
             id="otp-login-email"
             label="Email"
-            hint="Kami mengirim 6 digit kode angka tanpa tautan yang terputus di WebView TikTok/IG."
+            hint={
+              allowCreateUser
+                ? 'Kami mengirim kode OTP 6–8 digit tanpa tautan yang terputus di WebView TikTok/IG.'
+                : 'Masukkan email staf terdaftar. Kode OTP 6–8 digit hanya dikirim ke akun internal.'
+            }
           >
             <Input
               id="otp-login-email"
@@ -182,75 +197,54 @@ export function EmailOtpLoginForm({ disabled = false, onVerified }: EmailOtpLogi
           <TurnstileWidget
             ref={turnstileRef}
             action={TURNSTILE_ACTIONS.LOGIN}
-            onTokenChange={(tok) => {
-              setCaptchaToken(tok)
-              if (tok) setError((prev) => (isTurnstileUiError(prev) ? null : prev))
-            }}
-            onWidgetError={(msg) =>
-              setError((prev) => (msg === null ? (isTurnstileUiError(prev) ? null : prev) : msg))
-            }
+            onTokenChange={handleTokenChange}
+            onWidgetError={handleWidgetError}
           />
 
-          <Button
-            type="submit"
-            variant="primary"
-            size="md"
-            block
-            loading={isLoading}
-            disabled={disabled || (turnstileEnabled && !captchaToken)}
-          >
-            Kirim Kode OTP 6 Digit
+          <Button type="submit" variant="primary" size="md" block loading={isLoading} disabled={disabled || (turnstileEnabled && !captchaToken)}>
+            Kirim Kode OTP
           </Button>
           <p className="text-[11px] leading-relaxed text-muted-foreground">
-            Pengguna baru akan otomatis dibuatkan akun dan diminta konfirmasi usia minimal 18 tahun
-            setelah verifikasi (PP 33/2026).
+            {allowCreateUser
+              ? 'Pengguna baru akan otomatis dibuatkan akun dan diminta konfirmasi usia minimal 18 tahun setelah verifikasi (PP 33/2026).'
+              : 'Akses khusus tim internal Skincluv dengan akun terdaftar dan otorisasi RBAC aktif.'}
           </p>
         </form>
       ) : (
         <form onSubmit={(e) => void handleVerifySubmit(e)} className="flex flex-col gap-4">
-          <Field
-            id="otp-login-code"
-            label="Kode OTP 6 Digit"
-            hint={`Dikirim ke ${email}`}
-          >
+          <Field id="otp-login-code" label="Kode OTP (6–8 Digit)" hint={`Dikirim ke ${email}. ${OTP_INBOX_HINT}`}>
             <Input
               id="otp-login-code"
               type="text"
               inputMode="numeric"
               autoComplete="one-time-code"
-              maxLength={OTP_LENGTH}
+              minLength={OTP_MIN_LENGTH}
+              maxLength={OTP_MAX_LENGTH}
               value={otpCode}
-              onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, OTP_LENGTH))}
-              placeholder="123456"
+              onChange={(e) => setOtpCode(sanitizeOtpInput(e.target.value))}
+              placeholder="Masukkan 6–8 digit"
               leadingIcon={<KeyRound className="h-4 w-4" />}
-              className="tracking-[0.28em] font-bold tabular-nums"
+              className="tracking-[0.24em] font-bold tabular-nums"
               required
             />
           </Field>
 
-          <Button
-            type="submit"
-            variant="primary"
-            size="md"
-            block
-            loading={isLoading}
-            disabled={disabled || otpCode.length !== OTP_LENGTH}
-          >
+          <Button type="submit" variant="primary" size="md" block loading={isLoading} disabled={disabled || !isValidOtpCode(otpCode)}>
             Verifikasi &amp; Masuk
           </Button>
 
-          {turnstileEnabled && (
-            <TurnstileWidget
-              ref={turnstileRef}
-              action={TURNSTILE_ACTIONS.LOGIN}
-              onTokenChange={(tok) => {
-                setCaptchaToken(tok)
-                if (tok) setError((prev) => (isTurnstileUiError(prev) ? null : prev))
-              }}
-              onWidgetError={(msg) =>
-                setError((prev) => (msg === null ? (isTurnstileUiError(prev) ? null : prev) : msg))
-              }
-            />
+          {showResendCaptcha && turnstileEnabled && (
+            <div className="space-y-2 rounded-xl border border-border bg-muted/40 p-3">
+              <p className="text-xs text-muted-foreground">
+                Selesaikan verifikasi keamanan berikut lalu klik <strong>Kirim ulang sekarang</strong>.
+              </p>
+              <TurnstileWidget
+                ref={turnstileRef}
+                action={TURNSTILE_ACTIONS.LOGIN}
+                onTokenChange={handleTokenChange}
+                onWidgetError={handleWidgetError}
+              />
+            </div>
           )}
 
           <div className="flex items-center justify-between gap-2 text-xs">
@@ -259,6 +253,8 @@ export function EmailOtpLoginForm({ disabled = false, onVerified }: EmailOtpLogi
               onClick={() => {
                 setStep('email')
                 setOtpCode('')
+                setShowResendCaptcha(false)
+                setCaptchaToken(null)
                 setNotice(null)
                 setError(null)
               }}
@@ -268,13 +264,17 @@ export function EmailOtpLoginForm({ disabled = false, onVerified }: EmailOtpLogi
             </button>
             <button
               type="button"
-              disabled={cooldown > 0 || isLoading || (turnstileEnabled && !captchaToken)}
-              onClick={() => void sendOtpCode(email, true)}
+              disabled={cooldown > 0 || isLoading || (showResendCaptcha && turnstileEnabled && !captchaToken)}
+              onClick={handleResendClick}
               className="inline-flex cursor-pointer items-center gap-1 font-bold text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="tabular-nums">
-                {cooldown > 0 ? `Kirim ulang (${cooldown}d)` : 'Kirim ulang kode'}
+                {cooldown > 0
+                  ? `Kirim ulang (${cooldown}d)`
+                  : showResendCaptcha && turnstileEnabled
+                    ? 'Kirim ulang sekarang'
+                    : 'Kirim ulang kode'}
               </span>
             </button>
           </div>
