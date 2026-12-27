@@ -3,6 +3,7 @@
 
 import { ArrowRight, Clock, Mail, MessageSquare, Phone, ShieldCheck, Sparkles } from 'lucide-react'
 import { Alert, Badge, Button, Card } from '@/components/ui'
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from '@/config/contact'
 
 const RAW_WA = import.meta.env.VITE_SUPPORT_WHATSAPP_NUMBER as string | undefined
 const WA_NUM = RAW_WA ? RAW_WA.replace(/\D/g, '') : ''
@@ -33,7 +34,7 @@ export function ContactInfoColumn() {
               </div>
               <div className="min-w-0 space-y-0.5">
                 <div className="text-sm font-bold text-foreground">
-                  {WA_NUM ? 'WhatsApp Sahabat CS' : 'Formulir Pesan Terlacak'}
+                  {WA_NUM ? 'WhatsApp Dukungan CS' : 'Formulir Pesan Terlacak'}
                 </div>
                 <p className="text-xs leading-relaxed text-muted-foreground">
                   {WA_NUM
@@ -76,7 +77,7 @@ export function ContactInfoColumn() {
               <div className="min-w-0 space-y-0.5">
                 <div className="text-sm font-bold text-foreground">Email Dukungan &amp; Masukan</div>
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  Privasi data UU PDP, refund &amp; bantuan akun (support@skincluv.com)
+                  Privasi data UU PDP, refund &amp; bantuan akun ({SUPPORT_EMAIL})
                 </p>
               </div>
             </div>
@@ -84,7 +85,7 @@ export function ContactInfoColumn() {
               variant="secondary"
               size="sm"
               stackMobile
-              href="mailto:support@skincluv.com"
+              href={SUPPORT_MAILTO}
               iconRight={<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />}
             >
               Kirim Email

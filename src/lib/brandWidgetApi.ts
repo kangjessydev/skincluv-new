@@ -3,12 +3,27 @@
 
 import { supabase } from '@/lib/supabase'
 import type { BrandWidget, BrandWidgetAccentToken, BrandWidgetProduct } from '@/types/database'
-import type { WidgetReferenceData } from '@/utils/brandWidgetEngine'
+import type {
+  ClinicalConditionRuleRow,
+  IngredientInteractionRule,
+  IngredientSafetyRow,
+  WidgetReferenceData,
+} from '@/utils/brandWidgetEngine'
 import type { ValidatedSkuInput } from '@/utils/brandWidgetValidation'
 
 export interface PublicBrandWidgetBundle {
   widget: BrandWidget
   products: BrandWidgetProduct[]
+  referenceData: WidgetReferenceData
+  rulesVerifiedFromDb: boolean
+}
+
+interface PublicBrandWidgetRpcPayload {
+  widget?: BrandWidget
+  products?: BrandWidgetProduct[]
+  interactions?: IngredientInteractionRule[]
+  condition_rules?: ClinicalConditionRuleRow[]
+  ingredients?: IngredientSafetyRow[]
 }
 
 export async function fetchPublicBrandWidget(
@@ -19,39 +34,22 @@ export async function fetchPublicBrandWidget(
   })
   if (error) throw error
   if (!data || typeof data !== 'object' || Array.isArray(data)) return null
-  const record = data as { widget?: BrandWidget; products?: BrandWidgetProduct[] }
+  const record = data as PublicBrandWidgetRpcPayload
   if (!record.widget?.brand_slug) return null
+
+  const interactions = Array.isArray(record.interactions) ? record.interactions : []
+  const conditionRules = Array.isArray(record.condition_rules) ? record.condition_rules : []
+  const ingredients = Array.isArray(record.ingredients) ? record.ingredients : []
+
   return {
     widget: record.widget,
     products: Array.isArray(record.products) ? record.products : [],
-  }
-}
-
-export async function fetchWidgetReferenceData(): Promise<WidgetReferenceData> {
-  const [interactionsRes, conditionRes, ingredientsRes] = await Promise.all([
-    supabase
-      .from('ingredient_interactions')
-      .select('ingredient_a, ingredient_b, severity, risk_title, clinical_action, bpom_warning')
-      .eq('is_verified', true)
-      .limit(200),
-    supabase
-      .from('clinical_condition_rules')
-      .select(
-        'condition_flag, ingredient_category, severity, risk_title, clinical_rationale, safe_alternative'
-      )
-      .eq('is_active', true)
-      .limit(150),
-    supabase
-      .from('skincare_ingredients')
-      .select('canonical_name, aliases, category, pregnancy_safe, photosensitizing, usage_time')
-      .or('pregnancy_safe.eq.false,photosensitizing.eq.true,usage_time.eq.pm')
-      .limit(200),
-  ])
-
-  return {
-    interactions: !interactionsRes.error && Array.isArray(interactionsRes.data) ? interactionsRes.data : [],
-    conditionRules: !conditionRes.error && Array.isArray(conditionRes.data) ? conditionRes.data : [],
-    ingredients: !ingredientsRes.error && Array.isArray(ingredientsRes.data) ? ingredientsRes.data : [],
+    referenceData: {
+      interactions,
+      conditionRules,
+      ingredients,
+    },
+    rulesVerifiedFromDb: interactions.length > 0 && conditionRules.length > 0,
   }
 }
 

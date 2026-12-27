@@ -47,8 +47,8 @@ export const MEDICAL_DISCLAIMER_CLAUSES: LegalClauseSection[] = [
     content: (
       <>
         <p className={P}>
-          Seluruh keluaran fitur&mdash;termasuk indeks kondisi visual, penilaian indikator jerawat, kelembapan, kemerahan,
-          analisis kecocokan kandungan aktif, serta percakapan edukatif bersama asisten AI (Skinsistant AI):
+          Seluruh keluaran fitur&mdash;termasuk hasil pemeriksaan kepatuhan naskah promosi, pencocokan interaksi
+          bahan aktif INCI, urutan pakai pada Hosted Widget brand, serta percakapan edukatif bersama asisten AI:
         </p>
         <ul className={UL}>
           <li>Merupakan <strong>estimasi komputasional algoritmik</strong> semata untuk memandu rutinitas perawatan kosmetik harian pengguna.</li>
@@ -86,24 +86,25 @@ export const MEDICAL_DISCLAIMER_CLAUSES: LegalClauseSection[] = [
   {
     id: 'akurasi',
     num: '4',
-    title: 'Keterbatasan Algoritma & Foto',
-    heading: '4. Keterbatasan Algoritma & Kualitas Unggahan Foto',
+    title: 'Keterbatasan Algoritma & Data',
+    heading: '4. Keterbatasan Algoritma, OCR Kemasan & Regulasi',
     content: (
       <>
         <p className={P}>
-          Hasil analisis pemindaian visual wajah sangat dipengaruhi oleh variabel eksternal teknis perangkat keras Anda:
+          Hasil pemeriksaan aturan dan analisis komposisi bahan bergantung pada kelengkapan masukan pengguna serta
+          pembaruan regulasi yang terus berkembang:
         </p>
         <ul className={UL}>
-          <li>Tingkat pencahayaan ruangan (<em>ambient lighting</em>), sudut kemiringan wajah, dan ketajaman fokus kamera ponsel.</li>
+          <li>Kejelasan foto label kemasan saat OCR (pencahayaan, sudut pengambilan, atau ukuran huruf) memengaruhi akurasi ekstraksi teks INCI.</li>
           <li>
-            Keberadaan filter kamera digital, riasan wajah (<em>makeup</em>), tabir surya fisik yang menyisakan{' '}
-            <em>whitecast</em>, atau resolusi sensor optik yang rendah.
+            Kebijakan moderasi platform marketplace (TikTok Shop, Shopee, dsb.) maupun peraturan BPOM/BPJPH dapat
+            diperbarui sewaktu-waktu oleh regulator dan penyelenggara platform.
           </li>
         </ul>
         <p className={P}>
-          Skor kulit bersifat estimasi semi-kuantitatif. Sesuai ambang MCID (<em>Minimal Clinically Important Difference</em>),
-          fluktuasi skor di bawah 5 poin antar-foto dalam jarak waktu berdekatan merupakan variasi wajar kalibrasi sudut
-          pencahayaan, bukan merupakan perbaikan atau kemunduran fisiologis jaringan kulit nyata.
+          Seluruh hasil evaluasi bersifat alat bantu pre-check edukatif dan pengguna tetap wajib memverifikasi
+          dokumen informasi produk (DIP), nomor notifikasi BPOM resmi, serta kebijakan platform terbaru sebelum
+          menayangkan konten komersial.
         </p>
       </>
     ),

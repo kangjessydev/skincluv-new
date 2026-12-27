@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ExternalLink, MessageCircle, RefreshCw, ShieldCheck, Store } from 'lucide-react'
+import { AlertTriangle, ExternalLink, Info, MessageCircle, RefreshCw, ShieldCheck, Store } from 'lucide-react'
 import InChatConflictMatrixCard from '@/components/chat/InChatConflictMatrixCard'
 import InChatProductComparisonCard from '@/components/chat/InChatProductComparisonCard'
 import InChatRoutineCard from '@/components/chat/InChatRoutineCard'
@@ -12,30 +12,22 @@ import { Alert, Badge, Button, Card, SkeletonCard } from '@/components/ui'
 import { BrandWidgetProfileSelector } from '@/components/widget/BrandWidgetProfileSelector'
 import {
   fetchPublicBrandWidget,
-  fetchWidgetReferenceData,
   type PublicBrandWidgetBundle,
 } from '@/lib/brandWidgetApi'
 import { cn } from '@/lib/utils'
 import {
   evaluateBrandWidgetCatalog,
-  type WidgetReferenceData,
   type WidgetVisitorSelection,
 } from '@/utils/brandWidgetEngine'
 import { getAccentTokenMeta, toStrictHttpsUrl } from '@/utils/brandWidgetValidation'
 import { COMPLIANCE_DISCLAIMER_TEXT } from '@/utils/complianceDisclaimer'
 
-const EMPTY_REFS: WidgetReferenceData = {
-  interactions: [],
-  conditionRules: [],
-  ingredients: [],
-}
-
 export default function BrandWidgetPage() {
   const { brandSlug = '' } = useParams<{ brandSlug: string }>()
   const [bundle, setBundle] = useState<PublicBrandWidgetBundle | null>(null)
-  const [refs, setRefs] = useState<WidgetReferenceData>(EMPTY_REFS)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [demoNotice, setDemoNotice] = useState<string | null>(null)
   const [selection, setSelection] = useState<WidgetVisitorSelection>({
     skinType: 'combination',
     conditions: [],
@@ -45,13 +37,10 @@ export default function BrandWidgetPage() {
   const loadWidget = useCallback(async () => {
     setLoading(true)
     setError(null)
+    setDemoNotice(null)
     try {
-      const [widgetRes, refRes] = await Promise.all([
-        fetchPublicBrandWidget(brandSlug),
-        fetchWidgetReferenceData(),
-      ])
+      const widgetRes = await fetchPublicBrandWidget(brandSlug)
       setBundle(widgetRes)
-      setRefs(refRes)
     } catch (err) {
       console.error('[BrandWidgetPage] loadWidget error:', err)
       setError('Gagal memuat halaman brand saat ini. Silakan coba beberapa saat lagi.')
@@ -66,8 +55,13 @@ export default function BrandWidgetPage() {
 
   const matchResult = useMemo(() => {
     if (!bundle) return null
-    return evaluateBrandWidgetCatalog(bundle.widget.brand_name, bundle.products, selection, refs)
-  }, [bundle, refs, selection])
+    return evaluateBrandWidgetCatalog(
+      bundle.widget.brand_name,
+      bundle.products,
+      selection,
+      bundle.referenceData
+    )
+  }, [bundle, selection])
 
   if (loading) {
     return (
@@ -128,10 +122,17 @@ export default function BrandWidgetPage() {
     )
   }
 
-  const { widget, products } = bundle
+  const { widget, products, rulesVerifiedFromDb } = bundle
   const accent = getAccentTokenMeta(widget.accent_token)
   const safeLogoUrl = toStrictHttpsUrl(widget.logo_url)
   const safeWaUrl = toStrictHttpsUrl(widget.wa_cs_url)
+  const isDemo = Boolean(widget.is_system_demo)
+
+  const handleDemoAction = (targetLabel: string) => {
+    setDemoNotice(
+      `Mode Demo (${targetLabel}): Pada widget brand asli, tombol ini langsung mengarah ke Shopee, TikTok Shop, atau WhatsApp resmi milik brand.`
+    )
+  }
 
   return (
     <div className="min-h-dvh bg-background">
@@ -153,14 +154,14 @@ export default function BrandWidgetPage() {
               )}
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <Badge variant={accent.badgeVariant} size="sm">
-                    {widget.is_system_demo ? 'Demo Resmi' : 'Katalog Cek Bahan'}
+                  <Badge variant={isDemo ? 'gold' : accent.badgeVariant} size="sm">
+                    {isDemo ? 'Mode Demo' : 'Katalog Cek Bahan'}
                   </Badge>
                   <Badge variant="secondary" size="sm" className="tabular-nums">
                     {products.length} SKU
                   </Badge>
                 </div>
-                <h1 className="truncate font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+                <h1 className="line-clamp-2 break-words font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
                   {widget.brand_name}
                 </h1>
                 <p className="text-xs text-muted-foreground">
@@ -169,28 +170,62 @@ export default function BrandWidgetPage() {
               </div>
             </div>
 
-            {safeWaUrl && (
-              <a
-                href={safeWaUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={cn(
-                  'inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-xs font-bold transition-colors',
-                  accent.buttonClass
-                )}
-              >
-                <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Tanya CS WA</span>
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
-              </a>
-            )}
+            {safeWaUrl &&
+              (isDemo ? (
+                <button
+                  type="button"
+                  onClick={() => handleDemoAction('Tanya CS WA')}
+                  className={cn(
+                    'inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs font-bold transition-colors',
+                    accent.buttonClass
+                  )}
+                >
+                  <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Tanya CS WA (Demo)</span>
+                </button>
+              ) : (
+                <a
+                  href={safeWaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn(
+                    'inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-xs font-bold transition-colors',
+                    accent.buttonClass
+                  )}
+                >
+                  <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Tanya CS WA</span>
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
+              ))}
           </div>
         </header>
+
+        {isDemo && (
+          <Alert variant="info" compact icon={<Info className="h-4 w-4" aria-hidden="true" />}>
+            {demoNotice ??
+              'Anda sedang melihat Mode Demo Hosted Widget Skincluv. Seluruh interaksi bahan berjalan deterministik (Rp 0 AI); tautan beli & CS WA pada demo ini disimulasikan.'}
+          </Alert>
+        )}
+
+        {!rulesVerifiedFromDb && (
+          <Alert
+            variant="warning"
+            compact
+            icon={<AlertTriangle className="h-4 w-4" aria-hidden="true" />}
+          >
+            Basis data aturan interaksi bahan tidak termuat lengkap; sistem berjalan pada mode
+            fallback lokal terbatas.
+          </Alert>
+        )}
 
         <BrandWidgetProfileSelector value={selection} onChange={setSelection} />
 
         {matchResult?.conflictPayload ? (
-          <InChatConflictMatrixCard payload={matchResult.conflictPayload} />
+          <InChatConflictMatrixCard
+            payload={matchResult.conflictPayload}
+            isDbVerified={rulesVerifiedFromDb}
+          />
         ) : (
           <Alert variant="success" compact icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}>
             Tidak ditemukan bentrok bahan atau catatan kondisi khusus berdasarkan pilihanmu saat
@@ -201,7 +236,10 @@ export default function BrandWidgetPage() {
         {matchResult?.routinePayload && <InChatRoutineCard payload={matchResult.routinePayload} />}
 
         {matchResult?.comparisonPayload ? (
-          <InChatProductComparisonCard payload={matchResult.comparisonPayload} />
+          <InChatProductComparisonCard
+            payload={matchResult.comparisonPayload}
+            onDemoLinkClick={isDemo ? (name) => handleDemoAction(name) : undefined}
+          />
         ) : (
           <Card size="sm" className="py-6 text-center text-sm text-muted-foreground">
             Brand ini belum menambahkan SKU aktif ke katalog widget.

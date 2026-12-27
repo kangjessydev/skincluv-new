@@ -35,20 +35,29 @@ export function ComplianceScriptTab() {
   const [isRewriting, setIsRewriting] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [result, setResult] = useState<ScriptComplianceResponse | null>(null)
+  const [checkedText, setCheckedText] = useState('')
   const [rewriteRes, setRewriteRes] = useState<SafeRewriteResponse | null>(null)
   const [rewriteQuota, setRewriteQuota] = useState<ComplianceQuotaDto | null>(null)
   const turnstileRef = useRef<TurnstileWidgetHandle>(null)
   const turnstileEnabled = isTurnstileEnabled()
 
   const trimmedLength = scriptText.trim().length
+  const isOverLimit = scriptText.length > COMPLIANCE_MAX_SCRIPT_CHARS
   const canRewriteLength = trimmedLength > 0 && trimmedLength <= COMPLIANCE_MAX_REWRITE_CHARS
+
+  const handleScriptChange = (nextText: string) => {
+    setScriptText(nextText)
+    if (result) setResult(null)
+    if (rewriteRes) setRewriteRes(null)
+    if (errorMsg && !isTurnstileUiError(errorMsg)) setErrorMsg(null)
+  }
 
   const handleCheck = async () => {
     if (!trimmedLength) {
       setErrorMsg('Tempel naskah LIVE atau deskripsi produk terlebih dahulu.')
       return
     }
-    if (trimmedLength > COMPLIANCE_MAX_SCRIPT_CHARS) {
+    if (isOverLimit || trimmedLength > COMPLIANCE_MAX_SCRIPT_CHARS) {
       setErrorMsg(`Panjang naskah maksimal ${COMPLIANCE_MAX_SCRIPT_CHARS.toLocaleString('id-ID')} karakter.`)
       return
     }
@@ -58,14 +67,17 @@ export function ComplianceScriptTab() {
     }
 
     setErrorMsg(null)
+    setResult(null)
     setRewriteRes(null)
     setIsChecking(true)
     try {
-      const outcome = await checkScriptCompliance({ text: scriptText, captchaToken })
+      const snapshotText = scriptText
+      const outcome = await checkScriptCompliance({ text: snapshotText, captchaToken })
       if (!outcome.ok) {
         setErrorMsg(outcome.error.error)
         return
       }
+      setCheckedText(snapshotText)
       setResult(outcome.data)
     } finally {
       if (turnstileEnabled) {
@@ -130,15 +142,20 @@ export function ComplianceScriptTab() {
           value={scriptText}
           maxLength={COMPLIANCE_MAX_SCRIPT_CHARS}
           rows={5}
-          onChange={(e) => setScriptText(e.target.value)}
+          onChange={(e) => handleScriptChange(e.target.value)}
           placeholder="Contoh: Serum ini ampuh menghilangkan jerawat dalam 3 hari, order via WA 0812..."
         />
         <div className="flex items-center justify-between text-[11px] text-muted-foreground">
           <span>Mesin deterministik 116 aturan regulasi (Rp 0 AI)</span>
-          <span className="tabular-nums">
+          <span className={isOverLimit ? 'font-bold text-destructive tabular-nums' : 'tabular-nums'}>
             {scriptText.length.toLocaleString('id-ID')} / {COMPLIANCE_MAX_SCRIPT_CHARS.toLocaleString('id-ID')}
           </span>
         </div>
+        {isOverLimit && (
+          <p role="alert" className="text-xs font-semibold text-destructive">
+            Panjang naskah melebihi batas maksimal {COMPLIANCE_MAX_SCRIPT_CHARS.toLocaleString('id-ID')} karakter. Kurangi teks sebelum memeriksa.
+          </p>
+        )}
       </div>
 
       <TurnstileWidget
@@ -160,7 +177,7 @@ export function ComplianceScriptTab() {
         size="lg"
         block
         loading={isChecking}
-        disabled={isChecking || !trimmedLength || (turnstileEnabled && !captchaToken)}
+        disabled={isChecking || !trimmedLength || isOverLimit || (turnstileEnabled && !captchaToken)}
         iconLeft={<ShieldAlert className="h-4 w-4" aria-hidden="true" />}
         onClick={() => void handleCheck()}
       >
@@ -169,7 +186,7 @@ export function ComplianceScriptTab() {
 
       {result && (
         <ComplianceScriptResults
-          scriptText={scriptText}
+          scriptText={checkedText}
           result={result}
           isLoggedIn={Boolean(user)}
           canRewriteLength={canRewriteLength}

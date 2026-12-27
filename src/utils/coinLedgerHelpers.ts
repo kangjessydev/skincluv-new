@@ -51,7 +51,7 @@ export function getCoinActionTitle(item: CoinTransactionRow): string {
       return 'Hadiah Misi Analisis Komposisi'
     }
     if (lower.includes('chat') || lower.includes('skinsistant')) return 'Hadiah Misi Konsultasi AI'
-    return 'Hadiah Misi Glow'
+    return 'Hadiah Aktivitas Harian (Arsip)'
   }
 
   if (lower.includes('refund') || lower.includes('pengembalian')) {

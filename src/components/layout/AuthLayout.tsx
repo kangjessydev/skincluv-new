@@ -8,7 +8,18 @@ import { InAppBrowserBanner } from '@/components/layout/InAppBrowserBanner'
 import { isAdminOnlySurface } from '@/utils/appSurface'
 
 export default function AuthLayout() {
-  const brandHref = isAdminOnlySurface() ? '/admin' : '/'
+  const isAdminSurface = isAdminOnlySurface()
+  const brandHref = isAdminSurface ? '/admin' : '/'
+  const badgeLabel = isAdminSurface ? 'Skincluv Admin Console' : 'Skincluv Sintesis'
+  const headlineCopy = isAdminSurface
+    ? 'Panel operasional internal untuk tata kelola aturan kepatuhan, pemantauan kuota AI, Hosted Widget, dan audit tagihan Tripay.'
+    : '“Pre-check naskah promosi dan komposisi INCI lebih cepat sebelum tayang di LIVE atau etalase marketplace.”'
+  const subBadgeCopy = isAdminSurface
+    ? 'Akses Terbatas • RBAC & Audit Log'
+    : 'Login OTP Email 6 Digit • Ramah WebView'
+  const footerNote = isAdminSurface
+    ? 'Portal Internal Operasional Skincluv • Isolasi RBAC & Audit Trail Aktif'
+    : 'Referensi regulasi PerBPOM & TikTok Shop AHR • Dilindungi UU PDP No. 27/2022'
 
   return (
     <div className="flex min-h-dvh w-full flex-col bg-background text-foreground">
@@ -18,7 +29,7 @@ export default function AuthLayout() {
         <aside className="relative hidden overflow-hidden bg-foreground lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-12">
           <img
             src="/images/skincare-routine-warmth.webp"
-            alt="Meja Rias Skincluv"
+            alt={isAdminSurface ? 'Skincluv Admin Console' : 'Workspace Skincluv Sintesis'}
             width={800}
             height={1000}
             className="absolute inset-0 h-full w-full object-cover opacity-55"
@@ -33,25 +44,24 @@ export default function AuthLayout() {
             <div>
               <Link
                 to={brandHref}
-                title="Kembali ke Beranda Skincluv"
+                title={isAdminSurface ? 'Skincluv Admin Console' : 'Kembali ke Beranda Skincluv'}
                 className="inline-flex items-center gap-2.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
                   <Sparkles className="h-[18px] w-[18px]" aria-hidden="true" />
                 </span>
                 <span className="font-display text-lg font-extrabold tracking-tight text-primary-foreground">
-                  SKINCLUV
+                  {isAdminSurface ? 'SKINCLUV ADMIN' : 'SKINCLUV'}
                 </span>
               </Link>
             </div>
 
             <div className="max-w-md space-y-4 rounded-2xl border border-primary-foreground/15 bg-card/12 p-6 backdrop-blur-md">
               <Badge variant="brand" dot pulse className="border-primary-foreground/25 bg-card/90">
-                Skincluv Sintesis
+                {badgeLabel}
               </Badge>
               <p className="font-display text-xl font-bold leading-snug text-primary-foreground">
-                “Pre-check naskah promosi dan komposisi INCI lebih cepat sebelum tayang di LIVE
-                atau etalase marketplace.”
+                {headlineCopy}
               </p>
               <div className="flex items-center gap-2">
                 <Badge
@@ -59,14 +69,12 @@ export default function AuthLayout() {
                   icon={<ShieldCheck className="h-3 w-3" aria-hidden="true" />}
                   className="border-primary-foreground/20 bg-card/90"
                 >
-                  Login OTP Email 6 Digit • Ramah WebView
+                  {subBadgeCopy}
                 </Badge>
               </div>
             </div>
 
-            <p className="text-xs leading-relaxed text-primary-foreground/75">
-              Referensi regulasi PerBPOM &amp; TikTok Shop AHR • Dilindungi UU PDP No. 27/2022
-            </p>
+            <p className="text-xs leading-relaxed text-primary-foreground/75">{footerNote}</p>
           </div>
         </aside>
 
@@ -76,7 +84,7 @@ export default function AuthLayout() {
           <div className="relative overflow-hidden bg-foreground px-5 pb-10 pt-7 lg:hidden">
             <img
               src="/images/skincare-routine-warmth.webp"
-              alt="Meja Rias Skincluv"
+              alt={isAdminSurface ? 'Skincluv Admin Console' : 'Workspace Skincluv Sintesis'}
               width={800}
               height={360}
               className="absolute inset-0 h-full w-full object-cover opacity-50"
@@ -89,18 +97,18 @@ export default function AuthLayout() {
             <div className="relative z-10 flex flex-col items-start gap-3">
               <Link
                 to={brandHref}
-                title="Skincluv Beranda"
+                title={isAdminSurface ? 'Skincluv Admin Console' : 'Skincluv Beranda'}
                 className="inline-flex items-center gap-2.5 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <span className="flex h-8.5 w-8.5 items-center justify-center rounded-xl bg-primary text-primary-foreground">
                   <Sparkles className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <span className="font-display text-base font-extrabold tracking-tight text-primary-foreground">
-                  SKINCLUV
+                  {isAdminSurface ? 'SKINCLUV ADMIN' : 'SKINCLUV'}
                 </span>
               </Link>
               <Badge variant="brand" dot pulse size="sm" className="border-primary-foreground/20 bg-card/90">
-                Teman Setia Meja Riasmu
+                {badgeLabel}
               </Badge>
             </div>
           </div>

@@ -58,24 +58,26 @@ export const TERMS_CLAUSES: LegalClauseSection[] = [
     content: (
       <>
         <p className={P}>
-          Skincluv memanfaatkan model komputasi kecerdasan buatan (<em>Large Language Models</em> dan algoritma visi
-          komputer) untuk memproses observasi visual kondisi kulit dan kandungan kosmetik.
+          Skincluv Sintesis menggabungkan mesin aturan deterministik (Lapis 0) dengan model kecerdasan buatan (AI)
+          opsional untuk membantu pemeriksaan kepatuhan naskah promosi kosmetik, analisis komposisi INCI, dan
+          pencocokan katalog Hosted Widget.
         </p>
         <ul className={UL}>
           <li>
-            <strong>Sifat Estimasi:</strong> Hasil pemindaian (Analisis Kulit AI &amp; Analisis Komposisi) bersifat
-            komputasi estimatif probabilistik untuk tujuan edukasi perawatan preventif.
+            <strong>Sifat Alat Bantu Edukatif:</strong> Hasil pemeriksaan naskah, komposisi INCI, dan Tulis Ulang Aman
+            (AI) bersifat alat bantu pre-check informatif dan tidak menggantikan verifikasi hukum maupun kurasi
+            internal platform marketplace.
           </li>
           <li>
             <strong>Penolakan Status Medis &amp; Nasihat Hukum:</strong> Alat bantu pre-check edukatif berbasis
             referensi regulasi (UU Kesehatan No. 17/2023, Kepmenkes No. HK.01.07/MENKES/951/2026, PerBPOM No. 3/2022,
             PerBPOM No. 18/2024, dan PerBPOM No. 25/2025), bukan nasihat hukum resmi maupun jaminan mutlak bebas
             penalti platform, serta bukan alat diagnostik medis. Ketentuan lengkap diatur dalam{' '}
-            <Link to="/medical-disclaimer">Penyangkalan Medis</Link>.
+            <Link to="/medical-disclaimer">Penyangkalan Regulasi &amp; Non-Medis</Link>.
           </li>
           <li>
-            <strong>Idempotensi Pemindaian:</strong> Untuk melindungi kuota pengguna, sistem menerapkan hashing kanonikal
-            SHA-256 pada foto yang identik dalam kurun waktu 48 jam sehingga tidak memotong kuota ganda secara keliru.
+            <strong>Perlindungan Kuota &amp; Anti-Penyalahgunaan:</strong> Sistem menerapkan batas kuota harian/bulanan
+            dan verifikasi keamanan untuk menjaga ketersediaan layanan bagi seluruh pengguna.
           </li>
         </ul>
       </>
@@ -124,8 +126,8 @@ export const TERMS_CLAUSES: LegalClauseSection[] = [
         <p className={P}>Pengguna dilarang keras untuk:</p>
         <ul className={UL}>
           <li>
-            Mengunggah foto bukan wajah manusia, gambar eksplisit/pornografi, ujaran kebencian, atau gambar milik orang
-            lain tanpa izin tertulis.
+            Mengunggah konten ilegal, gambar eksplisit/pornografi, ujaran kebencian, tautan berbahaya (phishing/XSS),
+            atau data milik pihak lain tanpa izin tertulis.
           </li>
           <li>
             Melakukan rekayasa balik (<em>reverse engineering</em>), dekompilasi, penyusupan keamanan (
@@ -154,9 +156,10 @@ export const TERMS_CLAUSES: LegalClauseSection[] = [
           Republik Indonesia.
         </p>
         <p className={P}>
-          Pengguna tetap memegang hak kepemilikan atas foto wajah asli yang diunggah. Dengan mengunggah foto, pengguna
-          memberikan lisensi terbatas kepada Skincluv semata-mata untuk memproses komputasi analisis visual dan
-          mengekstrak matriks kondisi kulit sesuai Kebijakan Privasi.
+          Pengguna tetap memegang hak kepemilikan atas naskah promosi, daftar INCI, foto label kemasan, dan data
+          katalog brand yang diunggah. Dengan menggunakan layanan, pengguna memberikan lisensi terbatas kepada
+          Skincluv semata-mata untuk memproses pemeriksaan kepatuhan dan menayangkan Hosted Widget sesuai Kebijakan
+          Privasi.
         </p>
       </>
     ),

@@ -94,7 +94,7 @@ export default function PublicLayout() {
           <div className="flex items-center gap-2">
             {user ? (
               <Button variant="primary" size="sm" to="/chatbot" iconLeft={<MessageCircle className="h-4 w-4" aria-hidden="true" />}>
-                Skinsistant AI
+                Workspace AI
               </Button>
             ) : (
               <>
@@ -154,7 +154,7 @@ export default function PublicLayout() {
           <div className="mt-4 flex items-center gap-2 border-t border-border pt-4">
             {user ? (
               <Button variant="primary" size="md" block to="/chatbot" onClick={closeMenu} iconLeft={<MessageCircle className="h-4 w-4" aria-hidden="true" />}>
-                Buka Skinsistant
+                Buka Workspace AI
               </Button>
             ) : (
               <>

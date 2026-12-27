@@ -134,7 +134,7 @@ export function TierBulletsModal({
                   handleAddBullet()
                 }
               }}
-              placeholder="Contoh: Akses penuh Skinsistant AI 24 jam…"
+              placeholder="Contoh: 100x / bulan Tulis Ulang Aman (AI)…"
               className="flex-1"
             />
             <Button

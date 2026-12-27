@@ -1,6 +1,7 @@
 // src/components/legal/refundPolicyClauses.tsx
 // Klausul Kebijakan Pengembalian Dana statis TSX (Invarian 17/18/19/22/23).
 
+import { SUPPORT_EMAIL } from '@/config/contact'
 import type { LegalClauseSection } from '@/components/legal/LegalDocumentShell'
 
 const P = 'text-sm leading-relaxed text-muted-foreground mb-3 last:mb-0'
@@ -148,7 +149,7 @@ export const REFUND_POLICY_CLAUSES: LegalClauseSection[] = [
         <ol className={OL}>
           <li>
             <strong>Hubungi Kanal Resmi:</strong> Kirimkan pengaduan melalui Layanan Pelanggan Resmi Skincluv pada
-            halaman Kontak atau email ke <code>support@skincluv.com</code> paling lambat{' '}
+            halaman Kontak atau email ke <code>{SUPPORT_EMAIL}</code> paling lambat{' '}
             <strong>7 (tujuh) hari kalender</strong> sejak tanggal transaksi.
           </li>
           <li>

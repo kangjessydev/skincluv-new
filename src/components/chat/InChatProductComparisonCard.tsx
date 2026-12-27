@@ -8,6 +8,7 @@ import type { ProductComparisonItem, ProductComparisonPayload } from './artifact
 
 interface InChatProductComparisonCardProps {
   payload: ProductComparisonPayload
+  onDemoLinkClick?: (productName: string) => void
 }
 
 const LISTING_BADGE: Record<
@@ -19,7 +20,10 @@ const LISTING_BADGE: Record<
   organic: { variant: 'brand', label: 'Katalog Terkurasi' },
 }
 
-export default function InChatProductComparisonCard({ payload }: InChatProductComparisonCardProps) {
+export default function InChatProductComparisonCard({
+  payload,
+  onDemoLinkClick,
+}: InChatProductComparisonCardProps) {
   return (
     <Card size="sm" role="region" aria-label={payload.title} className="space-y-3 shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -90,17 +94,27 @@ export default function InChatProductComparisonCard({ payload }: InChatProductCo
                   <span />
                 )}
 
-                {safeHref && (
-                  <a
-                    href={safeHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-lg border border-brand-line bg-brand-soft px-2.5 py-1 text-[11px] font-semibold text-brand-foreground transition-colors hover:bg-brand-soft/80"
-                  >
-                    <span>Official Store</span>
-                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                  </a>
-                )}
+                {safeHref &&
+                  (onDemoLinkClick ? (
+                    <button
+                      type="button"
+                      onClick={() => onDemoLinkClick(item.name)}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-brand-line bg-brand-soft px-2.5 py-1 text-[11px] font-semibold text-brand-foreground transition-colors hover:bg-brand-soft/80"
+                    >
+                      <span>Official Store (Demo)</span>
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  ) : (
+                    <a
+                      href={safeHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-brand-line bg-brand-soft px-2.5 py-1 text-[11px] font-semibold text-brand-foreground transition-colors hover:bg-brand-soft/80"
+                    >
+                      <span>Official Store</span>
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  ))}
               </div>
             </div>
           )

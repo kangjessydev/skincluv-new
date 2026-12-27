@@ -2,6 +2,7 @@
 // Klausul Kebijakan Privasi statis TSX (Invarian 4, 16, 19, 20, 22, 23, 24 & UU PDP No. 27/2022 + PP No. 33/2026).
 
 import { Link } from 'react-router-dom'
+import { PRIVACY_EMAIL } from '@/config/contact'
 import type { LegalClauseSection } from '@/components/legal/LegalDocumentShell'
 
 const P = 'text-sm leading-relaxed text-muted-foreground mb-3 last:mb-0'
@@ -25,8 +26,8 @@ export const PRIVACY_CLAUSES: LegalClauseSection[] = [
           </li>
           <li>
             <strong>Status Pemrosesan Biometrik Wajah (PP No. 33/2026):</strong> Fitur pemindaian wajah biometrik saat
-            ini <strong>dibekukan secara default</strong> (<code>VITE_ENABLE_FACE_SCAN=false</code>). Selama dinonaktifkan,
-            Skincluv tidak meminta akses kamera wajah, tidak mengunggah foto wajah ke Storage, dan tidak mengirim foto
+            ini <strong>dinonaktifkan dan tidak tersedia</strong> pada layanan aktif Skincluv Sintesis. Skincluv tidak
+            meminta akses kamera wajah, tidak mengunggah gambar biometrik wajah ke Storage, dan tidak mengirim citra
             wajah ke penyedia LLM mana pun. Pendaftaran akun juga menerapkan verifikasi batas usia minimal 18 tahun
             (<em>age gate</em> 18+) dengan pencatatan timestamp server.
           </li>
@@ -52,13 +53,13 @@ export const PRIVACY_CLAUSES: LegalClauseSection[] = [
       <>
         <p className={P}>
           Pemrosesan data pribadi Anda dilakukan berdasarkan <strong>persetujuan eksplisit (<em>explicit consent</em>)</strong>{' '}
-          saat mendaftar dan mengunggah foto wajah, dengan tujuan terbatas untuk:
+          saat mendaftar dan menggunakan layanan Skincluv Sintesis, dengan tujuan terbatas untuk:
         </p>
         <ul className={UL}>
-          <li>Mengekstraksi indikator visual kondisi kulit (kelembapan, kemerahan, sebum, dan pori-pori) melalui model visi komputer.</li>
-          <li>Memberikan rekomendasi bahan aktif skincare edukatif non-terapeutik yang relevan dengan tipe kulit Anda.</li>
-          <li>Mengelola saldo Kuota Universal AI, AI Credits, dan riwayat aktivasi Paket Akses 30 hari.</li>
-          <li>Menghasilkan grafik tren perkembangan kondisi kulit mandiri dalam jangka waktu 28 hari.</li>
+          <li>Menjalankan pemeriksaan deterministik kepatuhan naskah promosi (PerBPOM, TikTok Shop AHR/CHR, Halal BPJPH) dan kecocokan daftar bahan INCI.</li>
+          <li>Mengelola katalog SKU dan halaman publik Hosted Widget (<code>/w/:brandSlug</code>) bagi pemilik paket Brand Suite.</li>
+          <li>Mengelola saldo Kuota Universal AI, AI Credits, dan riwayat aktivasi Paket Akses prabayar 30 hari.</li>
+          <li>Menyediakan fitur opsional Tulis Ulang Aman (AI) sesuai permintaan eksplisit pengguna.</li>
         </ul>
       </>
     ),
@@ -75,19 +76,19 @@ export const PRIVACY_CLAUSES: LegalClauseSection[] = [
         </p>
         <ul className={UL}>
           <li>
-            <strong>Enkripsi In-Transit &amp; Idempotensi Hash:</strong> Seluruh komunikasi jaringan memakai
-            protokol TLS 1.3. Pemrosesan foto wajah dilakukan secara terenkripsi seketika dengan hash
-            kanonikal SHA-256 (tanpa menyimpan URL gambar permanen atau tautan publik pada rekaman scan aktif).
+            <strong>Enkripsi In-Transit &amp; Minimisasi Data:</strong> Seluruh komunikasi jaringan memakai
+            protokol TLS 1.3. Naskah yang diperiksa melalui alat gratis Lapis 0 tidak disimpan permanen dan
+            kuota publik hanya menggunakan hash satu arah tanpa menyimpan identitas pribadi.
           </li>
           <li>
-            <strong>Isolasi Storage Tertutup:</strong> Bila terdapat berkas aset gambar sementara di ruang
+            <strong>Isolasi Storage Tertutup:</strong> Bila terdapat berkas gambar kemasan atau arsip lama di ruang
             penyimpanan tertutup (<em>private bucket</em>), berkas terisolasi berdasarkan ID pemilik dan
             dibersihkan lewat Storage API resmi saat pengguna menghapus riwayat atau akun.
           </li>
           <li>
             <strong>Row Level Security (RLS):</strong> Basis data PostgreSQL mengaktifkan RLS ketat di level baris
-            tabel; pengguna lain maupun peran Customer Support secara teknis tidak dapat mengueri foto ataupun
-            hasil analisis kulit Anda.
+            tabel; pengguna lain maupun peran Customer Support secara teknis tidak dapat mengakses data pribadi
+            atau riwayat pemeriksaan akun Anda.
           </li>
         </ul>
       </>
@@ -105,10 +106,11 @@ export const PRIVACY_CLAUSES: LegalClauseSection[] = [
         </p>
         <ul className={UL}>
           <li>
-            <strong>Penyedia Model AI (Google Gemini API &mdash; Google LLC):</strong> Foto atau teks pertanyaan
-            dikirimkan melalui saluran HTTPS terenkripsi semata-mata untuk inferensi analitik seketika sesuai
-            ketentuan layanan Google Gemini API yang berlaku. Skincluv tidak menggunakan foto wajah Anda untuk
-            melatih model AI mandiri maupun memperjualbelikan data pelatihan kepada pihak ketiga.
+            <strong>Penyedia Model AI (Google Gemini API &mdash; Google LLC):</strong> Naskah atau daftar komposisi
+            yang diminta untuk Tulis Ulang Aman (AI) maupun OCR kemasan dikirimkan melalui saluran HTTPS terenkripsi
+            semata-mata untuk inferensi analitik seketika sesuai ketentuan layanan Google Gemini API yang berlaku.
+            Skincluv tidak menggunakan data pengguna untuk melatih model AI publik maupun memperjualbelikan data
+            kepada pihak ketiga.
           </li>
           <li>
             <strong>Penyedia Gerbang Pembayaran (Tripay):</strong> Untuk memproses verifikasi transaksi perbankan
@@ -133,14 +135,14 @@ export const PRIVACY_CLAUSES: LegalClauseSection[] = [
           Sebagai subjek data, Anda memiliki hak penuh yang dijamin oleh undang-undang:
         </p>
         <ul className={UL}>
-          <li><strong>Hak Akses &amp; Portabilitas:</strong> Hak untuk melihat seluruh rekam jejak scan dan mengunduh salinan lengkap data Anda dalam format JSON.</li>
+          <li><strong>Hak Akses &amp; Portabilitas:</strong> Hak untuk melihat seluruh rekam jejak pemeriksaan dan mengunduh salinan lengkap data Anda dalam format JSON.</li>
           <li>
-            <strong>Hak Penarikan Persetujuan (<em>Consent Withdrawal</em>):</strong> Anda dapat mematikan fitur
-            memori asisten kapan saja melalui pengaturan Skinsistant AI atau{' '}
+            <strong>Hak Penarikan Persetujuan (<em>Consent Withdrawal</em>):</strong> Anda dapat mematikan izin
+            memori asisten kapan saja melalui{' '}
             <Link to="/privacy-center">Pusat Privasi &amp; Data</Link>, yang secara otomatis
             memicu pembersihan atomik memori dan ringkasan percakapan.
           </li>
-          <li><strong>Hak Penghapusan Mandiri:</strong> Hak untuk menghapus riwayat scan wajah, analisis komposisi, atau seluruh akun secara permanen.</li>
+          <li><strong>Hak Penghapusan Mandiri:</strong> Hak untuk menghapus riwayat analisis komposisi, arsip pemindaian lama, atau seluruh akun secara permanen.</li>
         </ul>
       </>
     ),
@@ -191,7 +193,7 @@ export const PRIVACY_CLAUSES: LegalClauseSection[] = [
         </p>
         <div className="my-4 space-y-1 rounded-xl border border-border bg-muted/50 p-4 text-sm text-muted-foreground">
           <p className="mb-1 font-bold text-foreground">Tim Pelindungan Data Pribadi Skincluv:</p>
-          <p>Email: <code>privacy@skincluv.com</code> / <code>support@skincluv.com</code></p>
+          <p>Email: <code>{PRIVACY_EMAIL}</code></p>
           <p>
             Kanal Dukungan Resmi: Melalui halaman <Link to="/contact">Kontak Resmi</Link>
           </p>

@@ -23,7 +23,7 @@ export function AdminProductsPanel() {
         <div>
           <h2 className="text-base font-bold text-foreground">Produk Rekomendasi Skincare</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Katalog produk untuk pencocokan bahan aktif pada Skin Assessment dan Skinsistant AI.
+            Katalog produk referensi untuk pencocokan bahan aktif INCI dan Hosted Widget Skincluv.
           </p>
         </div>
 

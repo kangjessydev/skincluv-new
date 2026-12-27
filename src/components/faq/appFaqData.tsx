@@ -1,10 +1,20 @@
 // src/components/faq/appFaqData.tsx
-// Data FAQ statis TSX (Invarian 22 zero-runtime-parser) terhubung konteks harga/kuota DB langsung.
+// Data FAQ statis TSX (Invarian 22 zero-runtime-parser) terhubung konteks harga subscription_tiers.
 
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Camera, CircleHelp, Coins, CreditCard, Crown, ShieldCheck, Sparkles, Zap } from 'lucide-react'
+import {
+  CircleHelp,
+  CreditCard,
+  Crown,
+  FlaskConical,
+  ShieldCheck,
+  Sparkles,
+  Store,
+  Zap,
+} from 'lucide-react'
 import { Badge } from '@/components/ui'
+import { SUPPORT_EMAIL } from '@/config/contact'
 import type { FaqPricingContext } from '@/hooks/useFaqPricingContext'
 
 export type FaqCategoryKey = 'all' | 'paket' | 'ai' | 'privasi' | 'credits'
@@ -23,17 +33,17 @@ export interface FaqItem {
 export const CATEGORY_TABS: { key: FaqCategoryKey; label: string; icon: ReactNode }[] = [
   { key: 'all', label: 'Semua Pertanyaan', icon: <CircleHelp className="h-3.5 w-3.5" aria-hidden="true" /> },
   { key: 'paket', label: 'Paket & Tagihan', icon: <CreditCard className="h-3.5 w-3.5" aria-hidden="true" /> },
-  { key: 'ai', label: 'AI & Regulasi', icon: <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> },
+  { key: 'ai', label: 'Kepatuhan & INCI', icon: <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> },
   { key: 'privasi', label: 'Privasi & UU PDP', icon: <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> },
-  { key: 'credits', label: 'Akses & Kuota', icon: <Coins className="h-3.5 w-3.5" aria-hidden="true" /> },
+  { key: 'credits', label: 'Widget & Kuota', icon: <Store className="h-3.5 w-3.5" aria-hidden="true" /> },
 ]
 
 export const QUICK_SEARCH_CHIPS = [
   { label: 'Bebas Auto-Debit', query: 'auto debit', icon: <Zap className="h-3.5 w-3.5" aria-hidden="true" /> },
-  { label: 'Paket Early Bird', query: 'early bird', icon: <Crown className="h-3.5 w-3.5" aria-hidden="true" /> },
-  { label: 'Cek Regulasi BPOM', query: 'bpom', icon: <Camera className="h-3.5 w-3.5" aria-hidden="true" /> },
+  { label: 'Paket Comply & Brand', query: 'comply', icon: <Crown className="h-3.5 w-3.5" aria-hidden="true" /> },
+  { label: 'Cek Regulasi BPOM', query: 'bpom', icon: <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" /> },
   { label: 'Privasi (UU PDP)', query: 'privasi', icon: <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> },
-  { label: 'Akses Gratis', query: 'gratis', icon: <Coins className="h-3.5 w-3.5" aria-hidden="true" /> },
+  { label: 'Hosted Widget', query: 'widget', icon: <Store className="h-3.5 w-3.5" aria-hidden="true" /> },
 ]
 
 export function matchesFaqSearch(item: FaqItem, rawQuery: string): boolean {
@@ -78,9 +88,9 @@ function renderFaqListBlock(
 
 const CATEGORY_LABELS: Record<Exclude<FaqCategoryKey, 'all'>, string> = {
   paket: 'Paket & Tagihan',
-  ai: 'AI & Regulasi',
+  ai: 'Kepatuhan & INCI',
   privasi: 'Privasi & UU PDP',
-  credits: 'Akses & Kuota',
+  credits: 'Widget & Kuota',
 }
 
 function faqItem(
@@ -96,6 +106,9 @@ function faqItem(
 }
 
 export function buildAppFaqItems(ctx: FaqPricingContext): FaqItem[] {
+  const complyPrice = ctx.complyPriceText ? `${ctx.complyPriceText}/30 hari` : 'Rp 49.000/30 hari'
+  const brandPrice = ctx.brandSuitePriceText ? `${ctx.brandSuitePriceText}/30 hari` : 'Rp 399.000/30 hari'
+
   return [
     faqItem(
       'pay-1', 'paket', <Zap className="h-[18px] w-[18px]" aria-hidden="true" />,
@@ -104,33 +117,33 @@ export function buildAppFaqItems(ctx: FaqPricingContext): FaqItem[] {
       renderFaqP(<>
         <strong className="text-foreground">Tidak. Skincluv 100% bebas auto-debit.</strong> Sistem kami memakai{' '}
         <strong className="text-foreground">Prepaid 30-Day Pass</strong>: pembayaran hanya diproses satu kali saat checkout mandiri.
-        Saat masa aktif berakhir, akun otomatis kembali ke akses dasar gratis tanpa denda atau tagihan susulan.
+        Saat masa aktif berakhir, akun otomatis kembali ke akses dasar gratis dan widget publik berhenti tayang sampai diperpanjang.
       </>),
       true
     ),
     faqItem(
       'pay-2', 'paket', <Crown className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Paket apa saja yang tersedia pada Skincluv Sintesis (Early Bird)?',
+      'Apa perbedaan paket Skincluv Comply dan Skincluv Brand Suite?',
       ['early bird', 'comply', 'brand suite', 'paket', 'harga'],
       (
         <div className="flex flex-col gap-3">
           {renderFaqP(<>
-            Paket datar lama telah dinonaktifkan. Lihat status ketersediaan dan antrean Early Bird di{' '}
+            Pilih paket prabayar 30 hari sesuai kebutuhan operasionalmu di{' '}
             <Link to="/paket" className={LINK_CLS}>Paket Akses</Link>:
           </>)}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="flex flex-col items-start gap-1 rounded-xl border border-brand-line/70 bg-brand-soft/45 p-3">
               <Badge variant="teal" size="sm">Skincluv Comply</Badge>
-              <span className="mt-1 text-xs font-bold text-foreground tabular-nums">Segera Hadir · Rp 99.000/bln</span>
+              <span className="mt-1 text-xs font-bold text-foreground tabular-nums">{complyPrice}</span>
               <span className="text-[11px] leading-relaxed text-muted-foreground">
-                Cek naskah live/deskripsi anti-AHR &amp; PerBPOM 18/2024 + opsi rewrite AI terkendali.
+                100x/bln Tulis Ulang Aman (AI), cek skrip anti-AHR &amp; PerBPOM 18/2024, dan cek bentrok INCI.
               </span>
             </div>
             <div className="flex flex-col items-start gap-1 rounded-xl border border-gold-line bg-gold-soft/70 p-3">
               <Badge variant="gold" size="sm">Skincluv Brand Suite</Badge>
-              <span className="mt-1 text-xs font-bold text-foreground tabular-nums">Segera Hadir · Rp 399.000/bln</span>
+              <span className="mt-1 text-xs font-bold text-foreground tabular-nums">{brandPrice}</span>
               <span className="text-[11px] leading-relaxed text-muted-foreground">
-                Hosted Link-in-Bio Widget katalog SKU, QR kartu paket &amp; kepatuhan tim.
+                1 Hosted Widget (/w/:brandSlug) hingga 30 SKU + QR PNG/SVG &amp; 300x/bln Tulis Ulang Aman (AI).
               </span>
             </div>
           </div>
@@ -157,54 +170,39 @@ export function buildAppFaqItems(ctx: FaqPricingContext): FaqItem[] {
       ['refund', 'kembali', 'dana', 'batal', 'uang'],
       renderFaqP(<>
         Sesuai UU Perlindungan Konsumen No. 8/1999, pengajuan pengembalian dana diproses untuk kondisi pemotongan ganda,
-        kegagalan aktivasi layanan, gangguan sistem kritis, maupun sengketa layanan yang belum dinikmati. Rincian lengkap
-        terdapat pada <Link to="/refund-policy" className={LINK_CLS}>Kebijakan Pengembalian Dana</Link> atau hubungi{' '}
-        <code className="rounded bg-muted px-1 py-0.5 text-xs">support@skincluv.com</code>.
+        kegagalan aktivasi layanan, maupun gangguan sistem kritis. Rincian lengkap terdapat pada{' '}
+        <Link to="/refund-policy" className={LINK_CLS}>Kebijakan Pengembalian Dana</Link> atau kirim email ke{' '}
+        <code className="rounded bg-muted px-1 py-0.5 text-xs">{SUPPORT_EMAIL}</code>.
       </>)
     ),
     faqItem(
-      'pay-5', 'paket', <CreditCard className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Kapan paket baru Skincluv Comply & Brand Suite dibuka?',
-      ['upgrade', 'pindah', 'early bird', 'kapan', 'buka'],
-      renderFaqP(<>
-        Paket baru sedang dalam tahap penyiapan. Silakan kunjungi <Link to="/paket" className={LINK_CLS}>Paket Akses</Link>{' '}
-        atau hubungi tim kami melalui halaman Kontak untuk mendaftar antrean Early Bird.
-      </>)
-    ),
-    faqItem(
-      'ai-1', 'ai', <Camera className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Mengapa foto wajah saya terkadang ditolak saat proses pemindaian?',
-      ['foto ditolak', 'buram', 'gelap', 'kamera', 'face validation', 'gagal scan'],
+      'ai-1', 'ai', <FlaskConical className="h-[18px] w-[18px]" aria-hidden="true" />,
+      'Apa saja yang diperiksa oleh Cek Skrip Anti-AHR & BPOM?',
+      ['ahr', 'bpom', 'halal', 'tiktok', 'skrip', 'caption', 'live', 'overclaim'],
       renderFaqListBlock(
-        <>Skincluv memakai <strong className="text-foreground">Validasi Wajah (0 AI Credits / Gratis)</strong> agar kuota tidak terpotong pada foto yang belum layak:</>,
+        <>Mesin Lapis 0 Skincluv memeriksa naskah secara deterministik (Rp 0 AI) terhadap 116 aturan regulasi aktif:</>,
         [
-          'Pencahayaan terlalu redup, backlight kuat, atau wajah tidak menghadap lurus ke depan.',
-          'Lensa kamera buram atau resolusi foto terlalu rendah.',
-          'Wajah tertutup sebagian oleh masker, kacamata hitam, atau rambut tebal.',
-        ],
-        false,
-        'Aturan ini menjaga agar setiap hasil pemetaan visual kondisi kulit tetap konsisten dan dapat diandalkan.'
+          'Overclaim kosmetik yang dilarang PerBPOM No. 3/2022 & PerBPOM No. 18/2024.',
+          'Batas kadar bahan aktif dan bahan dilarang berdasarkan PerBPOM No. 25/2025.',
+          'Pemicu penalti TikTok Shop AHR/CHR (klaim absolut, ajakan transaksi eksternal/nomor WA).',
+          'Klaim halal tanpa rujukan sertifikat BPJPH aktif.',
+        ]
       ),
       true
     ),
     faqItem(
       'ai-2', 'ai', <Sparkles className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Bagaimana perbedaan hitungan Kuota Universal AI dan AI Credits?',
-      ['kuota universal', 'universal ai', 'cara kerja kuota', 'hitung kuota'],
-      renderFaqListBlock(
-        <>Pada paket akses aktif, setiap permintaan fitur AI terpadu memotong <strong className="text-foreground">1 Kuota Universal AI</strong>. Sementara jika memakai saldo <strong className="text-foreground">AI Credits</strong> eksisting, biaya mengikuti tarif fitur di server:</>,
-        [
-          <><strong className="text-foreground">Validasi Foto Wajah:</strong> 0 AI Credits (Gratis).</>,
-          <><strong className="text-foreground">Analisis Kulit AI:</strong> 1 Kuota Universal AI atau {ctx.faceCost} AI Credits.</>,
-          <><strong className="text-foreground">Analisis Komposisi Produk:</strong> 1 Kuota Universal AI atau {ctx.ingredientCost} AI Credits.</>,
-          <><strong className="text-foreground">Konsultasi Skinsistant AI:</strong> 1 Kuota Universal AI atau {ctx.chatCost} AI Credits.</>,
-        ],
-        true
-      )
+      'Bagaimana cara kerja Cek Bentrok Bahan INCI & Tulis Ulang Aman (AI)?',
+      ['inci', 'bahan aktif', 'retinol', 'aha bha', 'rewrite', 'tulis ulang'],
+      renderFaqP(<>
+        Daftar komposisi INCI dicocokkan secara deterministik dengan basis data interaksi bahan dan batas PerBPOM
+        25/2025. Untuk naskah promosi yang memiliki sorotan merah/kuning, tombol <strong className="text-foreground">Tulis Ulang Aman (AI)</strong>{' '}
+        bersifat opsional dan hasil drafnya otomatis diperiksa ulang oleh 116 aturan sebelum ditampilkan.
+      </>)
     ),
     faqItem(
       'ai-3', 'ai', <Sparkles className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Apakah hasil analisis Skincluv setara dengan pemeriksaan dokter atau nasihat hukum?',
+      'Apakah hasil analisis Skincluv setara dengan nasihat hukum resmi atau pemeriksaan dokter?',
       ['dokter', 'kesehatan', 'hukum', 'edukasi', 'kecantikan', 'bpom'],
       renderFaqP(<>
         <strong className="text-foreground">Bukan.</strong> Alat bantu pre-check edukatif berbasis referensi regulasi (
@@ -215,25 +213,15 @@ export function buildAppFaqItems(ctx: FaqPricingContext): FaqItem[] {
       </>)
     ),
     faqItem(
-      'ai-4', 'ai', <Sparkles className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Bagaimana cara AI mendeteksi bahaya interaksi bahan aktif skincare?',
-      ['bahan aktif', 'interaksi', 'retinol', 'aha bha', 'layering', 'botol'],
-      renderFaqP(<>
-        OCR Vision membaca daftar komposisi (<em>ingredients list</em>) kemasan lalu mencocokkannya dengan basis data
-        interaksi deterministik terverifikasi. Kombinasi berisiko iritasi atau kurang cocok profil kulit langsung
-        ditandai agar rutinitasmu lebih terarah.
-      </>)
-    ),
-    faqItem(
       'priv-1', 'privasi', <ShieldCheck className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Bagaimana Skincluv melindungi data foto wajah dan privasi biometrik saya?',
-      ['privasi', 'uu pdp', 'foto', 'biometrik', 'keamanan', 'enkripsi', 'bocor'],
+      'Bagaimana Skincluv melindungi privasi akun dan data pengguna?',
+      ['privasi', 'uu pdp', 'keamanan', 'enkripsi', 'bocor', '18+'],
       renderFaqListBlock(
-        <>Skincluv patuh penuh pada <strong className="text-foreground">UU Pelindungan Data Pribadi No. 27 Tahun 2022</strong> dengan minimisasi data ketat:</>,
+        <>Skincluv patuh penuh pada <strong className="text-foreground">UU Pelindungan Data Pribadi No. 27/2022</strong> &amp; <strong className="text-foreground">PP No. 33/2026</strong> (batas usia 18+):</>,
         [
-          'Foto wajah diisolasi di private bucket terenkripsi ber-RLS ketat.',
-          'Customer Support dan tim operasional internal dilarang mengakses citra wajah pengguna.',
-          'Data wajah tidak pernah dijual atau dipakai melatih model AI publik pihak ketiga.',
+          'Seluruh data akun, katalog brand, dan riwayat pemeriksaan diisolasi dengan Row Level Security (RLS) ketat.',
+          'Akses operasional tim dibatasi melalui RBAC dan audit log tanpa akses ke data pribadi sensitif.',
+          'Data pengguna tidak pernah dijual atau dipakai melatih model AI publik pihak ketiga.',
         ]
       ),
       true
@@ -243,45 +231,29 @@ export function buildAppFaqItems(ctx: FaqPricingContext): FaqItem[] {
       'Bagaimana cara menggunakan Hak untuk Dihapus (Right to be Forgotten)?',
       ['hapus akun', 'hapus data', 'right to be forgotten', 'lupa', 'musnahkan'],
       renderFaqP(<>
-        Kamu dapat mengunduh salinan data, menghapus riwayat scan wajah maupun komposisi, atau memusnahkan akun permanen
-        langsung lewat <Link to="/privacy-center" className={LINK_CLS}>Pusat Privasi &amp; Data</Link>.
+        Kamu dapat mengunduh salinan data, menghapus riwayat pemeriksaan, atau memusnahkan akun permanen langsung
+        melalui <Link to="/privacy-center" className={LINK_CLS}>Pusat Privasi &amp; Data</Link>.
       </>)
     ),
     faqItem(
-      'priv-3', 'privasi', <ShieldCheck className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Apakah riwayat percakapan konsultasi dengan Skinsistant AI bersifat rahasia?',
-      ['chat', 'percakapan', 'rahasia', 'memori'],
+      'cred-1', 'credits', <Store className="h-[18px] w-[18px]" aria-hidden="true" />,
+      'Bagaimana cara kerja Hosted Widget (/w/:brandSlug) dan batas 30 SKU?',
+      ['widget', 'sku', 'qr', 'brand', 'link in bio', 'shopee', 'tiktok'],
       renderFaqP(<>
-        Ya, seluruh sesi bersifat privat per akun. Saat toggle <em>Memory Consent</em> dimatikan di chatbot atau
-        Pusat Privasi, catatan memori dan ringkasan percakapan AI dibersihkan atomik sesuai Invarian 4 UU PDP.
+        Pemegang paket <strong className="text-foreground">Skincluv Brand Suite</strong> dapat mengelola hingga{' '}
+        <strong className="text-foreground">30 SKU aktif</strong>, menghasilkan halaman publik{' '}
+        <code>/w/nama-brand</code>, dan mengunduh QR Code PNG/SVG untuk kartu paket atau bio media sosial.
+        Seluruh pencocokan tipe kulit, ibu hamil/menyusui, dan interaksi bahan berjalan Rp 0 AI.
       </>)
     ),
     faqItem(
-      'cred-1', 'credits', <Coins className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Apa perbedaan antara Kuota Universal AI dengan saldo AI Credits eksisting?',
-      ['credits', 'koin', 'kuota', 'beda credits'],
+      'cred-2', 'credits', <Zap className="h-[18px] w-[18px]" aria-hidden="true" />,
+      'Berapa kuota gratis harian dan bulanan yang tersedia?',
+      ['gratis', 'akses gratis', 'kuota gratis', 'credits'],
       renderFaqP(<>
-        <strong className="text-foreground">Kuota Universal AI</strong> berasal dari paket prabayar aktif selama siklus 30 hari,
-        sedangkan saldo <strong className="text-foreground">AI Credits</strong> eksisting yang sudah dimiliki tetap tersimpan
-        di akun dan dapat dipakai sesuai tarif fitur.
-      </>)
-    ),
-    faqItem(
-      'cred-2', 'credits', <Coins className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Apakah Skincluv masih menyediakan fitur gratis?',
-      ['gratis', 'akses gratis', 'kuota gratis'],
-      renderFaqP(<>
-        Ya. Skincluv berfokus pada alat pemeriksaan aturan dasar gratis (deterministik) yang tidak membutuhkan
-        kartu kredit. Program check-in harian dan misi hadiah kredit lama sudah dihentikan secara resmi.
-      </>)
-    ),
-    faqItem(
-      'cred-3', 'credits', <Coins className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Apa yang terjadi jika kuota bulanan saya habis sebelum 30 hari?',
-      ['kuota habis', 'tambah kuota', 'habis', 'saldo habis'],
-      renderFaqP(<>
-        Jika kamu masih memiliki saldo <strong className="text-foreground">AI Credits</strong>, sistem dapat memakainya
-        atau kamu dapat melihat status paket terbaru di <Link to="/paket" className={LINK_CLS}>Paket Akses</Link>.
+        Pengunjung tanpa login memperoleh <strong className="text-foreground">3x/hari</strong> pemeriksaan Lapis 0
+        (Cek Skrip &amp; Cek Bentrok INCI). Setelah masuk OTP Email 6 digit, akun gratis juga mendapat{' '}
+        <strong className="text-foreground">3x/bulan</strong> kuota Tulis Ulang Aman (AI).
       </>)
     ),
   ]

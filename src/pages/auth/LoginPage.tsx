@@ -135,10 +135,12 @@ export default function LoginPage() {
     <div className="flex flex-col">
       <header className="mb-4 space-y-1">
         <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">
-          Masuk ke Skincluv
+          {isAdminSurface ? 'Masuk ke Admin Console' : 'Masuk ke Skincluv'}
         </h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Gunakan kode OTP Email 6 digit agar lancar di browser dalam aplikasi maupun desktop.
+          {isAdminSurface
+            ? 'Gunakan akun tim resmi Skincluv yang memiliki otorisasi RBAC untuk mengakses panel kontrol.'
+            : 'Gunakan kode OTP Email 6 digit agar lancar di browser dalam aplikasi maupun desktop.'}
         </p>
       </header>
 
