@@ -102,4 +102,34 @@ describe('Auth Hardening & Flow Fix (Adaptive 6-8 OTP, Admin Guard, OAuth Gate)'
     expect(supaCfg).toContain('max_frequency = "1m0s"')
     expect(supaCfg).toContain('otp_length = 6')
   })
+
+  it('memastikan Migration 110 memberi GRANT least-privilege untuk authenticated tanpa membuka anon atau write pada tabel uang/role', () => {
+    const mig110 = readRepo(
+      'supabase/migrations/20240001000110_grant_authenticated_app_and_admin_privileges.sql'
+    )
+    const sqlOnly = mig110
+      .split('\n')
+      .filter((line) => !line.trim().startsWith('--'))
+      .join('\n')
+
+    for (const tbl of [
+      'public.user_roles',
+      'public.profiles',
+      'public.ai_features',
+      'public.coin_balances',
+      'public.skin_profiles',
+      'public.subscriptions',
+      'public.tripay_invoices',
+      'public.model_configs',
+      'public.prompt_versions',
+      'public.provider_deposits',
+      'public.products',
+    ]) {
+      expect(sqlOnly).toContain(tbl)
+    }
+
+    expect(sqlOnly).not.toMatch(/\bTO\s+anon\b/i)
+    expect(sqlOnly).not.toContain('public.public_tool_usage')
+    expect(sqlOnly).not.toMatch(/GRANT\s+[^;]*(INSERT|UPDATE|DELETE)[^;]*ON\s+TABLE\s+public\.(user_roles|coin_balances|coin_transactions|subscriptions|tripay_invoices|quota_usage|ai_request_logs|admin_audit_logs)\b/i)
+  })
 })
