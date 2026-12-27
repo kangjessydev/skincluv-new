@@ -1,5 +1,5 @@
 // src/pages/auth/LoginPage.tsx
-// Halaman Masuk Akun Skincluv — OTP Email 6 Digit Utama (WebView Safe, Invarian 27) + Password + Google.
+// Halaman Masuk Akun Skincluv — OTP Email Adaptif 6-8 Digit (WebView Safe, Invarian 27) + Password + Opsional Google OAuth.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -7,6 +7,7 @@ import { Eye, EyeOff, KeyRound, Lock, Mail, ShieldCheck } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/store/authStore'
 import { getDefaultAuthenticatedPath, isAdminOnlySurface } from '@/utils/appSurface'
+import { isGoogleOAuthEnabled, normalizeAuthEmail } from '@/utils/authOtp'
 import { detectInAppBrowser } from '@/utils/webviewDetector'
 import { EmailOtpLoginForm } from '@/components/auth/EmailOtpLoginForm'
 import { TurnstileWidget, type TurnstileWidgetHandle } from '@/components/auth/TurnstileWidget'
@@ -37,6 +38,7 @@ export default function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const isAdminSurface = isAdminOnlySurface()
+  const showGoogleOAuth = isGoogleOAuthEnabled() && !isAdminSurface
   const defaultAuthedPath = getDefaultAuthenticatedPath()
   const from = (location.state as { from?: string })?.from || defaultAuthedPath
   const { user, isLoading: isAuthLoading } = useAuthStore()
@@ -47,7 +49,9 @@ export default function LoginPage() {
     if (user && !isAuthLoading) navigate(targetPath, { replace: true })
   }, [user, isAuthLoading, targetPath, navigate])
 
-  const [authTab, setAuthTab] = useState<'otp' | 'password'>('otp')
+  const [authTab, setAuthTab] = useState<'otp' | 'password'>(() =>
+    isAdminSurface ? 'password' : 'otp'
+  )
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -91,7 +95,8 @@ export default function LoginPage() {
   const handlePasswordLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     if (submittingRef.current) return
-    if (!email || !password) {
+    const cleanEmail = normalizeAuthEmail(email)
+    if (!cleanEmail || !password) {
       setError('Harap isi email dan password terlebih dahulu.')
       return
     }
@@ -104,7 +109,7 @@ export default function LoginPage() {
     setIsLoading(true)
     try {
       const { error: loginErr } = await supabase.auth.signInWithPassword({
-        email,
+        email: cleanEmail,
         password,
         ...(captchaToken ? { options: buildAuthCaptchaOption(captchaToken) } : {}),
       })
@@ -131,6 +136,16 @@ export default function LoginPage() {
     }
   }
 
+  const tabItems = isAdminSurface
+    ? [
+        { value: 'password', label: 'Password', icon: <Lock className="h-3.5 w-3.5" aria-hidden="true" /> },
+        { value: 'otp', label: 'OTP Email', icon: <KeyRound className="h-3.5 w-3.5" aria-hidden="true" /> },
+      ]
+    : [
+        { value: 'otp', label: 'OTP Email', icon: <KeyRound className="h-3.5 w-3.5" aria-hidden="true" /> },
+        { value: 'password', label: 'Password', icon: <Lock className="h-3.5 w-3.5" aria-hidden="true" /> },
+      ]
+
   return (
     <div className="flex flex-col">
       <header className="mb-4 space-y-1">
@@ -140,7 +155,7 @@ export default function LoginPage() {
         <p className="text-sm leading-relaxed text-muted-foreground">
           {isAdminSurface
             ? 'Gunakan akun tim resmi Skincluv yang memiliki otorisasi RBAC untuk mengakses panel kontrol.'
-            : 'Gunakan kode OTP Email 6 digit agar lancar di browser dalam aplikasi maupun desktop.'}
+            : 'Gunakan kode OTP Email (6–8 digit) agar lancar di browser dalam aplikasi maupun desktop.'}
         </p>
       </header>
 
@@ -149,13 +164,14 @@ export default function LoginPage() {
         onValueChange={(v) => { setAuthTab(v as 'otp' | 'password'); setError(null) }}
         fullWidth
         ariaLabel="Pilih metode masuk"
-        items={[
-          { value: 'otp', label: 'OTP Email 6 Digit', icon: <KeyRound className="h-3.5 w-3.5" aria-hidden="true" /> },
-          { value: 'password', label: 'Password', icon: <Lock className="h-3.5 w-3.5" aria-hidden="true" /> },
-        ]}
+        items={tabItems}
       >
         <TabsPanel value="otp" className="mt-4">
-          <EmailOtpLoginForm disabled={googleLoading} onVerified={() => navigate(targetPath, { replace: true })} />
+          <EmailOtpLoginForm
+            allowCreateUser={!isAdminSurface}
+            disabled={googleLoading}
+            onVerified={() => navigate(targetPath, { replace: true })}
+          />
         </TabsPanel>
 
         <TabsPanel value="password" className="mt-4">
@@ -173,7 +189,7 @@ export default function LoginPage() {
             >
               <Input
                 id="login-password" type={showPassword ? 'text' : 'password'} value={password}
-                onChange={(e) => setPassword(e.target.value)} placeholder="Masukkan password kamu"
+                onChange={(e) => setPassword(e.target.value)} placeholder="Masukkan password Anda"
                 autoComplete="current-password" leadingIcon={<Lock className="h-4 w-4" />}
                 trailingIcon={
                   <button
@@ -199,24 +215,28 @@ export default function LoginPage() {
         </TabsPanel>
       </Tabs>
 
-      <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
-        <span className="h-px flex-1 bg-border" aria-hidden="true" />
-        <span>atau</span>
-        <span className="h-px flex-1 bg-border" aria-hidden="true" />
-      </div>
+      {showGoogleOAuth && (
+        <>
+          <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
+            <span className="h-px flex-1 bg-border" aria-hidden="true" />
+            <span>atau</span>
+            <span className="h-px flex-1 bg-border" aria-hidden="true" />
+          </div>
 
-      {webView.isInAppBrowser && (
-        <Alert variant="warning" compact className="mb-3">
-          Login Google diblokir oleh browser dalam aplikasi {webView.appLabel}. Gunakan{' '}
-          <strong>OTP Email 6 digit</strong> di atas atau buka di {webView.recommendedBrowser}.
-        </Alert>
+          {webView.isInAppBrowser && (
+            <Alert variant="warning" compact className="mb-3">
+              Login Google diblokir oleh browser dalam aplikasi {webView.appLabel}. Gunakan{' '}
+              <strong>OTP Email</strong> di atas atau buka di {webView.recommendedBrowser}.
+            </Alert>
+          )}
+
+          <Button variant="outline" size="md" block loading={googleLoading} disabled={isLoading || webView.isInAppBrowser} iconLeft={<GoogleMark />} onClick={handleGoogleLogin}>
+            Masuk dengan Google
+          </Button>
+        </>
       )}
 
-      <Button variant="outline" size="md" block loading={googleLoading} disabled={isLoading || webView.isInAppBrowser} iconLeft={<GoogleMark />} onClick={handleGoogleLogin}>
-        Masuk dengan Google
-      </Button>
-
-      <div className="mt-2.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+      <div className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
         <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
         <span>Privasi data terlindungi penuh (UU PDP &amp; PP 33/2026)</span>
       </div>
