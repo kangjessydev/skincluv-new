@@ -4,6 +4,7 @@
 import { useRef, useState } from 'react'
 import { CheckCircle2, MessageSquare, Send } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { SUPPORT_EMAIL } from '@/config/contact'
 import { ContactInfoColumn } from '@/components/public/ContactInfoColumn'
 import { TurnstileWidget, type TurnstileWidgetHandle } from '@/components/auth/TurnstileWidget'
 import { Alert, Badge, Button, Card, Field, Input, Select, Textarea } from '@/components/ui'
@@ -23,8 +24,7 @@ const TOPIC_OPTIONS = [
 ]
 
 async function extractSubmitError(err: unknown): Promise<string> {
-  const fallback =
-    'Gagal mengirim pesan saat ini. Silakan periksa kembali isian formulir atau kirim langsung ke support@skincluv.com.'
+  const fallback = `Gagal mengirim pesan saat ini. Silakan periksa kembali isian formulir atau kirim langsung ke ${SUPPORT_EMAIL}.`
   if (typeof err === 'object' && err !== null && 'context' in err) {
     const ctx = (err as { context?: { json?: () => Promise<unknown> } }).context
     if (ctx && typeof ctx.json === 'function') {
@@ -122,7 +122,7 @@ export default function ContactPage() {
       <section className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <header className="mx-auto mb-10 max-w-2xl space-y-3 text-center">
           <Badge variant="brand" icon={<MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />}>
-            Sahabat Customer Support
+            Dukungan Pelanggan Skincluv
           </Badge>
           <h1 className="font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
             Ada yang Perlu Dibantu? Kami Siap Mendengarkan.
@@ -246,7 +246,7 @@ export default function ContactPage() {
                   iconLeft={<Send className="h-4 w-4" aria-hidden="true" />}
                   className="mt-1"
                 >
-                  {submitting ? 'Mengirim Pesan...' : 'Kirim Pesan Sahabat'}
+                  {submitting ? 'Mengirim Pesan...' : 'Kirim Pesan'}
                 </Button>
               </form>
             )}

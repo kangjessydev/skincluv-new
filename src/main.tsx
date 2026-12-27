@@ -8,11 +8,14 @@ import { isAdminOnlySurface } from '@/utils/appSurface'
 import App from './App'
 import './index.css'
 
-if (typeof window !== 'undefined' && isAdminOnlySurface() && 'serviceWorker' in navigator) {
-  void navigator.serviceWorker
-    .getRegistrations()
-    .then((regs) => regs.forEach((r) => void r.unregister()))
-    .catch(() => {})
+if (typeof window !== 'undefined' && isAdminOnlySurface()) {
+  document.title = 'Skincluv Admin Console'
+  if ('serviceWorker' in navigator) {
+    void navigator.serviceWorker
+      .getRegistrations()
+      .then((regs) => regs.forEach((r) => void r.unregister()))
+      .catch(() => {})
+  }
 }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

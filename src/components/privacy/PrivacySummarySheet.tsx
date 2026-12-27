@@ -3,6 +3,7 @@
 
 import { Lock } from 'lucide-react'
 import { BottomSheet, Button } from '@/components/ui'
+import { PRIVACY_EMAIL } from '@/config/contact'
 
 interface PrivacySummarySheetProps {
   isOpen: boolean
@@ -33,7 +34,7 @@ const SUMMARY_POINTS = [
   {
     num: '05',
     title: 'Kontak Pelindungan Data (DPO)',
-    body: 'Hubungi privacy@skincluv.com atau support@skincluv.com untuk permintaan hak pemilik data (estimasi respons maksimal 3 x 24 jam kerja).',
+    body: `Hubungi ${PRIVACY_EMAIL} untuk permintaan hak pemilik data (estimasi respons maksimal 3 x 24 jam kerja).`,
   },
 ] as const
 

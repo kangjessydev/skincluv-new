@@ -35,7 +35,7 @@ export const navMainItems: AppNavItem[] = [
 
 export const navOtherItems: AppNavItem[] = [
   { to: '/scan-history', icon: CalendarDays, label: 'Riwayat Scan' },
-  ...(ENABLE_MISSIONS ? [{ to: '/missions', icon: HeartPulse, label: 'Misi Glow' }] : []),
+  ...(ENABLE_MISSIONS ? [{ to: '/missions', icon: HeartPulse, label: 'Aktivitas Harian' }] : []),
   { to: '/paket', icon: ShieldCheck, label: 'Paket Akses' },
   { to: '/faq', icon: CircleHelp, label: 'Bantuan & FAQ' },
 ]
@@ -58,7 +58,7 @@ export const chatWorkspaceTools: AppNavItem[] = [
   ...(ENABLE_FACE_SCAN ? [{ to: '/face-scan', icon: ScanFace, label: 'Skin Assessment' }] : []),
   { to: '/ingredient-scan', icon: FlaskConical, label: 'Cek Bahan' },
   { to: '/scan-history', icon: CalendarDays, label: 'Riwayat Scan' },
-  ...(ENABLE_MISSIONS ? [{ to: '/missions', icon: HeartPulse, label: 'Misi Glow' }] : []),
+  ...(ENABLE_MISSIONS ? [{ to: '/missions', icon: HeartPulse, label: 'Aktivitas Harian' }] : []),
 ]
 
 export const mobileBottomNavItems: AppNavItem[] = [
@@ -101,7 +101,7 @@ export function getPageContextTitle(pathname: string): string {
   if (pathname.startsWith('/ingredient-scan')) return 'Analisis Komposisi'
   if (pathname.startsWith('/scan-history')) return 'Riwayat Scan'
   if (pathname.startsWith('/chatbot')) return 'Skinsistant AI'
-  if (pathname.startsWith('/missions')) return 'Misi Glow'
+  if (pathname.startsWith('/missions')) return 'Aktivitas Harian'
   if (pathname.startsWith('/paket') || pathname.startsWith('/pricing')) return 'Paket Akses'
   if (pathname.startsWith('/checkout')) return 'Checkout Pembayaran'
   if (pathname.startsWith('/payment-success')) return 'Status Pembayaran'

@@ -126,8 +126,8 @@ export default function ResetPasswordPage() {
             Kata Sandi Berhasil Diperbarui!
           </h2>
           <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
-            Kata sandi akun Anda telah diperbarui dengan aman. Mengalihkan Anda ke ruang
-            konsultasi...
+            Kata sandi akun Anda telah diperbarui dengan aman. Mengalihkan Anda ke{' '}
+            {isAdminSurface ? 'Admin Console' : 'workspace Skincluv'}...
           </p>
           <Button
             variant="primary"
@@ -136,7 +136,7 @@ export default function ResetPasswordPage() {
             to={defaultAuthedPath}
             iconRight={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
           >
-            {isAdminSurface ? 'Masuk ke Control Center' : 'Buka Skinsistant AI'}
+            {isAdminSurface ? 'Masuk ke Admin Console' : 'Buka Workspace'}
           </Button>
         </div>
       ) : !hasRecoverySession ? (

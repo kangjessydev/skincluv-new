@@ -14,7 +14,11 @@ export function LandingHeroSection({ isLoggedIn }: LandingHeroSectionProps) {
     <section className="border-b border-border/60 bg-gradient-to-b from-brand-soft/65 via-background to-background pt-8 pb-6 sm:pt-12 sm:pb-8">
       <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
         <div className="flex flex-col items-center space-y-4">
-          <Badge variant="brand" icon={<Sparkles className="h-3.5 w-3.5" aria-hidden="true" />}>
+          <Badge
+            variant="brand"
+            icon={<Sparkles className="h-3.5 w-3.5" aria-hidden="true" />}
+            className="max-w-full whitespace-normal px-3 py-1 text-center leading-snug"
+          >
             Skincluv Sintesis • Pre-Check Kepatuhan Beauty Indonesia
           </Badge>
 

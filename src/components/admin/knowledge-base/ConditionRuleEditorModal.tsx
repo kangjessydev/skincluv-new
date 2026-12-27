@@ -156,7 +156,7 @@ export function ConditionRuleEditorModal({
             onChange={(e) => onChange({ ...form, is_active: e.target.checked })}
             className="h-4 w-4 shrink-0 cursor-pointer accent-primary"
           />
-          <span>Aktifkan aturan pada mesin deterministik Skinsistant AI</span>
+          <span>Aktifkan aturan pada mesin deterministik Skincluv</span>
         </label>
       </form>
     </Modal>

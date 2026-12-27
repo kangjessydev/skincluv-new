@@ -7,6 +7,7 @@ import type { ConflictMatrixPair, ConflictMatrixPayload } from './artifactTypes'
 
 interface InChatConflictMatrixCardProps {
   payload: ConflictMatrixPayload
+  isDbVerified?: boolean
 }
 
 const SEVERITY_META: Record<
@@ -18,7 +19,10 @@ const SEVERITY_META: Record<
   hati: { variant: 'info', label: 'Perlu Hati-Hati' },
 }
 
-export default function InChatConflictMatrixCard({ payload }: InChatConflictMatrixCardProps) {
+export default function InChatConflictMatrixCard({
+  payload,
+  isDbVerified = true,
+}: InChatConflictMatrixCardProps) {
   return (
     <Card size="sm" role="region" aria-label="Matriks Interaksi Bahan" className="space-y-3 shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -31,8 +35,8 @@ export default function InChatConflictMatrixCard({ payload }: InChatConflictMatr
           </span>
           <h4 className="text-sm font-bold text-foreground">Matriks Interaksi Bahan</h4>
         </div>
-        <Badge variant="brand" size="sm">
-          Terverifikasi DB
+        <Badge variant={isDbVerified ? 'brand' : 'gold'} size="sm">
+          {isDbVerified ? 'Terverifikasi DB' : 'Mode Fallback Lokal'}
         </Badge>
       </div>
 

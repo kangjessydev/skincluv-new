@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { ArrowRight, ChevronDown, CircleHelp, Mail, MessageCircle, MessageSquare, Sparkles } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
 import { useFaqPricingContext } from '@/hooks/useFaqPricingContext'
+import { buildSupportMailto } from '@/config/contact'
 import { buildAppFaqItems, matchesFaqSearch, type FaqCategoryKey } from '@/components/faq/appFaqData'
 import { buildPublicFaqData } from '@/components/faq/publicFaqData'
 import { FaqCard } from '@/components/faq/FaqCard'
@@ -18,8 +19,8 @@ export default function FaqPage() {
   const appFaqItems = useMemo(() => buildAppFaqItems(pricingContext), [pricingContext])
 
   const [publicOpenIds, setPublicOpenIds] = useState<Record<string, boolean>>({
+    'tool-1': true,
     'pay-1': true,
-    'quota-1': true,
   })
   const [activeCategory, setActiveCategory] = useState<FaqCategoryKey>('all')
   const [searchQuery, setSearchQuery] = useState('')
@@ -77,7 +78,7 @@ export default function FaqPage() {
           subtitle="Temukan jawaban langsung seputar paket prabayar, kuota analisis AI, verifikasi Tripay, dan keamanan datamu."
           badge={
             <Badge variant="brand" size="sm" icon={<CircleHelp className="h-3.5 w-3.5" aria-hidden="true" />}>
-              PUSAT BANTUAN SAHABAT
+              PUSAT BANTUAN SKINCLUV
             </Badge>
           }
         />
@@ -126,9 +127,9 @@ export default function FaqPage() {
                 variant="primary"
                 size="sm"
                 iconLeft={<Sparkles className="h-3.5 w-3.5" aria-hidden="true" />}
-                to={`/chatbot?q=${encodeURIComponent(searchQuery)}`}
+                to="/contact"
               >
-                Tanyakan ke Skinsistant AI
+                Hubungi Dukungan
               </Button>
             </div>
           </Card>
@@ -145,8 +146,8 @@ export default function FaqPage() {
                   Masih punya pertanyaan yang belum terjawab?
                 </h3>
                 <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                  Skinsistant AI siap berdiskusi edukatif 24/7, atau hubungi tim bantuan kami untuk
-                  kendala verifikasi transaksi.
+                  Kirim pesan melalui halaman Kontak atau email dukungan resmi untuk kendala tagihan
+                  Tripay, kuota paket, maupun Hosted Widget.
                 </p>
               </div>
             </div>
@@ -155,17 +156,17 @@ export default function FaqPage() {
               <Button
                 variant="primary"
                 size="sm"
-                iconLeft={<Sparkles className="h-3.5 w-3.5" aria-hidden="true" />}
-                to="/chatbot"
+                iconLeft={<MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />}
+                to="/contact"
                 className="w-full sm:w-auto"
               >
-                Tanya Skinsistant AI
+                Halaman Kontak
               </Button>
               <Button
                 variant="outline"
                 size="sm"
                 iconLeft={<Mail className="h-3.5 w-3.5" aria-hidden="true" />}
-                href="mailto:support@skincluv.com?subject=Bantuan%20Aplikasi%20Skincluv"
+                href={buildSupportMailto('Bantuan Aplikasi Skincluv')}
                 className="w-full sm:w-auto"
               >
                 Email Support
@@ -182,14 +183,14 @@ export default function FaqPage() {
       <section className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <header className="mx-auto mb-10 max-w-2xl space-y-3 text-center">
           <Badge variant="brand" icon={<Sparkles className="h-3.5 w-3.5" aria-hidden="true" />}>
-            Tanya Jawab Sahabat
+            Tanya Jawab Skincluv Sintesis
           </Badge>
           <h1 className="font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-            Ada yang Masih Bikin Kamu Penasaran?
+            Pertanyaan yang Sering Diajukan
           </h1>
           <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Kami rangkum hal yang paling sering ditanyakan seputar cara kerja Skincluv, keamanan datamu, dan
-            paket prabayar tanpa auto-debit.
+            Jawaban ringkas seputar cek skrip anti-AHR/BPOM, cek bentrok bahan INCI, Hosted Widget
+            brand, privasi UU PDP, dan paket prabayar tanpa auto-debit.
           </p>
         </header>
 
@@ -258,7 +259,7 @@ export default function FaqPage() {
               iconLeft={<MessageSquare className="h-4 w-4" aria-hidden="true" />}
               iconRight={<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />}
             >
-              Ngobrol Bareng Sahabat CS
+              Hubungi Tim Dukungan
             </Button>
           </div>
         </Card>

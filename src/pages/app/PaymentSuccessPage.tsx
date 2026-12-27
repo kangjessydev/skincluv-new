@@ -133,8 +133,8 @@ export default function PaymentSuccessPage() {
             Selamat! Kamu Resmi Memiliki Akses {planMeta.shortLabel}
           </h1>
           <p className="mt-1.5 mb-5 max-w-md text-xs leading-relaxed text-muted-foreground sm:text-sm">
-            Nikmati akses analisis kondisi kulit &amp; konsultasi Skinsistant AI selama 30 hari ke
-            depan.
+            Nikmati akses Skincluv Sintesis untuk cek kepatuhan naskah, komposisi INCI, Tulis Ulang
+            Aman (AI), dan fitur paket aktif selama 30 hari ke depan.
           </p>
 
           <div className="mb-5 w-full divide-y divide-border/70 rounded-xl border border-border bg-muted/30 px-4 text-left">

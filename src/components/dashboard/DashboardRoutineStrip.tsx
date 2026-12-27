@@ -71,7 +71,7 @@ export function DashboardRoutineStrip({
       <Card className="p-5 lg:col-span-7">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h2 className="text-sm font-bold text-foreground">Misi Glow Hari Ini</h2>
+            <h2 className="text-sm font-bold text-foreground">Aktivitas Harian</h2>
             <Badge variant="brand" className="tabular-nums">
               {completedCount}/{totalCount} Selesai
             </Badge>
@@ -92,7 +92,7 @@ export function DashboardRoutineStrip({
           </div>
         ) : visibleMissions.length === 0 ? (
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Semua misi harian akan muncul di sini. Buka halaman Misi Glow untuk klaim bonus harian.
+            Semua aktivitas harian akan muncul di sini saat fitur misi diaktifkan.
           </p>
         ) : (
           <div className="space-y-2">

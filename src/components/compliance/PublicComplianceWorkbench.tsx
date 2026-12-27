@@ -37,12 +37,22 @@ export function PublicComplianceWorkbench() {
             items={[
               {
                 value: 'script',
-                label: 'Cek Skrip Anti-AHR/BPOM',
+                label: (
+                  <>
+                    <span className="sm:hidden">Skrip AHR/BPOM</span>
+                    <span className="hidden sm:inline">Cek Skrip Anti-AHR/BPOM</span>
+                  </>
+                ),
                 icon: <ShieldCheck className="h-4 w-4" aria-hidden="true" />,
               },
               {
                 value: 'inci',
-                label: 'Cek Bentrok Bahan INCI',
+                label: (
+                  <>
+                    <span className="sm:hidden">Bahan INCI</span>
+                    <span className="hidden sm:inline">Cek Bentrok Bahan INCI</span>
+                  </>
+                ),
                 icon: <FlaskConical className="h-4 w-4" aria-hidden="true" />,
               },
             ]}

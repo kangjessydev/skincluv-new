@@ -10,8 +10,8 @@ import { Card } from '@/components/ui'
 const COMMITMENT_CARDS = [
   {
     icon: Lock,
-    title: 'Minimisasi Data Biometrik',
-    body: 'Foto wajah diproses secara terenkripsi per sesi tanpa URL gambar permanen, dilengkapi hash SHA-256 dan kontrol Row Level Security.',
+    title: 'Minimisasi Data & Non-Biometrik',
+    body: 'Pemindaian biometrik wajah dinonaktifkan sesuai PP No. 33/2026; seluruh data akun & katalog diisolasi ketat dengan enkripsi TLS 1.3 dan Row Level Security.',
   },
   {
     icon: Trash2,
@@ -20,17 +20,17 @@ const COMMITMENT_CARDS = [
         Hak untuk Dihapus (<em>Right to be Forgotten</em>)
       </>
     ),
-    body: 'Pengguna memegang kendali penuh untuk menghapus riwayat analisis kulit, percakapan AI, atau akun permanen lewat Pusat Privasi & Data.',
+    body: 'Pengguna memegang kendali penuh untuk menghapus riwayat pemeriksaan, arsip data lama, atau akun permanen lewat Pusat Privasi & Data.',
   },
   {
     icon: EyeOff,
     title: 'Tanpa Penjualan Data ke Pihak Ketiga',
-    body: 'Data profil dan foto Anda tidak pernah diperjualbelikan kepada broker data, biro periklanan, atau pihak eksternal mana pun.',
+    body: 'Data profil, naskah promosi, dan katalog brand Anda tidak pernah diperjualbelikan kepada broker data, biro periklanan, atau pihak eksternal mana pun.',
   },
   {
     icon: Database,
     title: 'Pemisahan Transaksi Finansial',
-    body: 'Data kas Tripay dipisahkan dari data biometrik untuk kepatuhan hukum pembukuan tanpa mempertahankan tautan identitas akun terhapus.',
+    body: 'Data kas Tripay dipisahkan dari identitas akun terhapus untuk kepatuhan hukum pembukuan tanpa mempertahankan tautan data pribadi.',
   },
 ] as const
 
@@ -58,9 +58,9 @@ export default function PrivacyPolicyPage() {
     <LegalDocumentShell
       badgeIcon={<ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />}
       badgeLabel="Kepatuhan UU PDP No. 27/2022"
-      title="Kebijakan Privasi & Perlindungan Data Biometrik"
-      lead="Standar tata kelola, pemrosesan, perlindungan data pribadi spesifik (data biometrik wajah), dan jaminan hak pengguna sesuai Undang-Undang Pelindungan Data Pribadi Republik Indonesia."
-      updatedAt="Terakhir diperbarui: 13 Desember 2026"
+      title="Kebijakan Privasi & Pelindungan Data Pribadi"
+      lead="Standar tata kelola, pemrosesan, minimisasi data pribadi, dan jaminan hak pengguna sesuai Undang-Undang Pelindungan Data Pribadi No. 27/2022 dan PP No. 33/2026."
+      updatedAt="Terakhir diperbarui: 27 Desember 2026"
       scopeText="Berlaku untuk seluruh pengguna Skincluv"
       tocTitle="Daftar Klausul"
       drawerPrompt="Pilih klausul untuk langsung melompat ke bagian yang dituju:"

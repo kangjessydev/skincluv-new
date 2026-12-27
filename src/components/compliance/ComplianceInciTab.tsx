@@ -60,15 +60,28 @@ export function ComplianceInciTab() {
     if (fileInputRef.current) fileInputRef.current.value = ''
   }
 
-  const canSubmit = inciText.trim().length > 0 || productQuery.trim().length >= 2
+  const isOverLimit = inciText.length > COMPLIANCE_MAX_INCI_CHARS
+  const canSubmit = (inciText.trim().length > 0 || productQuery.trim().length >= 2) && !isOverLimit
+
+  const handleProductQueryChange = (nextVal: string) => {
+    setProductQuery(nextVal)
+    if (result) setResult(null)
+    if (errorMsg && !isTurnstileUiError(errorMsg)) setErrorMsg(null)
+  }
+
+  const handleInciTextChange = (nextVal: string) => {
+    setInciText(nextVal)
+    if (result) setResult(null)
+    if (errorMsg && !isTurnstileUiError(errorMsg)) setErrorMsg(null)
+  }
 
   const handleCheck = async () => {
-    if (!canSubmit) {
-      setErrorMsg('Ketik nama produk atau tempel daftar bahan INCI terlebih dahulu.')
+    if (isOverLimit || inciText.trim().length > COMPLIANCE_MAX_INCI_CHARS) {
+      setErrorMsg(`Panjang teks INCI maksimal ${COMPLIANCE_MAX_INCI_CHARS.toLocaleString('id-ID')} karakter.`)
       return
     }
-    if (inciText.trim().length > COMPLIANCE_MAX_INCI_CHARS) {
-      setErrorMsg(`Panjang teks INCI maksimal ${COMPLIANCE_MAX_INCI_CHARS.toLocaleString('id-ID')} karakter.`)
+    if (!canSubmit) {
+      setErrorMsg('Ketik nama produk atau tempel daftar bahan INCI terlebih dahulu.')
       return
     }
     if (turnstileEnabled && !captchaToken) {
@@ -77,6 +90,7 @@ export function ComplianceInciTab() {
     }
 
     setErrorMsg(null)
+    setResult(null)
     setIsChecking(true)
     try {
       const outcome = await checkInciCompliance({ inciText, productQuery, captchaToken })
@@ -129,7 +143,7 @@ export function ComplianceInciTab() {
           type="text"
           value={productQuery}
           maxLength={160}
-          onChange={(e) => setProductQuery(e.target.value)}
+          onChange={(e) => handleProductQueryChange(e.target.value)}
           placeholder="Ketik nama produk atau brand untuk cek katalog terverifikasi..."
           leadingIcon={<Search className="h-4 w-4" />}
         />
@@ -144,15 +158,20 @@ export function ComplianceInciTab() {
           value={inciText}
           maxLength={COMPLIANCE_MAX_INCI_CHARS}
           rows={4}
-          onChange={(e) => setInciText(e.target.value)}
+          onChange={(e) => handleInciTextChange(e.target.value)}
           placeholder="Contoh: Aqua, Glycerin, Retinol, Glycolic Acid, Salicylic Acid 4%, Phenoxyethanol"
         />
         <div className="flex items-center justify-between text-[11px] text-muted-foreground">
           <span>Cek bentrok bahan &amp; batas PerBPOM 25/2025 secara deterministik</span>
-          <span className="tabular-nums">
+          <span className={isOverLimit ? 'font-bold text-destructive tabular-nums' : 'tabular-nums'}>
             {inciText.length.toLocaleString('id-ID')} / {COMPLIANCE_MAX_INCI_CHARS.toLocaleString('id-ID')}
           </span>
         </div>
+        {isOverLimit && (
+          <p role="alert" className="text-xs font-semibold text-destructive">
+            Panjang teks INCI melebihi batas maksimal {COMPLIANCE_MAX_INCI_CHARS.toLocaleString('id-ID')} karakter. Kurangi teks sebelum memeriksa.
+          </p>
+        )}
       </div>
 
       <div className="space-y-2.5 rounded-xl border border-dashed border-border bg-muted/30 p-3.5">

@@ -333,4 +333,53 @@ describe('Stage 2 (T2.1–T2.5) — Static Security, Demo Seed, Invariant 28 & B
     expect(backupWf).toContain('pooler.supabase.com')
     expect(backupWf).toContain('*.dump.enc')
   })
+
+  it('enforces Migration 109 bundled widget clinical rules, zero-401 FAQ pricing, stale guards & clean copy', () => {
+    const mig109 = readRepo(
+      'supabase/migrations/20240001000109_public_widget_bundled_clinical_rules.sql'
+    )
+    expect(mig109).toContain('CREATE OR REPLACE FUNCTION public.get_public_brand_widget')
+    expect(mig109).toContain('SECURITY DEFINER')
+    expect(mig109).toContain("'interactions'")
+    expect(mig109).toContain("'condition_rules'")
+    expect(mig109).toContain("'ingredients'")
+    expect(mig109).toContain('GRANT EXECUTE ON FUNCTION public.get_public_brand_widget(text) TO anon')
+
+    const widgetApi = readRepo('src/lib/brandWidgetApi.ts')
+    expect(widgetApi).not.toContain("from('ingredient_interactions')")
+    expect(widgetApi).not.toContain("from('clinical_condition_rules')")
+    expect(widgetApi).not.toContain("from('skincare_ingredients')")
+    expect(widgetApi).toContain('rulesVerifiedFromDb')
+
+    const faqHook = readRepo('src/hooks/useFaqPricingContext.ts')
+    expect(faqHook).not.toContain("from('ai_features')")
+    expect(faqHook).not.toContain("from('quota_configs')")
+    expect(faqHook).toContain('comply_monthly')
+    expect(faqHook).toContain('brand_suite_monthly')
+
+    const scriptTab = readRepo('src/components/compliance/ComplianceScriptTab.tsx')
+    expect(scriptTab).toContain('checkedText')
+    expect(scriptTab).toContain('isOverLimit')
+
+    const inciTab = readRepo('src/components/compliance/ComplianceInciTab.tsx')
+    expect(inciTab).toContain('isOverLimit')
+
+    const contactCfg = readRepo('src/config/contact.ts')
+    expect(contactCfg).toContain('skincluvcare@gmail.com')
+
+    for (const pubFile of [
+      'index.html',
+      'src/components/layout/AuthLayout.tsx',
+      'src/components/legal/privacyPolicyClauses.tsx',
+      'src/components/legal/refundPolicyClauses.tsx',
+      'src/components/public/ContactInfoColumn.tsx',
+      'src/components/faq/publicFaqData.tsx',
+      'src/components/faq/appFaqData.tsx',
+    ]) {
+      const text = readRepo(pubFile)
+      expect(text).not.toMatch(/support@skincluv\.com|privacy@skincluv\.com/i)
+      expect(text).not.toMatch(/Teman Setia Meja Riasmu|Asisten Analisis Kulit/i)
+      expect(text).not.toContain('VITE_ENABLE_FACE_SCAN')
+    }
+  })
 })

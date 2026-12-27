@@ -28,9 +28,9 @@ export default defineConfig(() => {
         registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icons.svg'],
       manifest: {
-        name: 'Skincluv',
+        name: 'Skincluv Sintesis',
         short_name: 'Skincluv',
-        description: 'Asisten perawatan dan analisis kulit mandiri berbasis AI',
+        description: 'Pre-check kepatuhan naskah promosi kosmetik (Anti-AHR & PerBPOM) dan cek bentrok bahan INCI',
         theme_color: '#1f9d97',
         background_color: '#F8FAFC',
         display: 'standalone',
