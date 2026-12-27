@@ -104,3 +104,23 @@ Batch 2.2 selesai penuh sesuai brief: `src/index.css` menggunakan `@theme` non-i
 
 ### Tindak Lanjut Temuan RED `role-tester` (`formatIdrCurrency(-0)`)
 - Memperbaiki [`src/utils/ledgerFormatters.ts:46`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/src/utils/ledgerFormatters.ts#L46) (`amount !== 0`) agar `-0` dinormalisasi menjadi `0` sehingga `formatIdrCurrency(-0)` mengembalikan `'Rp 0'` alih-alih `'Rp -0'` (`tests/batch22ZeroP2AndPolish.test.ts:212`).
+
+---
+
+## Addendum Penutup P3 — 2026-12-27
+
+### Ringkasan Perubahan
+1. **Guard pembulatan nol `formatUsd`** ([`src/components/admin/financials/financialCalculations.ts:290-295`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/src/components/admin/financials/financialCalculations.ts#L290-L295), `295L`, `+3/-2`): menghitung `absFormatted = Math.abs(safe).toFixed(decimals)` dan hanya mem-prefix tanda minus bila `safe < 0 && Number(absFormatted) !== 0`, sehingga nilai negatif yang membulat ke nol (mis. `-0.001` pada 2 desimal atau `-0`) mengembalikan `'$0.00'`, bukan `'-$0.00'`.
+2. **Konsistensi timezone `Asia/Jakarta`** ([`src/components/admin/users/AdminUsersTable.tsx:36-44`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/src/components/admin/users/AdminUsersTable.tsx#L36-L44), `242L`, `+1/-0`): menambahkan `timeZone: 'Asia/Jakarta'` pada opsi `toLocaleDateString('id-ID', ...)` di `formatDate`.
+3. **Catatan rilis**: entri Batch 2.2 pada [`CHANGELOG.md`](file:///home/kangjessy/orca/workspaces/skincluv/sunstar/CHANGELOG.md#L16) diperbarui untuk mencatat kedua perbaikan P3 penutup ini.
+
+### Bukti Verifikasi (`2026-12-27`)
+- **`wc -l`**:
+  - `295 src/components/admin/financials/financialCalculations.ts` (`<= 300L`)
+  - `242 src/components/admin/users/AdminUsersTable.tsx` (`<= 300L`)
+- **Grep pola terlarang** (`any`, `#hex`, `rgb()/rgba()`, `transition-all`, `.cluv-`) pada 2 file `src/`: `0` match (`CLEAN_0_MATCHES`).
+- **`npm run lint` (`oxlint`)**: `Found 2 warnings and 0 errors.` (`352ms on 366 files with 104 rules`). Hanya 2 warning CVA `react(only-export-components)` pada `src/components/ui/Button.tsx:213` (`buttonVariants`) dan `src/components/ui/Badge.tsx:76` (`badgeVariants`).
+- **`npm test` (`vitest run`)**: `Test Files  22 passed (22)`, `Tests  210 passed (210)`, `Duration  18.87s` (`exit 0`).
+- **`npm run build:app`**: `exit 0`, `built in 5.82s`, `43` JS chunks, `dist/assets/index-B4vFsj1Y.css` (`105.01 kB │ gzip: 16.10 kB`), PWA `53 entries (1614.55 KiB)`.
+- **`npm run build:admin`**: `exit 0`, `built in 2.58s`, `23` JS chunks, `dist/assets/index-B4vFsj1Y.css` (`105.01 kB │ gzip: 16.10 kB`), `0` consumer chunks.
+- **Grep `dist/assets/index-*.css`**: token dinamis utuh (`.font-display{font-family:var(--font-display)}`, `.font-admin{font-family:var(--font-admin)}`, `--font-display:var(--font-admin)`).
