@@ -17,6 +17,7 @@ import {
   toggleComplianceRuleActive,
   type ComplianceRuleRow,
 } from './complianceRulesService'
+import { ComplianceSimulatorCard } from './ComplianceSimulatorCard'
 
 export function AdminComplianceRulesPanel() {
   const [rules, setRules] = useState<ComplianceRuleRow[]>([])
@@ -176,6 +177,8 @@ export function AdminComplianceRulesPanel() {
           {feedback.message}
         </Alert>
       )}
+
+      <ComplianceSimulatorCard />
 
       <Card size="sm">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">

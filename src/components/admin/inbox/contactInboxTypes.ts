@@ -26,7 +26,7 @@ export interface ContactInboxStats {
 export const CONTACT_CATEGORY_LABELS: Record<string, string> = {
   transaksi: 'Tagihan Tripay',
   refund: 'Refund Dana',
-  kuota: 'Kuota & AI Credits',
+  kuota: 'Kuota & Paket',
   privasi: 'Privasi UU PDP',
   lainnya: 'Umum / Masukan',
 }

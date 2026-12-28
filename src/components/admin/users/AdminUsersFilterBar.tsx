@@ -83,26 +83,9 @@ export function AdminUsersFilterBar({
               className={chipClass(tierFilter === 'BRAND_SUITE_MONTHLY')}
               onClick={() => onTierFilterChange('BRAND_SUITE_MONTHLY')}
             >
-              <Crown className="h-3 w-3" aria-hidden="true" /> Brand Suite ({kpis.brand_suite_subscribers})
+              <Crown className="h-3 w-3" aria-hidden="true" /> Brand Suite (
+              {kpis.brand_suite_subscribers})
             </button>
-            {kpis.pro_subscribers > 0 && (
-              <button
-                type="button"
-                className={chipClass(tierFilter === 'PRO')}
-                onClick={() => onTierFilterChange('PRO')}
-              >
-                <Crown className="h-3 w-3" aria-hidden="true" /> PRO ({kpis.pro_subscribers})
-              </button>
-            )}
-            {kpis.glow_subscribers > 0 && (
-              <button
-                type="button"
-                className={chipClass(tierFilter === 'GLOW')}
-                onClick={() => onTierFilterChange('GLOW')}
-              >
-                <Zap className="h-3 w-3" aria-hidden="true" /> Glow ({kpis.glow_subscribers})
-              </button>
-            )}
             <button
               type="button"
               className={chipClass(tierFilter === 'FREE')}

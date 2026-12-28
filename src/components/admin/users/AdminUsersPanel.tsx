@@ -8,7 +8,6 @@ import type { AdminUserItem } from '@/components/admin/users/types'
 import { AdminUsersKpiGrid } from '@/components/admin/users/AdminUsersKpiGrid'
 import { AdminUsersFilterBar } from '@/components/admin/users/AdminUsersFilterBar'
 import { AdminUsersTable } from '@/components/admin/users/AdminUsersTable'
-import { AdjustCreditsModal } from '@/components/admin/users/AdjustCreditsModal'
 import { ManageRoleModal } from '@/components/admin/users/ManageRoleModal'
 import { CsCustomerSummaryModal } from '@/components/admin/users/CsCustomerSummaryModal'
 
@@ -43,26 +42,11 @@ export function AdminUsersPanel() {
     isLoadingCsSummary,
     openCsSummary,
     closeCsSummary,
-    adjustUserCredits,
     changeUserRole,
   } = useAdminUsers()
 
-  const [adjustCreditsUser, setAdjustCreditsUser] = useState<AdminUserItem | null>(null)
-  const [isAdjustingCredits, setIsAdjustingCredits] = useState(false)
   const [roleModalUser, setRoleModalUser] = useState<AdminUserItem | null>(null)
   const [isChangingRole, setIsChangingRole] = useState(false)
-
-  const handleAdjustSubmit = async (
-    targetUser: AdminUserItem,
-    amount: number,
-    reason: string
-  ): Promise<boolean> => {
-    setIsAdjustingCredits(true)
-    const ok = await adjustUserCredits(targetUser, amount, reason)
-    setIsAdjustingCredits(false)
-    if (ok) setAdjustCreditsUser(null)
-    return ok
-  }
 
   const handleRoleSubmit = async (
     targetUser: AdminUserItem,
@@ -83,7 +67,7 @@ export function AdminUsersPanel() {
             {totalCount.toLocaleString('id-ID')} Akun
           </Badge>
           <span className="text-xs text-muted-foreground">
-            Direktori pelanggan &amp; staf dengan isolasi data privasi.
+            Direktori pelanggan aktif, status paket Sintesis, dan peran tim.
           </span>
         </div>
         <Button
@@ -128,17 +112,7 @@ export function AdminUsersPanel() {
         canManageRoles={canManageRoles}
         canAssignSuperAdmin={canAssignSuperAdmin}
         onOpenCsSummary={(target) => void openCsSummary(target)}
-        onOpenAdjustCredits={(target) => setAdjustCreditsUser(target)}
         onOpenManageRole={(target) => setRoleModalUser(target)}
-      />
-
-      <AdjustCreditsModal
-        user={adjustCreditsUser}
-        isSubmitting={isAdjustingCredits}
-        onClose={() => {
-          if (!isAdjustingCredits) setAdjustCreditsUser(null)
-        }}
-        onSubmit={handleAdjustSubmit}
       />
 
       <ManageRoleModal

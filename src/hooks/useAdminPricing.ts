@@ -3,21 +3,17 @@ import { sanitizeAdminError } from '@/utils/adminPermissions'
 import {
   fetchPricingMatrixData,
   saveTierBulletPoints,
-  updateFeatureCreditCost,
   updateSubscriptionTier,
-  upsertQuotaLimit,
+  updateTierFeatureQuotas,
 } from '@/components/admin/pricing/pricingService'
 import type {
-  AdminFeature,
   AdminTier,
   PricingFeedback,
-  QuotaConfigRecord,
+  TierQuotaUpdate,
 } from '@/components/admin/pricing/types'
 
 export function useAdminPricing() {
   const [tiers, setTiers] = useState<AdminTier[]>([])
-  const [features, setFeatures] = useState<AdminFeature[]>([])
-  const [quotaMap, setQuotaMap] = useState<Record<string, QuotaConfigRecord>>({})
   const [isLoading, setIsLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [feedback, setFeedback] = useState<PricingFeedback | null>(null)
@@ -47,12 +43,10 @@ export function useAdminPricing() {
       const data = await fetchPricingMatrixData()
       if (!isMountedRef.current || seq !== reqSeqRef.current) return
       setTiers(data.tiers)
-      setFeatures(data.features)
-      setQuotaMap(data.quotaMap)
     } catch (err) {
       console.error('[useAdminPricing] loadData error:', err)
       if (isMountedRef.current && seq === reqSeqRef.current) {
-        setErrorMessage(sanitizeAdminError(err, 'Gagal memuat Paket Akses dan kuota AI.'))
+        setErrorMessage(sanitizeAdminError(err, 'Gagal memuat Paket Akses dan kuota Sintesis.'))
       }
     } finally {
       if (isMountedRef.current && seq === reqSeqRef.current) {
@@ -79,6 +73,26 @@ export function useAdminPricing() {
     [loadData]
   )
 
+  const commitTierQuotas = useCallback(
+    async (tier: AdminTier, updates: TierQuotaUpdate): Promise<boolean> => {
+      const res = await updateTierFeatureQuotas(tier, updates)
+      if (!res.ok) {
+        setFeedback({
+          type: 'error',
+          message: res.errorMessage || 'Gagal menyimpan kuota fitur paket.',
+        })
+        return false
+      }
+      setFeedback({
+        type: 'success',
+        message: `Kuota runtime paket ${tier.name} berhasil diperbarui.`,
+      })
+      await loadData()
+      return true
+    },
+    [loadData]
+  )
+
   const commitBulletPoints = useCallback(
     async (tier: AdminTier, bullets: string[]): Promise<{ ok: boolean; errorMessage?: string }> => {
       const res = await saveTierBulletPoints(tier.id, bullets)
@@ -93,61 +107,15 @@ export function useAdminPricing() {
     [loadData]
   )
 
-  const commitCreditCost = useCallback(
-    async (feature: AdminFeature, newCost: number): Promise<boolean> => {
-      const res = await updateFeatureCreditCost(feature, newCost)
-      if (!res.ok) {
-        setFeedback({
-          type: 'error',
-          message: res.errorMessage || 'Gagal memperbarui biaya AI Credits.',
-        })
-        return false
-      }
-      setFeedback({
-        type: 'success',
-        message: `Biaya ${feature.name} berhasil diperbarui menjadi ${newCost} AI Credits.`,
-      })
-      await loadData()
-      return true
-    },
-    [loadData]
-  )
-
-  const commitQuotaLimit = useCallback(
-    async (tierId: string, featureId: string, newLimit: number): Promise<boolean> => {
-      const res = await upsertQuotaLimit(tierId, featureId, newLimit)
-      if (!res.ok) {
-        setFeedback({
-          type: 'error',
-          message: res.errorMessage || 'Gagal menyimpan batas kuota bulanan.',
-        })
-        return false
-      }
-      setFeedback({
-        type: 'success',
-        message:
-          newLimit === -1
-            ? 'Kuota bulanan berhasil disetel ke Unlimited (-1).'
-            : `Kuota bulanan berhasil diperbarui menjadi ${newLimit.toLocaleString('id-ID')} req.`,
-      })
-      await loadData()
-      return true
-    },
-    [loadData]
-  )
-
   return {
     tiers,
-    features,
-    quotaMap,
     isLoading,
     errorMessage,
     feedback,
     setFeedback,
     loadData,
     commitTierUpdate,
+    commitTierQuotas,
     commitBulletPoints,
-    commitCreditCost,
-    commitQuotaLimit,
   }
 }

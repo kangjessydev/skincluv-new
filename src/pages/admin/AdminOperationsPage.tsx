@@ -1,45 +1,15 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Cpu, FileText, Inbox, Settings, TrendingUp } from 'lucide-react'
-import { Button, PageHeader, Tabs, TabsPanel, type TabItem } from '@/components/ui'
+import { Inbox, KeyRound, TrendingUp } from 'lucide-react'
+import { PageHeader, Tabs, TabsPanel, type TabItem } from '@/components/ui'
 import { useAuthStore } from '@/store/authStore'
 import { getAdminPermissions } from '@/utils/adminPermissions'
 import { resolveAllowedAdminTab } from '@/components/admin/adminNavConfig'
 import { AdminContactInboxPanel } from '@/components/admin/inbox/AdminContactInboxPanel'
-import { AdminFinancialsPanel } from '@/components/admin/financials/AdminFinancialsPanel'
-import { AdminModelsPanel } from '@/components/admin/models/AdminModelsPanel'
-import { AdminPromptsPanel } from '@/components/admin/prompts/AdminPromptsPanel'
+import { AdminAiCostPanel } from '@/components/admin/operations/AdminAiCostPanel'
+import { AdminSystemVaultPanel } from '@/components/admin/operations/AdminSystemVaultPanel'
 
 type OperationsTab = 'pesan-cs' | 'biaya-ai' | 'pengaturan'
-type ConfigSubView = 'model' | 'prompt'
-
-function AdminConfigBridgePanel() {
-  const [subView, setSubView] = useState<ConfigSubView>('model')
-
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          size="sm"
-          variant={subView === 'model' ? 'primary' : 'outline'}
-          onClick={() => setSubView('model')}
-          iconLeft={<Cpu size={14} aria-hidden="true" />}
-        >
-          Model &amp; Key
-        </Button>
-        <Button
-          size="sm"
-          variant={subView === 'prompt' ? 'primary' : 'outline'}
-          onClick={() => setSubView('prompt')}
-          iconLeft={<FileText size={14} aria-hidden="true" />}
-        >
-          Prompt
-        </Button>
-      </div>
-      {subView === 'model' ? <AdminModelsPanel /> : <AdminPromptsPanel />}
-    </div>
-  )
-}
 
 export default function AdminOperationsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -65,8 +35,8 @@ export default function AdminOperationsPage() {
     if (permissions.canSeeConfig) {
       items.push({
         value: 'pengaturan',
-        label: 'Pengaturan',
-        icon: <Settings size={15} aria-hidden="true" />,
+        label: 'Kunci API & Sistem',
+        icon: <KeyRound size={15} aria-hidden="true" />,
       })
     }
     return items
@@ -89,14 +59,14 @@ export default function AdminOperationsPage() {
     <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <PageHeader
         title="Pesan CS & Sistem"
-        subtitle="Tangani tiket masuk pelanggan, pantau biaya AI, dan kelola kunci API sistem sesuai hak akses."
+        subtitle="Tangani tiket masuk pelanggan, pantau biaya & batas harian AI, serta kelola Kunci API Vault."
       />
 
       {tabItems.length === 1 ? (
         activeTab === 'pesan-cs' && permissions.canSeeUsers ? (
           <AdminContactInboxPanel />
         ) : activeTab === 'pengaturan' && permissions.canSeeConfig ? (
-          <AdminConfigBridgePanel />
+          <AdminSystemVaultPanel />
         ) : null
       ) : (
         <Tabs
@@ -104,7 +74,7 @@ export default function AdminOperationsPage() {
           value={activeTab}
           onValueChange={handleTabChange}
           variant="segmented"
-          ariaLabel="Bagian Pesan CS, Biaya AI, dan Pengaturan Sistem"
+          ariaLabel="Bagian Pesan CS, Biaya AI, dan Kunci API Sistem"
         >
           {permissions.canSeeUsers && (
             <TabsPanel value="pesan-cs">
@@ -113,12 +83,12 @@ export default function AdminOperationsPage() {
           )}
           {permissions.canSeeBusiness && (
             <TabsPanel value="biaya-ai">
-              {activeTab === 'biaya-ai' && <AdminFinancialsPanel />}
+              {activeTab === 'biaya-ai' && <AdminAiCostPanel />}
             </TabsPanel>
           )}
           {permissions.canSeeConfig && (
             <TabsPanel value="pengaturan">
-              {activeTab === 'pengaturan' && <AdminConfigBridgePanel />}
+              {activeTab === 'pengaturan' && <AdminSystemVaultPanel />}
             </TabsPanel>
           )}
         </Tabs>

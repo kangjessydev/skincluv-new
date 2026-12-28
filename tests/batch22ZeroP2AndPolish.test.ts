@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { formatUsd } from '@/components/admin/financials/financialCalculations'
+import { formatUsd } from '@/components/admin/operations/aiCostHelpers'
 import { formatIdrCurrency } from '@/utils/ledgerFormatters'
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..')
@@ -228,25 +228,13 @@ describe('Batch 2.2 — Behavioral Currency Formatters (negatif, -0, 0, positif 
 })
 
 describe('Batch 2.2 — CS Modal, Responsive Table & UI Polish Regression Guards', () => {
-  it('CsCustomerSummaryModal memakai ulang coinLedgerHelpers dan menyertakan timeZone Asia/Jakarta pada seluruh toLocaleDateString', () => {
+  it('CsCustomerSummaryModal bebas AI Credits legacy dan menyertakan timeZone Asia/Jakarta pada seluruh toLocaleDateString', () => {
     const code = stripJsCommentsKeepStrings(readRepo('src/components/admin/users/CsCustomerSummaryModal.tsx'))
 
-    expect(code).toMatch(
-      /import\s*\{[^}]*\bformatSignedCredits\b[^}]*\}\s*from\s*['"]@\/utils\/coinLedgerHelpers['"]/
-    )
-    expect(code).toMatch(
-      /import\s*\{[^}]*\bgetCoinDirection\b[^}]*\}\s*from\s*['"]@\/utils\/coinLedgerHelpers['"]/
-    )
-    expect(code).toMatch(
-      /import\s*\{[^}]*\bgetCoinTypeLabel\b[^}]*\}\s*from\s*['"]@\/utils\/coinLedgerHelpers['"]/
-    )
-
-    expect(code).toContain('formatSignedCredits(')
-    expect(code).toContain('getCoinTypeLabel(')
-    expect(code).toContain('getCoinDirection(')
-
-    expect(code).not.toMatch(/render\s*:\s*\(\s*tx\s*\)\s*=>\s*tx\.type\b/)
-    expect(code).not.toContain('`+${tx.amount}`')
+    expect(code).not.toContain('coinLedgerHelpers')
+    expect(code).not.toContain('Saldo AI Credits')
+    expect(code).not.toContain('Riwayat Mutasi AI Credits')
+    expect(code).not.toContain('foto wajah')
 
     const dateCalls = extractCallArguments(code, 'toLocaleDateString(')
     expect(dateCalls.length).toBeGreaterThanOrEqual(4)

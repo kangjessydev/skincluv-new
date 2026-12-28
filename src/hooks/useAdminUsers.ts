@@ -154,37 +154,6 @@ export function useAdminUsers() {
     setIsLoadingCsSummary(false)
   }, [])
 
-  const adjustUserCredits = useCallback(
-    async (user: AdminUserItem, amount: number, reason: string): Promise<boolean> => {
-      try {
-        const { data: newBalance, error } = await supabase.rpc('admin_adjust_user_coins', {
-          p_target_user_id: user.id,
-          p_amount: amount,
-          p_reason: reason.trim() || 'Admin Adjustment',
-        })
-        if (error) throw error
-
-        const label = user.full_name || user.username || user.id.slice(0, 8)
-        setFeedback({
-          type: 'success',
-          message: `Berhasil mengubah saldo AI Credits ${label} sebesar ${
-            amount > 0 ? `+${amount}` : amount
-          } Credits. Saldo baru: ${newBalance} AI Credits.`,
-        })
-        await loadUsers(false)
-        return true
-      } catch (err) {
-        console.error('[useAdminUsers] Error adjusting credits:', err)
-        setFeedback({
-          type: 'error',
-          message: sanitizeAdminError(err, 'Gagal menyesuaikan saldo AI Credits pengguna.'),
-        })
-        return false
-      }
-    },
-    [loadUsers]
-  )
-
   const changeUserRole = useCallback(
     async (user: AdminUserItem, nextRole: string): Promise<boolean> => {
       try {
@@ -235,7 +204,6 @@ export function useAdminUsers() {
     isLoadingCsSummary,
     openCsSummary,
     closeCsSummary,
-    adjustUserCredits,
     changeUserRole,
   }
 }

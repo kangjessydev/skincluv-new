@@ -1,6 +1,12 @@
 import { formatTierDisplayName } from '@/utils/tierPromoHelpers'
 
-export type UserTierFilter = 'ALL' | 'FREE' | 'COMPLY_MONTHLY' | 'BRAND_SUITE_MONTHLY' | 'GLOW' | 'PRO' | (string & {})
+export type UserTierFilter =
+  | 'ALL'
+  | 'FREE'
+  | 'COMPLY_MONTHLY'
+  | 'BRAND_SUITE_MONTHLY'
+  | (string & {})
+
 export type UserRoleFilter =
   | 'ALL'
   | 'CUSTOMER'
@@ -17,7 +23,6 @@ export interface AdminUserItem {
   username: string | null
   created_at: string
   role: string | null
-  balance: number
   tier_slug: string
   tier_name: string
   is_sub_active: boolean
@@ -35,10 +40,7 @@ export interface AdminUsersKpis {
   active_subscribers: number
   comply_subscribers: number
   brand_suite_subscribers: number
-  glow_subscribers: number
-  pro_subscribers: number
   staff_count: number
-  total_credits_circulating: number
   tier_breakdown: TierBreakdownItem[]
 }
 
@@ -62,13 +64,6 @@ export interface CsInvoiceItem {
   paid_at?: string | null
 }
 
-export interface CsCoinTxItem {
-  amount: number
-  type: string
-  notes?: string | null
-  created_at: string
-}
-
 export interface CsQuotaItem {
   feature_slug: string
   feature_name: string
@@ -88,9 +83,7 @@ export interface CsCustomerSummary {
     started_at: string | null
     expires_at: string | null
   }
-  coin_balance: number
   recent_invoices: CsInvoiceItem[]
-  recent_coin_transactions: CsCoinTxItem[]
   quota_summary: CsQuotaItem[]
 }
 
@@ -105,32 +98,32 @@ export const ROLE_OPTIONS: RoleOptionConfig[] = [
   {
     value: 'customer',
     title: 'Customer',
-    description: 'Pengguna akhir aplikasi dengan hak akses standar.',
+    description: 'Pengguna standar aplikasi Skincluv Sintesis.',
   },
   {
     value: 'tech_lead',
     title: 'Tech Lead',
-    description: 'Mengelola model AI, prompt engineering, widget brand, dan aturan kepatuhan.',
+    description: 'Mengelola Kunci API sistem, Widget Brand, aturan kepatuhan, dan kamus bahan.',
   },
   {
     value: 'business_lead',
     title: 'Business Lead',
-    description: 'Mengelola Unit Economics, deposit vendor, paket akses, riset pasar, dan CRM.',
+    description: 'Mengelola tagihan Tripay, paket akses & promo, biaya AI, Widget Brand, dan pelanggan.',
   },
   {
     value: 'support_agent',
     title: 'Customer Support (CS)',
-    description: 'Bantuan CS: ringkasan akun tanpa foto wajah & penyesuaian AI Credits.',
+    description: 'Bantuan CS: tangani pesan masuk dan pantau status paket pelanggan tanpa data omzet.',
   },
   {
     value: 'clinical_reviewer',
     title: 'Formula Reviewer',
-    description: 'Kurasi kamus bahan kosmetik, regulasi BPOM, handbook, interaksi bahan, & formula cache.',
+    description: 'Kurasi aturan kepatuhan BPOM/AHR/Halal, kamus bahan INCI, interaksi bahan, & kondisi kulit.',
   },
   {
     value: 'super_admin',
     title: 'Super Admin',
-    description: 'Akses penuh seluruh domain teknis, finansial, audit tata kelola, & manajemen role.',
+    description: 'Akses penuh seluruh operasional Sintesis, finansial, keamanan sistem, & manajemen role.',
     requiresSuperAdmin: true,
   },
 ]
@@ -140,23 +133,32 @@ export const EMPTY_USERS_KPIS: AdminUsersKpis = {
   active_subscribers: 0,
   comply_subscribers: 0,
   brand_suite_subscribers: 0,
-  glow_subscribers: 0,
-  pro_subscribers: 0,
   staff_count: 0,
-  total_credits_circulating: 0,
   tier_breakdown: [],
 }
 
 export function getUserTierBadgeMeta(
   tierSlug: string,
   tierName?: string | null
-): { label: string; variant: 'teal' | 'purple' | 'gold' | 'neutral'; iconKind: 'brand' | 'pro' | 'glow' | 'none' } {
+): {
+  label: string
+  variant: 'teal' | 'purple' | 'gold' | 'neutral'
+  iconKind: 'brand' | 'pro' | 'glow' | 'none'
+} {
   const s = tierSlug.trim().toLowerCase()
   if (s === 'brand_suite_monthly' || s === 'brand_suite') {
-    return { label: tierName?.trim() || formatTierDisplayName(s), variant: 'purple', iconKind: 'brand' }
+    return {
+      label: tierName?.trim() || formatTierDisplayName(s),
+      variant: 'purple',
+      iconKind: 'brand',
+    }
   }
   if (s === 'comply_monthly' || s === 'comply') {
-    return { label: tierName?.trim() || formatTierDisplayName(s), variant: 'teal', iconKind: 'glow' }
+    return {
+      label: tierName?.trim() || formatTierDisplayName(s),
+      variant: 'teal',
+      iconKind: 'glow',
+    }
   }
   if (s === 'premium' || s === 'pro') {
     return { label: 'PRO', variant: 'purple', iconKind: 'pro' }
@@ -165,7 +167,11 @@ export function getUserTierBadgeMeta(
     return { label: 'GLOW', variant: 'gold', iconKind: 'glow' }
   }
   if (s && s !== 'free') {
-    return { label: tierName?.trim() || formatTierDisplayName(s), variant: 'teal', iconKind: 'glow' }
+    return {
+      label: tierName?.trim() || formatTierDisplayName(s),
+      variant: 'teal',
+      iconKind: 'glow',
+    }
   }
   return { label: 'FREE', variant: 'neutral', iconKind: 'none' }
 }
@@ -220,7 +226,6 @@ export function parseCsListResponse(raw: unknown): CsListCustomersResponse | nul
       username: typeof item.username === 'string' ? item.username : null,
       created_at: String(item.created_at ?? ''),
       role: typeof item.role === 'string' ? item.role : null,
-      balance: Number(item.balance ?? 0),
       tier_slug: String(item.tier_slug ?? 'free'),
       tier_name: String(item.tier_name ?? 'Free'),
       is_sub_active: Boolean(item.is_sub_active),
@@ -237,13 +242,12 @@ export function parseCsListResponse(raw: unknown): CsListCustomersResponse | nul
       active_subscribers: Number(rawKpis.active_subscribers ?? 0),
       comply_subscribers: Number(rawKpis.comply_subscribers ?? 0),
       brand_suite_subscribers: Number(rawKpis.brand_suite_subscribers ?? 0),
-      glow_subscribers: Number(rawKpis.glow_subscribers ?? 0),
-      pro_subscribers: Number(rawKpis.pro_subscribers ?? 0),
       staff_count: Number(rawKpis.staff_count ?? 0),
-      total_credits_circulating: Number(rawKpis.total_credits_circulating ?? 0),
       tier_breakdown: Array.isArray(rawKpis.tier_breakdown)
         ? rawKpis.tier_breakdown
-            .filter((entry): entry is Record<string, unknown> => Boolean(entry && typeof entry === 'object'))
+            .filter((entry): entry is Record<string, unknown> =>
+              Boolean(entry && typeof entry === 'object')
+            )
             .map((entry) => ({
               tier_slug: String(entry.tier_slug ?? ''),
               tier_name: String(entry.tier_name ?? entry.tier_slug ?? ''),
@@ -277,10 +281,8 @@ export function parseCsSummary(raw: unknown): CsCustomerSummary | null {
       started_at: typeof subRaw.started_at === 'string' ? subRaw.started_at : null,
       expires_at: typeof subRaw.expires_at === 'string' ? subRaw.expires_at : null,
     },
-    coin_balance: Number(obj.coin_balance ?? 0),
-    recent_invoices: Array.isArray(obj.recent_invoices) ? (obj.recent_invoices as CsInvoiceItem[]) : [],
-    recent_coin_transactions: Array.isArray(obj.recent_coin_transactions)
-      ? (obj.recent_coin_transactions as CsCoinTxItem[])
+    recent_invoices: Array.isArray(obj.recent_invoices)
+      ? (obj.recent_invoices as CsInvoiceItem[])
       : [],
     quota_summary: Array.isArray(obj.quota_summary) ? (obj.quota_summary as CsQuotaItem[]) : [],
   }

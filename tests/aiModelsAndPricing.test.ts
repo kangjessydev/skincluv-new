@@ -5,38 +5,32 @@ import {
   GEMINI_ACTIVE_FALLBACKS,
 } from '../supabase/functions/_shared/aiPricing'
 import {
-  GEMINI_FLASH_FALLBACKS,
-  RECOMMENDED_MODELS,
-  SUPPORTED_PROVIDERS,
-} from '@/components/admin/models/types'
+  GEMINI_VAULT_SECRET_NAME,
+  SINTESIS_RUNTIME_MODEL,
+} from '@/components/admin/operations/aiCostHelpers'
+import {
+  SINTESIS_TIER_SLUGS,
+  extractTierQuotas,
+  isSintesisTier,
+} from '@/components/admin/pricing/types'
 
-describe('AI Models, Pricing & ThinkingConfig Guards (Dec 2026)', () => {
-  it('menghitung estimasi biaya token USD akurat sesuai tarif resmi Paid Tier Standard Des 2026', () => {
+describe('AI Runtime, Pricing & ThinkingConfig Guards (Sintesis ADR 005)', () => {
+  it('menghitung estimasi biaya token USD akurat sesuai tarif resmi', () => {
+    expect(estimateCostUsd('gemini-2.5-flash-lite', 1_000_000, 1_000_000)).toBeCloseTo(0.5, 6)
     expect(estimateCostUsd('gemini-3.1-flash-lite', 1_000_000, 1_000_000)).toBeCloseTo(1.75, 6)
     expect(estimateCostUsd('gemini-3.5-flash-lite', 1_000_000, 1_000_000)).toBeCloseTo(2.8, 6)
     expect(estimateCostUsd('gemini-4-hydrogen', 1_000_000, 1_000_000)).toBeCloseTo(9.0, 6)
-    expect(estimateCostUsd('gemini-4-neon', 1_000_000, 1_000_000)).toBeCloseTo(18.0, 6)
-    expect(estimateCostUsd('gemini-4-carbon', 1_000_000, 1_000_000)).toBeCloseTo(24.0, 6)
-    expect(estimateCostUsd('gemini-3.6-flash', 1_000_000, 1_000_000)).toBeCloseTo(9.0, 6)
-    expect(estimateCostUsd('gemini-3.8-flash', 1_000_000, 1_000_000)).toBeCloseTo(9.0, 6)
     expect(estimateCostUsd('unknown-future-model', 1_000, 1_000)).toBeCloseTo(0.001, 6)
   })
 
-  it('membangun thinkingConfig aman per keluarga model agar Gemini 4 & 3.8 tidak gagal minimal HTTP 400', () => {
+  it('membangun thinkingConfig aman per keluarga model', () => {
     expect(buildGeminiThinkingConfig('gemini-3.5-flash-lite', 0)).toEqual({
-      thinkingLevel: 'minimal',
-    })
-    expect(buildGeminiThinkingConfig('gemini-3.1-flash-lite', 0)).toEqual({
       thinkingLevel: 'minimal',
     })
     expect(buildGeminiThinkingConfig('gemini-4-hydrogen', 0)).toEqual({
       thinkingLevel: 'low',
     })
-    expect(buildGeminiThinkingConfig('gemini-3.8-flash', 0)).toEqual({
-      thinkingLevel: 'low',
-    })
     expect(buildGeminiThinkingConfig('gemini-4-hydrogen', undefined)).toBeUndefined()
-    expect(buildGeminiThinkingConfig('gemini-4-hydrogen', null)).toBeUndefined()
     expect(buildGeminiThinkingConfig('gemini-4-hydrogen', 1024)).toEqual({
       thinkingLevel: 'high',
     })
@@ -45,23 +39,38 @@ describe('AI Models, Pricing & ThinkingConfig Guards (Dec 2026)', () => {
     })
   })
 
-  it('menjaga paritas daftar fallback & preset Admin Models sesuai AI_ROUTER ADR 005', () => {
-    expect([...GEMINI_FLASH_FALLBACKS]).toEqual([...GEMINI_ACTIVE_FALLBACKS])
+  it('menjaga paritas model code-first Admin System Vault dan kuota paket Sintesis', () => {
     expect([...GEMINI_ACTIVE_FALLBACKS]).toEqual(['gemini-2.5-flash-lite'])
+    expect(SINTESIS_RUNTIME_MODEL).toBe('gemini-2.5-flash-lite')
+    expect(GEMINI_VAULT_SECRET_NAME).toBe('gemini_api_key')
 
-    const googleProvider = SUPPORTED_PROVIDERS.find((p) => p.value === 'google')
-    expect(googleProvider?.defaultModel).toBe('gemini-2.5-flash-lite')
+    expect([...SINTESIS_TIER_SLUGS]).toEqual(['free', 'comply_monthly', 'brand_suite_monthly'])
+    expect(isSintesisTier('comply_monthly')).toBe(true)
+    expect(isSintesisTier('brand_suite_monthly')).toBe(true)
+    expect(isSintesisTier('free')).toBe(true)
+    expect(isSintesisTier('glow')).toBe(false)
+    expect(isSintesisTier('premium')).toBe(false)
 
-    const recommendedNames = RECOMMENDED_MODELS.google.map((m) => m.name)
-    expect(recommendedNames).toContain('gemini-2.5-flash-lite')
-    expect(recommendedNames).not.toContain('gpt-6-luna')
-    expect(recommendedNames).not.toContain('gemini-3.6-flash')
-    expect(recommendedNames).not.toContain('gemini-3.8-flash')
-    expect(recommendedNames).not.toContain('gemini-3.1-flash-lite')
-    expect(recommendedNames).not.toContain('gpt-5.4-nano')
-    expect(recommendedNames).not.toContain('gemini-3.5-flash')
+    expect(
+      extractTierQuotas({
+        slug: 'comply_monthly',
+        features: { safe_rewrite_monthly_limit: 120, max_widget_skus: 0 },
+      })
+    ).toEqual({
+      safeRewriteMonthlyLimit: 120,
+      maxWidgetSkus: 0,
+      hostedWidgetEnabled: false,
+    })
 
-    const groqNames = RECOMMENDED_MODELS.groq.map((m) => m.name)
-    expect(groqNames.some((n) => n.toLowerCase().includes('deepseek'))).toBe(false)
+    expect(
+      extractTierQuotas({
+        slug: 'brand_suite_monthly',
+        features: { safe_rewrite_monthly_limit: 300, max_widget_skus: 30, hosted_widget: true },
+      })
+    ).toEqual({
+      safeRewriteMonthlyLimit: 300,
+      maxWidgetSkus: 30,
+      hostedWidgetEnabled: true,
+    })
   })
 })

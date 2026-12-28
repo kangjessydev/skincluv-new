@@ -6,6 +6,7 @@ import {
   verifyTurnstileSiteverifyPayload,
 } from '../supabase/functions/submit-contact/validation'
 import {
+  CONTACT_CATEGORY_LABELS,
   computeInboxStats,
   filterContactMessages,
   type ContactMessageRow,
@@ -132,6 +133,9 @@ describe('Batch D-1 WebP Assets, Server-Verified Contact Form & Admin CS Inbox',
         updated_at: '2026-12-20T03:00:00Z',
       },
     ]
+
+    expect(CONTACT_CATEGORY_LABELS.kuota).toBe('Kuota & Paket')
+    expect(Object.values(CONTACT_CATEGORY_LABELS).join(' ')).not.toMatch(/AI Credits|Koin/i)
 
     expect(computeInboxStats(rows)).toEqual({
       total: 3,

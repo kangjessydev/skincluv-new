@@ -106,14 +106,12 @@ describe('Repository Static Invariants & Regression Guards', () => {
     expect(confirmPrimitive).toContain('AlertDialog.Content')
 
     const adminModals = [
-      'src/components/admin/financials/DeleteDepositModal.tsx',
-      'src/components/admin/financials/DepositFormModal.tsx',
-      'src/components/admin/financials/VendorRegisterModal.tsx',
       'src/components/admin/transactions/CreateManualPassModal.tsx',
       'src/components/admin/transactions/InvoiceDetailModal.tsx',
-      'src/components/admin/users/AdjustCreditsModal.tsx',
       'src/components/admin/users/ManageRoleModal.tsx',
       'src/components/admin/users/CsCustomerSummaryModal.tsx',
+      'src/components/admin/brand-widgets/WidgetSkusModal.tsx',
+      'src/components/admin/pricing/TierBulletsModal.tsx',
     ]
 
     const importsModalPrimitive = (src: string) =>
