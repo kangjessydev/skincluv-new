@@ -128,6 +128,8 @@ describe('Auth Hardening & Flow Fix (Adaptive 6-8 OTP, Admin Guard, OAuth Gate)'
       expect(sqlOnly).toContain(tbl)
     }
 
+    expect(sqlOnly).toContain('GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;')
+    expect(sqlOnly).toContain("COALESCE(current_setting('role', true), '') = 'service_role'")
     expect(sqlOnly).not.toMatch(/\bTO\s+anon\b/i)
     expect(sqlOnly).not.toContain('public.public_tool_usage')
     expect(sqlOnly).not.toMatch(/GRANT\s+[^;]*(INSERT|UPDATE|DELETE)[^;]*ON\s+TABLE\s+public\.(user_roles|coin_balances|coin_transactions|subscriptions|tripay_invoices|quota_usage|ai_request_logs|admin_audit_logs)\b/i)
