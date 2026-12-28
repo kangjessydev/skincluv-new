@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
-import { Alert, Badge, Button, PageHeader } from '@/components/ui'
+import { Alert, Badge, Button } from '@/components/ui'
 import { useAuthStore } from '@/store/authStore'
 import { getAdminPermissions } from '@/utils/adminPermissions'
 import { useAdminUsers } from '@/hooks/useAdminUsers'
@@ -12,7 +12,7 @@ import { AdjustCreditsModal } from '@/components/admin/users/AdjustCreditsModal'
 import { ManageRoleModal } from '@/components/admin/users/ManageRoleModal'
 import { CsCustomerSummaryModal } from '@/components/admin/users/CsCustomerSummaryModal'
 
-export default function AdminUsersPage() {
+export function AdminUsersPanel() {
   const { user, userRoles, isAdmin } = useAuthStore()
   const currentUserId = user?.id ?? null
 
@@ -76,23 +76,26 @@ export default function AdminUsersPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-      <PageHeader
-        title="Pengguna"
-        subtitle="Kelola profil, peran tim, saldo AI Credits, dan ringkasan tagihan tanpa membuka foto wajah pengguna."
-        badge={<Badge variant="teal" size="sm" className="tabular-nums">{totalCount} Akun</Badge>}
-        actions={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void loadUsers(true)}
-            loading={isLoading}
-            iconLeft={!isLoading ? <RefreshCw size={14} aria-hidden="true" /> : undefined}
-          >
-            Segarkan
-          </Button>
-        }
-      />
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Badge variant="teal" size="sm" className="tabular-nums">
+            {totalCount.toLocaleString('id-ID')} Akun
+          </Badge>
+          <span className="text-xs text-muted-foreground">
+            Direktori pelanggan &amp; staf dengan isolasi data privasi.
+          </span>
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => void loadUsers(true)}
+          loading={isLoading}
+          iconLeft={!isLoading ? <RefreshCw size={14} aria-hidden="true" /> : undefined}
+        >
+          Segarkan
+        </Button>
+      </div>
 
       {feedback && (
         <Alert

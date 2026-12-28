@@ -52,7 +52,7 @@ export function DailyCircuitBreakerCard({
   const IconComp = status?.level === 'safe' || !status ? ShieldCheck : ShieldAlert
 
   return (
-    <Card size={compact ? 'sm' : 'md'} aria-label="Circuit Breaker AI Hari Ini">
+    <Card size={compact ? 'sm' : 'md'} className="h-full" aria-label="Circuit Breaker AI Hari Ini">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-start gap-3">
           <span

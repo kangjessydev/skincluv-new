@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { sanitizeAdminError } from '@/utils/adminPermissions'
+import { dispatchCsInboxUpdated } from '@/hooks/useAdminOpenCsCount'
 import {
   computeInboxStats,
   filterContactMessages,
@@ -91,6 +92,7 @@ export function useAdminContactInbox() {
             : prev
         )
         setFeedback({ type: 'success', message: 'Status pesan dan catatan CS berhasil disimpan.' })
+        dispatchCsInboxUpdated()
         return true
       } catch (err) {
         setFeedback({

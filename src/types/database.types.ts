@@ -2398,6 +2398,10 @@ export type Database = {
         Args: never
         Returns: Json
       }
+      admin_get_sintesis_funnel_summary: {
+        Args: never
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never

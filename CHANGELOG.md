@@ -6,6 +6,22 @@ Format mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
 ---
 
+## [Unreleased] - 2026-12-28
+
+### Ditambahkan & Diperbaiki
+- **Admin Rebuild Batch 1 — Rangka 5 Menu Sintesis, Beranda Command Center & RPC Analitik PLG (`ADR 005`, `2026-12-28`)**:
+  - **Migrasi 111 (`supabase/migrations/20240001000111_admin_sintesis_funnel_summary.sql`, `supabase/tests/admin_sintesis_funnel_summary_dryrun.sql`)**: Menambahkan RPC read-only `public.admin_get_sintesis_funnel_summary()` (`STABLE SECURITY DEFINER`, `SET search_path = public, pg_temp`, `REVOKE ALL FROM PUBLIC/anon`, `GRANT EXECUTE TO authenticated/service_role`) berbasis WIB (`Asia/Jakarta`) untuk agregat `plg_today` (`script_checks`, `inci_checks`, `safe_rewrites_month`, `anon_quota_hits_today`), `subscribers` (`comply_active`, `brand_suite_active`, `founding_partner_active`, `expiring_7d_count`), `widgets` (`published_count`, `total_skus`, non-demo), `action_queue` (`open_cs_messages`, `unpaid_invoices_7d_count`, `recent_unpaid_invoices`, `expiring_promos_7d`), serta `revenue_month_idr` (omzet PAID bersih tanpa `ADMIN_COMPED`). Menegakkan isolasi RBAC Invarian 16: menolak pengguna non-staf (`42501`), menyembunyikan data omzet/tagihan (`NULL`/`[]`) dari `support_agent`/`tech_lead`/`clinical_reviewer`, dan mengisolasi hitungan CS khusus staf CRM. Lulus 5/5 uji dry-run pada PostgreSQL 17.12 lokal (`BEGIN; ... ROLLBACK;`).
+  - **Navigasi 5 Menu Datar & Badge CS Sidebar (`adminNavConfig.ts`, `AdminLayout.tsx`, `useAdminOpenCsCount.ts`, `useAdminContactInbox.ts`, `AdminSubRouter.tsx`)**: Merombak navigasi Admin ke 5 menu datar Skincluv Sintesis (`Beranda` `/admin`, `Pelanggan & Tagihan` `/admin/billing`, `Widget Brand` `/admin/widgets`, `Kepatuhan & Bahan` `/admin/compliance`, `Pesan CS & Sistem` `/admin/operations`) lengkap dengan badge angka pesan CS berstatus `Menunggu` yang otomatis sembunyi saat `0` dan langsung segar saat status tiket diperbarui. Menambahkan 4 halaman wrapper jembatan (`AdminBillingPage.tsx`, `AdminWidgetsPage.tsx`, `AdminCompliancePage.tsx`, `AdminOperationsPage.tsx`) + `AdminUsersPanel.tsx` dengan isolasi mount per-tab Invarian 16 dan 4 redirect aman dari rute Admin sebelumnya (`users`, `transactions`, `products`, `settings`).
+  - **Beranda Command Center Sintesis (`AdminDashboardPage.tsx`, `useAdminDashboardSummary.ts`, `sintesisSummaryTypes.ts`, `AdminKpiGrid.tsx`, `AdminActionQueueCard.tsx`, `CoreServicesStatusCard.tsx`, `health/types.ts`, `systemHealthService.ts`)**: Membangun ulang `/admin` berbasis `admin_get_sintesis_funnel_summary()` (KPI Cek PLG Hari Ini, Pelanggan Aktif Comply/Brand Suite/Partner, Omzet Bulan Ini khusus `has_business_role()`, Widget Aktif & SKU, Tiket CS Menunggu), baris operasional `DailyCircuitBreakerCard` berdampingan dengan `AdminActionQueueCard` (UNPAID 7 hari, paket berakhir < 7 hari, promo habis < 7 hari, CS menunggu), serta kartu Status 3 Layanan Inti (`Supabase DB`, `Google Gemini`, `TriPay Gateway`).
+
+### Dihapus & Alasan
+- **Admin Rebuild Batch 1 — Pembersihan File Yatim & Redirect B2C Mati (`2026-12-28`)**:
+  - Menghapus permanen folder yatim katalog affiliate B2C `src/components/admin/products/` (`5` file: `AdminProductsPanel.tsx`, `ProductEditorModal.tsx`, `ProductsTable.tsx`, `productsService.ts`, `types.ts`) dan `src/hooks/useAdminProducts.ts` karena tidak terpakai dan merupakan sisa bisnis B2C katalog produk lama.
+  - Menghapus 4 halaman shell Admin lama (`src/pages/admin/AdminUsersPage.tsx`, `AdminTransactionsPage.tsx`, `AdminProductsPage.tsx`, `AdminSettingsPage.tsx`) karena digantikan penuh oleh 4 halaman Sintesis (`AdminBillingPage.tsx`, `AdminWidgetsPage.tsx`, `AdminCompliancePage.tsx`, `AdminOperationsPage.tsx`).
+  - Menghapus query tabel B2C `products` di `useAdminDashboardSummary.ts`, kartu KPI mati `?tab=produk` di `AdminKpiGrid.tsx`, simbol/copy layanan B2C lama (`tavily_search`, `supabase_storage`, `face_images_public`, `app_releases_ready`, `rejected_no_face_calls`, `search_cache_entries`) di `health/types.ts` & `systemHealthService.ts`, serta 17 redirect rute B2C mati di `AdminSubRouter.tsx` & `/v2/admin` di `src/App.tsx`.
+
+---
+
 ## [Unreleased] - 2026-12-25
 
 ### Ditambahkan & Diperbaiki

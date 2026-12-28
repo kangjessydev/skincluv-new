@@ -12,9 +12,7 @@ import {
 
 const VALID_SERVICE_IDS = new Set<HealthServiceId>([
   'supabase_db',
-  'supabase_storage',
   'google_gemini',
-  'tavily_search',
   'tripay_gateway',
 ])
 
@@ -57,13 +55,7 @@ function parseBackendStatus(value: unknown): BackendServiceStatus {
 }
 
 function parseCategory(value: unknown, fallback: ServiceHealthItem['category']) {
-  if (
-    value === 'database' ||
-    value === 'storage' ||
-    value === 'ai' ||
-    value === 'search' ||
-    value === 'payment'
-  ) {
+  if (value === 'database' || value === 'ai' || value === 'payment') {
     return value
   }
   return fallback
@@ -79,7 +71,7 @@ function parseServiceResult(raw: unknown): ServiceHealthItem | null {
 
   return {
     id,
-    name: toStringOrNull(raw.name) ?? template.name,
+    name: template.name,
     provider: toStringOrNull(raw.provider) ?? template.provider,
     category: parseCategory(raw.category, template.category),
     endpoint: toStringOrNull(raw.endpoint) ?? template.endpoint,
@@ -101,8 +93,6 @@ function parseTelemetry24h(raw: unknown): Telemetry24h {
     total_ai_calls: toNumber(raw.total_ai_calls, 0),
     success_calls: toNumber(raw.success_calls, 0),
     error_calls: toNumber(raw.error_calls, 0),
-    rejected_no_face_calls: toNumber(raw.rejected_no_face_calls, 0),
-    rejected_no_quota_calls: toNumber(raw.rejected_no_quota_calls, 0),
     success_rate: toNumberOrNull(raw.success_rate),
     avg_latency_ms: toNumber(raw.avg_latency_ms, 0),
     latest_ai_log: latestRaw
@@ -117,7 +107,6 @@ function parseTelemetry24h(raw: unknown): Telemetry24h {
     paid_invoices_24h: toNumber(raw.paid_invoices_24h, 0),
     unpaid_invoices_24h: toNumber(raw.unpaid_invoices_24h, 0),
     active_models: toNumber(raw.active_models, 0),
-    search_cache_entries: toNumber(raw.search_cache_entries, 0),
   }
 }
 
@@ -190,17 +179,8 @@ export function formatServiceDetailsSummary(service: ServiceHealthItem): string[
   if (typeof d.http_status === 'number') {
     pills.push(`HTTP ${d.http_status}`)
   }
-  if (typeof d.active_features_count === 'number') {
-    pills.push(`${d.active_features_count} fitur DB`)
-  }
-  if (typeof d.face_images_public === 'boolean') {
-    pills.push(d.face_images_public ? 'face-images: PUBLIK!' : 'face-images: privat')
-  }
-  if (typeof d.app_releases_ready === 'boolean') {
-    pills.push(d.app_releases_ready ? 'app-releases: siap' : 'app-releases: belum ada')
-  }
   if (typeof d.secret_name === 'string' && d.secret_name) {
-    pills.push(`Secret: ${d.secret_name}`)
+    pills.push(`Kunci: ${d.secret_name}`)
   }
 
   return pills

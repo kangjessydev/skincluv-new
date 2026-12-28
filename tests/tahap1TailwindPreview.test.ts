@@ -120,6 +120,9 @@ const TAHAP1_TS_FILES = [
   'src/pages/app/DashboardPage.tsx',
   'src/components/admin/AdminLayout.tsx',
   'src/components/admin/dashboard/AdminKpiGrid.tsx',
+  'src/components/admin/dashboard/AdminActionQueueCard.tsx',
+  'src/components/admin/dashboard/CoreServicesStatusCard.tsx',
+  'src/components/admin/dashboard/sintesisSummaryTypes.ts',
   'src/pages/admin/AdminDashboardPage.tsx',
   'src/routes/AdminSubRouter.tsx',
 ]
@@ -291,15 +294,23 @@ describe('Tahap 1 — Pola 1 Skinsistant-First Hub (ADR 004)', () => {
 })
 
 describe('Tahap 1 — Admin shadcn Rebuild (ADR 004)', () => {
-  it('AdminLayout, AdminDashboardPage & AdminKpiGrid bebas #hex/rgba(), bebas unconfigured, tanpa duplikasi badge peran, dan memakai Radix Sheet', () => {
+  it('AdminLayout, AdminDashboardPage & kartu Beranda Sintesis bebas #hex/rgba(), bebas unconfigured, tanpa duplikasi badge peran, dan memakai Radix Sheet', () => {
     const adminLayout = stripJsComments(readRepo('src/components/admin/AdminLayout.tsx'))
     const adminDash = stripJsComments(readRepo('src/pages/admin/AdminDashboardPage.tsx'))
     const adminKpi = stripJsComments(readRepo('src/components/admin/dashboard/AdminKpiGrid.tsx'))
+    const actionQueue = stripJsComments(
+      readRepo('src/components/admin/dashboard/AdminActionQueueCard.tsx')
+    )
+    const coreServices = stripJsComments(
+      readRepo('src/components/admin/dashboard/CoreServicesStatusCard.tsx')
+    )
 
     for (const [name, code] of [
       ['AdminLayout.tsx', adminLayout],
       ['AdminDashboardPage.tsx', adminDash],
       ['AdminKpiGrid.tsx', adminKpi],
+      ['AdminActionQueueCard.tsx', actionQueue],
+      ['CoreServicesStatusCard.tsx', coreServices],
     ] as const) {
       expect(code, `${name} mengandung #hex/rgba()`).not.toMatch(HARDCODED_COLOR_PATTERN)
       expect(code, `${name} mengandung slug unconfigured`).not.toMatch(/unconfigured/i)
@@ -321,13 +332,13 @@ describe('Tahap 1 — Admin shadcn Rebuild (ADR 004)', () => {
     expect(adminDash).toContain('getAdminPermissions')
     expect(adminDash).toContain("from '@/components/ui'")
 
-    // AdminKpiGrid memakai Card + Skeleton terpadu + RBAC flags
+    // AdminKpiGrid & CoreServicesStatusCard memakai Card + Skeleton terpadu + RBAC flags
     expect(adminKpi).toContain("from '@/components/ui'")
     expect(adminKpi).toContain('permissions.canSeeUsers')
     expect(adminKpi).toContain('permissions.canSeeBusiness')
-    expect(adminKpi).toContain('permissions.isSuper')
     expect(adminKpi).toContain('permissions.canSeeConfig')
     expect(adminKpi).toContain('permissions.canSeeAiBrain')
+    expect(coreServices).toContain('permissions.isSuper')
   })
 
   it('menjaga matriks RBAC getAdminPermissions untuk 6 peran admin (Invarian 16)', () => {
@@ -442,7 +453,9 @@ describe('Tahap 1 — Remediation Batch 1.1 Regression Guards', () => {
     expect(topbar.match(/<h1\b/g) ?? []).toHaveLength(1)
     expect(topbar).toContain('aria-label={`Halo, ${firstName}`}')
 
-    const kpiGrid = stripJsComments(readRepo('src/components/admin/dashboard/AdminKpiGrid.tsx'))
-    expect(kpiGrid).toContain('avgLatencyMs.toLocaleString(\'id-ID\')}\\u00A0ms')
+    const coreServices = stripJsComments(
+      readRepo('src/components/admin/dashboard/CoreServicesStatusCard.tsx')
+    )
+    expect(coreServices).toContain("avgLatencyMs.toLocaleString('id-ID')}{'\\u00A0'}ms")
   })
 })

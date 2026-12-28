@@ -1,9 +1,9 @@
 import {
   CreditCard,
+  Inbox,
   LayoutDashboard,
-  Package,
-  Settings,
-  Users,
+  LayoutGrid,
+  ShieldCheck,
   type LucideIcon,
 } from 'lucide-react'
 import type { AdminPermissions } from '@/utils/adminPermissions'
@@ -11,9 +11,9 @@ import type { AdminPermissions } from '@/utils/adminPermissions'
 export type AdminNavPermissionKey =
   | 'always'
   | 'users'
-  | 'business'
-  | 'config_or_ai_hub'
-  | 'config_or_users'
+  | 'widgets'
+  | 'ai_hub'
+  | 'operations'
 
 export interface AdminNavItem {
   to: string
@@ -24,25 +24,30 @@ export interface AdminNavItem {
 }
 
 export const CORE_ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
-  { to: '/admin', icon: LayoutDashboard, label: 'Ringkasan', end: true, permission: 'always' },
-  { to: '/admin/users', icon: Users, label: 'Pengguna', permission: 'users' },
+  { to: '/admin', icon: LayoutDashboard, label: 'Beranda', end: true, permission: 'always' },
   {
-    to: '/admin/transactions',
+    to: '/admin/billing',
     icon: CreditCard,
-    label: 'Transaksi & Paket',
-    permission: 'business',
+    label: 'Pelanggan & Tagihan',
+    permission: 'users',
   },
   {
-    to: '/admin/products',
-    icon: Package,
-    label: 'Katalog Produk',
-    permission: 'config_or_ai_hub',
+    to: '/admin/widgets',
+    icon: LayoutGrid,
+    label: 'Widget Brand',
+    permission: 'widgets',
   },
   {
-    to: '/admin/settings',
-    icon: Settings,
-    label: 'Pengaturan AI & Pesan CS',
-    permission: 'config_or_users',
+    to: '/admin/compliance',
+    icon: ShieldCheck,
+    label: 'Kepatuhan & Bahan',
+    permission: 'ai_hub',
+  },
+  {
+    to: '/admin/operations',
+    icon: Inbox,
+    label: 'Pesan CS & Sistem',
+    permission: 'operations',
   },
 ]
 
@@ -55,12 +60,12 @@ export function hasNavPermission(
       return true
     case 'users':
       return perms.canSeeUsers
-    case 'business':
-      return perms.canSeeBusiness
-    case 'config_or_ai_hub':
-      return perms.canSeeConfig || perms.canSeeAiBrain
-    case 'config_or_users':
-      return perms.canSeeConfig || perms.canSeeUsers
+    case 'widgets':
+      return perms.canSeeConfig || perms.canSeeBusiness
+    case 'ai_hub':
+      return perms.canSeeAiBrain
+    case 'operations':
+      return perms.canSeeUsers || perms.canSeeConfig
   }
 }
 
