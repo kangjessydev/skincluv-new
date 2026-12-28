@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { formatUsd } from '@/components/admin/financials/financialCalculations'
+import { formatUsd } from '@/components/admin/operations/aiCostHelpers'
 import { formatIdrCurrency } from '@/utils/ledgerFormatters'
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..')
@@ -88,54 +88,6 @@ function extractCallArguments(source: string, marker: string): string[] {
   }
 
   return calls
-}
-
-function extractJsxOpeningTags(source: string, tagName: string): string[] {
-  const tags: string[] = []
-  const marker = `<${tagName}`
-  let searchFrom = 0
-
-  while (searchFrom < source.length) {
-    const start = source.indexOf(marker, searchFrom)
-    if (start === -1) break
-    const nextChar = source[start + marker.length]
-    if (nextChar && /[A-Za-z0-9_]/.test(nextChar)) {
-      searchFrom = start + marker.length
-      continue
-    }
-
-    let braceDepth = 0
-    let quote: string | null = null
-    let endIdx = -1
-
-    for (let i = start + marker.length; i < source.length; i += 1) {
-      const ch = source[i]
-      if (quote) {
-        if (ch === '\\') {
-          i += 1
-          continue
-        }
-        if (ch === quote) quote = null
-        continue
-      }
-      if (ch === "'" || ch === '"' || ch === '`') {
-        quote = ch
-        continue
-      }
-      if (ch === '{') braceDepth += 1
-      else if (ch === '}') braceDepth -= 1
-      else if (ch === '>' && braceDepth === 0) {
-        endIdx = i
-        break
-      }
-    }
-
-    if (endIdx === -1) break
-    tags.push(source.slice(start, endIdx + 1))
-    searchFrom = endIdx + 1
-  }
-
-  return tags
 }
 
 describe('Batch 2.2 — Dynamic Fonts (src/index.css & compiled CSS bundle)', () => {
@@ -228,25 +180,13 @@ describe('Batch 2.2 — Behavioral Currency Formatters (negatif, -0, 0, positif 
 })
 
 describe('Batch 2.2 — CS Modal, Responsive Table & UI Polish Regression Guards', () => {
-  it('CsCustomerSummaryModal memakai ulang coinLedgerHelpers dan menyertakan timeZone Asia/Jakarta pada seluruh toLocaleDateString', () => {
+  it('CsCustomerSummaryModal bebas AI Credits legacy dan menyertakan timeZone Asia/Jakarta pada seluruh toLocaleDateString', () => {
     const code = stripJsCommentsKeepStrings(readRepo('src/components/admin/users/CsCustomerSummaryModal.tsx'))
 
-    expect(code).toMatch(
-      /import\s*\{[^}]*\bformatSignedCredits\b[^}]*\}\s*from\s*['"]@\/utils\/coinLedgerHelpers['"]/
-    )
-    expect(code).toMatch(
-      /import\s*\{[^}]*\bgetCoinDirection\b[^}]*\}\s*from\s*['"]@\/utils\/coinLedgerHelpers['"]/
-    )
-    expect(code).toMatch(
-      /import\s*\{[^}]*\bgetCoinTypeLabel\b[^}]*\}\s*from\s*['"]@\/utils\/coinLedgerHelpers['"]/
-    )
-
-    expect(code).toContain('formatSignedCredits(')
-    expect(code).toContain('getCoinTypeLabel(')
-    expect(code).toContain('getCoinDirection(')
-
-    expect(code).not.toMatch(/render\s*:\s*\(\s*tx\s*\)\s*=>\s*tx\.type\b/)
-    expect(code).not.toContain('`+${tx.amount}`')
+    expect(code).not.toContain('coinLedgerHelpers')
+    expect(code).not.toContain('Saldo AI Credits')
+    expect(code).not.toContain('Riwayat Mutasi AI Credits')
+    expect(code).not.toContain('foto wajah')
 
     const dateCalls = extractCallArguments(code, 'toLocaleDateString(')
     expect(dateCalls.length).toBeGreaterThanOrEqual(4)
@@ -264,26 +204,6 @@ describe('Batch 2.2 — CS Modal, Responsive Table & UI Polish Regression Guards
     expect(code).not.toMatch(/Simpan Parameter/i)
     expect(code).toContain("'Simpan Perubahan'")
     expect(code).toContain("'Simpan Bahan'")
-  })
-
-  it('DailyCheckinCard menghapus duplikasi badge Check-in Harian WIB dan memakai Mulai Streak Hari Ini', () => {
-    const code = stripJsCommentsKeepStrings(readRepo('src/components/missions/DailyCheckinCard.tsx'))
-
-    expect(code).not.toContain('Check-in Harian WIB')
-    expect(code).toContain("'Mulai Streak Hari Ini'")
-    expect(code).toContain('Check-in Harian (WIB)')
-  })
-
-  it('MissionsWalletCard tidak menggabungkan dot + icon={<Zap ...>} pada Badge readyCount', () => {
-    const code = stripJsCommentsKeepStrings(readRepo('src/components/missions/MissionsWalletCard.tsx'))
-    const badgeTags = extractJsxOpeningTags(code, 'Badge')
-    const zapBadges = badgeTags.filter((tag) => /icon=\{\s*<Zap\b/.test(tag))
-
-    expect(zapBadges.length).toBeGreaterThan(0)
-    for (const tag of zapBadges) {
-      expect(tag).not.toMatch(/\bdot(?:\s|=|>)/)
-      expect(tag).not.toMatch(/\bpulse(?:\s|=|>)/)
-    }
   })
 
   it('IngredientsSection memakai breakpoint 2xl: (bukan xl:) untuk pelebaran kolom dan memformat skor komedogenik /5', () => {

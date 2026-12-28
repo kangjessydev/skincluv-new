@@ -4,24 +4,20 @@ import { Alert, Button } from '@/components/ui'
 import { useAdminPricing } from '@/hooks/useAdminPricing'
 import type { AdminTier } from './types'
 import { SubscriptionTiersTable } from './SubscriptionTiersTable'
-import { FeatureCreditsTable } from './FeatureCreditsTable'
-import { QuotaMatrixTable } from './QuotaMatrixTable'
+import { TierQuotasTable } from './TierQuotasTable'
 import { TierBulletsModal } from './TierBulletsModal'
 
 export function AdminPricingPanel() {
   const {
     tiers,
-    features,
-    quotaMap,
     isLoading,
     errorMessage,
     feedback,
     setFeedback,
     loadData,
     commitTierUpdate,
+    commitTierQuotas,
     commitBulletPoints,
-    commitCreditCost,
-    commitQuotaLimit,
   } = useAdminPricing()
 
   const [editingFeaturesTier, setEditingFeaturesTier] = useState<AdminTier | null>(null)
@@ -40,11 +36,11 @@ export function AdminPricingPanel() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-base font-bold text-foreground">
-            Paket Akses, Promo &amp; Kuota AI
+            Paket Akses, Promo &amp; Kuota Sintesis
           </h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Atur harga tagih aktual Tripay, tanggal berakhir promo, biaya AI Credits,
-            dan kuota bulanan per paket.
+            Atur harga tagih aktual Tripay, batas tanggal promo, kuota Tulis Ulang AI bulanan, dan
+            batas SKU Widget Brand.
           </p>
         </div>
 
@@ -83,14 +79,7 @@ export function AdminPricingPanel() {
         onOpenBulletsModal={setEditingFeaturesTier}
       />
 
-      <FeatureCreditsTable features={features} onCommitCreditCost={commitCreditCost} />
-
-      <QuotaMatrixTable
-        tiers={tiers}
-        features={features}
-        quotaMap={quotaMap}
-        onCommitQuotaLimit={commitQuotaLimit}
-      />
+      <TierQuotasTable tiers={tiers} onCommitQuotas={commitTierQuotas} />
 
       <TierBulletsModal
         tier={editingFeaturesTier}

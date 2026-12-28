@@ -9,7 +9,7 @@ import { Alert, Badge, Button, Card, SkeletonCard } from '@/components/ui'
 
 export default function PricingPage() {
   const navigate = useNavigate()
-  const { user, subscription, coinBalance } = useAuthStore()
+  const { user, subscription } = useAuthStore()
   const isLoggedIn = Boolean(user)
   const { tiers, loading, error, refetch } = useSubscriptionTiers({ paidOnly: isLoggedIn })
 
@@ -29,7 +29,6 @@ export default function PricingPage() {
     return (
       <AppPricingView
         subscription={subscription}
-        coinBalanceValue={coinBalance?.balance ?? 0}
         tiers={tiers}
         loading={loading}
         error={error}

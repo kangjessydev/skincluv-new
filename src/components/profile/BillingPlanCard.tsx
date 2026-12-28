@@ -1,49 +1,55 @@
 // src/components/profile/BillingPlanCard.tsx
-// Kartu status paket akses & kuota Universal AI (0 inline styles statis, 0 limit hardcoded).
+// Kartu status paket aktif (Comply / Brand Suite / Free) & kuota Tulis Ulang Aman (AI) bulanan.
 
-import { Activity, Crown, Zap } from 'lucide-react'
+import { Crown, Sparkles, Store, Wand2 } from 'lucide-react'
 import { Alert, Badge, Button, Card } from '@/components/ui'
 import { cn } from '@/lib/utils'
+import type { SubscriptionBadgeMeta } from '@/utils/subscriptionHelpers'
 
 interface BillingPlanCardProps {
-  isPro: boolean
-  isGlow: boolean
-  isFree: boolean
-  tierLabel: string
+  planMeta: SubscriptionBadgeMeta
   loading: boolean
   error: string | null
-  isUnlimited: boolean
   hasQuotaData: boolean
+  usedCount: number
+  limitCount: number
+  remainingCount: number
   usedPercent: number
-  remainingPercent: number
   expiryDateStr: string
   onRetry: () => void
 }
 
 export function BillingPlanCard({
-  isPro,
-  isGlow,
-  isFree,
-  tierLabel,
+  planMeta,
   loading,
   error,
-  isUnlimited,
   hasQuotaData,
+  usedCount,
+  limitCount,
+  remainingCount,
   usedPercent,
-  remainingPercent,
   expiryDateStr,
   onRetry,
 }: BillingPlanCardProps) {
-  const showBar = !isFree && !loading && !error && !isUnlimited && hasQuotaData
-  const barWidth = showBar ? `${Math.max(usedPercent, 3)}%` : '0%'
+  const showBar = !loading && !error && hasQuotaData && limitCount > 0
+  const barWidth = showBar ? `${usedCount > 0 ? Math.max(usedPercent, 4) : 0}%` : '0%'
   const barTone =
     usedPercent >= 90
       ? 'bg-destructive'
       : usedPercent >= 75
         ? 'bg-warning'
-        : isPro
+        : planMeta.isHighlight
           ? 'bg-gold'
           : 'bg-primary'
+
+  const PlanIcon =
+    planMeta.tier === 'brand_suite'
+      ? Store
+      : planMeta.isPaid
+        ? Crown
+        : Sparkles
+
+  const badgeVariant = planMeta.isHighlight ? 'gold' : planMeta.isPaid ? 'brand' : 'secondary'
 
   return (
     <Card className="flex flex-col gap-4">
@@ -52,44 +58,56 @@ export function BillingPlanCard({
           <div
             className={cn(
               'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border',
-              isPro
+              planMeta.isHighlight
                 ? 'border-gold-line bg-gold-soft text-gold'
-                : isGlow
+                : planMeta.isPaid
                   ? 'border-brand-line bg-brand-soft text-primary'
                   : 'border-border bg-secondary text-muted-foreground'
             )}
           >
-            {isPro ? (
-              <Crown className="h-4.5 w-4.5" aria-hidden="true" />
-            ) : (
-              <Zap className="h-4.5 w-4.5" aria-hidden="true" />
-            )}
+            <PlanIcon className="h-4.5 w-4.5" aria-hidden="true" />
           </div>
           <div className="flex flex-col gap-1">
-            <span className="text-sm font-bold text-foreground">{tierLabel}</span>
-            <Badge variant={isPro ? 'gold' : 'brand'} size="sm" className="w-fit">
-              {isPro || isGlow ? 'Aktif' : 'Standar'}
-            </Badge>
+            <span className="text-sm font-bold text-foreground">{planMeta.fullLabel}</span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge variant={badgeVariant} size="sm" className="w-fit">
+                {planMeta.shortLabel} · {planMeta.statusLabel}
+              </Badge>
+              {planMeta.tier === 'brand_suite' && (
+                <Badge variant="secondary" size="sm" className="w-fit tabular-nums">
+                  Widget Maks {planMeta.maxWidgetSkus} SKU
+                </Badge>
+              )}
+            </div>
           </div>
         </div>
 
         <Button variant="outline" size="sm" to="/paket">
-          {isFree ? 'Lihat Paket Akses' : 'Kelola / Upgrade Paket'}
+          {planMeta.isPaid ? 'Kelola / Upgrade Paket' : 'Lihat Paket Akses'}
         </Button>
       </div>
 
       <div className="space-y-2 pt-1">
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-xs font-bold text-foreground">
-            <Activity
+            <Wand2
               className={cn(
                 'h-3.5 w-3.5',
-                isPro ? 'text-gold' : isGlow ? 'text-primary' : 'text-muted-foreground'
+                planMeta.isHighlight
+                  ? 'text-gold'
+                  : planMeta.isPaid
+                    ? 'text-primary'
+                    : 'text-muted-foreground'
               )}
               aria-hidden="true"
             />
-            <span>Kuota Universal AI Bulan Ini</span>
+            <span>Kuota Tulis Ulang Aman (AI) Bulan Ini</span>
           </span>
+          {showBar && (
+            <span className="text-xs font-semibold text-muted-foreground tabular-nums">
+              {usedCount} / {limitCount} terpakai
+            </span>
+          )}
         </div>
 
         <div className="h-2.5 w-full overflow-hidden rounded-full bg-secondary">
@@ -104,19 +122,18 @@ export function BillingPlanCard({
             Masa aktif paket: <strong className="text-foreground tabular-nums">{expiryDateStr}</strong>
           </span>
 
-          {isFree ? (
-            <span className="text-muted-foreground">Akses Dasar &amp; Rewrite 3x/bln</span>
-          ) : loading ? (
+          {loading ? (
             <span className="text-muted-foreground">Memuat kuota...</span>
           ) : error ? (
             <span className="font-semibold text-destructive">Gagal memuat kuota</span>
-          ) : isUnlimited ? (
-            <span className={cn('font-bold tabular-nums', isPro ? 'text-gold' : 'text-primary')}>
-              Tanpa Batas
-            </span>
           ) : hasQuotaData ? (
-            <span className={cn('font-bold tabular-nums', isPro ? 'text-gold' : 'text-primary')}>
-              {remainingPercent}% Tersisa
+            <span
+              className={cn(
+                'font-bold tabular-nums',
+                planMeta.isHighlight ? 'text-gold' : 'text-primary'
+              )}
+            >
+              Sisa {remainingCount}x bulan ini
             </span>
           ) : (
             <span className="text-muted-foreground">—</span>

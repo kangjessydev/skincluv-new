@@ -2398,6 +2398,22 @@ export type Database = {
         Args: never
         Returns: Json
       }
+      admin_get_sintesis_funnel_summary: {
+        Args: never
+        Returns: Json
+      }
+      evaluate_compliance_text: {
+        Args: { p_input: string }
+        Returns: {
+          rule_id: string
+          matched_snippet: string
+          category: string
+          severity: string
+          regulation_ref: string
+          reason_id: string
+          safe_alternative_id: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

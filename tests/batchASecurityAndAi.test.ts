@@ -40,23 +40,16 @@ vi.mock('@/lib/supabase', () => ({
   },
 }))
 
-vi.mock('@/lib/chatAttachmentCache', () => ({
-  clearAllChatAttachmentCaches: vi.fn(),
-  invalidateFaceScanCache: vi.fn(),
-}))
-
 vi.mock('@/store/authStore', () => ({
   clearClientSessionArtifacts: vi.fn(async () => {}),
 }))
 
-import { toGeminiPart } from '../supabase/functions/_shared/geminiGrounding'
+import { toGeminiPart } from '../supabase/functions/_shared/geminiProvider'
 import {
   buildGeminiThinkingConfig,
   estimateCostUsd,
   getGeminiFallbackChain,
 } from '../supabase/functions/_shared/aiPricing'
-import { ControlTagStreamFilter } from '../supabase/functions/invoke-ai/attachments'
-import { extractBotReplyPayload } from '@/pages/app/chatbotTypes'
 import { cleanupUserFaceStorage, permanentlyDeleteAccount } from '@/lib/privacyActions'
 
 describe('Batch A Adversarial Security, AI Provider & Privacy Guards', () => {
@@ -68,7 +61,7 @@ describe('Batch A Adversarial Security, AI Provider & Privacy Guards', () => {
     storageState.rpcCalls = []
   })
 
-  it('menghapus key type non-Protobuf pada payload multimodal Gemini REST (CRIT-01)', () => {
+  it('menghapus key type non-Protobuf pada payload Gemini REST (CRIT-01)', () => {
     expect(toGeminiPart({ type: 'text', text: 'halo' })).toEqual({ text: 'halo' })
     expect(
       toGeminiPart({
@@ -99,42 +92,13 @@ describe('Batch A Adversarial Security, AI Provider & Privacy Guards', () => {
       thinking_budget: 0,
       max_tokens: 250,
     })
-    expect(lightweightChain).not.toContain('gemini-4-hydrogen')
+    expect(lightweightChain).toEqual(['gemini-2.5-flash-lite'])
 
     const blendedFallbackCost = estimateCostUsd('gemini-3.5-flash-lite', 0, 0, 1000)
     expect(blendedFallbackCost).toBeCloseTo(0.0014, 6)
   })
 
-  it('menahan blok [ARTIFACT] > 4500 karakter agar JSON mentah & tag penutup tidak pernah bocor ke chat (CODE-H04)', () => {
-    const filter = new ControlTagStreamFilter()
-    const full = `Sebelum [ARTIFACT:ROUTINE_PLAN]${'x'.repeat(6000)}[/ARTIFACT] Sesudah`
-    let visible = ''
-    for (let i = 0; i < full.length; i += 7) {
-      visible += filter.push(full.slice(i, i + 7))
-    }
-    visible += filter.flush()
-
-    expect(visible).toBe('Sebelum  Sesudah')
-    expect(visible).not.toContain('xxx')
-    expect(visible).not.toContain('[/ARTIFACT]')
-  })
-
-  it('mempertahankan actions tervalidasi dari respons server meski tag sudah dihapus dari teks (CODE-H03)', () => {
-    const multi = extractBotReplyPayload({
-      content: 'Halo, coba cek kulitmu.',
-      actions: ['FACE_SCAN', 'INVALID_TAG', 'FACE_SCAN'],
-      action: 'INGREDIENT_SCAN',
-    })
-    expect(multi.metadata.actions).toEqual(['FACE_SCAN'])
-
-    const singleFallback = extractBotReplyPayload({
-      content: 'Halo, coba scan produk.',
-      action: 'INGREDIENT_SCAN',
-    })
-    expect(singleFallback.metadata.actions).toEqual(['INGREDIENT_SCAN'])
-  })
-
-  it('menghapus seluruh halaman file biometrik (115 file) & memblokir delete_user_account bila storage remove gagal (PRIV-H01)', async () => {
+  it('menghapus seluruh halaman file biometrik historis (115 file) & memblokir delete_user_account bila storage remove gagal (PRIV-H01)', async () => {
     storageState.files = Array.from({ length: 115 }, (_, idx) => `photo-${idx + 1}.jpg`)
     const resOk = await cleanupUserFaceStorage('user-1')
     expect(resOk.ok).toBe(true)

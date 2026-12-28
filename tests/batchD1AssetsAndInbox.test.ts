@@ -6,6 +6,7 @@ import {
   verifyTurnstileSiteverifyPayload,
 } from '../supabase/functions/submit-contact/validation'
 import {
+  CONTACT_CATEGORY_LABELS,
   computeInboxStats,
   filterContactMessages,
   type ContactMessageRow,
@@ -133,6 +134,9 @@ describe('Batch D-1 WebP Assets, Server-Verified Contact Form & Admin CS Inbox',
       },
     ]
 
+    expect(CONTACT_CATEGORY_LABELS.kuota).toBe('Kuota & Paket')
+    expect(Object.values(CONTACT_CATEGORY_LABELS).join(' ')).not.toMatch(/AI Credits|Koin/i)
+
     expect(computeInboxStats(rows)).toEqual({
       total: 3,
       open: 1,
@@ -151,25 +155,29 @@ describe('Batch D-1 WebP Assets, Server-Verified Contact Form & Admin CS Inbox',
     ).toEqual(['2'])
   })
 
-  it('menjaga ukuran aset public/images (< 500 KB total), hapus JPG yatim, config submit-contact, Migration 103 & a11y modal', () => {
+  it('menjaga ukuran aset public/images (< 150 KB total), hapus aset B2C/WASM/models yatim, config submit-contact, Migration 103 & a11y modal', () => {
     const imgDir = path.join(ROOT_DIR, 'public/images')
-    const kept = [
-      'hero-skincare-friend.jpg',
-      'mirror-skin-note.webp',
-      'notion-2d-girl.webp',
-      'skincare-routine-warmth.webp',
-    ]
+    const kept = ['skincare-routine-warmth.webp']
     let totalBytes = 0
     for (const file of kept) {
       const stat = fs.statSync(path.join(imgDir, file))
-      expect(stat.size).toBeLessThan(200 * 1024)
+      expect(stat.size).toBeLessThan(150 * 1024)
       totalBytes += stat.size
     }
-    expect(totalBytes).toBeLessThan(500 * 1024)
+    expect(totalBytes).toBeLessThan(150 * 1024)
 
-    for (const removed of ['clay-stickers.jpg', 'notion-clay-girl.jpg']) {
+    for (const removed of [
+      'clay-stickers.jpg',
+      'notion-clay-girl.jpg',
+      'hero-skincare-friend.jpg',
+      'mirror-skin-note.webp',
+      'notion-2d-girl.webp',
+    ]) {
       expect(fs.existsSync(path.join(imgDir, removed))).toBe(false)
     }
+    expect(fs.existsSync(path.join(ROOT_DIR, 'public/wasm'))).toBe(false)
+    expect(fs.existsSync(path.join(ROOT_DIR, 'public/models'))).toBe(false)
+    expect(fs.existsSync(path.join(ROOT_DIR, 'src/assets'))).toBe(false)
 
     const configToml = readRepo('supabase/config.toml')
     expect(configToml).toContain('[functions.submit-contact]')

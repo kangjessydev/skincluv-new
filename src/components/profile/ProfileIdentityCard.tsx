@@ -1,26 +1,24 @@
 // src/components/profile/ProfileIdentityCard.tsx
-// Kartu identitas pengguna & saldo AI Credits + meter Universal AI untuk tampilan Mobile & Desktop.
+// Kartu identitas pengguna, badge paket aktif (Comply / Brand Suite / Free) & meter kuota Tulis Ulang AI.
 
-import { Crown, Pencil, Zap } from 'lucide-react'
-import { Alert, Button, Card, Separator } from '@/components/ui'
+import { Crown, Pencil, Sparkles, Store } from 'lucide-react'
+import { Alert, Badge, Button, Card, Separator } from '@/components/ui'
 import { cn } from '@/lib/utils'
+import type { SubscriptionBadgeMeta } from '@/utils/subscriptionHelpers'
 import { ProfileQuotaMeter } from './ProfileQuotaMeter'
 
 interface ProfileIdentityCardProps {
   fullName: string | null | undefined
   username: string | null | undefined
   email: string | null | undefined
-  coinBalanceValue: number
-  isPro: boolean
-  isGlow: boolean
-  isFree: boolean
-  tierLabel: string
+  planMeta: SubscriptionBadgeMeta
   quotaLoading: boolean
   quotaError: string | null
-  isUnlimited: boolean
   hasQuotaData: boolean
+  usedCount: number
+  limitCount: number
+  remainingCount: number
   usedPercent: number
-  remainingPercent: number
   expiryDateStr: string
   onOpenPricing: () => void
   onOpenBilling: () => void
@@ -32,17 +30,14 @@ export function ProfileIdentityCard({
   fullName,
   username,
   email,
-  coinBalanceValue,
-  isPro,
-  isGlow,
-  isFree,
-  tierLabel,
+  planMeta,
   quotaLoading,
   quotaError,
-  isUnlimited,
   hasQuotaData,
+  usedCount,
+  limitCount,
+  remainingCount,
   usedPercent,
-  remainingPercent,
   expiryDateStr,
   onOpenPricing,
   onOpenBilling,
@@ -52,6 +47,15 @@ export function ProfileIdentityCard({
   const firstName = fullName?.trim().split(' ')[0] || 'Pengguna'
   const userInitials = fullName?.trim().charAt(0).toUpperCase() || 'S'
   const usernameLabel = username?.trim() ? `@${username.trim()}` : 'Atur username akun'
+
+  const PlanIcon =
+    planMeta.tier === 'brand_suite'
+      ? Store
+      : planMeta.isPaid
+        ? Crown
+        : Sparkles
+
+  const badgeVariant = planMeta.isHighlight ? 'gold' : planMeta.isPaid ? 'brand' : 'secondary'
 
   return (
     <>
@@ -63,7 +67,7 @@ export function ProfileIdentityCard({
               <div
                 className={cn(
                   'flex h-12 w-12 items-center justify-center rounded-full p-0.5',
-                  isPro
+                  planMeta.isHighlight
                     ? 'bg-linear-to-br from-gold to-warning'
                     : 'bg-linear-to-br from-primary to-brand-line'
                 )}
@@ -73,21 +77,17 @@ export function ProfileIdentityCard({
                 </div>
               </div>
               <div
-                title={tierLabel}
+                title={`${planMeta.fullLabel} (${planMeta.statusLabel})`}
                 className={cn(
                   'absolute -right-0.5 -bottom-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-card',
-                  isPro
+                  planMeta.isHighlight
                     ? 'bg-gold text-primary-foreground'
-                    : isGlow
+                    : planMeta.isPaid
                       ? 'bg-primary text-primary-foreground'
                       : 'bg-secondary text-muted-foreground'
                 )}
               >
-                {isPro ? (
-                  <Crown className="h-2.5 w-2.5" aria-hidden="true" />
-                ) : (
-                  <Zap className="h-2.5 w-2.5" aria-hidden="true" />
-                )}
+                <PlanIcon className="h-2.5 w-2.5" aria-hidden="true" />
               </div>
             </div>
 
@@ -96,7 +96,7 @@ export function ProfileIdentityCard({
               <button
                 type="button"
                 onClick={onOpenEditAccount}
-                className="inline-flex min-w-0 items-center gap-1 text-left text-xs text-muted-foreground transition-colors hover:text-primary cursor-pointer"
+                className="inline-flex min-w-0 cursor-pointer items-center gap-1 text-left text-xs text-muted-foreground transition-colors hover:text-primary"
               >
                 <span className="truncate">{usernameLabel}</span>
                 <Pencil className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -107,27 +107,23 @@ export function ProfileIdentityCard({
           <button
             type="button"
             onClick={onOpenPricing}
-            title="Isi ulang AI Credits"
-            aria-label="Kelola dan isi ulang AI Credits"
-            className="inline-flex shrink-0 items-center overflow-hidden rounded-full border border-gold-line bg-gold-soft text-gold transition-colors hover:bg-gold-soft/80 cursor-pointer"
+            aria-label={`Paket ${planMeta.shortLabel} (${planMeta.statusLabel}), kelola paket`}
+            className="shrink-0 cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-extrabold tabular-nums">
-              <Zap className="h-3 w-3" aria-hidden="true" />
-              <span>{coinBalanceValue.toLocaleString('id-ID')}</span>
-            </span>
-            <span className="h-5 w-px bg-gold-line" aria-hidden="true" />
-            <span className="px-2.5 py-1.5 text-xs font-extrabold">+</span>
+            <Badge variant={badgeVariant} size="sm" icon={<PlanIcon className="h-3 w-3" aria-hidden="true" />}>
+              {planMeta.shortLabel} · {planMeta.statusLabel}
+            </Badge>
           </button>
         </div>
 
         <ProfileQuotaMeter
-          isFree={isFree}
           loading={quotaLoading}
           error={quotaError}
-          isUnlimited={isUnlimited}
           hasQuotaData={hasQuotaData}
+          usedCount={usedCount}
+          limitCount={limitCount}
+          remainingCount={remainingCount}
           usedPercent={usedPercent}
-          remainingPercent={remainingPercent}
           expiryDateStr={expiryDateStr}
           onOpenBilling={onOpenBilling}
         />
@@ -173,28 +169,32 @@ export function ProfileIdentityCard({
         <Separator />
 
         <div className="flex items-center justify-between gap-3">
-          <div className="flex flex-col gap-0.5">
+          <div className="flex flex-col gap-1">
             <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-              Saldo AI Credits
+              Status Paket
             </span>
-            <span className="inline-flex items-center gap-1.5 text-lg font-extrabold text-gold tabular-nums">
-              <Zap className="h-4 w-4" aria-hidden="true" />
-              {coinBalanceValue.toLocaleString('id-ID')}
-            </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge variant={badgeVariant} size="sm" icon={<PlanIcon className="h-3 w-3" aria-hidden="true" />}>
+                {planMeta.shortLabel}
+              </Badge>
+              <span className="text-xs font-semibold text-muted-foreground">
+                {planMeta.statusLabel}
+              </span>
+            </div>
           </div>
           <Button variant="outline" size="sm" to="/paket">
-            Top Up
+            {planMeta.isPaid ? 'Kelola' : 'Upgrade'}
           </Button>
         </div>
 
         <ProfileQuotaMeter
-          isFree={isFree}
           loading={quotaLoading}
           error={quotaError}
-          isUnlimited={isUnlimited}
           hasQuotaData={hasQuotaData}
+          usedCount={usedCount}
+          limitCount={limitCount}
+          remainingCount={remainingCount}
           usedPercent={usedPercent}
-          remainingPercent={remainingPercent}
           expiryDateStr={expiryDateStr}
           onOpenBilling={onOpenBilling}
         />

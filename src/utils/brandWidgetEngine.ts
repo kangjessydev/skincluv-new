@@ -9,7 +9,7 @@ import type {
   ProductComparisonPayload,
   RoutinePlanPayload,
   RoutineStepItem,
-} from '@/components/chat/artifactTypes'
+} from '@/components/widget/artifactTypes'
 import type { BrandWidgetProduct } from '@/types/database'
 import {
   expandTerms,

@@ -1,9 +1,8 @@
 // src/components/compliance/ComplianceInciTab.tsx
-// Tab 2 PLG Workbench: Deterministic INCI conflict & PerBPOM 25/2025 check + cache-first file fallback.
+// Tab 2 PLG Workbench: Deterministic INCI conflict & PerBPOM 25/2025 check (Rp 0 AI).
 
-import { useEffect, useRef, useState, type ChangeEvent } from 'react'
-import { FlaskConical, Search, Upload, X } from 'lucide-react'
-import { useAuthStore } from '@/store/authStore'
+import { useRef, useState } from 'react'
+import { FlaskConical, Search } from 'lucide-react'
 import { checkInciCompliance, type InciComplianceResponse } from '@/lib/complianceApi'
 import { TurnstileWidget, type TurnstileWidgetHandle } from '@/components/auth/TurnstileWidget'
 import { Alert, Badge, Button, Input, Textarea } from '@/components/ui'
@@ -21,44 +20,14 @@ import {
 import { ComplianceInciResults } from './ComplianceInciResults'
 
 export function ComplianceInciTab() {
-  const user = useAuthStore((state) => state.user)
   const [productQuery, setProductQuery] = useState('')
   const [inciText, setInciText] = useState('')
-  const [photoPreview, setPhotoPreview] = useState<string | null>(null)
-  const [photoName, setPhotoName] = useState<string | null>(null)
   const [captchaToken, setCaptchaToken] = useState<string | null>(null)
   const [isChecking, setIsChecking] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [result, setResult] = useState<InciComplianceResponse | null>(null)
-  const fileInputRef = useRef<HTMLInputElement>(null)
   const turnstileRef = useRef<TurnstileWidgetHandle>(null)
   const turnstileEnabled = isTurnstileEnabled()
-
-  useEffect(() => {
-    return () => {
-      if (photoPreview) URL.revokeObjectURL(photoPreview)
-    }
-  }, [photoPreview])
-
-  const handlePhotoSelect = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-    if (!file.type.startsWith('image/')) {
-      setErrorMsg('Pilih file foto kemasan dengan format gambar (JPG/PNG/WEBP).')
-      return
-    }
-    if (photoPreview) URL.revokeObjectURL(photoPreview)
-    setPhotoPreview(URL.createObjectURL(file))
-    setPhotoName(file.name)
-    setErrorMsg(null)
-  }
-
-  const clearPhoto = () => {
-    if (photoPreview) URL.revokeObjectURL(photoPreview)
-    setPhotoPreview(null)
-    setPhotoName(null)
-    if (fileInputRef.current) fileInputRef.current.value = ''
-  }
 
   const isOverLimit = inciText.length > COMPLIANCE_MAX_INCI_CHARS
   const canSubmit = (inciText.trim().length > 0 || productQuery.trim().length >= 2) && !isOverLimit
@@ -162,7 +131,7 @@ export function ComplianceInciTab() {
           placeholder="Contoh: Aqua, Glycerin, Retinol, Glycolic Acid, Salicylic Acid 4%, Phenoxyethanol"
         />
         <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-          <span>Cek bentrok bahan &amp; batas PerBPOM 25/2025 secara deterministik</span>
+          <span>Cek bentrok bahan &amp; batas PerBPOM 25/2025 secara deterministik (Rp 0 AI)</span>
           <span className={isOverLimit ? 'font-bold text-destructive tabular-nums' : 'tabular-nums'}>
             {inciText.length.toLocaleString('id-ID')} / {COMPLIANCE_MAX_INCI_CHARS.toLocaleString('id-ID')}
           </span>
@@ -170,58 +139,6 @@ export function ComplianceInciTab() {
         {isOverLimit && (
           <p role="alert" className="text-xs font-semibold text-destructive">
             Panjang teks INCI melebihi batas maksimal {COMPLIANCE_MAX_INCI_CHARS.toLocaleString('id-ID')} karakter. Kurangi teks sebelum memeriksa.
-          </p>
-        )}
-      </div>
-
-      <div className="space-y-2.5 rounded-xl border border-dashed border-border bg-muted/30 p-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-            <Upload className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-            <span>Punya Foto Label Kemasan? (Fallback Galeri / Kamera)</span>
-          </div>
-          <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
-            Pilih Foto Kemasan
-          </Button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            onChange={handlePhotoSelect}
-            className="hidden"
-            aria-label="Unggah foto label kemasan"
-          />
-        </div>
-        {photoPreview ? (
-          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card p-2.5">
-            <img
-              src={photoPreview}
-              alt="Preview label kemasan"
-              className="h-14 w-14 rounded-lg border border-border object-cover"
-            />
-            <div className="min-w-0 flex-1 space-y-1">
-              <p className="truncate text-xs font-bold text-foreground">{photoName}</p>
-              <p className="text-[11px] leading-relaxed text-muted-foreground">
-                Cari nama produk dulu di kolom atas. Jika belum ada di cache, lanjutkan OCR kemasan penuh.
-              </p>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Button variant="primary" size="sm" to={user ? '/ingredient-scan' : '/login'}>
-                {user ? 'Lanjut OCR Kemasan' : 'Login OTP utk OCR'}
-              </Button>
-              <button
-                type="button"
-                onClick={clearPhoto}
-                aria-label="Hapus preview foto"
-                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-        ) : (
-          <p className="text-[11px] leading-relaxed text-muted-foreground">
-            Fallback unggah foto standar untuk WebView TikTok/Instagram. Pratinjau diproses lokal (cache-first).
           </p>
         )}
       </div>

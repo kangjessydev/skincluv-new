@@ -8,26 +8,28 @@ import {
   evaluateDailyBreakerStatus,
 } from '@/components/admin/dashboard/dailyCircuitBreakerHelpers'
 import { getSettlementLabelMeta } from '@/components/admin/transactions/types'
-import { isFrozenFeature } from '@/components/admin/models/types'
+import { resolveOwnerBrandSuiteStatus } from '@/components/admin/brand-widgets/brandWidgetHelpers'
+import {
+  mapSintesisFeatureLabel,
+  parseLeanAiCostSummary,
+} from '@/components/admin/operations/aiCostHelpers'
 
 const ROOT_DIR = process.cwd()
 const readRepo = (rel: string) => fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8')
 
-describe('Admin Cleanup Batch (ADR 005 Sintesis)', () => {
-  it('merender label tier dinamis di /admin/users tanpa melabeli paket baru sebagai FREE', () => {
+describe('Admin Sintesis Operations & Cleanup Guards (ADR 005)', () => {
+  it('merender label tier dinamis di direktori pelanggan tanpa sisa Misi Glow / AI Credits', () => {
     expect(getUserTierBadgeMeta('comply_monthly', 'Skincluv Comply').label).toBe('Skincluv Comply')
     expect(getUserTierBadgeMeta('comply_monthly').label).toBe('Skincluv Comply')
     expect(getUserTierBadgeMeta('brand_suite_monthly', 'Skincluv Brand Suite').label).toBe(
       'Skincluv Brand Suite'
     )
     expect(getUserTierBadgeMeta('free', 'Free').label).toBe('FREE')
-    expect(getUserTierBadgeMeta('glow').label).toBe('GLOW')
-    expect(getUserTierBadgeMeta('premium').label).toBe('PRO')
 
     const kpiGrid = readRepo('src/components/admin/users/AdminUsersKpiGrid.tsx')
-    expect(kpiGrid).not.toMatch(/Misi Glow/i)
+    expect(kpiGrid).not.toMatch(/Misi Glow|AI Credits/i)
     const usersTypes = readRepo('src/components/admin/users/types.ts')
-    expect(usersTypes).not.toMatch(/\bmisi\b/i)
+    expect(usersTypes).not.toMatch(/\bmisi\b|foto wajah|handbook|formula cache|riset pasar/i)
   })
 
   it('menghitung status Circuit Breaker AI Harian ($0.15 / 500 req WIB) secara presisi', () => {
@@ -48,7 +50,7 @@ describe('Admin Cleanup Batch (ADR 005 Sintesis)', () => {
     })
   })
 
-  it('menjamin safeRewrite mengisi provider_id, input_tokens, output_tokens & health probe bersih', () => {
+  it('menjamin safeRewrite mengisi telemetry, health probe bersih, dan pelabelan biaya AI jujur', () => {
     const safeRewrite = readRepo('supabase/functions/check-script-compliance/safeRewrite.ts')
     expect(safeRewrite).toContain("provider_id: 'google'")
     expect(safeRewrite).toContain('input_tokens: inputTokens')
@@ -61,18 +63,85 @@ describe('Admin Cleanup Batch (ADR 005 Sintesis)', () => {
     expect(defaultBlock).toContain("'tripay_gateway'")
     expect(defaultBlock).not.toContain('tavily_search')
     expect(defaultBlock).not.toContain('supabase_storage')
+    for (const rel of [
+      'supabase/functions/admin-system-health/index.ts',
+      'supabase/functions/admin-system-health/externalProbes.ts',
+      'supabase/functions/admin-system-health/infraProbes.ts',
+      'supabase/functions/admin-system-health/types.ts',
+    ]) {
+      const text = readRepo(rel)
+      expect(text).not.toMatch(/tavily_search|supabase_storage|face-images|app-releases/)
+    }
+
+    expect(mapSintesisFeatureLabel('chatbot', 'Skinsistant Chatbot').label).toBe(
+      'Tulis Ulang Aman (AI)'
+    )
+    const parsedCost = parseLeanAiCostSummary({
+      wac_rate_idr: 16_000,
+      current: { revenue_idr: 448_000, paid_invoices_count: 2, cost_usd: 0.25, total_calls: 12, total_tokens: 9000 },
+      feature_breakdown: [
+        { slug: 'chatbot', name: 'Chatbot', calls: 12, total_tokens: 9000, cost_usd: 0.25 },
+        { slug: 'face_analysis', name: 'Face Analysis', calls: 0, total_tokens: 0, cost_usd: 0 },
+        { slug: 'universal_ai', name: 'Universal AI', calls: 0, total_tokens: 0, cost_usd: 0 },
+      ],
+      daily_series: [],
+    })
+    expect(parsedCost.costIdr).toBe(4_000)
+    expect(parsedCost.netAfterAiIdr).toBe(444_000)
+    expect(parsedCost.featureRows).toHaveLength(1)
+    expect(parsedCost.featureRows[0]?.label).toBe('Tulis Ulang Aman (AI)')
   })
 
-  it('menjamin aturan kepatuhan read+toggle only, fitur beku terdeteksi, & Migrasi 107 valid', () => {
+  it('menjamin status paket pemilik widget brand, simulator kepatuhan tanpa mutasi rules, & Migrasi 107/112 valid', () => {
+    const nowMs = Date.parse('2026-12-28T10:00:00Z')
+    expect(
+      resolveOwnerBrandSuiteStatus({
+        isSystemDemo: false,
+        isPublished: true,
+        roles: [],
+        subscriptions: [{ status: 'active', expires_at: '2027-01-15T00:00:00Z', tier_slug: 'brand_suite_monthly' }],
+        nowMs,
+      })
+    ).toMatchObject({ brand_suite_status: 'active', is_rls_blocked: false })
+
+    expect(
+      resolveOwnerBrandSuiteStatus({
+        isSystemDemo: false,
+        isPublished: true,
+        roles: [],
+        subscriptions: [{ status: 'active', expires_at: '2026-12-01T00:00:00Z', tier_slug: 'brand_suite_monthly' }],
+        nowMs,
+      })
+    ).toMatchObject({ brand_suite_status: 'expired', is_rls_blocked: true })
+
+    expect(
+      resolveOwnerBrandSuiteStatus({
+        isSystemDemo: false,
+        isPublished: true,
+        roles: [],
+        subscriptions: [],
+        nowMs,
+      })
+    ).toMatchObject({ brand_suite_status: 'inactive', is_rls_blocked: true })
+
+    expect(
+      resolveOwnerBrandSuiteStatus({
+        isSystemDemo: true,
+        isPublished: true,
+        roles: [],
+        subscriptions: [],
+        nowMs,
+      })
+    ).toMatchObject({ brand_suite_status: 'demo', is_rls_blocked: false })
+
     const rulesService = readRepo('src/components/admin/compliance-rules/complianceRulesService.ts')
     expect(rulesService).not.toMatch(/\.insert\(|\.delete\(/)
+    expect(rulesService).toContain("rpc('evaluate_compliance_text'")
 
-    const rulesPanel = readRepo('src/components/admin/compliance-rules/AdminComplianceRulesPanel.tsx')
-    expect(rulesPanel).not.toMatch(/<textarea|type="submit"/i)
+    const simCard = readRepo('src/components/admin/compliance-rules/ComplianceSimulatorCard.tsx')
+    expect(simCard).toContain('Uji Aturan')
+    expect(simCard).toContain('evaluateComplianceTextForAdmin')
 
-    expect(isFrozenFeature('face_analysis')).toBe(true)
-    expect(isFrozenFeature('face_validation')).toBe(true)
-    expect(isFrozenFeature('ingredient_scan')).toBe(false)
     expect(getSettlementLabelMeta('ADMIN_COMPED').shortLabel).toBe('Partner')
 
     const mig107 = readRepo('supabase/migrations/20240001000107_admin_sintesis_fixes.sql')
@@ -80,5 +149,9 @@ describe('Admin Cleanup Batch (ADR 005 Sintesis)', () => {
     expect(mig107).toContain('p_duration_days integer DEFAULT 30')
     expect(mig107).toContain('p_is_comped     boolean DEFAULT false')
     expect(mig107).toContain("COALESCE(settlement_type, '') <> 'ADMIN_COMPED'")
+
+    const mig112 = readRepo('supabase/migrations/20240001000112_admin_compliance_simulator_rpc.sql')
+    expect(mig112).toContain('public.has_ai_hub_role()')
+    expect(mig112).toContain('REVOKE ALL ON FUNCTION public.evaluate_compliance_text(text) FROM PUBLIC, anon')
   })
 })

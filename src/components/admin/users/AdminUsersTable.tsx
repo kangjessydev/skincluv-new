@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react'
-import { ChevronLeft, ChevronRight, Coins, Crown, Shield, ShieldCheck, UserCheck, Zap } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Crown, Shield, ShieldCheck, UserCheck, Zap } from 'lucide-react'
 import { Badge, Button, DataTable, type BadgeVariant, type DataTableColumn } from '@/components/ui'
 import { USERS_PAGE_SIZE } from '@/hooks/useAdminUsers'
 import { getCsRoleBadgeMeta, getUserTierBadgeMeta, type AdminUserItem } from './types'
@@ -14,7 +14,6 @@ interface AdminUsersTableProps {
   canManageRoles: boolean
   canAssignSuperAdmin: boolean
   onOpenCsSummary: (user: AdminUserItem) => void
-  onOpenAdjustCredits: (user: AdminUserItem) => void
   onOpenManageRole: (user: AdminUserItem) => void
 }
 
@@ -27,7 +26,9 @@ function mapBadgeVariant(cls: string): BadgeVariant {
 }
 
 function renderRoleIcon(role: string | null) {
-  if (role === 'super_admin' || role === 'admin') return <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+  if (role === 'super_admin' || role === 'admin') {
+    return <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+  }
   if (role === 'support_agent') return <UserCheck className="h-3 w-3" aria-hidden="true" />
   if (!role || role === 'customer') return null
   return <Shield className="h-3 w-3" aria-hidden="true" />
@@ -36,6 +37,7 @@ function renderRoleIcon(role: string | null) {
 function formatDate(value: string, includeYear = true): string {
   if (!value) return '-'
   return new Date(value).toLocaleDateString('id-ID', {
+    timeZone: 'Asia/Jakarta',
     day: 'numeric',
     month: 'short',
     ...(includeYear ? { year: 'numeric' as const } : {}),
@@ -43,7 +45,8 @@ function formatDate(value: string, includeYear = true): string {
 }
 
 function UserAvatar({ user }: { user: AdminUserItem }) {
-  const initial = user.full_name?.charAt(0).toUpperCase() || user.username?.charAt(0).toUpperCase() || 'U'
+  const initial =
+    user.full_name?.charAt(0).toUpperCase() || user.username?.charAt(0).toUpperCase() || 'U'
   return (
     <span
       aria-hidden="true"
@@ -69,7 +72,9 @@ function renderTierBadge(u: AdminUserItem) {
         {meta.label}
       </Badge>
       {u.expires_at && u.is_sub_active && (
-        <span className="text-[11px] text-muted-foreground tabular-nums">s/d {formatDate(u.expires_at, false)}</span>
+        <span className="text-[11px] text-muted-foreground tabular-nums">
+          s/d {formatDate(u.expires_at, false)}
+        </span>
       )}
     </div>
   )
@@ -85,7 +90,6 @@ export function AdminUsersTable({
   canManageRoles,
   canAssignSuperAdmin,
   onOpenCsSummary,
-  onOpenAdjustCredits,
   onOpenManageRole,
 }: AdminUsersTableProps) {
   const rangeStart = totalCount === 0 ? 0 : offset + 1
@@ -105,22 +109,32 @@ export function AdminUsersTable({
           : 'Ubah Hak Akses Role'
 
       return (
-        <div className="flex flex-row items-center justify-end gap-1 whitespace-nowrap">
-          <Button variant="outline" size="sm" onClick={() => onOpenCsSummary(u)} title="Ringkasan Bantuan CS" iconLeft={<UserCheck className="h-3.5 w-3.5" aria-hidden="true" />}>
+        <div className="flex flex-row items-center justify-end gap-1.5 whitespace-nowrap">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => onOpenCsSummary(u)}
+            title="Ringkasan Paket & Tagihan Pelanggan"
+            iconLeft={<UserCheck className="h-3.5 w-3.5" aria-hidden="true" />}
+          >
             Detail
           </Button>
-          <Button variant="outline" size="sm" onClick={() => onOpenAdjustCredits(u)} title="Koreksi / Berikan AI Credits" iconLeft={<Coins className="h-3.5 w-3.5" aria-hidden="true" />}>
-            Credits
-          </Button>
           {canManageRoles && (
-            <Button variant="outline" size="sm" disabled={roleActionDisabled} onClick={() => onOpenManageRole(u)} title={roleActionTitle} iconLeft={<Shield className="h-3.5 w-3.5" aria-hidden="true" />}>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={roleActionDisabled}
+              onClick={() => onOpenManageRole(u)}
+              title={roleActionTitle}
+              iconLeft={<Shield className="h-3.5 w-3.5" aria-hidden="true" />}
+            >
               Role
             </Button>
           )}
         </div>
       )
     },
-    [currentUserId, canManageRoles, canAssignSuperAdmin, onOpenCsSummary, onOpenAdjustCredits, onOpenManageRole]
+    [currentUserId, canManageRoles, canAssignSuperAdmin, onOpenCsSummary, onOpenManageRole]
   )
 
   const columns = useMemo<readonly DataTableColumn<AdminUserItem>[]>(
@@ -128,14 +142,17 @@ export function AdminUsersTable({
       {
         key: 'user',
         header: 'Pengguna',
-        className: 'max-w-[200px]',
+        className: 'max-w-[220px]',
         render: (u) => (
           <div className="flex items-center gap-2.5">
             <UserAvatar user={u} />
             <div className="min-w-0">
-              <span className="block truncate font-semibold text-foreground">{u.full_name || 'Pelanggan Skincluv'}</span>
+              <span className="block truncate font-semibold text-foreground">
+                {u.full_name || 'Pelanggan Skincluv'}
+              </span>
               <span className="block truncate text-xs text-muted-foreground">
-                @{u.username || 'user'} · <span className="font-mono text-[11px]">{u.id.slice(0, 8)}</span>
+                @{u.username || 'user'} ·{' '}
+                <span className="font-mono text-[11px]">{u.id.slice(0, 8)}</span>
               </span>
             </div>
           </div>
@@ -143,23 +160,16 @@ export function AdminUsersTable({
       },
       { key: 'tier', header: 'Paket', render: renderTierBadge },
       {
-        key: 'balance',
-        header: 'Credits',
-        numeric: true,
-        render: (u) => (
-          <div className="inline-flex items-center gap-1 whitespace-nowrap">
-            <Coins className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
-            <span className="font-bold text-foreground tabular-nums">{u.balance.toLocaleString('id-ID')}</span>
-          </div>
-        ),
-      },
-      {
         key: 'role',
         header: 'Role',
         render: (u) => {
           const meta = getCsRoleBadgeMeta(u.role)
           return (
-            <Badge size="sm" variant={mapBadgeVariant(meta.className)} icon={renderRoleIcon(u.role)}>
+            <Badge
+              size="sm"
+              variant={mapBadgeVariant(meta.className)}
+              icon={renderRoleIcon(u.role)}
+            >
               {meta.label}
             </Badge>
           )
@@ -186,7 +196,7 @@ export function AdminUsersTable({
   return (
     <div className="space-y-3">
       <DataTable
-        caption="Daftar pengguna dan saldo AI Credits"
+        caption="Daftar pengguna dan status paket akses"
         columns={columns}
         data={users}
         rowKey={(u) => u.id}
@@ -200,7 +210,9 @@ export function AdminUsersTable({
                 <div className="flex min-w-0 items-center gap-2.5">
                   <UserAvatar user={u} />
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-bold text-foreground">{u.full_name || 'Pelanggan Skincluv'}</div>
+                    <div className="truncate text-sm font-bold text-foreground">
+                      {u.full_name || 'Pelanggan Skincluv'}
+                    </div>
                     <div className="truncate text-xs text-muted-foreground">
                       @{u.username || 'user'} · {formatDate(u.created_at)}
                     </div>
@@ -209,15 +221,15 @@ export function AdminUsersTable({
                 {renderTierBadge(u)}
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/50 px-3 py-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-foreground tabular-nums">
-                  <Coins className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
-                  {u.balance.toLocaleString('id-ID')} Credits
-                </span>
-                <Badge size="sm" variant={mapBadgeVariant(meta.className)} icon={renderRoleIcon(u.role)}>
+                <Badge
+                  size="sm"
+                  variant={mapBadgeVariant(meta.className)}
+                  icon={renderRoleIcon(u.role)}
+                >
                   {meta.label}
                 </Badge>
+                <div className="flex items-center gap-1.5">{renderActions(u)}</div>
               </div>
-              <div className="flex flex-wrap items-center justify-end gap-1.5">{renderActions(u)}</div>
             </div>
           )
         }}
@@ -230,10 +242,22 @@ export function AdminUsersTable({
           </span>
           {(hasPrev || hasNext) && (
             <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" disabled={isLoading || !hasPrev} onClick={() => onOffsetChange(Math.max(0, offset - USERS_PAGE_SIZE))} iconLeft={<ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />}>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={isLoading || !hasPrev}
+                onClick={() => onOffsetChange(Math.max(0, offset - USERS_PAGE_SIZE))}
+                iconLeft={<ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />}
+              >
                 Sebelumnya
               </Button>
-              <Button variant="outline" size="sm" disabled={isLoading || !hasNext} onClick={() => onOffsetChange(offset + USERS_PAGE_SIZE)} iconRight={<ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />}>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={isLoading || !hasNext}
+                onClick={() => onOffsetChange(offset + USERS_PAGE_SIZE)}
+                iconRight={<ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />}
+              >
                 Berikutnya
               </Button>
             </div>

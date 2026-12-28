@@ -1,73 +1,56 @@
 import { supabase } from '@/lib/supabase'
+import type { Json } from '@/types/database.types'
 import { sanitizeAdminError } from '@/utils/adminPermissions'
 import {
+  MAX_SAFE_REWRITE_LIMIT,
+  MAX_WIDGET_SKU_LIMIT,
+  MIN_SAFE_REWRITE_LIMIT,
+  SINTESIS_TIER_SLUGS,
+  extractTierQuotas,
   isFreeTier,
-  isLockedInvariantFeature,
-  type AdminFeature,
+  isSintesisTier,
   type AdminTier,
-  type QuotaConfigRecord,
+  type TierQuotaUpdate,
 } from './types'
 
-export async function fetchPricingMatrixData(): Promise<{
-  tiers: AdminTier[]
-  features: AdminFeature[]
-  quotaMap: Record<string, QuotaConfigRecord>
-}> {
-  const [tiersRes, featuresRes, quotaRes] = await Promise.all([
-    supabase
-      .from('subscription_tiers')
-      .select(
-        'id, slug, name, price_idr, original_price_idr, promo_ends_at, features_list, promo_badge, is_popular, is_active'
-      )
-      .order('price_idr', { ascending: true })
-      .limit(50),
-    supabase
-      .from('ai_features')
-      .select('id, slug, name, credit_cost, is_active')
-      .order('slug', { ascending: true })
-      .limit(100),
-    supabase
-      .from('quota_configs')
-      .select('id, tier_id, feature_id, monthly_limit')
-      .limit(500),
-  ])
-
-  if (tiersRes.error) throw tiersRes.error
-  if (featuresRes.error) throw featuresRes.error
-  if (quotaRes.error) throw quotaRes.error
-
-  const tiers: AdminTier[] = (tiersRes.data ?? []).map((t) => ({
-    id: t.id,
-    slug: t.slug,
-    name: t.name,
-    price_idr: t.price_idr,
-    original_price_idr: t.original_price_idr,
-    promo_ends_at: (t as { promo_ends_at?: string | null }).promo_ends_at ?? null,
-    features_list: t.features_list,
-    promo_badge: t.promo_badge,
-    is_popular: t.is_popular,
-    is_active: t.is_active,
-  }))
-
-  const features: AdminFeature[] = (featuresRes.data ?? []).map((f) => ({
-    id: f.id,
-    slug: f.slug,
-    name: f.name,
-    credit_cost: f.credit_cost,
-    is_active: f.is_active,
-  }))
-
-  const quotaMap: Record<string, QuotaConfigRecord> = {}
-  for (const q of quotaRes.data ?? []) {
-    quotaMap[`${q.tier_id}_${q.feature_id}`] = {
-      id: q.id,
-      tier_id: q.tier_id,
-      feature_id: q.feature_id,
-      monthly_limit: q.monthly_limit,
-    }
+function toPlainFeatureObject(raw: unknown): Record<string, unknown> {
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    return { ...(raw as Record<string, unknown>) }
   }
+  return {}
+}
 
-  return { tiers, features, quotaMap }
+export async function fetchPricingMatrixData(): Promise<{ tiers: AdminTier[] }> {
+  const { data, error } = await supabase
+    .from('subscription_tiers')
+    .select(
+      'id, slug, name, price_idr, original_price_idr, promo_ends_at, features, features_list, promo_badge, is_popular, is_active'
+    )
+    .in('slug', [...SINTESIS_TIER_SLUGS])
+    .limit(20)
+
+  if (error) throw error
+
+  const orderMap = new Map<string, number>(SINTESIS_TIER_SLUGS.map((slug, idx) => [slug, idx]))
+
+  const tiers: AdminTier[] = (data ?? [])
+    .filter((t) => isSintesisTier(t.slug))
+    .map((t) => ({
+      id: t.id,
+      slug: t.slug,
+      name: t.name,
+      price_idr: t.price_idr,
+      original_price_idr: t.original_price_idr,
+      promo_ends_at: (t as { promo_ends_at?: string | null }).promo_ends_at ?? null,
+      features: toPlainFeatureObject(t.features),
+      features_list: t.features_list,
+      promo_badge: t.promo_badge,
+      is_popular: t.is_popular,
+      is_active: t.is_active,
+    }))
+    .sort((a, b) => (orderMap.get(a.slug) ?? 99) - (orderMap.get(b.slug) ?? 99))
+
+  return { tiers }
 }
 
 export async function updateSubscriptionTier(
@@ -75,7 +58,8 @@ export async function updateSubscriptionTier(
   updates: Partial<AdminTier>
 ): Promise<{ ok: boolean; errorMessage?: string }> {
   const freeTier = isFreeTier(tier.slug)
-  const cleanUpdates: Partial<AdminTier> = { ...updates }
+  const { features: _ignoredFeatures, ...scalarUpdates } = updates
+  const cleanUpdates: Partial<Omit<AdminTier, 'features'>> = { ...scalarUpdates }
 
   if (freeTier && updates.is_active === false) {
     return {
@@ -119,8 +103,7 @@ export async function updateSubscriptionTier(
     if (!effectiveEnd) {
       return {
         ok: false,
-        errorMessage:
-          'Promo dengan harga coret wajib mencantumkan tanggal berakhir.',
+        errorMessage: 'Promo dengan harga coret wajib mencantumkan tanggal berakhir.',
       }
     }
     if (effectiveOrig <= effectivePrice) {
@@ -161,6 +144,64 @@ export async function updateSubscriptionTier(
   }
 }
 
+export async function updateTierFeatureQuotas(
+  tier: AdminTier,
+  updates: TierQuotaUpdate
+): Promise<{ ok: boolean; errorMessage?: string }> {
+  const current = extractTierQuotas(tier)
+  const nextRewrite =
+    updates.safe_rewrite_monthly_limit !== undefined
+      ? updates.safe_rewrite_monthly_limit
+      : current.safeRewriteMonthlyLimit
+  const nextMaxSkus =
+    updates.max_widget_skus !== undefined ? updates.max_widget_skus : current.maxWidgetSkus
+
+  if (
+    !Number.isInteger(nextRewrite) ||
+    nextRewrite < MIN_SAFE_REWRITE_LIMIT ||
+    nextRewrite > MAX_SAFE_REWRITE_LIMIT
+  ) {
+    return {
+      ok: false,
+      errorMessage: `Kuota Tulis Ulang AI bulanan harus bilangan bulat ${MIN_SAFE_REWRITE_LIMIT}–${MAX_SAFE_REWRITE_LIMIT}.`,
+    }
+  }
+
+  if (
+    !Number.isInteger(nextMaxSkus) ||
+    nextMaxSkus < 0 ||
+    nextMaxSkus > MAX_WIDGET_SKU_LIMIT
+  ) {
+    return {
+      ok: false,
+      errorMessage: `Batas SKU Widget Brand harus bilangan bulat 0–${MAX_WIDGET_SKU_LIMIT}.`,
+    }
+  }
+
+  const mergedFeatures: Record<string, unknown> = {
+    ...tier.features,
+    safe_rewrite_monthly_limit: nextRewrite,
+    max_widget_skus: nextMaxSkus,
+    hosted_widget: nextMaxSkus > 0,
+  }
+
+  try {
+    const { error } = await supabase
+      .from('subscription_tiers')
+      .update({ features: mergedFeatures as Json })
+      .eq('id', tier.id)
+
+    if (error) throw error
+    return { ok: true }
+  } catch (err) {
+    console.error('[pricingService] updateTierFeatureQuotas error:', err)
+    return {
+      ok: false,
+      errorMessage: sanitizeAdminError(err, 'Gagal menyimpan kuota fitur paket Sintesis.'),
+    }
+  }
+}
+
 export async function saveTierBulletPoints(
   tierId: string,
   bullets: string[]
@@ -179,77 +220,6 @@ export async function saveTierBulletPoints(
     return {
       ok: false,
       errorMessage: sanitizeAdminError(err, 'Gagal menyimpan daftar keunggulan paket.'),
-    }
-  }
-}
-
-export async function updateFeatureCreditCost(
-  feature: AdminFeature,
-  newCost: number
-): Promise<{ ok: boolean; errorMessage?: string }> {
-  if (isLockedInvariantFeature(feature.slug)) {
-    return {
-      ok: false,
-      errorMessage: `Fitur ${feature.name} (${feature.slug}) dikunci oleh sistem dan tidak dapat diubah.`,
-    }
-  }
-
-  if (!Number.isInteger(newCost) || newCost < 1 || newCost > 100) {
-    return {
-      ok: false,
-      errorMessage:
-        'Biaya AI Credits fitur berbayar harus bilangan bulat 1–100 (nilai 0 akan melewati sistem kuota/billing).',
-    }
-  }
-
-  try {
-    const { error } = await supabase
-      .from('ai_features')
-      .update({ credit_cost: newCost })
-      .eq('id', feature.id)
-
-    if (error) throw error
-    return { ok: true }
-  } catch (err) {
-    console.error('[pricingService] updateFeatureCreditCost error:', err)
-    return {
-      ok: false,
-      errorMessage: sanitizeAdminError(err, 'Gagal memperbarui biaya AI Credits fitur.'),
-    }
-  }
-}
-
-export async function upsertQuotaLimit(
-  tierId: string,
-  featureId: string,
-  newLimit: number
-): Promise<{ ok: boolean; errorMessage?: string }> {
-  if (!Number.isInteger(newLimit) || newLimit < -1) {
-    return {
-      ok: false,
-      errorMessage: 'Batas kuota bulanan harus -1 (Unlimited) atau bilangan bulat >= 0.',
-    }
-  }
-
-  try {
-    const { error } = await supabase
-      .from('quota_configs')
-      .upsert(
-        {
-          tier_id: tierId,
-          feature_id: featureId,
-          monthly_limit: newLimit,
-        },
-        { onConflict: 'tier_id,feature_id' }
-      )
-
-    if (error) throw error
-    return { ok: true }
-  } catch (err) {
-    console.error('[pricingService] upsertQuotaLimit error:', err)
-    return {
-      ok: false,
-      errorMessage: sanitizeAdminError(err, 'Gagal menyimpan batas kuota bulanan.'),
     }
   }
 }

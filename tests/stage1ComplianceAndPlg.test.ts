@@ -214,11 +214,11 @@ describe('Stage 1 — Compliance Engine, PLG Workbench, WebView & OTP Guards (T1
     expect(rows).toHaveLength(116)
   })
 
-  it('enforces Invariant 19 disclaimer parity, WebView accept="image/*", and AgeGateConsentModal on PublicLayout', () => {
+  it('enforces Invariant 19 disclaimer parity, clean Rp 0 INCI tab (tanpa OCR kemasan), and AgeGateConsentModal on PublicLayout', () => {
     expect(COMPLIANCE_DISCLAIMER_TEXT).toBe(COMPLIANCE_DISCLAIMER_ID)
-    expect(readRepo('src/components/compliance/ComplianceInciTab.tsx')).toContain('accept="image/*"')
-    expect(readRepo('src/components/ingredient-scan/IngredientUploadStage.tsx')).toContain('accept="image/*"')
-    expect(readRepo('src/components/ingredient-scan/IngredientUploadStage.tsx')).not.toContain('/missions')
+    const inciTab = readRepo('src/components/compliance/ComplianceInciTab.tsx')
+    expect(inciTab).not.toContain('/ingredient-scan')
+    expect(inciTab).not.toContain('OCR Kemasan')
     expect(readRepo('src/components/layout/PublicLayout.tsx')).toContain('<AgeGateConsentModal')
     expect(readRepo('src/components/layout/PublicLayout.tsx')).toContain('<InAppBrowserBanner />')
     expect(readRepo('src/components/layout/AuthLayout.tsx')).toContain('<InAppBrowserBanner />')

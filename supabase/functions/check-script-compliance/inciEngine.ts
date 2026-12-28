@@ -4,7 +4,7 @@
 import {
   computeFormulaHash,
   parseIngredientNamesFromText,
-} from '../invoke-ai/analyticsTracking.ts'
+} from './inciFormulaHelpers.ts'
 import { MAX_INCI_CHARS, type ComplianceFinding } from './validation.ts'
 
 export interface InciCachedProduct {

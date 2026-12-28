@@ -60,13 +60,7 @@ export default function App() {
           </Route>
 
           {/* Isolated Admin Portal (`/admin/*`) */}
-          {AdminSubRouter && (
-            <>
-              <Route path="/v2/admin" element={<Navigate to="/admin" replace />} />
-              <Route path="/v2/admin/*" element={<Navigate to="/admin" replace />} />
-              <Route path="/admin/*" element={<AdminSubRouter />} />
-            </>
-          )}
+          {AdminSubRouter && <Route path="/admin/*" element={<AdminSubRouter />} />}
 
           {/* Hostname / compile-time surface switch */}
           {isAdminSurface || !ConsumerSubRouter ? (

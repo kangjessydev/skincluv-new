@@ -100,6 +100,80 @@ export function canManageBrandWidget(
   return isAdmin || isActiveBrandSuite(subscription)
 }
 
+export interface SubscriptionBadgeMeta {
+  tier: 'brand_suite' | 'comply' | 'pro' | 'glow' | 'free'
+  shortLabel: 'Brand Suite' | 'Comply' | 'PRO' | 'GLOW' | 'Free'
+  fullLabel: string
+  statusLabel: 'Aktif' | 'Standar'
+  isPaid: boolean
+  isHighlight: boolean
+  defaultRewriteLimit: number
+  maxWidgetSkus: number
+}
+
+export function getSubscriptionBadgeMeta(
+  subscription?: SubscriptionLike | null
+): SubscriptionBadgeMeta {
+  const tier = getSubscriptionTier(subscription)
+  switch (tier) {
+    case 'brand_suite':
+      return {
+        tier,
+        shortLabel: 'Brand Suite',
+        fullLabel: 'Skincluv Brand Suite',
+        statusLabel: 'Aktif',
+        isPaid: true,
+        isHighlight: true,
+        defaultRewriteLimit: 300,
+        maxWidgetSkus: 30,
+      }
+    case 'comply':
+      return {
+        tier,
+        shortLabel: 'Comply',
+        fullLabel: 'Skincluv Comply',
+        statusLabel: 'Aktif',
+        isPaid: true,
+        isHighlight: false,
+        defaultRewriteLimit: 100,
+        maxWidgetSkus: 0,
+      }
+    case 'pro':
+      return {
+        tier,
+        shortLabel: 'PRO',
+        fullLabel: 'Skincluv PRO',
+        statusLabel: 'Aktif',
+        isPaid: true,
+        isHighlight: true,
+        defaultRewriteLimit: 100,
+        maxWidgetSkus: 0,
+      }
+    case 'glow':
+      return {
+        tier,
+        shortLabel: 'GLOW',
+        fullLabel: 'Skincluv GLOW',
+        statusLabel: 'Aktif',
+        isPaid: true,
+        isHighlight: false,
+        defaultRewriteLimit: 100,
+        maxWidgetSkus: 0,
+      }
+    default:
+      return {
+        tier: 'free',
+        shortLabel: 'Free',
+        fullLabel: 'Paket Gratis',
+        statusLabel: 'Standar',
+        isPaid: false,
+        isHighlight: false,
+        defaultRewriteLimit: 3,
+        maxWidgetSkus: 0,
+      }
+  }
+}
+
 export const DEFAULT_FEATURE_CREDIT_COSTS: Record<string, number> = {
   chatbot: 1,
   ingredient_scan: 3,

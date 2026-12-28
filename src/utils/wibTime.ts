@@ -45,6 +45,15 @@ export function getWibDateKey(input?: Date | string | number): string {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
 }
 
+export function getWibMonthKey(input?: Date | string | number): string {
+  const { year, month } = getWibDateParts(input)
+  return `${year}-${String(month).padStart(2, '0')}`
+}
+
+export function getWibMonthStartIso(input?: Date | string | number): string {
+  return `${getWibMonthKey(input)}-01T00:00:00+07:00`
+}
+
 export function getWibHour(input?: Date | string | number): number {
   return getWibDateParts(input).hour
 }

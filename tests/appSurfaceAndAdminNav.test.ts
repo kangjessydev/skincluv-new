@@ -24,29 +24,29 @@ describe('App Surface Isolation & Streamlined Admin Navigation', () => {
     expect(resolveAppSurface(undefined, 'localhost')).toBe('all')
   })
 
-  it('mengarahkan rute terautentikasi dan tautan lintas-origin dengan sanitasi URL ketat (Skinsistant-First)', () => {
+  it('mengarahkan rute terautentikasi dan tautan lintas-origin dengan sanitasi URL ketat (Workspace Sintesis)', () => {
     expect(getDefaultAuthenticatedPath('admin')).toBe('/admin')
-    expect(getDefaultAuthenticatedPath('app')).toBe('/chatbot')
-    expect(getDefaultAuthenticatedPath('all')).toBe('/chatbot')
+    expect(getDefaultAuthenticatedPath('app')).toBe('/dashboard')
+    expect(getDefaultAuthenticatedPath('all')).toBe('/dashboard')
 
-    expect(getSafeHttpOrigin('https://skincluv.com/chatbot')).toBe('https://skincluv.com')
+    expect(getSafeHttpOrigin('https://skincluv.com/dashboard')).toBe('https://skincluv.com')
     expect(getSafeHttpOrigin('javascript:alert(1)')).toBeNull()
     expect(getSafeHttpOrigin('data:text/html,<script>alert(1)</script>')).toBeNull()
 
     expect(getMainAppDashboardHref('admin', 'https://skincluv.com')).toEqual({
-      href: 'https://skincluv.com/chatbot',
+      href: 'https://skincluv.com/dashboard',
       isExternal: true,
     })
     expect(getMainAppDashboardHref('admin', 'javascript:alert(1)')).toEqual({
-      href: 'https://skincluv.com/chatbot',
+      href: 'https://skincluv.com/dashboard',
       isExternal: true,
     })
     expect(getMainAppDashboardHref('app')).toEqual({
-      href: '/chatbot',
+      href: '/dashboard',
       isExternal: false,
     })
     expect(getMainAppDashboardHref('all')).toEqual({
-      href: '/chatbot',
+      href: '/dashboard',
       isExternal: false,
     })
 
@@ -64,59 +64,60 @@ describe('App Surface Isolation & Streamlined Admin Navigation', () => {
     })
   })
 
-  it('mengunci tepat 5 menu inti admin ADR 003 dan menyaring akses seluruh 5 peran RBAC', () => {
+  it('mengunci tepat 5 menu datar Skincluv Sintesis dan menyaring akses seluruh 5 peran RBAC', () => {
     expect(CORE_ADMIN_NAV_ITEMS).toHaveLength(5)
     expect(CORE_ADMIN_NAV_ITEMS.map((i) => i.to)).toEqual([
       '/admin',
-      '/admin/users',
-      '/admin/transactions',
-      '/admin/products',
-      '/admin/settings',
+      '/admin/billing',
+      '/admin/widgets',
+      '/admin/compliance',
+      '/admin/operations',
     ])
     expect(CORE_ADMIN_NAV_ITEMS.map((i) => i.label)).toEqual([
-      'Ringkasan',
-      'Pengguna',
-      'Transaksi & Paket',
-      'Katalog Produk',
-      'Pengaturan AI & Pesan CS',
+      'Beranda',
+      'Pelanggan & Tagihan',
+      'Widget Brand',
+      'Kepatuhan & Bahan',
+      'Pesan CS & Sistem',
     ])
 
     const superPerms = getAdminPermissions(['super_admin'], true)
     expect(filterAdminNavByPermissions(CORE_ADMIN_NAV_ITEMS, superPerms).map((i) => i.to)).toEqual([
       '/admin',
-      '/admin/users',
-      '/admin/transactions',
-      '/admin/products',
-      '/admin/settings',
+      '/admin/billing',
+      '/admin/widgets',
+      '/admin/compliance',
+      '/admin/operations',
     ])
 
     const businessPerms = getAdminPermissions(['business_lead'], false)
     expect(filterAdminNavByPermissions(CORE_ADMIN_NAV_ITEMS, businessPerms).map((i) => i.to)).toEqual([
       '/admin',
-      '/admin/users',
-      '/admin/transactions',
-      '/admin/settings',
+      '/admin/billing',
+      '/admin/widgets',
+      '/admin/operations',
     ])
 
     const techPerms = getAdminPermissions(['tech_lead'], false)
     expect(filterAdminNavByPermissions(CORE_ADMIN_NAV_ITEMS, techPerms).map((i) => i.to)).toEqual([
       '/admin',
-      '/admin/products',
-      '/admin/settings',
+      '/admin/widgets',
+      '/admin/compliance',
+      '/admin/operations',
     ])
 
     // Invarian 16: support_agent tetap terisolasi meski flag isAdmin=true
     const supportPerms = getAdminPermissions(['support_agent'], true)
     expect(filterAdminNavByPermissions(CORE_ADMIN_NAV_ITEMS, supportPerms).map((i) => i.to)).toEqual([
       '/admin',
-      '/admin/users',
-      '/admin/settings',
+      '/admin/billing',
+      '/admin/operations',
     ])
 
     const clinicalPerms = getAdminPermissions(['clinical_reviewer'], false)
     expect(filterAdminNavByPermissions(CORE_ADMIN_NAV_ITEMS, clinicalPerms).map((i) => i.to)).toEqual([
       '/admin',
-      '/admin/products',
+      '/admin/compliance',
     ])
 
     const noRolePerms = getAdminPermissions([], false)
@@ -127,47 +128,49 @@ describe('App Surface Isolation & Streamlined Admin Navigation', () => {
     const legacyAdminPerms = getAdminPermissions([], true)
     expect(filterAdminNavByPermissions(CORE_ADMIN_NAV_ITEMS, legacyAdminPerms)).toHaveLength(5)
 
-    // Multi-role aditif tetap tidak membuka Transaksi bagi support_agent + clinical_reviewer
+    // Multi-role aditif tidak membuka Widget Brand bagi support_agent + clinical_reviewer
     const hybridPerms = getAdminPermissions(['support_agent', 'clinical_reviewer'], false)
     expect(filterAdminNavByPermissions(CORE_ADMIN_NAV_ITEMS, hybridPerms).map((i) => i.to)).toEqual([
       '/admin',
-      '/admin/users',
-      '/admin/products',
-      '/admin/settings',
+      '/admin/billing',
+      '/admin/compliance',
+      '/admin/operations',
     ])
 
     expect(hasNavPermission('always', noRolePerms)).toBe(true)
     expect(hasNavPermission('users', supportPerms)).toBe(true)
-    expect(hasNavPermission('business', supportPerms)).toBe(false)
-    expect(hasNavPermission('config_or_ai_hub', clinicalPerms)).toBe(true)
-    expect(hasNavPermission('config_or_ai_hub', businessPerms)).toBe(false)
-    expect(hasNavPermission('config_or_users', techPerms)).toBe(true)
-    expect(hasNavPermission('config_or_users', clinicalPerms)).toBe(false)
+    expect(hasNavPermission('widgets', supportPerms)).toBe(false)
+    expect(hasNavPermission('widgets', businessPerms)).toBe(true)
+    expect(hasNavPermission('widgets', techPerms)).toBe(true)
+    expect(hasNavPermission('ai_hub', clinicalPerms)).toBe(true)
+    expect(hasNavPermission('ai_hub', businessPerms)).toBe(false)
+    expect(hasNavPermission('operations', techPerms)).toBe(true)
+    expect(hasNavPermission('operations', clinicalPerms)).toBe(false)
   })
 
   it('meresolusi tab admin aktif secara fail-closed melalui resolveAllowedAdminTab', () => {
-    const settingsTabs = ['model', 'prompt', 'pesan-cs'] as const
-    expect(resolveAllowedAdminTab('model', settingsTabs, 'pesan-cs')).toBe('model')
-    expect(resolveAllowedAdminTab('prompt', settingsTabs, 'model')).toBe('prompt')
-    expect(resolveAllowedAdminTab('pesan-cs', settingsTabs, 'model')).toBe('pesan-cs')
+    const opsTabs = ['pesan-cs', 'biaya-ai', 'pengaturan'] as const
+    expect(resolveAllowedAdminTab('pesan-cs', opsTabs, 'pengaturan')).toBe('pesan-cs')
+    expect(resolveAllowedAdminTab('biaya-ai', opsTabs, 'pesan-cs')).toBe('biaya-ai')
+    expect(resolveAllowedAdminTab('pengaturan', opsTabs, 'pesan-cs')).toBe('pengaturan')
 
     // Null, string kosong, dan spasi jatuh ke fallback
-    expect(resolveAllowedAdminTab(null, settingsTabs, 'model')).toBe('model')
-    expect(resolveAllowedAdminTab('', settingsTabs, 'model')).toBe('model')
-    expect(resolveAllowedAdminTab('   ', settingsTabs, 'model')).toBe('model')
+    expect(resolveAllowedAdminTab(null, opsTabs, 'pesan-cs')).toBe('pesan-cs')
+    expect(resolveAllowedAdminTab('', opsTabs, 'pesan-cs')).toBe('pesan-cs')
+    expect(resolveAllowedAdminTab('   ', opsTabs, 'pesan-cs')).toBe('pesan-cs')
 
     // Isolasi per-peran & penolakan input tidak sah / case mismatch / prototype key
-    expect(resolveAllowedAdminTab('model', ['pesan-cs'] as const, 'pesan-cs')).toBe('pesan-cs')
-    expect(resolveAllowedAdminTab('prompt', ['pesan-cs'] as const, 'pesan-cs')).toBe('pesan-cs')
-    expect(resolveAllowedAdminTab('pesan-cs', ['model', 'prompt'] as const, 'model')).toBe('model')
-    expect(resolveAllowedAdminTab('produk', ['bahan'] as const, 'bahan')).toBe('bahan')
-    expect(resolveAllowedAdminTab('MODEL', settingsTabs, 'pesan-cs')).toBe('pesan-cs')
-    expect(resolveAllowedAdminTab('__proto__', settingsTabs, 'pesan-cs')).toBe('pesan-cs')
-    expect(resolveAllowedAdminTab('constructor', settingsTabs, 'pesan-cs')).toBe('pesan-cs')
-    expect(resolveAllowedAdminTab('toString', settingsTabs, 'pesan-cs')).toBe('pesan-cs')
-    expect(resolveAllowedAdminTab('../admin', settingsTabs, 'pesan-cs')).toBe('pesan-cs')
+    expect(resolveAllowedAdminTab('biaya-ai', ['pesan-cs'] as const, 'pesan-cs')).toBe('pesan-cs')
+    expect(resolveAllowedAdminTab('pengaturan', ['pesan-cs'] as const, 'pesan-cs')).toBe('pesan-cs')
+    expect(resolveAllowedAdminTab('pesan-cs', ['pengaturan'] as const, 'pengaturan')).toBe('pengaturan')
+    expect(resolveAllowedAdminTab('tagihan', ['pelanggan'] as const, 'pelanggan')).toBe('pelanggan')
+    expect(resolveAllowedAdminTab('PESAN-CS', opsTabs, 'pengaturan')).toBe('pengaturan')
+    expect(resolveAllowedAdminTab('__proto__', opsTabs, 'pesan-cs')).toBe('pesan-cs')
+    expect(resolveAllowedAdminTab('constructor', opsTabs, 'pesan-cs')).toBe('pesan-cs')
+    expect(resolveAllowedAdminTab('toString', opsTabs, 'pesan-cs')).toBe('pesan-cs')
+    expect(resolveAllowedAdminTab('../admin', opsTabs, 'pesan-cs')).toBe('pesan-cs')
 
     // Daftar tab kosong tetap jatuh ke fallback
-    expect(resolveAllowedAdminTab('model', [] as const, 'pesan-cs')).toBe('pesan-cs')
+    expect(resolveAllowedAdminTab('pengaturan', [] as const, 'pesan-cs')).toBe('pesan-cs')
   })
 })

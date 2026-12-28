@@ -1,26 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { sanitizeAdminError, type AdminPermissions } from '@/utils/adminPermissions'
-import { parseCsListResponse } from '@/components/admin/users/types'
-import { fetchFinancialSummary } from '@/components/admin/financials/financialsService'
-import { buildWibPeriodRange } from '@/components/admin/financials/periodHelpers'
 import { invokeSystemHealthProbe } from '@/components/admin/health/systemHealthService'
 import type { ServiceHealthItem } from '@/components/admin/health/types'
-
-export interface DashboardUsersSummary {
-  totalUsers: number
-  activeSubscribers: number
-  staffCount: number
-}
-
-export interface DashboardFinanceSummary {
-  revenueIdr: number
-  paidInvoicesCount: number
-  aiCostUsd: number
-  aiCostIdr: number
-  totalAiCalls: number
-  periodLabel: string
-}
+import {
+  parseSintesisFunnelSummary,
+  type SintesisFunnelSummary,
+} from '@/components/admin/dashboard/sintesisSummaryTypes'
 
 export interface DashboardHealthSummary {
   operationalCount: number
@@ -32,96 +18,57 @@ export interface DashboardHealthSummary {
 }
 
 export interface DashboardErrors {
-  users?: string
-  finance?: string
+  funnel?: string
   health?: string
-  products?: string
 }
 
 export function useAdminDashboardSummary(perms: AdminPermissions) {
   const [isLoading, setIsLoading] = useState(true)
   const [lastUpdatedAt, setLastUpdatedAt] = useState<string | null>(null)
-  const [usersSummary, setUsersSummary] = useState<DashboardUsersSummary | null>(null)
-  const [financeSummary, setFinanceSummary] = useState<DashboardFinanceSummary | null>(null)
+  const [funnel, setFunnel] = useState<SintesisFunnelSummary | null>(null)
   const [healthSummary, setHealthSummary] = useState<DashboardHealthSummary | null>(null)
-  const [activeProductsCount, setActiveProductsCount] = useState<number | null>(null)
   const [errors, setErrors] = useState<DashboardErrors>({})
 
   const isMountedRef = useRef(true)
   const reqSeqRef = useRef(0)
 
-  const { canSeeUsers, canSeeBusiness, isSuper, canSeeConfig } = perms
+  const { isSuper } = perms
 
   const refresh = useCallback(async () => {
     const seq = ++reqSeqRef.current
     setIsLoading(true)
 
-    const range = buildWibPeriodRange('MTD', '', '')
     const nextErrors: DashboardErrors = {}
 
-    const usersPromise = canSeeUsers
-      ? supabase.rpc('cs_list_customers', {
-          p_search: null,
-          p_tier: 'ALL',
-          p_role: 'ALL',
-          p_limit: 1,
-          p_offset: 0,
-        })
-      : null
-
-    const financePromise = canSeeBusiness ? fetchFinancialSummary(range) : null
+    const funnelPromise = supabase.rpc('admin_get_sintesis_funnel_summary')
     const healthPromise = isSuper ? invokeSystemHealthProbe('all') : null
-    const productsPromise = canSeeConfig
-      ? supabase
-          .from('products')
-          .select('id', { count: 'exact', head: true })
-          .eq('is_active', true)
-      : null
 
-    const [usersRes, financeRes, healthRes, productsRes] = await Promise.allSettled([
-      usersPromise ?? Promise.resolve(null),
-      financePromise ?? Promise.resolve(null),
+    const [funnelRes, healthRes] = await Promise.allSettled([
+      funnelPromise,
       healthPromise ?? Promise.resolve(null),
-      productsPromise ?? Promise.resolve(null),
     ])
 
     if (!isMountedRef.current || seq !== reqSeqRef.current) return
 
-    if (canSeeUsers) {
-      if (usersRes.status === 'fulfilled' && usersRes.value) {
-        if (usersRes.value.error) {
-          nextErrors.users = sanitizeAdminError(usersRes.value.error, 'Gagal memuat metrik pengguna.')
+    if (funnelRes.status === 'fulfilled') {
+      if (funnelRes.value.error) {
+        nextErrors.funnel = sanitizeAdminError(
+          funnelRes.value.error,
+          'Gagal memuat ringkasan operasional Sintesis.'
+        )
+      } else {
+        const parsed = parseSintesisFunnelSummary(funnelRes.value.data)
+        if (parsed) {
+          setFunnel(parsed)
         } else {
-          const parsed = parseCsListResponse(usersRes.value.data)
-          if (parsed) {
-            setUsersSummary({
-              totalUsers: parsed.kpis.total_users,
-              activeSubscribers: parsed.kpis.active_subscribers,
-              staffCount: parsed.kpis.staff_count,
-            })
-          } else {
-            nextErrors.users = 'Format ringkasan pengguna tidak valid.'
-          }
+          nextErrors.funnel = 'Format data ringkasan Sintesis tidak valid.'
         }
-      } else if (usersRes.status === 'rejected') {
-        nextErrors.users = sanitizeAdminError(usersRes.reason, 'Gagal memuat metrik pengguna.')
       }
-    }
-
-    if (canSeeBusiness) {
-      if (financeRes.status === 'fulfilled' && financeRes.value) {
-        const summary = financeRes.value
-        setFinanceSummary({
-          revenueIdr: summary.current.revenue_idr,
-          paidInvoicesCount: summary.current.paid_invoices_count,
-          aiCostUsd: summary.current.cost_usd,
-          aiCostIdr: Math.round(summary.current.cost_usd * summary.wac_rate_idr),
-          totalAiCalls: summary.current.total_calls,
-          periodLabel: range.label,
-        })
-      } else if (financeRes.status === 'rejected') {
-        nextErrors.finance = sanitizeAdminError(financeRes.reason, 'Gagal memuat ringkasan finansial.')
-      }
+    } else {
+      nextErrors.funnel = sanitizeAdminError(
+        funnelRes.reason,
+        'Gagal memuat ringkasan operasional Sintesis.'
+      )
     }
 
     if (isSuper) {
@@ -143,22 +90,10 @@ export function useAdminDashboardSummary(perms: AdminPermissions) {
       }
     }
 
-    if (canSeeConfig) {
-      if (productsRes.status === 'fulfilled' && productsRes.value) {
-        if (productsRes.value.error) {
-          nextErrors.products = sanitizeAdminError(productsRes.value.error, 'Gagal menghitung katalog produk.')
-        } else {
-          setActiveProductsCount(productsRes.value.count ?? 0)
-        }
-      } else if (productsRes.status === 'rejected') {
-        nextErrors.products = sanitizeAdminError(productsRes.reason, 'Gagal menghitung katalog produk.')
-      }
-    }
-
     setErrors(nextErrors)
     setLastUpdatedAt(new Date().toISOString())
     setIsLoading(false)
-  }, [canSeeUsers, canSeeBusiness, isSuper, canSeeConfig])
+  }, [isSuper])
 
   useEffect(() => {
     isMountedRef.current = true
@@ -171,10 +106,8 @@ export function useAdminDashboardSummary(perms: AdminPermissions) {
   return {
     isLoading,
     lastUpdatedAt,
-    usersSummary,
-    financeSummary,
+    funnel,
     healthSummary,
-    activeProductsCount,
     errors,
     refresh,
   }

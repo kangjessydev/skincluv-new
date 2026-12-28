@@ -1,11 +1,12 @@
 // tests/tahap1TailwindPreview.test.ts
-// Independent verification suite for Tahap 1 (Preview-First Tailwind CSS v4 + shadcn/ui, ADR 004).
+// Independent verification suite for Tailwind CSS v4 + shadcn/ui foundation & Skincluv Sintesis Shell/Admin (ADR 004/005).
 
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { cn } from '@/lib/utils'
 import {
+  consumerNavItems,
   mobileBottomNavItems,
   shouldShowMobileBottomNav,
 } from '@/components/layout/appLayoutNav'
@@ -31,8 +32,6 @@ const RAW_MOTION_IMPORT_PATTERN =
   /\bimport\s*(?:type\s+)?\{[^}]*\bmotion\b[^}]*\}\s*from\s*['"](?:motion\/react|framer-motion)['"]/
 const DOM_MAX_PATTERN = /\bdomMax\b/
 const LAYOUT_ID_PATTERN = /\blayoutId\s*=/
-const INVARIANT_19_FORBIDDEN =
-  /\b(diagnosis|terapi|resep|mengobati|menyembuhkan|klinis|medis|dermatologis)\b/i
 
 function stripJsComments(source: string): string {
   return source.replace(
@@ -99,6 +98,7 @@ const SHADCN_FILES = [
 
 const TAHAP1_TS_FILES = [
   'src/lib/utils.ts',
+  'src/constants/skinTypes.ts',
   ...SHADCN_FILES,
   'src/components/layout/appLayoutNav.ts',
   'src/components/layout/consumerShellContext.tsx',
@@ -106,20 +106,22 @@ const TAHAP1_TS_FILES = [
   'src/components/layout/ConsumerSidebar.tsx',
   'src/components/layout/ConsumerTopbar.tsx',
   'src/components/layout/ConsumerBottomNav.tsx',
-  'src/components/layout/ScanQuickPickerSheet.tsx',
   'src/components/layout/OfflineStatusBanner.tsx',
-  'src/components/chat/ChatWelcomeHero.tsx',
-  'src/components/chat/ChatMessageList.tsx',
-  'src/components/chat/ChatComposer.tsx',
-  'src/components/chat/ChatShellSlotElements.tsx',
-  'src/pages/app/ChatbotPage.tsx',
-  'src/components/dashboard/DashboardSkinHero.tsx',
-  'src/components/dashboard/DashboardAnalyticsCard.tsx',
-  'src/components/dashboard/DashboardProductCard.tsx',
-  'src/components/dashboard/DashboardRoutineStrip.tsx',
+  'src/components/widget/artifactTypes.ts',
+  'src/components/widget/InChatConflictMatrixCard.tsx',
+  'src/components/widget/InChatProductComparisonCard.tsx',
+  'src/components/widget/InChatRoutineCard.tsx',
   'src/pages/app/DashboardPage.tsx',
+  'src/components/profile/ProfileIdentityCard.tsx',
+  'src/components/profile/ProfileQuotaMeter.tsx',
+  'src/components/profile/BillingPlanCard.tsx',
+  'src/components/profile/BillingInfoGuides.tsx',
+  'src/components/privacy/PrivacyActionCards.tsx',
   'src/components/admin/AdminLayout.tsx',
   'src/components/admin/dashboard/AdminKpiGrid.tsx',
+  'src/components/admin/dashboard/AdminActionQueueCard.tsx',
+  'src/components/admin/dashboard/CoreServicesStatusCard.tsx',
+  'src/components/admin/dashboard/sintesisSummaryTypes.ts',
   'src/pages/admin/AdminDashboardPage.tsx',
   'src/routes/AdminSubRouter.tsx',
 ]
@@ -142,7 +144,6 @@ describe('Tahap 1 — Fondasi Tailwind CSS v4 + shadcn/ui (ADR 004)', () => {
     expect(css).not.toContain('./styles/')
     expect(css).not.toContain('--cluv-')
 
-    // Tidak boleh ada unlayered wildcard reset di luar blok @layer
     const { topLevel } = extractCssLayerBlocks(css)
     expect(topLevel).not.toMatch(/\*\s*,\s*\*::before\s*,\s*\*::after\s*\{[^}]*margin\s*:\s*0/)
     expect(topLevel).not.toMatch(/\*\s*,\s*\*::before\s*,\s*\*::after\s*\{[^}]*padding\s*:\s*0/)
@@ -154,7 +155,6 @@ describe('Tahap 1 — Fondasi Tailwind CSS v4 + shadcn/ui (ADR 004)', () => {
     expect(utilsSrc).toMatch(/import\s*\{[^}]*\btwMerge\b[^}]*\}\s*from\s*['"]tailwind-merge['"]/)
     expect(utilsSrc).toContain('export function cn(')
 
-    // Conflict merging (independent oracle)
     expect(cn('px-2', 'px-4')).toBe('px-4')
     expect(cn('p-4', 'px-2')).toBe('p-4 px-2')
     expect(cn('text-sm font-bold', 'text-lg')).toBe('font-bold text-lg')
@@ -178,6 +178,8 @@ describe('Tahap 1 — Fondasi Tailwind CSS v4 + shadcn/ui (ADR 004)', () => {
     for (const name of ['Button', 'Card', 'Badge', 'Separator', 'Sheet', 'DropdownMenu', 'Skeleton']) {
       expect(barrel).toContain(name)
     }
+    expect(barrel).not.toContain('CoinConfirmModal')
+    expect(barrel).not.toContain('EmptyFaceScan')
 
     for (const rel of SHADCN_FILES) {
       const raw = readRepo(rel)
@@ -198,114 +200,92 @@ describe('Tahap 1 — Fondasi Tailwind CSS v4 + shadcn/ui (ADR 004)', () => {
   })
 })
 
-describe('Tahap 1 — Pola 1 Skinsistant-First Hub (ADR 004)', () => {
-  it('menguji truth table shouldShowMobileBottomNav secara langsung (idle, active, immersive, subpage)', () => {
-    // /chatbot idle -> true; active/focused/streaming -> false; immersive -> false
-    expect(shouldShowMobileBottomNav('/chatbot', false, false)).toBe(true)
-    expect(shouldShowMobileBottomNav('/chatbot')).toBe(true)
-    expect(shouldShowMobileBottomNav('/chatbot/session-123', false, false)).toBe(true)
-    expect(shouldShowMobileBottomNav('/chatbot', false, true)).toBe(false)
-    expect(shouldShowMobileBottomNav('/chatbot', true, false)).toBe(false)
-    expect(shouldShowMobileBottomNav('/chatbot', true, true)).toBe(false)
-
-    // Subpages -> selalu false pada seluruh kombinasi
-    for (const subpage of ['/profile/skin', '/profile/billing', '/checkout', '/checkout/INV-1', '/privacy-center', '/payment-success']) {
+describe('Tahap 1 — Navigasi Skincluv Sintesis & Badge Paket Berbayar (ADR 005)', () => {
+  it('menguji truth table shouldShowMobileBottomNav pada rute utama & subpage Sintesis', () => {
+    for (const subpage of ['/profile/billing', '/checkout', '/checkout/INV-1', '/privacy-center', '/payment-success']) {
       expect(shouldShowMobileBottomNav(subpage, false, false), `idle ${subpage}`).toBe(false)
       expect(shouldShowMobileBottomNav(subpage, false, true), `hidden ${subpage}`).toBe(false)
       expect(shouldShowMobileBottomNav(subpage, true, false), `immersive ${subpage}`).toBe(false)
     }
 
-    // Rute utama jelajah -> true saat tidak immersive & tidak hideFromSlot
-    for (const mainPath of ['/dashboard', '/scan-history', '/profile']) {
+    for (const mainPath of ['/dashboard', '/paket', '/profile', '/faq']) {
       expect(shouldShowMobileBottomNav(mainPath, false, false), `idle ${mainPath}`).toBe(true)
       expect(shouldShowMobileBottomNav(mainPath, false, true), `hidden ${mainPath}`).toBe(false)
       expect(shouldShowMobileBottomNav(mainPath, true, false), `immersive ${mainPath}`).toBe(false)
     }
   })
 
-  it('memverifikasi 4 item mobileBottomNavItems Stage 0 Pivot (Cek Skrip, Cek Bahan, Workspace, Akun)', () => {
+  it('memverifikasi 4 item consumerNavItems & mobileBottomNavItems Sintesis tanpa rute B2C mati', () => {
+    expect(consumerNavItems.map((i) => i.to)).toEqual(['/dashboard', '/', '/paket', '/faq'])
     expect(mobileBottomNavItems).toHaveLength(4)
     expect(mobileBottomNavItems.map((i) => i.label)).toEqual([
-      'Cek Skrip',
-      'Cek Bahan',
       'Workspace',
+      'Cek Skrip',
+      'Paket',
       'Akun',
     ])
     expect(mobileBottomNavItems.map((i) => i.to)).toEqual([
-      '/',
-      '/ingredient-scan',
       '/dashboard',
+      '/',
+      '/paket',
       '/profile',
     ])
-    expect(mobileBottomNavItems.filter((i) => i.isCenterFab)).toHaveLength(0)
   })
 
-  it('memverifikasi ConsumerBottomNav memicu ScanQuickPickerSheet dengan opsi /face-scan dan /ingredient-scan', () => {
-    const bottomNav = stripJsComments(readRepo('src/components/layout/ConsumerBottomNav.tsx'))
-    expect(bottomNav).toContain('onOpenScanPicker')
-    expect(bottomNav).toContain('if (isCenterFab)')
-    expect(bottomNav).toContain('aria-label="Pilih jenis pemindaian"')
-
+  it('memverifikasi badge paket berbayar (Comply / Brand Suite) & penghapusan UI AI Credits di Shell, Profil & Billing', () => {
     const shell = stripJsComments(readRepo('src/components/layout/ConsumerShell.tsx'))
-    expect(shell).toContain('onOpenScanPicker={() => setIsScanPickerOpen(true)}')
-    expect(shell).toContain('<ScanQuickPickerSheet open={isScanPickerOpen} onOpenChange={setIsScanPickerOpen} />')
+    expect(shell).toContain('getSubscriptionBadgeMeta(subscription)')
+    expect(shell).not.toContain('ScanQuickPickerSheet')
+    expect(shell).not.toContain('coinBalance')
 
-    const picker = stripJsComments(readRepo('src/components/layout/ScanQuickPickerSheet.tsx'))
-    expect(picker).toContain('<Sheet open={open} onOpenChange={onOpenChange}>')
-    expect(picker).toContain('side="bottom"')
-    expect(picker).toContain("to: '/face-scan'")
-    expect(picker).toContain("to: '/ingredient-scan'")
-    expect(picker).toContain('Skin Assessment AI')
-    expect(picker).toContain('Analisis Komposisi Produk')
-  })
+    const sidebar = stripJsComments(readRepo('src/components/layout/ConsumerSidebar.tsx'))
+    expect(sidebar).not.toContain('Chat Baru')
+    expect(sidebar).not.toContain('Alat Kulit')
+    expect(sidebar).not.toContain('Credits')
+    expect(sidebar).toContain('planBadge.shortLabel')
 
-  it('memverifikasi ChatWelcomeHero merender Mini Skin Card DNA 37de76d (ScoreRing + empty invite) dan SUGGESTION_CHIPS', () => {
-    const hero = stripJsComments(readRepo('src/components/chat/ChatWelcomeHero.tsx'))
-    expect(hero).toContain('<ScoreRing score={score} variant={getScoreVariant(score)} size="sm" />')
-    expect(hero).toContain('Belum ada observasi kulit')
-    expect(hero).toContain('Mulai Skin Assessment')
-    expect(hero).toContain('Pindai Ulang')
-    expect(hero).toContain('Cek Kemasan')
-    expect(hero).toContain('SUGGESTION_CHIPS.map')
-    expect(hero).not.toMatch(INVARIANT_19_FORBIDDEN)
-  })
+    const topbar = stripJsComments(readRepo('src/components/layout/ConsumerTopbar.tsx'))
+    expect(topbar).not.toContain('AI Credits')
+    expect(topbar).not.toContain('formattedCredits')
+    expect(topbar).toContain('planBadge.shortLabel')
 
-  it('memverifikasi ChatbotPage mengirim hideMobileBottomNav dinamis serta menjaga consent UU PDP & disclaimer Invarian 19', () => {
-    const chatbot = stripJsComments(readRepo('src/pages/app/ChatbotPage.tsx'))
-    expect(chatbot).toContain(
-      'const shouldHideBottomNav = chat.messages.length > 0 || isSending || isComposerFocused'
-    )
-    expect(chatbot).toContain('hideMobileBottomNav: shouldHideBottomNav')
-    expect(chatbot).toContain('hasBottomNavClearance={!shouldHideBottomNav}')
-    expect(chatbot).toContain('onFocusChange={setIsComposerFocused}')
-    expect(chatbot).toContain('<ChatConsentBanner')
+    const billingCard = stripJsComments(readRepo('src/components/profile/BillingPlanCard.tsx'))
+    expect(billingCard).toContain('planMeta.fullLabel')
+    expect(billingCard).toContain('planMeta.shortLabel')
+    expect(billingCard).toContain('planMeta.statusLabel')
+    expect(billingCard).toContain('Kuota Tulis Ulang Aman (AI) Bulan Ini')
 
-    const slotEls = stripJsComments(readRepo('src/components/chat/ChatShellSlotElements.tsx'))
-    expect(slotEls).toContain('Aktifkan Memori Skinsistant?')
-    expect(slotEls).toContain('UU PDP')
-
-    const composer = stripJsComments(readRepo('src/components/chat/ChatComposer.tsx'))
-    expect(composer).toContain('hasBottomNavClearance')
-    expect(composer).toMatch(/bukan diagnosis atau\s+tindakan medis profesional/i)
+    const billingGuides = stripJsComments(readRepo('src/components/profile/BillingInfoGuides.tsx'))
+    expect(billingGuides).not.toContain('Skinsistant AI 24/7')
+    expect(billingGuides).not.toContain('skin barrier')
+    expect(billingGuides).not.toContain('Prioritas Komputasi & Web Search')
+    expect(billingGuides).toContain('Brand Suite')
   })
 })
 
 describe('Tahap 1 — Admin shadcn Rebuild (ADR 004)', () => {
-  it('AdminLayout, AdminDashboardPage & AdminKpiGrid bebas #hex/rgba(), bebas unconfigured, tanpa duplikasi badge peran, dan memakai Radix Sheet', () => {
+  it('AdminLayout, AdminDashboardPage & kartu Beranda Sintesis bebas #hex/rgba(), bebas unconfigured, tanpa duplikasi badge peran, dan memakai Radix Sheet', () => {
     const adminLayout = stripJsComments(readRepo('src/components/admin/AdminLayout.tsx'))
     const adminDash = stripJsComments(readRepo('src/pages/admin/AdminDashboardPage.tsx'))
     const adminKpi = stripJsComments(readRepo('src/components/admin/dashboard/AdminKpiGrid.tsx'))
+    const actionQueue = stripJsComments(
+      readRepo('src/components/admin/dashboard/AdminActionQueueCard.tsx')
+    )
+    const coreServices = stripJsComments(
+      readRepo('src/components/admin/dashboard/CoreServicesStatusCard.tsx')
+    )
 
     for (const [name, code] of [
       ['AdminLayout.tsx', adminLayout],
       ['AdminDashboardPage.tsx', adminDash],
       ['AdminKpiGrid.tsx', adminKpi],
+      ['AdminActionQueueCard.tsx', actionQueue],
+      ['CoreServicesStatusCard.tsx', coreServices],
     ] as const) {
       expect(code, `${name} mengandung #hex/rgba()`).not.toMatch(HARDCODED_COLOR_PATTERN)
       expect(code, `${name} mengandung slug unconfigured`).not.toMatch(/unconfigured/i)
     }
 
-    // AdminLayout menggunakan Radix Sheet tanpa manual <div onClick> backdrop
     expect(adminLayout).toContain("from '@/components/ui'")
     expect(adminLayout).toContain('<Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>')
     expect(adminLayout).toContain('<SheetContent')
@@ -313,7 +293,6 @@ describe('Tahap 1 — Admin shadcn Rebuild (ADR 004)', () => {
     expect(adminLayout).not.toContain('admin-responsive.css')
     expect(adminLayout).toContain('getAdminPermissions')
 
-    // AdminDashboardPage bebas duplikasi badge peran di header
     const headerBlock = adminDash.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)?.[1] ?? ''
     expect(headerBlock.length).toBeGreaterThan(0)
     expect(headerBlock).not.toContain('roleBadgeInfo')
@@ -321,13 +300,12 @@ describe('Tahap 1 — Admin shadcn Rebuild (ADR 004)', () => {
     expect(adminDash).toContain('getAdminPermissions')
     expect(adminDash).toContain("from '@/components/ui'")
 
-    // AdminKpiGrid memakai Card + Skeleton terpadu + RBAC flags
     expect(adminKpi).toContain("from '@/components/ui'")
     expect(adminKpi).toContain('permissions.canSeeUsers')
     expect(adminKpi).toContain('permissions.canSeeBusiness')
-    expect(adminKpi).toContain('permissions.isSuper')
     expect(adminKpi).toContain('permissions.canSeeConfig')
     expect(adminKpi).toContain('permissions.canSeeAiBrain')
+    expect(coreServices).toContain('permissions.isSuper')
   })
 
   it('menjaga matriks RBAC getAdminPermissions untuk 6 peran admin (Invarian 16)', () => {
@@ -370,7 +348,7 @@ describe('Tahap 1 — Admin shadcn Rebuild (ADR 004)', () => {
 })
 
 describe('Tahap 1 — Motion, Type, Size & Token Hygiene', () => {
-  it('seluruh 31 berkas .ts/.tsx Tahap 1 mematuhi <= 300L, 0 any, 0 #hex/rgba(), 0 raw motion, 0 domMax, 0 layoutId', () => {
+  it('seluruh berkas inti Sintesis mematuhi <= 300L, 0 any, 0 #hex/rgba(), 0 raw motion, 0 domMax, 0 layoutId', () => {
     const violations: string[] = []
     for (const rel of TAHAP1_TS_FILES) {
       const raw = readRepo(rel)
@@ -414,7 +392,7 @@ describe('Tahap 1 — Remediation Batch 1.1 Regression Guards', () => {
     expect(modal).toContain('data-slot="modal-content"')
   })
 
-  it('menghapus double bottom padding mobile di DashboardPage dan ekstra tinggi +56px mobile di AdminLayout', () => {
+  it('menghapus double bottom padding mobile di DashboardPage, ekstra tinggi +56px mobile di AdminLayout, dan menjaga nbsp ms', () => {
     const dashboardPage = stripJsComments(readRepo('src/pages/app/DashboardPage.tsx'))
     expect(dashboardPage).not.toContain('pb-24')
     expect(dashboardPage).toContain('pb-6')
@@ -425,24 +403,10 @@ describe('Tahap 1 — Remediation Batch 1.1 Regression Guards', () => {
     expect(adminLayout).toMatch(/flex min-h-dvh w-full flex-col [^"]*lg:flex-row/)
     expect(adminLayout).toMatch(/<main className="[^"]*lg:min-h-dvh"/)
     expect(adminLayout).not.toMatch(/<main className="(?:[^"]*\s)?min-h-dvh(?:\s|")/)
-  })
 
-  it('menjaga single <h1> & lebar max-w-3xl di /chatbot idle serta non-breaking space ms di AdminKpiGrid', () => {
-    const hero = stripJsComments(readRepo('src/components/chat/ChatWelcomeHero.tsx'))
-    expect(hero).toContain('max-w-3xl')
-    expect(hero).toMatch(/<h1\b[^>]*>[\s\S]*?Halo, \{userName\}[\s\S]*?<\/h1>/)
-
-    const composer = stripJsComments(readRepo('src/components/chat/ChatComposer.tsx'))
-    expect(composer).toContain('max-w-3xl')
-
-    const topbar = stripJsComments(readRepo('src/components/layout/ConsumerTopbar.tsx'))
-    // Saat idle di mobile /chatbot, topbar tidak merender <h1> duplikat maupun teks "Halo, {firstName}"
-    expect(topbar).toMatch(/isChatRoute && !isChatIdle\s*\?\s*\(\s*<h1\b/)
-    expect(topbar).not.toMatch(/<h1\b[^>]*>[^<]*Halo,/)
-    expect(topbar.match(/<h1\b/g) ?? []).toHaveLength(1)
-    expect(topbar).toContain('aria-label={`Halo, ${firstName}`}')
-
-    const kpiGrid = stripJsComments(readRepo('src/components/admin/dashboard/AdminKpiGrid.tsx'))
-    expect(kpiGrid).toContain('avgLatencyMs.toLocaleString(\'id-ID\')}\\u00A0ms')
+    const coreServices = stripJsComments(
+      readRepo('src/components/admin/dashboard/CoreServicesStatusCard.tsx')
+    )
+    expect(coreServices).toContain("avgLatencyMs.toLocaleString('id-ID')}{'\\u00A0'}ms")
   })
 })

@@ -1,3 +1,20 @@
+export const SINTESIS_TIER_SLUGS = [
+  'free',
+  'comply_monthly',
+  'brand_suite_monthly',
+] as const
+
+export type SintesisTierSlug = (typeof SINTESIS_TIER_SLUGS)[number]
+
+export const MIN_SAFE_REWRITE_LIMIT = 1
+export const MAX_SAFE_REWRITE_LIMIT = 500
+export const MAX_WIDGET_SKU_LIMIT = 30
+
+export interface TierQuotaUpdate {
+  safe_rewrite_monthly_limit?: number
+  max_widget_skus?: number
+}
+
 export interface AdminTier {
   id: string
   slug: string
@@ -5,25 +22,11 @@ export interface AdminTier {
   price_idr: number
   original_price_idr?: number | null
   promo_ends_at?: string | null
+  features: Record<string, unknown>
   features_list?: string[] | null
   promo_badge?: string | null
   is_popular?: boolean
   is_active: boolean
-}
-
-export interface AdminFeature {
-  id: string
-  slug: string
-  name: string
-  credit_cost: number
-  is_active: boolean
-}
-
-export interface QuotaConfigRecord {
-  id: string
-  tier_id: string
-  feature_id: string
-  monthly_limit: number
 }
 
 export interface PricingFeedback {
@@ -31,14 +34,43 @@ export interface PricingFeedback {
   message: string
 }
 
-export const LOCKED_INVARIANT_SLUGS = ['face_validation', 'universal_ai'] as const
-
-export function isLockedInvariantFeature(slug: string): boolean {
-  return slug === 'face_validation' || slug === 'universal_ai'
+export function isSintesisTier(slug: string): boolean {
+  const normalized = slug.trim().toLowerCase()
+  return (SINTESIS_TIER_SLUGS as readonly string[]).includes(normalized)
 }
 
 export function isFreeTier(slug: string): boolean {
   return slug.trim().toLowerCase() === 'free'
+}
+
+export function extractTierQuotas(tier: Pick<AdminTier, 'slug' | 'features'>): {
+  safeRewriteMonthlyLimit: number
+  maxWidgetSkus: number
+  hostedWidgetEnabled: boolean
+} {
+  const slug = tier.slug.trim().toLowerCase()
+  const rawRewrite = tier.features.safe_rewrite_monthly_limit
+  const rawSkus = tier.features.max_widget_skus
+
+  const defaultRewrite =
+    slug === 'brand_suite_monthly' ? 300 : slug === 'comply_monthly' ? 100 : 3
+  const defaultSkus = slug === 'brand_suite_monthly' ? 30 : 0
+
+  const safeRewriteMonthlyLimit =
+    typeof rawRewrite === 'number' && Number.isInteger(rawRewrite) && rawRewrite >= 1
+      ? rawRewrite
+      : defaultRewrite
+
+  const maxWidgetSkus =
+    typeof rawSkus === 'number' && Number.isInteger(rawSkus) && rawSkus >= 0
+      ? rawSkus
+      : defaultSkus
+
+  return {
+    safeRewriteMonthlyLimit,
+    maxWidgetSkus,
+    hostedWidgetEnabled: maxWidgetSkus > 0 || tier.features.hosted_widget === true,
+  }
 }
 
 export function computeTierDiscount(

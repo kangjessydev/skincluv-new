@@ -4,6 +4,7 @@ import { ArrowLeft, Menu, ShieldCheck } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
 import { getAdminPermissions } from '@/utils/adminPermissions'
 import { getMainAppDashboardHref } from '@/utils/appSurface'
+import { useAdminOpenCsCount } from '@/hooks/useAdminOpenCsCount'
 import { cn } from '@/lib/utils'
 import { Badge, Sheet, SheetContent, SheetTitle } from '@/components/ui'
 import { CORE_ADMIN_NAV_ITEMS, filterAdminNavByPermissions } from './adminNavConfig'
@@ -27,6 +28,7 @@ export default function AdminLayout() {
     () => filterAdminNavByPermissions(CORE_ADMIN_NAV_ITEMS, permissions),
     [permissions]
   )
+  const openCsCount = useAdminOpenCsCount(permissions.canSeeUsers, location.pathname)
   const mainAppLink = useMemo(() => getMainAppDashboardHref(), [])
   const roleVariant = getRoleBadgeVariant(permissions.roleBadgeInfo.className)
 
@@ -71,7 +73,7 @@ export default function AdminLayout() {
               skincluv<span className="text-primary">.</span>
             </span>
             <span className="mt-1 block text-xs font-medium text-muted-foreground">
-              Konsol Admin
+              Konsol Sintesis
             </span>
           </div>
         </div>
@@ -84,25 +86,38 @@ export default function AdminLayout() {
         <p className="px-2.5 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
           Menu Utama
         </p>
-        {coreItems.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.end}
-            onClick={onNavClick}
-            className={({ isActive }) =>
-              cn(
-                'flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                isActive
-                  ? 'bg-brand-soft font-semibold text-primary'
-                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-              )
-            }
-          >
-            <item.icon className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-            <span className="truncate">{item.label}</span>
-          </NavLink>
-        ))}
+        {coreItems.map((item) => {
+          const showCsBadge = item.to === '/admin/operations' && openCsCount > 0
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              onClick={onNavClick}
+              className={({ isActive }) =>
+                cn(
+                  'flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  isActive
+                    ? 'bg-brand-soft font-semibold text-primary'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                )
+              }
+            >
+              <item.icon className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+              <span className="min-w-0 flex-1 truncate">{item.label}</span>
+              {showCsBadge && (
+                <Badge
+                  variant="gold"
+                  size="sm"
+                  className="shrink-0 px-2 py-0.5 text-[11px] tabular-nums"
+                  aria-label={`${openCsCount} pesan CS menunggu`}
+                >
+                  {openCsCount > 99 ? '99+' : openCsCount}
+                </Badge>
+              )}
+            </NavLink>
+          )
+        })}
       </nav>
 
       <div className="shrink-0 border-t border-border p-3">

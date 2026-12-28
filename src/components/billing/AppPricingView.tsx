@@ -27,7 +27,6 @@ function formatSubscriptionExpiry(expiresAt?: string | null): string | null {
 
 export interface AppPricingViewProps {
   subscription: Subscription | null
-  coinBalanceValue: number
   tiers: PricingTier[]
   loading: boolean
   error: string | null
@@ -37,7 +36,6 @@ export interface AppPricingViewProps {
 
 export function AppPricingView({
   subscription,
-  coinBalanceValue,
   tiers,
   loading,
   error,
@@ -72,9 +70,7 @@ export function AppPricingView({
       <span className="font-bold text-primary">Akses Aktif</span>
     )
   ) : (
-    <>
-      Saldo: <strong className="tabular-nums">{coinBalanceValue} AI Credits</strong>
-    </>
+    <>Cek Lapis 0 (3x/hari) • Tulis Ulang AI 3x/bulan</>
   )
 
   return (

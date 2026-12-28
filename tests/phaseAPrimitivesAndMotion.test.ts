@@ -522,7 +522,6 @@ describe('Phase A: Primitives, font hygiene, specificity & isolation guards', ()
       'Alert',
       'BottomSheet',
       'Toast',
-      'CoinConfirmModal',
       'LoadingScreen',
       'PageLoader',
       'ErrorBoundary',

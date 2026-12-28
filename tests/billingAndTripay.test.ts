@@ -20,17 +20,12 @@ import {
   DEFAULT_FEATURE_CREDIT_COSTS,
   getDaysRemaining,
   getFeatureCreditCost,
+  getSubscriptionBadgeMeta,
   getSubscriptionTier,
   hasPaidAiQuota,
   isSubscriptionExpired,
   setDynamicCreditCosts,
 } from '@/utils/subscriptionHelpers'
-import {
-  formatSignedCredits,
-  getCoinActionTitle,
-  getCoinDirection,
-  getCoinTypeLabel,
-} from '@/utils/coinLedgerHelpers'
 
 function makeInvoice(overrides: Partial<InvoiceRecord> = {}): InvoiceRecord {
   return {
@@ -181,7 +176,7 @@ describe('invoiceHistoryHelpers — Kalkulasi Fee & Filter Pencarian', () => {
   })
 })
 
-describe('subscriptionHelpers & coinLedgerHelpers — Kuota & Ledger', () => {
+describe('subscriptionHelpers — Masa Aktif, Badge Paket Sintesis & Entitlements', () => {
   it('mengevaluasi masa aktif langganan dengan BVA ms & Invarian 2 face_validation=0', () => {
     expect(isSubscriptionExpired(null)).toBe(true)
     expect(isSubscriptionExpired({ status: 'inactive', expires_at: '2026-12-20T00:00:00.000Z' })).toBe(true)
@@ -207,24 +202,56 @@ describe('subscriptionHelpers & coinLedgerHelpers — Kuota & Ledger', () => {
     expect(getFeatureCreditCost('face_analysis')).toBe(4)
   })
 
-  it('mengklasifikasikan arah mutasi ledger berdasarkan tanda amount tanpa pembalikan', () => {
-    expect(getCoinDirection(-5)).toBe('debit')
-    expect(getCoinDirection(0)).toBe('neutral')
-    expect(getCoinDirection(Number.NaN)).toBe('neutral')
-    expect(getCoinDirection(10)).toBe('credit')
+  it('menghasilkan badge Comply & Brand Suite yang akurat (bukan Free/Standar) untuk pelanggan aktif', () => {
+    const activeComply = {
+      status: 'active',
+      expires_at: '2026-12-30T03:00:00.000Z',
+      subscription_tiers: { slug: 'comply_monthly', name: 'Skincluv Comply' },
+    }
+    expect(getSubscriptionBadgeMeta(activeComply)).toEqual({
+      tier: 'comply',
+      shortLabel: 'Comply',
+      fullLabel: 'Skincluv Comply',
+      statusLabel: 'Aktif',
+      isPaid: true,
+      isHighlight: false,
+      defaultRewriteLimit: 100,
+      maxWidgetSkus: 0,
+    })
 
-    expect(formatSignedCredits(10)).toBe('+10')
-    expect(formatSignedCredits(-5)).toBe('-5')
-    expect(formatSignedCredits(0)).toBe('0')
+    const activeBrandSuite = {
+      status: 'active',
+      expires_at: '2026-12-30T03:00:00.000Z',
+      subscription_tiers: { slug: 'brand_suite_monthly', name: 'Skincluv Brand Suite' },
+    }
+    expect(getSubscriptionBadgeMeta(activeBrandSuite)).toEqual({
+      tier: 'brand_suite',
+      shortLabel: 'Brand Suite',
+      fullLabel: 'Skincluv Brand Suite',
+      statusLabel: 'Aktif',
+      isPaid: true,
+      isHighlight: true,
+      defaultRewriteLimit: 300,
+      maxWidgetSkus: 30,
+    })
 
-    expect(getCoinTypeLabel('ai_usage', 'credit')).toBe('Pengembalian AI Credits')
-    expect(getCoinTypeLabel('ai_usage', 'debit')).toBe('Penggunaan AI')
-
-    expect(
-      getCoinActionTitle({ id: '1', amount: -5, type: 'admin_adjustment', notes: null, created_at: '' })
-    ).toBe('Penyesuaian Pengurangan Admin')
-    expect(
-      getCoinActionTitle({ id: '2', amount: 5, type: 'admin_adjustment', notes: null, created_at: '' })
-    ).toBe('Penyesuaian Penambahan Admin')
+    const expiredBrandSuite = {
+      status: 'active',
+      expires_at: '2026-12-15T02:59:59.000Z',
+      subscription_tiers: { slug: 'brand_suite_monthly', name: 'Skincluv Brand Suite' },
+    }
+    expect(getSubscriptionBadgeMeta(expiredBrandSuite)).toMatchObject({
+      tier: 'free',
+      shortLabel: 'Free',
+      statusLabel: 'Standar',
+      isPaid: false,
+      defaultRewriteLimit: 3,
+    })
+    expect(getSubscriptionBadgeMeta(null)).toMatchObject({
+      tier: 'free',
+      shortLabel: 'Free',
+      statusLabel: 'Standar',
+      isPaid: false,
+    })
   })
 })

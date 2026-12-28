@@ -142,7 +142,13 @@ describe('Tahap 2 — Zero Vanilla CSS & Single UI Registry (ADR 004)', () => {
       ['unduh', '/'],
       ['notifications', '/profile'],
       ['transactions', '/profile/billing?tab=tagihan'],
-      ['coin-history', '/profile/billing?tab=credits'],
+      ['coin-history', '/profile/billing?tab=tagihan'],
+      ['face-scan', '/'],
+      ['ingredient-scan', '/'],
+      ['chatbot', '/'],
+      ['missions', '/dashboard'],
+      ['scan-history', '/dashboard'],
+      ['profile/skin', '/profile'],
     ]
 
     for (const [fromPath, toTarget] of expectedRedirects) {
@@ -167,15 +173,15 @@ describe('Tahap 2 — Zero Vanilla CSS & Single UI Registry (ADR 004)', () => {
     expect(router).not.toMatch(/AppPricingPage|AppFaqPage|TransactionHistoryPage|CoinHistoryPage|NotificationsPage|DownloadPage|AboutPage|DesignSystemPage/)
   })
 
-  it('menjamin ProfileBillingPage merender <Tabs> terpadu untuk paket, tagihan, dan credits', () => {
+  it('menjamin ProfileBillingPage merender <Tabs> terpadu untuk paket dan tagihan (tanpa CoinHistoryTab legacy)', () => {
     const billing = stripJsCommentsKeepStrings(readRepo('src/pages/profile/ProfileBillingPage.tsx'))
     expect(billing).toMatch(/import\s*\{[^}]*\bTabs\b[^}]*\}\s*from\s*['"]@\/components\/ui['"]/)
     expect(billing).toContain('<Tabs')
     expect(billing).toContain("value: 'paket'")
     expect(billing).toContain("value: 'tagihan'")
-    expect(billing).toContain("value: 'credits'")
+    expect(billing).not.toContain("value: 'credits'")
     expect(billing).toContain('<TransactionHistoryTab')
-    expect(billing).toContain('<CoinHistoryTab')
+    expect(billing).not.toContain('<CoinHistoryTab')
     expect(billing).toContain('<BillingPlanCard')
   })
 

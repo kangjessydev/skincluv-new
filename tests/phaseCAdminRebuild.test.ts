@@ -4,18 +4,10 @@ import { describe, expect, it } from 'vitest'
 import { getAdminPermissions } from '@/utils/adminPermissions'
 import { resolveAllowedAdminTab } from '@/components/admin/adminNavConfig'
 import {
-  calcDelta,
-  computeMacroFinancials,
-} from '@/components/admin/financials/financialCalculations'
-import type { AdminFinancialSummary } from '@/components/admin/financials/types'
-import {
-  buildModelParametersPayload,
-  isZeroThinkingLockedFeature,
-} from '@/components/admin/models/modelPresets'
-import {
-  isLockedInvariantFeature,
-  LOCKED_INVARIANT_SLUGS,
-} from '@/components/admin/pricing/types'
+  formatPlanShortLabel,
+  formatWibMonthLabel,
+  parseSintesisFunnelSummary,
+} from '@/components/admin/dashboard/sintesisSummaryTypes'
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..')
 
@@ -55,136 +47,195 @@ function extractStringArray(source: string, pattern: RegExp): string[] {
   return Array.from(match[1].matchAll(/['"]([^'"]+)['"]/g), (m) => m[1])
 }
 
-describe('Phase C — Admin 5-Menu Rebuild (ADR 003)', () => {
-  describe('calcDelta & Dual-Track Macro Financials (Invarian 17)', () => {
-    it('menangani prev null, prev nol (termasuk curr negatif -187), prev negatif, dan prev positif secara akurat', () => {
-      // Null previous -> null
-      expect(calcDelta(0, null)).toBeNull()
-      expect(calcDelta(100, null)).toBeNull()
-      expect(calcDelta(-187, null)).toBeNull()
+describe('Admin Sintesis 5-Menu Rebuild (Batch 1 & 2 — ADR 005)', () => {
+  describe('Sintesis Funnel Parser & Migration 111 Contract', () => {
+    it('mem-parse payload admin_get_sintesis_funnel_summary untuk super_admin dan isolasi support_agent', () => {
+      const superParsed = parseSintesisFunnelSummary({
+        generated_at: '2026-12-28T15:00:00Z',
+        wib_date: '2026-12-28',
+        wib_month: '2026-12',
+        plg_today: {
+          script_checks: 14,
+          inci_checks: 8,
+          safe_rewrites_month: 27,
+          anon_quota_hits_today: 4,
+        },
+        subscribers: {
+          comply_active: 6,
+          brand_suite_active: 3,
+          founding_partner_active: 1,
+          expiring_7d_count: 2,
+        },
+        widgets: {
+          published_count: 2,
+          total_skus: 19,
+        },
+        action_queue: {
+          open_cs_messages: 3,
+          unpaid_invoices_7d_count: 1,
+          recent_unpaid_invoices: [
+            {
+              id: 'inv-1',
+              merchant_ref: 'SC-001',
+              plan: 'comply_monthly',
+              amount_idr: 49000,
+              customer_name: 'Rina',
+              created_at: '2026-12-28T10:00:00Z',
+              expired_at: null,
+            },
+          ],
+          expiring_promos_7d: [
+            {
+              id: 'tier-1',
+              slug: 'comply_monthly',
+              name: 'Skincluv Comply',
+              price_idr: 49000,
+              original_price_idr: 99000,
+              promo_badge: 'Early Bird Beta',
+              promo_ends_at: '2027-01-02T16:59:59Z',
+              is_expired: false,
+            },
+          ],
+        },
+        revenue_month_idr: 693000,
+        paid_invoices_month_count: 4,
+      })
 
-      // Prev = 0 (3-value boundary around 0)
-      expect(calcDelta(0, 0)).toEqual({ pct: 0, text: '0%', direction: 'flat' })
-      expect(calcDelta(100, 0)).toEqual({ pct: 100, text: '+100%', direction: 'up' })
-      expect(calcDelta(-187, 0)).toEqual({ pct: -100, text: '-100%', direction: 'down' })
-      expect(calcDelta(0.01, 0)).toEqual({ pct: 100, text: '+100%', direction: 'up' })
-      expect(calcDelta(-0.01, 0)).toEqual({ pct: -100, text: '-100%', direction: 'down' })
+      expect(superParsed).not.toBeNull()
+      expect(superParsed?.plg_today).toEqual({
+        script_checks: 14,
+        inci_checks: 8,
+        safe_rewrites_month: 27,
+        anon_quota_hits_today: 4,
+      })
+      expect(superParsed?.revenue_month_idr).toBe(693000)
+      expect(superParsed?.action_queue.recent_unpaid_invoices).toHaveLength(1)
 
-      // Prev negatif wajib membagi dengan Math.abs(prev) agar arah tidak terbalik
-      expect(calcDelta(-50, -100)).toEqual({ pct: 50, text: '+50.0%', direction: 'up' })
-      expect(calcDelta(-200, -100)).toEqual({ pct: -100, text: '-100.0%', direction: 'down' })
-      expect(calcDelta(-100, -100)).toEqual({ pct: 0, text: '0.0%', direction: 'flat' })
-      expect(calcDelta(0, -100)).toEqual({ pct: 100, text: '+100.0%', direction: 'up' })
-      expect(calcDelta(50, -100)).toEqual({ pct: 150, text: '+150.0%', direction: 'up' })
+      const supportParsed = parseSintesisFunnelSummary({
+        generated_at: '2026-12-28T15:00:00Z',
+        wib_date: '2026-12-28',
+        wib_month: '2026-12',
+        plg_today: {
+          script_checks: 5,
+          inci_checks: 2,
+          safe_rewrites_month: 9,
+          anon_quota_hits_today: 1,
+        },
+        subscribers: {
+          comply_active: 1,
+          brand_suite_active: 1,
+          founding_partner_active: 0,
+          expiring_7d_count: 0,
+        },
+        widgets: { published_count: 1, total_skus: 5 },
+        action_queue: {
+          open_cs_messages: 2,
+          unpaid_invoices_7d_count: null,
+          recent_unpaid_invoices: [],
+          expiring_promos_7d: [],
+        },
+        revenue_month_idr: null,
+        paid_invoices_month_count: null,
+      })
 
-      // Prev positif standar
-      expect(calcDelta(125, 100)).toEqual({ pct: 25, text: '+25.0%', direction: 'up' })
-      expect(calcDelta(75, 100)).toEqual({ pct: -25, text: '-25.0%', direction: 'down' })
-      expect(calcDelta(100, 100)).toEqual({ pct: 0, text: '0.0%', direction: 'flat' })
-      expect(calcDelta(0, 100)).toEqual({ pct: -100, text: '-100.0%', direction: 'down' })
-      expect(calcDelta(-50, 100)).toEqual({ pct: -150, text: '-150.0%', direction: 'down' })
+      expect(supportParsed?.revenue_month_idr).toBeNull()
+      expect(supportParsed?.action_queue.unpaid_invoices_7d_count).toBeNull()
+      expect(supportParsed?.action_queue.recent_unpaid_invoices).toEqual([])
+      expect(supportParsed?.action_queue.open_cs_messages).toBe(2)
+
+      expect(parseSintesisFunnelSummary(null)).toBeNull()
+      expect(parseSintesisFunnelSummary({})).toBeNull()
+      expect(formatWibMonthLabel('2026-12')).toBe('Des 2026')
+      expect(formatWibMonthLabel('2027-01')).toBe('Jan 2027')
+      expect(formatPlanShortLabel('comply_monthly')).toBe('Comply')
+      expect(formatPlanShortLabel('brand_suite_monthly')).toBe('Brand Suite')
     })
 
-    it('menghitung grossProfitIdr berbasis akrual (cost_usd * wac_rate_idr), bukan cash deposit, dan mempropagasi deltaProfit -100%', () => {
-      const summary: AdminFinancialSummary = {
-        wac_rate_idr: 16_000,
-        wac_rate_source: 'deposits',
-        current: {
-          revenue_idr: 1_000_000,
-          paid_invoices_count: 10,
-          cost_usd: 10,
-          total_calls: 100,
-          total_tokens: 50_000,
-          input_tokens: 30_000,
-          output_tokens: 20_000,
-          deposit_paid_idr: 5_000_000,
-          deposit_credited_usd: 300,
-          deposit_credited_tokens: 0,
-          deposits_count: 2,
-        },
-        previous: {
-          revenue_idr: 160_000,
-          paid_invoices_count: 2,
-          cost_usd: 10,
-          total_calls: 50,
-          total_tokens: 25_000,
-          input_tokens: 15_000,
-          output_tokens: 10_000,
-          deposit_paid_idr: 0,
-          deposit_credited_usd: 0,
-          deposit_credited_tokens: 0,
-          deposits_count: 0,
-        },
-        feature_breakdown: [],
-        provider_runway: [],
-        daily_series: [],
-      }
-
-      const macro = computeMacroFinancials(summary, 30)
-      // COGS = 10 * 16_000 = 160_000 -> Laba kotor = 840_000 (bukan 1_000_000 - 5_000_000)
-      expect(macro.totalCostIdr).toBe(160_000)
-      expect(macro.grossProfitIdr).toBe(840_000)
-      expect(macro.grossMarginPercent).toBe(84)
-      expect(macro.prevGrossProfitIdr).toBe(0)
-      expect(macro.deltaProfit).toEqual({ pct: 100, text: '+100%', direction: 'up' })
-      expect(macro.deltaDeposits).toEqual({ pct: 100, text: '+100%', direction: 'up' })
-
-      // Skenario rugi saat periode sebelumnya tepat impas (prevGrossProfitIdr = 0, curr = -187)
-      const lossMacro = computeMacroFinancials(
-        {
-          ...summary,
-          current: { ...summary.current, revenue_idr: 159_813, cost_usd: 10 },
-        },
-        30
+    it('mengunci keamanan & kontrak Migration 111 dan memastikan Beranda bebas query tabel B2C products', () => {
+      const mig111 = readRepo(
+        'supabase/migrations/20240001000111_admin_sintesis_funnel_summary.sql'
       )
-      expect(lossMacro.grossProfitIdr).toBe(-187)
-      expect(lossMacro.deltaProfit).toEqual({ pct: -100, text: '-100%', direction: 'down' })
+      expect(mig111).toContain('CREATE OR REPLACE FUNCTION public.admin_get_sintesis_funnel_summary()')
+      expect(mig111).toContain('STABLE')
+      expect(mig111).toContain('SECURITY DEFINER')
+      expect(mig111).toContain('SET search_path = public, pg_temp')
+      expect(mig111).toContain(
+        'REVOKE ALL ON FUNCTION public.admin_get_sintesis_funnel_summary() FROM PUBLIC, anon'
+      )
+      expect(mig111).toContain(
+        'GRANT EXECUTE ON FUNCTION public.admin_get_sintesis_funnel_summary() TO authenticated'
+      )
+      expect(mig111).toContain('public.has_business_role()')
+      expect(mig111).toContain("COALESCE(settlement_type, '') <> 'ADMIN_COMPED'")
+      expect(mig111).toContain('is_system_demo = false')
+
+      const dashHook = stripJsComments(readRepo('src/hooks/useAdminDashboardSummary.ts'))
+      expect(dashHook).toContain("rpc('admin_get_sintesis_funnel_summary')")
+      expect(dashHook).not.toContain(".from('products')")
+      expect(dashHook).not.toContain('activeProductsCount')
+
+      const healthSvc = stripJsComments(
+        readRepo('src/components/admin/health/systemHealthService.ts')
+      )
+      const healthTypes = stripJsComments(readRepo('src/components/admin/health/types.ts'))
+      for (const legacyTerm of [
+        'tavily_search',
+        'supabase_storage',
+        'face_images_public',
+        'app_releases_ready',
+      ]) {
+        expect(healthSvc).not.toContain(legacyTerm)
+        expect(healthTypes).not.toContain(legacyTerm)
+      }
+      expect(healthTypes).toContain("'supabase_db'")
+      expect(healthTypes).toContain("'google_gemini'")
+      expect(healthTypes).toContain("'tripay_gateway'")
     })
   })
 
   describe('RBAC Per-Tab & Route Isolation (Invarian 16)', () => {
     const subRouter = stripJsComments(readRepo('src/routes/AdminSubRouter.tsx'))
     const adminRoute = stripJsComments(readRepo('src/components/admin/AdminRoute.tsx'))
-    const productsPage = stripJsComments(readRepo('src/pages/admin/AdminProductsPage.tsx'))
-    const settingsPage = stripJsComments(readRepo('src/pages/admin/AdminSettingsPage.tsx'))
+    const billingPage = stripJsComments(readRepo('src/pages/admin/AdminBillingPage.tsx'))
+    const operationsPage = stripJsComments(readRepo('src/pages/admin/AdminOperationsPage.tsx'))
 
-    it('mengunci allowlist rute AdminSubRouter.tsx dan ROLE_GROUP_MAP AdminRoute.tsx', () => {
-      const productsAllowed = extractStringArray(
+    it('mengunci allowlist 5 rute Sintesis di AdminSubRouter.tsx dan ROLE_GROUP_MAP AdminRoute.tsx', () => {
+      const widgetsAllowed = extractStringArray(
         subRouter,
-        /const\s+PRODUCTS_ALLOWED_ROLES\s*=\s*\[([\s\S]*?)\]\s*as const/
+        /const\s+WIDGETS_ALLOWED_ROLES\s*=\s*\[([\s\S]*?)\]\s*as const/
       )
-      expect(productsAllowed).toEqual(['super_admin', 'admin', 'tech_lead', 'clinical_reviewer'])
-      expect(productsAllowed).not.toContain('support_agent')
-      expect(productsAllowed).not.toContain('business_lead')
+      expect(widgetsAllowed).toEqual(['super_admin', 'admin', 'tech_lead', 'business_lead'])
+      expect(widgetsAllowed).not.toContain('support_agent')
+      expect(widgetsAllowed).not.toContain('clinical_reviewer')
 
-      const settingsAllowed = extractStringArray(
+      const operationsAllowed = extractStringArray(
         subRouter,
-        /const\s+SETTINGS_ALLOWED_ROLES\s*=\s*\[([\s\S]*?)\]\s*as const/
+        /const\s+OPERATIONS_ALLOWED_ROLES\s*=\s*\[([\s\S]*?)\]\s*as const/
       )
-      expect(settingsAllowed).toEqual([
+      expect(operationsAllowed).toEqual([
         'super_admin',
         'admin',
         'tech_lead',
         'business_lead',
         'support_agent',
       ])
-      expect(settingsAllowed).not.toContain('clinical_reviewer')
+      expect(operationsAllowed).not.toContain('clinical_reviewer')
 
-      // Pastikan setiap path dilindungi guard yang tepat dan unauthorizedRedirectTo="/admin"
       expect(subRouter).toMatch(
-        /<AdminRoute\s+roleGroup="users"\s+unauthorizedRedirectTo="\/admin"\s*\/?>[\s\S]*?path="users"/
+        /<AdminRoute\s+roleGroup="users"\s+unauthorizedRedirectTo="\/admin"\s*\/?>[\s\S]*?path="billing"/
       )
       expect(subRouter).toMatch(
-        /<AdminRoute\s+roleGroup="business"\s+unauthorizedRedirectTo="\/admin"\s*\/?>[\s\S]*?path="transactions"/
+        /<AdminRoute\s+allowedRoles=\{WIDGETS_ALLOWED_ROLES\}\s+unauthorizedRedirectTo="\/admin"\s*\/?>[\s\S]*?path="widgets"/
       )
       expect(subRouter).toMatch(
-        /<AdminRoute\s+allowedRoles=\{PRODUCTS_ALLOWED_ROLES\}\s+unauthorizedRedirectTo="\/admin"\s*\/?>[\s\S]*?path="products"/
+        /<AdminRoute\s+roleGroup="ai_hub"\s+unauthorizedRedirectTo="\/admin"\s*\/?>[\s\S]*?path="compliance"/
       )
       expect(subRouter).toMatch(
-        /<AdminRoute\s+allowedRoles=\{SETTINGS_ALLOWED_ROLES\}\s+unauthorizedRedirectTo="\/admin"\s*\/?>[\s\S]*?path="settings"/
+        /<AdminRoute[\s\S]*?allowedRoles=\{OPERATIONS_ALLOWED_ROLES\}[\s\S]*?unauthorizedRedirectTo="\/admin"[\s\S]*?\/>[\s\S]*?path="operations"/
       )
 
-      const roleGroupBlock = adminRoute.match(/const\s+ROLE_GROUP_MAP\s*=\s*\{([\s\S]*?)\}\s*as const/)?.[1] ?? ''
+      const roleGroupBlock =
+        adminRoute.match(/const\s+ROLE_GROUP_MAP\s*=\s*\{([\s\S]*?)\}\s*as const/)?.[1] ?? ''
       expect(extractStringArray(roleGroupBlock, /business\s*:\s*\[([^\]]+)\]/)).toEqual([
         'super_admin',
         'admin',
@@ -208,228 +259,139 @@ describe('Phase C — Admin 5-Menu Rebuild (ADR 003)', () => {
         'clinical_reviewer',
       ])
 
-      // Legacy admin fallback hanya aktif saat userRoles benar-benar kosong
       expect(adminRoute).toContain('const isLegacyAdminFallback = userRoles.length === 0 && isAdmin')
     })
 
-    it('memastikan isolasi mount panel per-tab di AdminSettingsPage (support_agent, business_lead, tech_lead)', () => {
-      // Oracle peran untuk daftar tab Settings
-      const deriveSettingsTabs = (roles: string[], isAdmin: boolean) => {
+    it('memastikan isolasi mount panel per-tab di AdminBillingPage (support_agent hanya Pelanggan)', () => {
+      const deriveBillingTabs = (roles: string[], isAdmin: boolean) => {
         const p = getAdminPermissions(roles, isAdmin)
-        const tabs: Array<'model' | 'prompt' | 'pesan-cs'> = []
-        if (p.canSeeConfig) tabs.push('model', 'prompt')
-        if (p.canSeeUsers) tabs.push('pesan-cs')
+        const tabs: Array<'tagihan' | 'pelanggan' | 'paket'> = []
+        if (p.canSeeBusiness) tabs.push('tagihan')
+        if (p.canSeeUsers) tabs.push('pelanggan')
+        if (p.canSeeBusiness) tabs.push('paket')
         return tabs
       }
 
-      // support_agent bahkan dengan isAdmin=true hanya mendapat pesan-cs
-      expect(deriveSettingsTabs(['support_agent'], true)).toEqual(['pesan-cs'])
-      expect(resolveAllowedAdminTab('model', deriveSettingsTabs(['support_agent'], true), 'pesan-cs')).toBe(
-        'pesan-cs'
-      )
-      expect(resolveAllowedAdminTab('prompt', deriveSettingsTabs(['support_agent'], true), 'pesan-cs')).toBe(
-        'pesan-cs'
-      )
+      expect(deriveBillingTabs(['support_agent'], true)).toEqual(['pelanggan'])
+      expect(
+        resolveAllowedAdminTab('tagihan', deriveBillingTabs(['support_agent'], true), 'pelanggan')
+      ).toBe('pelanggan')
+      expect(
+        resolveAllowedAdminTab('paket', deriveBillingTabs(['support_agent'], true), 'pelanggan')
+      ).toBe('pelanggan')
+      expect(deriveBillingTabs(['business_lead'], false)).toEqual(['tagihan', 'pelanggan', 'paket'])
+      expect(deriveBillingTabs(['super_admin'], true)).toEqual(['tagihan', 'pelanggan', 'paket'])
+      expect(deriveBillingTabs(['tech_lead'], false)).toEqual([])
+      expect(deriveBillingTabs(['clinical_reviewer'], false)).toEqual([])
 
-      // business_lead tidak melihat model/prompt
-      expect(deriveSettingsTabs(['business_lead'], false)).toEqual(['pesan-cs'])
-      expect(resolveAllowedAdminTab('model', deriveSettingsTabs(['business_lead'], false), 'pesan-cs')).toBe(
-        'pesan-cs'
-      )
+      const singleBranch =
+        billingPage.match(/tabItems\.length\s*===\s*1\s*\?([\s\S]*?):\s*\(/)?.[1] ?? ''
+      expect(singleBranch).toContain("activeTab === 'pelanggan' && permissions.canSeeUsers")
+      expect(singleBranch).toContain('<AdminUsersPanel')
+      expect(singleBranch).not.toContain('AdminTransactionsPanel')
+      expect(singleBranch).not.toContain('AdminPricingPanel')
 
-      // tech_lead tidak melihat pesan-cs
-      expect(deriveSettingsTabs(['tech_lead'], false)).toEqual(['model', 'prompt'])
-      expect(resolveAllowedAdminTab('pesan-cs', deriveSettingsTabs(['tech_lead'], false), 'model')).toBe(
-        'model'
-      )
-
-      // clinical_reviewer tidak mendapat tab apa pun
-      expect(deriveSettingsTabs(['clinical_reviewer'], false)).toEqual([])
-
-      // Verifikasi guard struktural & mounting bersyarat langsung pada kode halaman
-      expect(settingsPage).toContain('if (permissions.canSeeConfig)')
-      expect(settingsPage).toContain('if (permissions.canSeeUsers)')
-      expect(settingsPage).toContain('if (!allowedTabs.includes(nextTab)) return')
-      expect(settingsPage).toContain('if (tabItems.length === 0) return null')
-
-      // Cabang tab tunggal (support_agent / business_lead) HANYA me-mount AdminContactInboxPanel
-      const singleBranch = settingsPage.match(/tabItems\.length\s*===\s*1\s*\?([\s\S]*?):\s*\(/)?.[1] ?? ''
-      expect(singleBranch).toContain("activeTab === 'pesan-cs' && permissions.canSeeUsers")
-      expect(singleBranch).toContain('<AdminContactInboxPanel')
-      expect(singleBranch).not.toContain('AdminModelsPanel')
-      expect(singleBranch).not.toContain('AdminPromptsPanel')
-
-      // Setiap render site AdminModelsPanel / AdminPromptsPanel / AdminContactInboxPanel wajib dijaga izin & activeTab
-      expect(settingsPage.match(/<AdminModelsPanel/g)).toHaveLength(1)
-      expect(settingsPage.match(/<AdminPromptsPanel/g)).toHaveLength(1)
-      expect(settingsPage.match(/<AdminContactInboxPanel/g)).toHaveLength(2)
-      expect(settingsPage).toContain("{activeTab === 'model' && <AdminModelsPanel />}")
-      expect(settingsPage).toContain("{activeTab === 'prompt' && <AdminPromptsPanel />}")
-      expect(settingsPage).toContain("{activeTab === 'pesan-cs' && <AdminContactInboxPanel />}")
+      expect(billingPage).toContain("{activeTab === 'tagihan' && <AdminTransactionsPanel />}")
+      expect(billingPage).toContain("{activeTab === 'pelanggan' && <AdminUsersPanel />}")
+      expect(billingPage).toContain("{activeTab === 'paket' && <AdminPricingPanel />}")
     })
 
-    it('memastikan isolasi mount panel per-tab di AdminProductsPage (clinical_reviewer hanya bahan & aturan)', () => {
-      const deriveProductsTabs = (roles: string[], isAdmin: boolean) => {
+    it('memastikan isolasi mount panel per-tab di AdminOperationsPage (support_agent, business_lead, tech_lead)', () => {
+      const deriveOpsTabs = (roles: string[], isAdmin: boolean) => {
         const p = getAdminPermissions(roles, isAdmin)
-        const tabs: Array<'widget' | 'bahan' | 'aturan'> = []
-        if (p.canSeeConfig) tabs.push('widget')
-        if (p.canSeeAiBrain) tabs.push('bahan', 'aturan')
+        const tabs: Array<'pesan-cs' | 'biaya-ai' | 'pengaturan'> = []
+        if (p.canSeeUsers) tabs.push('pesan-cs')
+        if (p.canSeeBusiness) tabs.push('biaya-ai')
+        if (p.canSeeConfig) tabs.push('pengaturan')
         return tabs
       }
 
-      // clinical_reviewer hanya mendapat bahan & aturan, bahkan bila URL memaksa ?tab=widget
-      expect(deriveProductsTabs(['clinical_reviewer'], false)).toEqual(['bahan', 'aturan'])
-      expect(resolveAllowedAdminTab('widget', deriveProductsTabs(['clinical_reviewer'], false), 'bahan')).toBe(
-        'bahan'
-      )
-      expect(deriveProductsTabs(['support_agent'], true)).toEqual([])
-      expect(deriveProductsTabs(['business_lead'], false)).toEqual([])
-      expect(deriveProductsTabs(['tech_lead'], false)).toEqual(['widget', 'bahan', 'aturan'])
-      expect(deriveProductsTabs(['super_admin'], true)).toEqual(['widget', 'bahan', 'aturan'])
+      expect(deriveOpsTabs(['support_agent'], true)).toEqual(['pesan-cs'])
+      expect(
+        resolveAllowedAdminTab('biaya-ai', deriveOpsTabs(['support_agent'], true), 'pesan-cs')
+      ).toBe('pesan-cs')
+      expect(
+        resolveAllowedAdminTab('pengaturan', deriveOpsTabs(['support_agent'], true), 'pesan-cs')
+      ).toBe('pesan-cs')
 
-      expect(productsPage).toContain('if (permissions.canSeeConfig)')
-      expect(productsPage).toContain('if (permissions.canSeeAiBrain)')
-      expect(productsPage).toContain('if (!allowedTabs.includes(nextTab)) return')
-      expect(productsPage).toContain('if (tabItems.length === 0) return null')
+      expect(deriveOpsTabs(['business_lead'], false)).toEqual(['pesan-cs', 'biaya-ai'])
+      expect(
+        resolveAllowedAdminTab('pengaturan', deriveOpsTabs(['business_lead'], false), 'pesan-cs')
+      ).toBe('pesan-cs')
 
-      // Cabang tunggal menjaga guard izin eksplisit
-      const singleBranch = productsPage.match(/tabItems\.length\s*===\s*1\s*\?([\s\S]*?):\s*\(/)?.[1] ?? ''
-      expect(singleBranch).toContain("activeTab === 'widget' && permissions.canSeeConfig")
-      expect(singleBranch).toContain('permissions.canSeeAiBrain')
-      expect(singleBranch).toContain('<AdminKnowledgeBasePanel')
+      expect(deriveOpsTabs(['tech_lead'], false)).toEqual(['pengaturan'])
+      expect(
+        resolveAllowedAdminTab('pesan-cs', deriveOpsTabs(['tech_lead'], false), 'pengaturan')
+      ).toBe('pengaturan')
+      expect(
+        resolveAllowedAdminTab('biaya-ai', deriveOpsTabs(['tech_lead'], false), 'pengaturan')
+      ).toBe('pengaturan')
 
-      expect(productsPage.match(/<AdminBrandWidgetsPanel/g)).toHaveLength(2)
-      expect(productsPage.match(/<AdminKnowledgeBasePanel/g)).toHaveLength(2)
-      expect(productsPage.match(/<AdminComplianceRulesPanel/g)).toHaveLength(1)
-      expect(productsPage).toContain("{activeTab === 'widget' && <AdminBrandWidgetsPanel />}")
-      expect(productsPage).toContain("{activeTab === 'bahan' && <AdminKnowledgeBasePanel />}")
-      expect(productsPage).toContain("{activeTab === 'aturan' && <AdminComplianceRulesPanel />}")
+      expect(deriveOpsTabs(['clinical_reviewer'], false)).toEqual([])
+      expect(deriveOpsTabs(['super_admin'], true)).toEqual(['pesan-cs', 'biaya-ai', 'pengaturan'])
+
+      const singleBranch =
+        operationsPage.match(/tabItems\.length\s*===\s*1\s*\?([\s\S]*?):\s*\(/)?.[1] ?? ''
+      expect(singleBranch).toContain("activeTab === 'pesan-cs' && permissions.canSeeUsers")
+      expect(singleBranch).toContain("activeTab === 'pengaturan' && permissions.canSeeConfig")
+      expect(singleBranch).not.toContain('AdminAiCostPanel')
+
+      expect(operationsPage).toContain("{activeTab === 'pesan-cs' && <AdminContactInboxPanel />}")
+      expect(operationsPage).toContain("{activeTab === 'biaya-ai' && <AdminAiCostPanel />}")
+      expect(operationsPage).toContain("{activeTab === 'pengaturan' && <AdminSystemVaultPanel />}")
     })
   })
 
-  describe('Pemangkasan 8 Halaman, Redirect & Kebersihan CSS', () => {
-    it('menjaga src/pages/admin/ berisi tepat 5 halaman inti dan seluruh berkas yatim telah terhapus tanpa stale refs', () => {
+  describe('Penghapusan Permanen Modul Warisan B2C & Rangka Sintesis Batch 2', () => {
+    it('menjaga src/pages/admin/ berisi tepat 5 halaman Sintesis dan seluruh folder/berkas B2C Admin telah terhapus permanen', () => {
       const adminPages = fs.readdirSync(path.join(ROOT_DIR, 'src/pages/admin')).sort()
       expect(adminPages).toEqual([
+        'AdminBillingPage.tsx',
+        'AdminCompliancePage.tsx',
         'AdminDashboardPage.tsx',
-        'AdminProductsPage.tsx',
-        'AdminSettingsPage.tsx',
-        'AdminTransactionsPage.tsx',
-        'AdminUsersPage.tsx',
+        'AdminOperationsPage.tsx',
+        'AdminWidgetsPage.tsx',
       ])
 
-      const deletedFiles = [
-        // 8 halaman rumit
-        'src/pages/admin/AdminMissionsPage.tsx',
-        'src/pages/admin/AdminHandbookPage.tsx',
-        'src/pages/admin/AdminProductFormulasPage.tsx',
-        'src/pages/admin/AdminLogsPage.tsx',
-        'src/pages/admin/AdminMarketIntelligencePage.tsx',
-        'src/pages/admin/AdminAuditLogsPage.tsx',
-        'src/pages/admin/AdminSystemHealthPage.tsx',
-        'src/pages/admin/AdminTrainingDatasetsPage.tsx',
-        // 6 wrapper halaman lama
-        'src/pages/admin/AdminPricingPage.tsx',
-        'src/pages/admin/AdminFinancialsPage.tsx',
-        'src/pages/admin/AdminKnowledgeBasePage.tsx',
-        'src/pages/admin/AdminModelsPage.tsx',
-        'src/pages/admin/AdminPromptsPage.tsx',
-        'src/pages/admin/AdminContactInboxPage.tsx',
-        // Overview lama & 4 UI health yatim
-        'src/components/admin/dashboard/adminOverviewSections.ts',
-        'src/components/admin/dashboard/AdminOverviewSection.tsx',
-        'src/components/admin/health/HealthDiagnosticStream.tsx',
-        'src/components/admin/health/HealthOverallBanner.tsx',
-        'src/components/admin/health/HealthServiceGrid.tsx',
-        'src/components/admin/health/HealthTelemetryGrid.tsx',
-        // 8 hook yatim
-        'src/hooks/useAdminMissions.ts',
-        'src/hooks/useAdminHandbook.ts',
-        'src/hooks/useAdminProductFormulas.ts',
-        'src/hooks/useAdminLogs.ts',
-        'src/hooks/useAdminMarketIntelligence.ts',
-        'src/hooks/useAdminAuditLogs.ts',
-        'src/hooks/useAdminSystemHealth.ts',
-        'src/hooks/useAdminTrainingDatasets.ts',
-        // 7 folder komponen yatim
-        'src/components/admin/missions',
-        'src/components/admin/handbook',
-        'src/components/admin/formulas',
-        'src/components/admin/ai-logs',
-        'src/components/admin/market-intelligence',
-        'src/components/admin/audit',
-        'src/components/admin/training-datasets',
-        // 8 CSS yatim
-        'src/styles/admin-missions.css',
-        'src/styles/admin-handbook.css',
-        'src/styles/admin-product-formulas.css',
-        'src/styles/admin-logs.css',
-        'src/styles/admin-market-intelligence.css',
-        'src/styles/admin-audit-logs.css',
-        'src/styles/admin-system-health.css',
-        'src/styles/admin-training-datasets.css',
+      const deletedPaths = [
+        // Batch 1 deletions
+        'src/components/admin/products',
+        'src/hooks/useAdminProducts.ts',
+        'src/pages/admin/AdminUsersPage.tsx',
+        'src/pages/admin/AdminTransactionsPage.tsx',
+        'src/pages/admin/AdminProductsPage.tsx',
+        'src/pages/admin/AdminSettingsPage.tsx',
+        // Batch 2 deletions (Credits, legacy pricing matrices, WAC financials, fake models & prompts)
+        'src/components/admin/users/AdjustCreditsModal.tsx',
+        'src/components/admin/pricing/FeatureCreditsTable.tsx',
+        'src/components/admin/pricing/QuotaMatrixTable.tsx',
+        'src/components/admin/financials',
+        'src/hooks/useAdminFinancials.ts',
+        'src/components/admin/models',
+        'src/hooks/useAdminModels.ts',
+        'src/components/admin/prompts',
+        'src/hooks/useAdminPrompts.ts',
       ]
 
-      const stillExisting = deletedFiles.filter((rel) => fs.existsSync(path.join(ROOT_DIR, rel)))
+      const stillExisting = deletedPaths.filter((rel) => fs.existsSync(path.join(ROOT_DIR, rel)))
       expect(stillExisting).toEqual([])
 
-      // File inti yang WAJIB dipertahankan utuh
-      const keptFiles = [
-        'src/components/admin/health/systemHealthService.ts',
-        'src/components/admin/health/types.ts',
-        'src/hooks/useAdminDashboardSummary.ts',
-      ]
-      for (const rel of keptFiles) {
-        expect(fs.existsSync(path.join(ROOT_DIR, rel))).toBe(true)
-      }
-      expect(readRepo('src/components/admin/health/systemHealthService.ts')).toContain(
-        'export async function invokeSystemHealthProbe'
-      )
-      expect(readRepo('src/hooks/useAdminDashboardSummary.ts')).toContain(
-        'export function useAdminDashboardSummary'
-      )
-
-      // 0 stale references di seluruh src/
       const staleSymbols = [
-        'ADVANCED_ADMIN_NAV_ITEMS',
-        'isAdvancedAdminRoute',
-        'LEGACY_ADVANCED_PREFIXES',
-        'AdminMissionsPage',
-        'AdminHandbookPage',
-        'AdminProductFormulasPage',
-        'AdminLogsPage',
-        'AdminMarketIntelligencePage',
-        'AdminAuditLogsPage',
-        'AdminSystemHealthPage',
-        'AdminTrainingDatasetsPage',
-        'AdminPricingPage',
-        'AdminFinancialsPage',
-        'AdminKnowledgeBasePage',
-        'AdminModelsPage',
-        'AdminPromptsPage',
-        'AdminContactInboxPage',
-        'adminOverviewSections',
-        'AdminOverviewSection',
-        'HealthDiagnosticStream',
-        'HealthOverallBanner',
-        'HealthServiceGrid',
-        'HealthTelemetryGrid',
-        'useAdminMissions',
-        'useAdminHandbook',
-        'useAdminProductFormulas',
-        'useAdminLogs',
-        'useAdminMarketIntelligence',
-        'useAdminAuditLogs',
-        'useAdminSystemHealth',
-        'useAdminTrainingDatasets',
-        'admin-missions.css',
-        'admin-handbook.css',
-        'admin-product-formulas.css',
-        'admin-logs.css',
-        'admin-market-intelligence.css',
-        'admin-audit-logs.css',
-        'admin-system-health.css',
-        'admin-training-datasets.css',
+        'AdminProductsPanel',
+        'ProductEditorModal',
+        'useAdminProducts',
+        'AdjustCreditsModal',
+        'FeatureCreditsTable',
+        'QuotaMatrixTable',
+        'AdminFinancialsPanel',
+        'useAdminFinancials',
+        'AdminModelsPanel',
+        'useAdminModels',
+        'AdminPromptsPanel',
+        'useAdminPrompts',
+        'DualTrackAccountingCard',
+        'ProviderRunwaySection',
+        'PromoFloorSimulator',
       ]
 
       const allSrcFiles = walkFiles('src', ['.ts', '.tsx', '.css'])
@@ -443,26 +405,16 @@ describe('Phase C — Admin 5-Menu Rebuild (ADR 003)', () => {
       expect(staleHits).toEqual([])
     })
 
-    it('memverifikasi seluruh redirect <Navigate replace /> di AdminSubRouter.tsx dan nol tautan mati di Dashboard', () => {
+    it('memverifikasi 4 redirect rapi di AdminSubRouter.tsx dan fitur Batch 2 di Billing, Widgets, Compliance & Operations', () => {
       const router = stripJsComments(readRepo('src/routes/AdminSubRouter.tsx'))
+      const appTsx = stripJsComments(readRepo('src/App.tsx'))
+      expect(appTsx).not.toContain('/v2/admin')
+
       const expectedRedirects: Array<[string, string]> = [
-        ['pricing', '/admin/transactions?tab=paket'],
-        ['financials', '/admin/transactions?tab=biaya-ai'],
-        ['knowledge/ingredients', '/admin/products?tab=bahan'],
-        ['knowledge-base', '/admin/products?tab=bahan'],
-        ['models', '/admin/settings?tab=model'],
-        ['prompts', '/admin/settings?tab=prompt'],
-        ['inbox', '/admin/settings?tab=pesan-cs'],
-        ['missions', '/admin'],
-        ['knowledge/handbook', '/admin'],
-        ['handbook', '/admin'],
-        ['knowledge/formulas', '/admin'],
-        ['product-formulas', '/admin'],
-        ['logs', '/admin'],
-        ['market-intelligence', '/admin'],
-        ['audit-logs', '/admin'],
-        ['system-health', '/admin'],
-        ['training/datasets', '/admin'],
+        ['users', '/admin/billing?tab=pelanggan'],
+        ['transactions', '/admin/billing'],
+        ['products', '/admin/widgets'],
+        ['settings', '/admin/operations'],
         ['*', '/admin'],
       ]
 
@@ -470,31 +422,55 @@ describe('Phase C — Admin 5-Menu Rebuild (ADR 003)', () => {
         const escapedFrom = fromPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
         const escapedTo = toTarget.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
         const re = new RegExp(
-          `<Route\\s+path="${escapedFrom}"\\s+element=\\{<Navigate\\s+to="${escapedTo}"\\s+replace\\s*/>\\}\\s*/>`
+          `<Route[\\s\\S]*?path="${escapedFrom}"[\\s\\S]*?element=\\{<Navigate\\s+to="${escapedTo}"\\s+replace\\s*/>\\}[\\s\\S]*?/>`
         )
         expect(router, `Missing redirect ${fromPath} -> ${toTarget}`).toMatch(re)
       }
 
-      const kpiGrid = readRepo('src/components/admin/dashboard/AdminKpiGrid.tsx')
-      const dashboard = readRepo('src/pages/admin/AdminDashboardPage.tsx')
-      for (const deadRoute of ['/admin/system-health', '/admin/knowledge/handbook', '/admin/missions']) {
-        expect(kpiGrid).not.toContain(deadRoute)
-        expect(dashboard).not.toContain(deadRoute)
-      }
+      // Billing: Users bebas Credits & PRO/Glow chips; Pricing khusus Sintesis + edit kuota runtime
+      const usersFilter = stripJsComments(
+        readRepo('src/components/admin/users/AdminUsersFilterBar.tsx')
+      )
+      expect(usersFilter).not.toContain("tierFilter === 'PRO'")
+      expect(usersFilter).not.toContain("tierFilter === 'GLOW'")
+      expect(usersFilter).toContain('COMPLY_MONTHLY')
+      expect(usersFilter).toContain('BRAND_SUITE_MONTHLY')
+
+      const usersTable = stripJsComments(readRepo('src/components/admin/users/AdminUsersTable.tsx'))
+      expect(usersTable).not.toContain("header: 'Credits'")
+      expect(usersTable).not.toContain('onOpenAdjustCredits')
+
+      const pricingSvc = stripJsComments(readRepo('src/components/admin/pricing/pricingService.ts'))
+      expect(pricingSvc).toContain('SINTESIS_TIER_SLUGS')
+      expect(pricingSvc).toContain('safe_rewrite_monthly_limit')
+      expect(pricingSvc).toContain('max_widget_skus')
+
+      const tierQuotas = stripJsComments(readRepo('src/components/admin/pricing/TierQuotasTable.tsx'))
+      expect(tierQuotas).toContain('safe_rewrite_monthly_limit')
+      expect(tierQuotas).toContain('max_widget_skus')
+
+      // Widgets: owner profile + Brand Suite status + tanpa BPOM NIE
+      const widgetSvc = stripJsComments(
+        readRepo('src/components/admin/brand-widgets/brandWidgetsService.ts')
+      )
+      expect(widgetSvc).toContain('owner_user_id')
+      expect(widgetSvc).toContain('brand_suite_status')
+      const widgetModal = stripJsComments(
+        readRepo('src/components/admin/brand-widgets/WidgetSkusModal.tsx')
+      )
+      expect(widgetModal).toContain('Tanpa BPOM NIE')
+
+      // Operations: System Vault calls admin-set-api-key & admin-system-health + CoreServicesStatusCard
+      const vaultPanel = stripJsComments(
+        readRepo('src/components/admin/operations/AdminSystemVaultPanel.tsx')
+      )
+      expect(vaultPanel).toContain('saveGeminiVaultKey')
+      expect(vaultPanel).toContain('invokeSystemHealthProbe')
+      expect(vaultPanel).toContain('<CoreServicesStatusCard')
+      expect(vaultPanel).toContain('SINTESIS_RUNTIME_MODEL')
     })
 
-    it('menjaga legacy CSS admin terhapus penuh dan ekuivalen Tailwind token/layout/responsif tetap terjaga', () => {
-      for (const removed of [
-        'src/components/admin/admin-responsive.css',
-        'src/styles/admin-legacy-bridge.css',
-        'src/styles/admin-products.css',
-        'src/styles/admin-financials.css',
-        'src/styles/cluv/tokens.css',
-      ]) {
-        expect(fs.existsSync(path.join(ROOT_DIR, removed)), `${removed} wajib sudah terhapus`).toBe(
-          false
-        )
-      }
+    it('menjaga legacy CSS admin terhapus penuh dan ekuivalen Tailwind token tetap terjaga', () => {
       expect(fs.existsSync(path.join(ROOT_DIR, 'src/styles'))).toBe(false)
 
       const indexCss = stripCssComments(readRepo('src/index.css'))
@@ -503,32 +479,16 @@ describe('Phase C — Admin 5-Menu Rebuild (ADR 003)', () => {
 
       const adminLayout = stripJsComments(readRepo('src/components/admin/AdminLayout.tsx'))
       expect(adminLayout).toContain('font-[family-name:var(--font-admin)]')
+      expect(adminLayout).toContain("item.to === '/admin/operations' && openCsCount > 0")
 
-      const adminKpiGrid = stripJsComments(readRepo('src/components/admin/dashboard/AdminKpiGrid.tsx'))
+      const adminKpiGrid = stripJsComments(
+        readRepo('src/components/admin/dashboard/AdminKpiGrid.tsx')
+      )
       expect(adminKpiGrid).toContain('tabular-nums')
-
-      // Responsive toolbar /admin/products: stacked di mobile, flex-row di desktop, search min-w-0 flex-1
-      const productsPanel = stripJsComments(
-        readRepo('src/components/admin/products/AdminProductsPanel.tsx')
-      )
-      expect(productsPanel).toContain('flex flex-col gap-3 md:flex-row md:items-center')
-      expect(productsPanel).toContain('min-w-0 flex-1')
-
-      // P1-01: Grid KPI financials anti-tabrakan (1 col mobile, 2x2 sm, 4 col xl) + flex-wrap & focus-visible
-      const finKpi = stripJsComments(
-        readRepo('src/components/admin/financials/FinancialKpiGrid.tsx')
-      )
-      expect(finKpi).toContain('grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4')
-      expect(finKpi).toContain('flex-wrap')
-
-      const finPeriod = stripJsComments(
-        readRepo('src/components/admin/financials/FinancialPeriodBar.tsx')
-      )
-      expect(finPeriod).toContain('focus-visible:ring-2')
     })
   })
 
-  describe('Aksesibilitas, Anti-Jargon & Invarian 1/2/3/6/16/17/18/23', () => {
+  describe('Aksesibilitas, Anti-Jargon & Invarian 6/16/18/23', () => {
     it('menjaga seluruh berkas admin <= 300 baris, 0 anotasi any, 0 <div onClick> di AdminLayout, 0 slug mentah & 0 jargon', () => {
       const adminTsFiles = [
         ...walkFiles('src/pages/admin', ['.ts', '.tsx']),
@@ -550,7 +510,6 @@ describe('Phase C — Admin 5-Menu Rebuild (ADR 003)', () => {
       )
       expect(anyHits).toEqual([])
 
-      // AdminLayout: 0 <div onClick>, ADR 004 Radix Sheet mobile drawer + useOverlayBackClose via ui/Sheet.tsx
       const layout = stripJsComments(readRepo('src/components/admin/AdminLayout.tsx'))
       const unifiedSheet = stripJsComments(readRepo('src/components/ui/Sheet.tsx'))
       expect(layout).not.toMatch(/<div[^>]*onClick/)
@@ -561,24 +520,16 @@ describe('Phase C — Admin 5-Menu Rebuild (ADR 003)', () => {
       expect(layout).toContain('<SheetTitle className="sr-only">')
       expect(unifiedSheet).toContain('useOverlayBackClose')
 
-      // AdminDashboardPage: 0 slug mentah "unconfigured", label manusiawi lengkap, 0 panel 12 modul
       const dashboard = stripJsComments(readRepo('src/pages/admin/AdminDashboardPage.tsx'))
-      expect(dashboard).not.toMatch(/unconfigured/i)
-      expect(dashboard).not.toContain('12 modul lanjutan')
+      const coreServices = stripJsComments(
+        readRepo('src/components/admin/dashboard/CoreServicesStatusCard.tsx')
+      )
+      expect(dashboard).not.toMatch(/unconfigured|penyimpanan, pencarian/i)
+      expect(coreServices).not.toMatch(/unconfigured|penyimpanan, pencarian/i)
       for (const label of ['Aktif', 'Terbatas', 'Gangguan', 'Mengecek', 'Belum Diatur']) {
-        expect(dashboard).toContain(label)
+        expect(coreServices).toContain(label)
       }
 
-      // ModelConfigForm: 0 literal backtick pada seed / top_p
-      const modelForm = readRepo('src/components/admin/models/ModelConfigForm.tsx')
-      expect(modelForm).not.toMatch(/`seed`|`top_p`/)
-      expect(modelForm).toContain('(seed, top_p, skema JSON)')
-
-      // ProductEditorModal: 0 literal backtick pada https://
-      const productModal = readRepo('src/components/admin/products/ProductEditorModal.tsx')
-      expect(productModal).not.toContain('`https://`')
-
-      // 0 kebocoran jargon Invarian/RFC atau istilah legacy "Koin" di UI admin (Invarian 23)
       const adminUiFiles = [
         ...walkFiles('src/pages/admin', ['.ts', '.tsx']),
         ...walkFiles('src/components/admin', ['.ts', '.tsx']),
@@ -594,88 +545,11 @@ describe('Phase C — Admin 5-Menu Rebuild (ADR 003)', () => {
       expect(legacyKoinHits).toEqual([])
     })
 
-    it('menjaga Invarian 1, 2, 3, 6, 16, dan 18 pada logika admin & edge function', () => {
-      // Invarian 1 & 2: universal_ai & face_validation terkunci
-      expect(LOCKED_INVARIANT_SLUGS).toEqual(['face_validation', 'universal_ai'])
-      expect(isLockedInvariantFeature('universal_ai')).toBe(true)
-      expect(isLockedInvariantFeature('face_validation')).toBe(true)
-      expect(isLockedInvariantFeature('face_analysis')).toBe(false)
-      expect(isLockedInvariantFeature('ingredient_scan')).toBe(false)
-
-      const modelsSvc = readRepo('src/components/admin/models/modelsService.ts')
-      expect(modelsSvc).toContain("featureSlug === 'universal_ai'")
-
-      // Invarian 3: thinking_budget terkunci 0 untuk face_validation & ingredient_scan, di-omit untuk face_analysis
-      expect(isZeroThinkingLockedFeature('face_validation')).toBe(true)
-      expect(isZeroThinkingLockedFeature('ingredient_scan')).toBe(true)
-      expect(isZeroThinkingLockedFeature('face_analysis')).toBe(false)
-
-      const lockedPayload = buildModelParametersPayload(
-        'google',
-        'face_validation',
-        {
-          featureId: 'f1',
-          provider: 'google',
-          modelName: 'gemini-3.1-flash-lite',
-          secretName: 'gemini_api_key',
-          secretValue: '',
-          thinkingBudget: '2048',
-          temperature: '0.1',
-          maxTokens: '250',
-        },
-        {}
-      )
-      expect(lockedPayload.ok).toBe(true)
-      if (lockedPayload.ok) {
-        expect(lockedPayload.parameters.thinking_budget).toBe(0)
-      }
-
-      const ingredientPayload = buildModelParametersPayload(
-        'google',
-        'ingredient_scan',
-        {
-          featureId: 'f2',
-          provider: 'google',
-          modelName: 'gemini-3.5-flash-lite',
-          secretName: 'gemini_api_key',
-          secretValue: '',
-          thinkingBudget: '',
-          temperature: '0.3',
-          maxTokens: '4096',
-        },
-        {}
-      )
-      expect(ingredientPayload.ok).toBe(true)
-      if (ingredientPayload.ok) {
-        expect(ingredientPayload.parameters.thinking_budget).toBe(0)
-      }
-
-      const facePayload = buildModelParametersPayload(
-        'google',
-        'face_analysis',
-        {
-          featureId: 'f3',
-          provider: 'google',
-          modelName: 'gemini-3.5-flash-lite',
-          secretName: 'gemini_api_key',
-          secretValue: '',
-          thinkingBudget: '',
-          temperature: '0',
-          maxTokens: '8192',
-        },
-        { thinking_budget: 512 }
-      )
-      expect(facePayload.ok).toBe(true)
-      if (facePayload.ok) {
-        expect('thinking_budget' in facePayload.parameters).toBe(false)
-      }
-
-      // Invarian 6: aturan klinis deterministik bersumber dari tabel DB
+    it('menjaga Invarian 6, 16, 18, dan copy non-teknis di seluruh modul Admin Sintesis', () => {
       const kbSvc = readRepo('src/components/admin/knowledge-base/knowledgeBaseService.ts')
       expect(kbSvc).toContain("'ingredient_interactions'")
       expect(kbSvc).toContain("'clinical_condition_rules'")
 
-      // Invarian 16: modul pengguna CS bebas akses biometrik / storage foto wajah
       const userModuleFiles = [
         ...walkFiles('src/components/admin/users', ['.ts', '.tsx']),
         'src/hooks/useAdminUsers.ts',
@@ -687,15 +561,11 @@ describe('Phase C — Admin 5-Menu Rebuild (ADR 003)', () => {
       )
       expect(bioLeaks).toEqual([])
 
-      // Invarian 18: Tripay menagih langsung dari kolom price_idr tanpa kalkulasi diskon %
       const tripayInvoice = stripJsComments(readRepo('supabase/functions/tripay-invoice/index.ts'))
       expect(tripayInvoice).toContain(".select('price_idr, name')")
       expect(tripayInvoice).toContain('const amountIdr = tierData.price_idr')
       expect(tripayInvoice).toContain('tierData.price_idr <= 0')
-    })
 
-    it('menjaga regresi Batch C.1: copy non-teknis (P2-02), label tab ringkas (P2-03), dan KPI grid alert (P2-04)', () => {
-      // P2-02: 0 label tombol/header "Pass Manual" atau "SECRET VAULT", ganti "Aktifkan Paket Manual" / "Kunci API"
       const adminUiFiles = [
         ...walkFiles('src/pages/admin', ['.ts', '.tsx']),
         ...walkFiles('src/components/admin', ['.ts', '.tsx']),
@@ -712,39 +582,20 @@ describe('Phase C — Admin 5-Menu Rebuild (ADR 003)', () => {
       expect(readRepo('src/components/admin/transactions/CreateManualPassModal.tsx')).toContain(
         'Aktifkan Paket Manual'
       )
-      expect(readRepo('src/components/admin/models/ModelConfigForm.tsx')).toContain('Nama Kunci API')
-      expect(readRepo('src/components/admin/models/ModelConfigsTable.tsx')).toContain(
-        "header: 'Kunci API'"
-      )
-      // DataTable renders column headers with Tailwind uppercase styling
-      expect(readRepo('src/components/ui/DataTable.tsx')).toMatch(
-        /<th[\s\S]*?font-bold uppercase tracking-wider/
-      )
 
-      // P2-03: Label tab ringkas + aturan mobile compact di Tabs.tsx
-      const txPage = stripJsComments(readRepo('src/pages/admin/AdminTransactionsPage.tsx'))
-      expect(txPage).toContain("label: 'Paket'")
-      expect(txPage).toContain("label: 'Biaya AI'")
-      const prodPage = stripJsComments(readRepo('src/pages/admin/AdminProductsPage.tsx'))
-      expect(prodPage).toContain("label: 'Widget Brand'")
-      expect(prodPage).toContain("label: 'Bahan AI'")
-      expect(prodPage).toContain("label: 'Aturan Kepatuhan'")
-      const setPage = stripJsComments(readRepo('src/pages/admin/AdminSettingsPage.tsx'))
-      expect(setPage).toContain("label: 'Model & Key'")
-      expect(setPage).toContain("label: 'Prompt'")
-      expect(setPage).toContain("label: 'Pesan CS'")
+      const billingPage = stripJsComments(readRepo('src/pages/admin/AdminBillingPage.tsx'))
+      expect(billingPage).toContain("label: 'Tagihan'")
+      expect(billingPage).toContain("label: 'Pelanggan'")
+      expect(billingPage).toContain("label: 'Paket'")
 
-      const tabsTsx = stripJsComments(readRepo('src/components/ui/Tabs.tsx'))
-      expect(tabsTsx).toContain('min-w-0')
-      expect(tabsTsx).toContain('px-2.5 py-2')
-      expect(tabsTsx).toContain('sm:px-3.5')
+      const compliancePage = stripJsComments(readRepo('src/pages/admin/AdminCompliancePage.tsx'))
+      expect(compliancePage).toContain("label: 'Aturan Kepatuhan'")
+      expect(compliancePage).toContain("label: 'Bahan AI'")
 
-      // P2-04: AdminKpiGrid bebas kurung bersarang & hanya alert saat downCount > 0
-      const kpiGrid = stripJsComments(readRepo('src/components/admin/dashboard/AdminKpiGrid.tsx'))
-      expect(kpiGrid).not.toContain('(${financeSummary.periodLabel})')
-      expect(kpiGrid).toContain('financeSummary.periodLabel.replace(/[()]/g, \'\')')
-      expect(kpiGrid).toMatch(/healthSummary\.downCount\s*>\s*0\s*\?\s*'alert'/)
-      expect(kpiGrid).toMatch(/card\.metaTone\s*===\s*'alert'\s*\?\s*'font-medium text-destructive'/)
+      const opsPage = stripJsComments(readRepo('src/pages/admin/AdminOperationsPage.tsx'))
+      expect(opsPage).toContain("label: 'Pesan CS'")
+      expect(opsPage).toContain("label: 'Biaya AI'")
+      expect(opsPage).toContain("label: 'Kunci API & Sistem'")
     })
   })
 })

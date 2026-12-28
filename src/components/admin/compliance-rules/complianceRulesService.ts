@@ -1,5 +1,5 @@
 // src/components/admin/compliance-rules/complianceRulesService.ts
-// Read + toggle is_active only for public.compliance_rules (no regex edit UI to prevent typo outages).
+// Read + toggle is_active + Layer-0 RPC simulator for public.compliance_rules.
 
 import { supabase } from '@/lib/supabase'
 import { sanitizeAdminError } from '@/utils/adminPermissions'
@@ -15,6 +15,16 @@ export interface ComplianceRuleRow {
   safe_alternative_id: string
   is_active: boolean
   updated_at: string
+}
+
+export interface ComplianceSimulationFinding {
+  rule_id: string
+  matched_snippet: string
+  category: string
+  severity: string
+  regulation_ref: string
+  reason_id: string
+  safe_alternative_id: string
 }
 
 export const COMPLIANCE_CATEGORY_LABELS: Record<string, string> = {
@@ -65,4 +75,29 @@ export async function toggleComplianceRuleActive(
   if (error) {
     throw new Error(sanitizeAdminError(error, 'Gagal mengubah status aktif aturan kepatuhan.'))
   }
+}
+
+export async function evaluateComplianceTextForAdmin(
+  inputText: string
+): Promise<ComplianceSimulationFinding[]> {
+  const trimmed = inputText.trim()
+  if (!trimmed) return []
+  if (trimmed.length > 5000) {
+    throw new Error('Panjang naskah uji maksimal 5.000 karakter.')
+  }
+
+  const { data, error } = await supabase.rpc('evaluate_compliance_text', {
+    p_input: trimmed,
+  })
+
+  if (error) {
+    if (error.code === '42501') {
+      throw new Error(
+        'Izin akses RPC evaluate_compliance_text belum aktif di server database. Jalankan push Migrasi 112 terlebih dahulu.'
+      )
+    }
+    throw new Error(sanitizeAdminError(error, 'Gagal menjalankan simulasi evaluasi aturan.'))
+  }
+
+  return Array.isArray(data) ? data : []
 }

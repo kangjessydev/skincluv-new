@@ -21,7 +21,7 @@ export interface CheckStatusOutcome {
 }
 
 export function useTransactionHistory(userId?: string | null) {
-  const { setSubscription, setCoinBalance } = useAuthStore()
+  const { setSubscription } = useAuthStore()
 
   const [invoices, setInvoices] = useState<InvoiceRecord[]>([])
   const [settlementPendingIds, setSettlementPendingIds] = useState<Record<string, boolean>>({})
@@ -108,9 +108,6 @@ export function useTransactionHistory(userId?: string | null) {
         if (result.refreshedSubscription !== undefined) {
           setSubscription(result.refreshedSubscription)
         }
-        if (result.refreshedCoins !== undefined) {
-          setCoinBalance(result.refreshedCoins)
-        }
 
         const updatedInvoice = result.invoice
         if (updatedInvoice) {
@@ -169,7 +166,7 @@ export function useTransactionHistory(userId?: string | null) {
         if (isMountedRef.current) setCheckingInvoiceId(null)
       }
     },
-    [checkingInvoiceId, setSubscription, setCoinBalance]
+    [checkingInvoiceId, setSubscription]
   )
 
   return {
