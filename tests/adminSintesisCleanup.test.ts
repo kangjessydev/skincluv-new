@@ -63,6 +63,15 @@ describe('Admin Sintesis Operations & Cleanup Guards (ADR 005)', () => {
     expect(defaultBlock).toContain("'tripay_gateway'")
     expect(defaultBlock).not.toContain('tavily_search')
     expect(defaultBlock).not.toContain('supabase_storage')
+    for (const rel of [
+      'supabase/functions/admin-system-health/index.ts',
+      'supabase/functions/admin-system-health/externalProbes.ts',
+      'supabase/functions/admin-system-health/infraProbes.ts',
+      'supabase/functions/admin-system-health/types.ts',
+    ]) {
+      const text = readRepo(rel)
+      expect(text).not.toMatch(/tavily_search|supabase_storage|face-images|app-releases/)
+    }
 
     expect(mapSintesisFeatureLabel('chatbot', 'Skinsistant Chatbot').label).toBe(
       'Tulis Ulang Aman (AI)'

@@ -1,20 +1,13 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 export type ServiceStatus = 'operational' | 'degraded' | 'down' | 'unconfigured'
-export type HealthServiceId =
-  | 'supabase_db'
-  | 'supabase_storage'
-  | 'google_gemini'
-  | 'tavily_search'
-  | 'tripay_gateway'
+export type HealthServiceId = 'supabase_db' | 'google_gemini' | 'tripay_gateway'
 
 export interface Telemetry24h {
   window_hours: number
   total_ai_calls: number
   success_calls: number
   error_calls: number
-  rejected_no_face_calls: number
-  rejected_no_quota_calls: number
   success_rate: number | null
   avg_latency_ms: number
   latest_ai_log: {
@@ -27,14 +20,13 @@ export interface Telemetry24h {
   paid_invoices_24h: number
   unpaid_invoices_24h: number
   active_models: number
-  search_cache_entries: number
 }
 
 export interface ServiceProbeResult {
   id: HealthServiceId
   name: string
   provider: string
-  category: 'database' | 'storage' | 'ai' | 'search' | 'payment'
+  category: 'database' | 'ai' | 'payment'
   endpoint: string
   status: ServiceStatus
   latency_ms: number | null

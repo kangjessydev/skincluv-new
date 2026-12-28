@@ -19,14 +19,7 @@ import {
   CAPTCHA_REQUIRED_MSG,
   isTurnstileUiError,
 } from '@/utils/turnstile'
-import {
-  buildSearchQuery,
-  scrubPiiFromSearchText,
-} from '../supabase/functions/_shared/searchQuery'
-import {
-  normalizeMarketConcern,
-  parseIngredientNamesFromText,
-} from '../supabase/functions/invoke-ai/analyticsTracking'
+import { parseIngredientNamesFromText } from '../supabase/functions/check-script-compliance/inciFormulaHelpers'
 import {
   validateContactPayload,
   verifyTurnstileSiteverifyPayload,
@@ -288,31 +281,6 @@ describe('Adversarial Regression Probes (Batch A–D-2)', () => {
     ).toEqual(['Aqua', 'Glycerin'])
   })
 
-  it('normalizeMarketConcern memprioritaskan Flek Hitam dan menolak email, telepon kontinu, URL, panjang > 60 & Unicode noise', () => {
-    expect(normalizeMarketConcern('Flek Hitam & Noda Bekas Jerawat')).toBe('Flek Hitam')
-    expect(normalizeMarketConcern('Jerawat & Beruntusan')).toBe('Jerawat')
-    expect(normalizeMarketConcern('flek user@example.com')).toBeNull()
-    expect(normalizeMarketConcern('jerawat 081234567890')).toBeNull()
-    expect(normalizeMarketConcern('https://skincluv.com/flek')).toBeNull()
-    expect(normalizeMarketConcern('http://evil.test jerawat')).toBeNull()
-
-    const len60 = `flek ${'x'.repeat(55)}`
-    const len61 = `flek ${'x'.repeat(56)}`
-    expect(len60).toHaveLength(60)
-    expect(len61).toHaveLength(61)
-    expect(normalizeMarketConcern(len60)).toBe('Flek Hitam')
-    expect(normalizeMarketConcern(len61)).toBeNull()
-
-    expect(normalizeMarketConcern('f\u200Blek')).toBeNull()
-    expect(normalizeMarketConcern('fl\u0435k')).toBeNull()
-    expect(normalizeMarketConcern('✨🌸🔥')).toBeNull()
-    expect(normalizeMarketConcern('   ')).toBeNull()
-    expect(normalizeMarketConcern(null)).toBeNull()
-    expect(normalizeMarketConcern(undefined)).toBeNull()
-    expect(normalizeMarketConcern('flek 0812-3456-7890')).toBeNull()
-    expect(normalizeMarketConcern('jerawat +62 812 3456 7890')).toBeNull()
-  })
-
   it('isTurnstileUiError membedakan error Turnstile dari error auth biasa', () => {
     expect(isTurnstileUiError(CAPTCHA_REQUIRED_MSG)).toBe(true)
     expect(isTurnstileUiError(CAPTCHA_FAILED_MSG)).toBe(true)
@@ -363,20 +331,6 @@ describe('Adversarial Regression Probes (Batch A–D-2)', () => {
     expect(
       verifyTurnstileSiteverifyPayload({ success: true, action: 'contact', hostname: 'skincluv.com' }, 'contact', new Set())
     ).toBe(false)
-  })
-
-  it('scrubPiiFromSearchText dan buildSearchQuery menghapus email, URL, & nomor HP Indonesia namun menjaga entitas skincare', () => {
-    const raw =
-      'cari jurnal terbaru niacinamide untuk jerawat email budi@gmail.com https://evil.test/u www.spam.id telp 0812-3456-7890 +62 812 3456 7890 081234567890'
-    const scrubbed = scrubPiiFromSearchText(raw)
-    expect(scrubbed).not.toContain('budi@gmail.com')
-    expect(scrubbed).not.toContain('https://evil.test')
-    expect(scrubbed).not.toMatch(/0812|3456|7890/)
-    expect(scrubbed.toLowerCase()).toContain('niacinamide')
-
-    const built = buildSearchQuery(raw)
-    expect(built.toLowerCase()).toContain('skincare dermatologi')
-    expect(buildSearchQuery('budi@gmail.com 0812-3456-7890 https://evil.test')).toBe('skincare dermatologi')
   })
 
   it('appSurface.ts menolak origin javascript:/data:/vbscript:/ftp: dan fallback ke canonical /dashboard', () => {

@@ -5,7 +5,22 @@ export async function fetchTelemetry24h(
 ): Promise<Telemetry24h> {
   const { data, error } = await supabaseService.rpc('admin_get_health_telemetry_24h')
   if (!error && data && typeof data === 'object') {
-    return data as Telemetry24h
+    const raw = data as Record<string, unknown>
+    return {
+      window_hours: typeof raw.window_hours === 'number' ? raw.window_hours : 24,
+      total_ai_calls: typeof raw.total_ai_calls === 'number' ? raw.total_ai_calls : 0,
+      success_calls: typeof raw.success_calls === 'number' ? raw.success_calls : 0,
+      error_calls: typeof raw.error_calls === 'number' ? raw.error_calls : 0,
+      success_rate: typeof raw.success_rate === 'number' ? raw.success_rate : null,
+      avg_latency_ms: typeof raw.avg_latency_ms === 'number' ? raw.avg_latency_ms : 0,
+      latest_ai_log:
+        raw.latest_ai_log && typeof raw.latest_ai_log === 'object'
+          ? (raw.latest_ai_log as Telemetry24h['latest_ai_log'])
+          : null,
+      paid_invoices_24h: typeof raw.paid_invoices_24h === 'number' ? raw.paid_invoices_24h : 0,
+      unpaid_invoices_24h: typeof raw.unpaid_invoices_24h === 'number' ? raw.unpaid_invoices_24h : 0,
+      active_models: typeof raw.active_models === 'number' ? raw.active_models : 0,
+    }
   }
 
   const sinceIso = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
@@ -31,8 +46,6 @@ export async function fetchTelemetry24h(
   const rows = Array.isArray(logsRes.data) ? logsRes.data : []
   let successCalls = 0
   let errorCalls = 0
-  let noFaceCalls = 0
-  let noQuotaCalls = 0
   let latencySum = 0
   let latencyCount = 0
 
@@ -45,10 +58,6 @@ export async function fetchTelemetry24h(
       }
     } else if (row.status === 'error') {
       errorCalls++
-    } else if (row.status === 'rejected_no_face') {
-      noFaceCalls++
-    } else if (row.status === 'rejected_no_quota') {
-      noQuotaCalls++
     }
   }
 
@@ -60,8 +69,6 @@ export async function fetchTelemetry24h(
     total_ai_calls: totalCalls,
     success_calls: successCalls,
     error_calls: errorCalls,
-    rejected_no_face_calls: noFaceCalls,
-    rejected_no_quota_calls: noQuotaCalls,
     success_rate: totalCalls > 0 ? Math.round((successCalls / totalCalls) * 1000) / 10 : null,
     avg_latency_ms: latencyCount > 0 ? Math.round(latencySum / latencyCount) : 0,
     latest_ai_log: latest
@@ -76,7 +83,6 @@ export async function fetchTelemetry24h(
     paid_invoices_24h: paidRes.count ?? 0,
     unpaid_invoices_24h: unpaidRes.count ?? 0,
     active_models: 0,
-    search_cache_entries: 0,
   }
 }
 
@@ -86,7 +92,7 @@ export async function probeSupabaseDb(
   const start = performance.now()
   const checkedAt = new Date().toISOString()
   const { count, error } = await supabaseService
-    .from('ai_features')
+    .from('compliance_rules')
     .select('id', { count: 'exact', head: true })
   const latency = Math.round(performance.now() - start)
 
@@ -117,60 +123,6 @@ export async function probeSupabaseDb(
     checked_at: checkedAt,
     probe_mode: 'db_head_query',
     message: `PostgreSQL merespons dalam ${latency} ms`,
-    details: { active_features_count: count ?? 0 },
-  }
-}
-
-export async function probeSupabaseStorage(
-  supabaseService: ServiceSupabaseClient
-): Promise<ServiceProbeResult> {
-  const start = performance.now()
-  const checkedAt = new Date().toISOString()
-  const [faceRes, releasesRes] = await Promise.all([
-    supabaseService.storage.getBucket('face-images'),
-    supabaseService.storage.getBucket('app-releases'),
-  ])
-  const latency = Math.round(performance.now() - start)
-
-  if (faceRes.error || !faceRes.data) {
-    return {
-      id: 'supabase_storage',
-      name: 'Cloud Storage Buckets',
-      provider: 'Supabase Storage',
-      category: 'storage',
-      endpoint: 'Storage API (getBucket)',
-      status: 'down',
-      latency_ms: latency,
-      checked_at: checkedAt,
-      probe_mode: 'storage_get_bucket',
-      message: 'Bucket face-images tidak ditemukan atau tidak dapat diakses.',
-    }
-  }
-
-  const facePublic = Boolean(faceRes.data.public)
-  const releasesReady = !releasesRes.error && Boolean(releasesRes.data)
-  let status: ServiceStatus = latency > 1500 ? 'degraded' : 'operational'
-  let message = `Storage buckets terverifikasi (${latency} ms)`
-
-  if (facePublic) {
-    status = 'degraded'
-    message = 'Peringatan isolasi privasi: bucket face-images bertanda public'
-  } else if (!releasesReady) {
-    status = 'degraded'
-    message = 'Bucket face-images privat siap; bucket app-releases belum tersedia'
-  }
-
-  return {
-    id: 'supabase_storage',
-    name: 'Cloud Storage Buckets',
-    provider: 'Supabase Storage',
-    category: 'storage',
-    endpoint: 'Storage API (getBucket)',
-    status,
-    latency_ms: latency,
-    checked_at: checkedAt,
-    probe_mode: 'storage_get_bucket',
-    message,
-    details: { face_images_public: facePublic, app_releases_ready: releasesReady },
+    details: { compliance_rules_count: count ?? 0 },
   }
 }

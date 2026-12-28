@@ -1,15 +1,13 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { handleCors } from '../_shared/cors.ts'
 import { jsonError, jsonResponse } from '../_shared/http.ts'
-import { fetchTelemetry24h, probeSupabaseDb, probeSupabaseStorage } from './infraProbes.ts'
-import { probeGoogleGemini, probeTavilySearch, probeTripayGateway } from './externalProbes.ts'
+import { fetchTelemetry24h, probeSupabaseDb } from './infraProbes.ts'
+import { probeGoogleGemini, probeTripayGateway } from './externalProbes.ts'
 import type { HealthServiceId, ServiceProbeResult } from './types.ts'
 
 const ALLOWED_SERVICE_IDS = new Set<HealthServiceId>([
   'supabase_db',
-  'supabase_storage',
   'google_gemini',
-  'tavily_search',
   'tripay_gateway',
 ])
 
@@ -68,7 +66,6 @@ Deno.serve(async (req: Request) => {
 
     const supabaseService = createClient(supabaseUrl, supabaseServiceKey)
     const telemetry = await fetchTelemetry24h(supabaseService)
-    // Default 'all' probes active beta infra only (excludes disabled tavily_search & frozen face-images/app-releases)
     const targets: HealthServiceId[] =
       rawServiceId === 'all'
         ? ['supabase_db', 'google_gemini', 'tripay_gateway']
@@ -78,12 +75,8 @@ Deno.serve(async (req: Request) => {
       switch (id) {
         case 'supabase_db':
           return probeSupabaseDb(supabaseService)
-        case 'supabase_storage':
-          return probeSupabaseStorage(supabaseService)
         case 'google_gemini':
           return probeGoogleGemini(supabaseService, telemetry)
-        case 'tavily_search':
-          return probeTavilySearch(supabaseService)
         case 'tripay_gateway':
           return probeTripayGateway()
       }

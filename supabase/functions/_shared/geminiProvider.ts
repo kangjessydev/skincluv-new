@@ -1,13 +1,28 @@
 // _shared/geminiProvider.ts
-// Google Gemini adapter with multi-tier failover, jittered backoff, and header auth.
+// Google Gemini adapter with cost-safe fallback chain, jittered backoff, and header auth.
 
 import { buildGeminiThinkingConfig, getGeminiFallbackChain } from './aiPricing.ts'
-import { extractGeminiGrounding, toGeminiPart } from './geminiGrounding.ts'
 import { AiProviderError, type AiRequestOptions, type AiResponse } from './aiTypes.ts'
 
 const MIN_ATTEMPT_TIME_MS = 500
 const BASE_DELAY_MS = 300
 const MAX_DELAY_MS = 2000
+
+/**
+ * Normalizes message parts for Gemini REST Protobuf schema.
+ * Strips non-schema `type` keys that trigger HTTP 400 INVALID_ARGUMENT.
+ */
+export function toGeminiPart(part: unknown): Record<string, unknown> {
+  if (typeof part === 'string') return { text: part }
+  if (part && typeof part === 'object') {
+    const rec = part as Record<string, unknown>
+    if ('inlineData' in rec && rec.inlineData) return { inlineData: rec.inlineData }
+    if (typeof rec.text === 'string') return { text: rec.text }
+    const { type: _omit, ...rest } = rec
+    return rest
+  }
+  return { text: String(part ?? '') }
+}
 
 export async function callGemini(opts: AiRequestOptions): Promise<AiResponse> {
   const { apiKey, systemPrompt, messages, parameters } = opts
@@ -27,7 +42,7 @@ export async function callGemini(opts: AiRequestOptions): Promise<AiResponse> {
   })
 
   const hasImage = messages.some((m) =>
-    Array.isArray(m.content) && m.content.some((part: any) => part && typeof part === 'object' && 'inlineData' in part)
+    Array.isArray(m.content) && m.content.some((part: unknown) => Boolean(part && typeof part === 'object' && 'inlineData' in part))
   )
   const isHeavyOutput = (parameters?.max_tokens ?? 2500) > 1000
   const SLA_DEADLINE_MS = (hasImage || isHeavyOutput) ? 35_000 : 18_000
@@ -70,7 +85,6 @@ export async function callGemini(opts: AiRequestOptions): Promise<AiResponse> {
       systemInstruction: { parts: [{ text: systemPrompt }] },
       contents,
       generationConfig,
-      ...(opts.enableGoogleSearch ? { tools: [{ googleSearch: {} }] } : {}),
     }
 
     for (let modelAttempt = 0; modelAttempt < 2; modelAttempt++) {
@@ -145,7 +159,10 @@ export async function callGemini(opts: AiRequestOptions): Promise<AiResponse> {
         }
 
         const rawText = await res.text()
-        let data: any
+        let data: {
+          candidates?: Array<{ content?: { parts?: Array<{ text?: unknown; thought?: unknown }> } }>
+          usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number; totalTokenCount?: number }
+        }
         try {
           data = JSON.parse(rawText)
         } catch {
@@ -160,13 +177,11 @@ export async function callGemini(opts: AiRequestOptions): Promise<AiResponse> {
           })
         }
 
-        const candidate = data.candidates?.[0]
-        const parts: any[] = candidate?.content?.parts ?? []
+        const parts = data.candidates?.[0]?.content?.parts ?? []
         const content = parts
-          .filter((p: any) => typeof p?.text === 'string' && p?.thought !== true)
-          .map((p: any) => p.text)
+          .filter((p) => typeof p?.text === 'string' && p?.thought !== true)
+          .map((p) => String(p.text))
           .join('')
-        const grounding = extractGeminiGrounding(candidate?.groundingMetadata)
 
         if (!content) {
           throw new AiProviderError('Gemini returned empty content', {
@@ -186,18 +201,14 @@ export async function callGemini(opts: AiRequestOptions): Promise<AiResponse> {
         const tokensUsed = data.usageMetadata?.totalTokenCount ?? (inputTokens + outputTokens)
         console.log(`[callGemini] [TELEMETRY] model=${currentModel} (fallback=${currentModel !== opts.modelName}) inTokens=${inputTokens} outTokens=${outputTokens} (candidates=${candidatesTokens} thoughts=${thoughtsTokens}) total=${tokensUsed}`)
 
-        return {
-          content, tokensUsed, inputTokens, outputTokens, thoughtsTokens, modelUsed: currentModel,
-          ...(grounding.sources.length > 0 ? { groundingSources: grounding.sources } : {}),
-          ...(grounding.queries.length > 0 ? { groundingQueries: grounding.queries } : {}),
-          rawResponse: data,
-        }
-      } catch (err: any) {
+        return { content, tokensUsed, inputTokens, outputTokens, thoughtsTokens, modelUsed: currentModel, rawResponse: data }
+      } catch (err: unknown) {
         clearTimeout(timeoutId)
         if (err instanceof AiProviderError && !err.details.isTransient) {
           throw err
         }
-        if (err?.name === 'AbortError' || err?.name === 'TimeoutError') {
+        const errName = err instanceof Error ? err.name : ''
+        if (errName === 'AbortError' || errName === 'TimeoutError') {
           lastStatus = 504
           lastProviderCode = 'DEADLINE_EXCEEDED'
           lastErr = `Model ${currentModel} timed out under SLA deadline.`
@@ -209,7 +220,7 @@ export async function callGemini(opts: AiRequestOptions): Promise<AiResponse> {
         } else {
           lastStatus = lastStatus || 502
           lastProviderCode = lastProviderCode || 'NETWORK_ERROR'
-          lastErr = String(err?.message || err)
+          lastErr = err instanceof Error ? err.message : String(err)
           console.warn(`[callGemini] Network/runtime error on ${currentModel}: ${lastErr}`)
         }
       }

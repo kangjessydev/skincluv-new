@@ -225,9 +225,25 @@ describe('Repository Static Invariants & Regression Guards', () => {
       'supabase/functions/admin-system-health/index.ts',
       'supabase/functions/tripay-check-status/index.ts',
       'supabase/functions/tripay-invoice/index.ts',
-      'supabase/functions/invoke-ai/validation.ts',
+      'supabase/functions/check-script-compliance/index.ts',
     ]) {
       expect(readRepoFile(fnFile)).toContain('../_shared/http.ts')
+    }
+
+    for (const removed of [
+      'supabase/functions/invoke-ai',
+      'supabase/functions/_shared/searchProvider.ts',
+      'supabase/functions/_shared/searchQuery.ts',
+      'supabase/functions/_shared/geminiGrounding.ts',
+      'supabase/functions/_shared/aiStreamProviders.ts',
+      'supabase/functions/_shared/geminiStream.ts',
+      'android',
+      'capacitor.config.ts',
+      '.github/workflows/build-apk.yml',
+      'FACE_VALIDATION_ARCHITECTURE.md',
+      'ANTIGRAVITY_RESET_PROMPT.md',
+    ]) {
+      expect(fs.existsSync(path.join(ROOT_DIR, removed)), `${removed} wajib terhapus`).toBe(false)
     }
   })
 
