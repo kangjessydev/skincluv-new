@@ -1,15 +1,13 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { User, Session } from '@supabase/supabase-js'
-import type { Profile, SkinProfile, CoinBalance, Subscription } from '@/types/database'
-import { clearAllChatAttachmentCaches } from '@/lib/chatAttachmentCache'
+import type { Profile, Subscription } from '@/types/database'
 
 const AUTH_STORAGE_KEY = 'skincluv-auth'
-const NOTIF_STORAGE_PREFIX = 'skincluv_read_notifs_'
+const LEGACY_STORAGE_PREFIXES = ['skincluv_read_notifs_', 'skincluv_chat_att_']
 const LEGACY_SUPABASE_CACHE_NAME = 'supabase-cache'
 
 export async function clearClientSessionArtifacts(): Promise<void> {
-  clearAllChatAttachmentCaches()
   try {
     useAuthStore.persist.clearStorage()
   } catch {
@@ -21,7 +19,11 @@ export async function clearClientSessionArtifacts(): Promise<void> {
       const keysToRemove: string[] = []
       for (let i = 0; i < window.localStorage.length; i++) {
         const key = window.localStorage.key(i)
-        if (key && (key === AUTH_STORAGE_KEY || key.startsWith(NOTIF_STORAGE_PREFIX))) {
+        if (
+          key &&
+          (key === AUTH_STORAGE_KEY ||
+            LEGACY_STORAGE_PREFIXES.some((prefix) => key.startsWith(prefix)))
+        ) {
           keysToRemove.push(key)
         }
       }
@@ -46,8 +48,6 @@ interface AuthState {
   user: User | null
   session: Session | null
   profile: Profile | null
-  activeSkinProfile: SkinProfile | null
-  coinBalance: CoinBalance | null
   subscription: Subscription | null
   isAdmin: boolean
   userRoles: string[]
@@ -58,8 +58,6 @@ interface AuthState {
   setUser: (user: User | null) => void
   setSession: (session: Session | null) => void
   setProfile: (profile: Profile | null) => void
-  setActiveSkinProfile: (profile: SkinProfile | null) => void
-  setCoinBalance: (balance: CoinBalance | null) => void
   setSubscription: (subscription: Subscription | null) => void
   setIsAdmin: (isAdmin: boolean) => void
   setUserRoles: (roles: string[]) => void
@@ -72,8 +70,6 @@ const initialState = {
   user: null,
   session: null,
   profile: null,
-  activeSkinProfile: null,
-  coinBalance: null,
   subscription: null,
   isAdmin: false,
   userRoles: [] as string[],
@@ -89,8 +85,6 @@ export const useAuthStore = create<AuthState>()(
       setUser: (user) => set({ user }),
       setSession: (session) => set({ session }),
       setProfile: (profile) => set({ profile }),
-      setActiveSkinProfile: (activeSkinProfile) => set({ activeSkinProfile }),
-      setCoinBalance: (coinBalance) => set({ coinBalance }),
       setSubscription: (subscription) => set({ subscription }),
       setIsAdmin: (isAdmin) => set({ isAdmin }),
       setUserRoles: (userRoles) => set({ userRoles }),
@@ -109,13 +103,9 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: AUTH_STORAGE_KEY,
-      // Only persist non-sensitive metadata (strip raw_ai_response for UU PDP data minimization)
+      // Only persist non-sensitive metadata for UU PDP data minimization
       partialize: (state) => ({
         profile: state.profile,
-        activeSkinProfile: state.activeSkinProfile
-          ? { ...state.activeSkinProfile, raw_ai_response: null }
-          : null,
-        coinBalance: state.coinBalance,
         subscription: state.subscription,
       }),
     }

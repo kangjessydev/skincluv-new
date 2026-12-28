@@ -107,7 +107,7 @@ export default function ResetPasswordPage() {
           Atur Kata Sandi Baru
         </h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Buat kata sandi baru yang kuat untuk melindungi akun dan riwayat konsultasi kulit Anda.
+          Buat kata sandi baru yang kuat untuk melindungi akun dan workspace Skincluv Anda.
         </p>
       </header>
 

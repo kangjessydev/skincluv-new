@@ -40,11 +40,6 @@ vi.mock('@/lib/supabase', () => ({
   },
 }))
 
-vi.mock('@/lib/chatAttachmentCache', () => ({
-  clearAllChatAttachmentCaches: vi.fn(),
-  invalidateFaceScanCache: vi.fn(),
-}))
-
 vi.mock('@/store/authStore', () => ({
   clearClientSessionArtifacts: vi.fn(async () => {}),
 }))
@@ -56,7 +51,6 @@ import {
   getGeminiFallbackChain,
 } from '../supabase/functions/_shared/aiPricing'
 import { ControlTagStreamFilter } from '../supabase/functions/invoke-ai/attachments'
-import { extractBotReplyPayload } from '@/pages/app/chatbotTypes'
 import { cleanupUserFaceStorage, permanentlyDeleteAccount } from '@/lib/privacyActions'
 
 describe('Batch A Adversarial Security, AI Provider & Privacy Guards', () => {
@@ -117,21 +111,6 @@ describe('Batch A Adversarial Security, AI Provider & Privacy Guards', () => {
     expect(visible).toBe('Sebelum  Sesudah')
     expect(visible).not.toContain('xxx')
     expect(visible).not.toContain('[/ARTIFACT]')
-  })
-
-  it('mempertahankan actions tervalidasi dari respons server meski tag sudah dihapus dari teks (CODE-H03)', () => {
-    const multi = extractBotReplyPayload({
-      content: 'Halo, coba cek kulitmu.',
-      actions: ['FACE_SCAN', 'INVALID_TAG', 'FACE_SCAN'],
-      action: 'INGREDIENT_SCAN',
-    })
-    expect(multi.metadata.actions).toEqual(['FACE_SCAN'])
-
-    const singleFallback = extractBotReplyPayload({
-      content: 'Halo, coba scan produk.',
-      action: 'INGREDIENT_SCAN',
-    })
-    expect(singleFallback.metadata.actions).toEqual(['INGREDIENT_SCAN'])
   })
 
   it('menghapus seluruh halaman file biometrik (115 file) & memblokir delete_user_account bila storage remove gagal (PRIV-H01)', async () => {

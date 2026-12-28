@@ -1,10 +1,11 @@
 // src/utils/brandWidgetConstants.ts
 // Shared types, options & ingredient synonym maps for Hosted Widget deterministic matching.
 
-import type { ConflictMatrixPair } from '@/components/chat/artifactTypes'
+import type { ConflictMatrixPair } from '@/components/widget/artifactTypes'
+import { SKIN_TYPES, type CanonicalSkinType } from '@/constants/skinTypes'
 import type { BrandWidgetProduct } from '@/types/database'
 
-export type WidgetSkinType = 'normal' | 'oily' | 'dry' | 'combination' | 'sensitive'
+export type WidgetSkinType = CanonicalSkinType
 export type WidgetConditionFlag =
   | 'bumil'
   | 'busui'
@@ -13,13 +14,8 @@ export type WidgetConditionFlag =
   | 'active_acne_inflamed'
   | 'hyperpigmentation_active'
 
-export const WIDGET_SKIN_TYPE_OPTIONS: Array<{ value: WidgetSkinType; label: string }> = [
-  { value: 'normal', label: 'Normal' },
-  { value: 'oily', label: 'Berminyak' },
-  { value: 'dry', label: 'Kering' },
-  { value: 'combination', label: 'Kombinasi' },
-  { value: 'sensitive', label: 'Sensitif' },
-]
+export const WIDGET_SKIN_TYPE_OPTIONS: Array<{ value: WidgetSkinType; label: string }> =
+  SKIN_TYPES.map((item) => ({ value: item.id, label: item.shortLabel }))
 
 export const WIDGET_CONDITION_OPTIONS: Array<{ value: WidgetConditionFlag; label: string }> = [
   { value: 'bumil', label: 'Sedang Hamil' },

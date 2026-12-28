@@ -1,18 +1,21 @@
 // src/components/profile/BillingInfoGuides.tsx
-// Menu riwayat tagihan/credits serta panduan keuntungan paket & FAQ billing (Invarian 13/19/23).
+// Pintasan riwayat tagihan serta panduan manfaat paket Skincluv Sintesis & FAQ billing (Invarian 19/23/26).
 
 import { Link } from 'react-router-dom'
-import { ChevronRight, HelpCircle, History, Receipt, Sparkles } from 'lucide-react'
+import { ChevronRight, HelpCircle, Receipt, Sparkles } from 'lucide-react'
 import { Card } from '@/components/ui'
+import type { SubscriptionBadgeMeta } from '@/utils/subscriptionHelpers'
 
 interface BillingInfoGuidesProps {
-  isPro: boolean
+  planMeta: SubscriptionBadgeMeta
 }
 
-export function BillingInfoGuides({ isPro }: BillingInfoGuidesProps) {
+export function BillingInfoGuides({ planMeta }: BillingInfoGuidesProps) {
+  const isBrandSuite = planMeta.tier === 'brand_suite'
+
   return (
     <div className="flex flex-col gap-4">
-      <div className="divide-y divide-border/70 overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
+      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
         <Link
           to="/profile/billing?tab=tagihan"
           className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-muted/40"
@@ -24,27 +27,7 @@ export function BillingInfoGuides({ isPro }: BillingInfoGuidesProps) {
             <div className="min-w-0">
               <span className="block text-sm font-semibold text-foreground">Riwayat Tagihan</span>
               <span className="block text-xs text-muted-foreground">
-                Invoice paket akses &amp; status pembayaran
-              </span>
-            </div>
-          </div>
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        </Link>
-
-        <Link
-          to="/profile/billing?tab=credits"
-          className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-muted/40"
-        >
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-gold">
-              <History className="h-4.5 w-4.5" aria-hidden="true" />
-            </div>
-            <div className="min-w-0">
-              <span className="block text-sm font-semibold text-foreground">
-                Riwayat Mutasi AI Credits
-              </span>
-              <span className="block text-xs text-muted-foreground">
-                Perolehan riwayat &amp; penggunaan AI
+                Invoice paket akses prabayar &amp; status pembayaran Tripay
               </span>
             </div>
           </div>
@@ -55,7 +38,7 @@ export function BillingInfoGuides({ isPro }: BillingInfoGuidesProps) {
       <Card className="space-y-3.5">
         <div className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
-          <h3 className="text-sm font-bold text-foreground">Keuntungan Akses Akun Kamu</h3>
+          <h3 className="text-sm font-bold text-foreground">Manfaat Paket Skincluv Sintesis</h3>
         </div>
 
         <div className="flex flex-col gap-3">
@@ -65,11 +48,11 @@ export function BillingInfoGuides({ isPro }: BillingInfoGuidesProps) {
             </div>
             <div>
               <strong className="block text-sm font-bold text-foreground">
-                Konsultasi Skinsistant AI 24/7
+                Pre-Check Skrip Anti-AHR, PerBPOM &amp; Halal (Rp 0 AI)
               </strong>
               <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                Tanya jawab perawatan kulit berbasis referensi sains skincare dengan konteks profil
-                pribadi.
+                Periksa naskah LIVE, caption, dan deskripsi produk secara deterministik terhadap 116
+                aturan PerBPOM 3/2022, 18/2024, 25/2025, TikTok Shop AHR/CHR, dan klaim halal BPJPH.
               </p>
             </div>
           </div>
@@ -80,11 +63,11 @@ export function BillingInfoGuides({ isPro }: BillingInfoGuidesProps) {
             </div>
             <div>
               <strong className="block text-sm font-bold text-foreground">
-                Analisis Kulit AI &amp; Komposisi
+                Cek Bentrok Bahan INCI &amp; Tulis Ulang Aman (AI)
               </strong>
               <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                Pemetaan kondisi skin barrier dan penandaan bahan sensitif dengan kontrol privasi
-                sesuai UU PDP No. 27/2022.
+                Evaluasi bentrok komposisi bahan deterministik serta jatah bulanan Tulis Ulang Aman
+                (AI) sesuai paket aktif: Gratis 3x/bln, Comply 100x/bln, dan Brand Suite 300x/bln.
               </p>
             </div>
           </div>
@@ -95,12 +78,14 @@ export function BillingInfoGuides({ isPro }: BillingInfoGuidesProps) {
             </div>
             <div>
               <strong className="block text-sm font-bold text-foreground">
-                {isPro ? 'Prioritas Komputasi & Web Search' : 'Dukungan Fleksibel AI Credits'}
+                {isBrandSuite
+                  ? 'Hosted Brand Widget Aktif (Maks 30 SKU + QR Code)'
+                  : 'Hosted Brand Widget & QR Kemasan (Brand Suite)'}
               </strong>
               <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                {isPro
-                  ? 'Mesin penalaran AI tercepat serta prioritas penanganan dukungan.'
-                  : 'Cek aturan kepatuhan Lapis 0 (Rp 0 AI) setiap hari tanpa biaya tambahan.'}
+                {isBrandSuite
+                  ? 'Publikasikan tautan /w/:brandSlug untuk Bio IG/TikTok, WhatsApp CS, dan sisipan kemasan fisik dengan mesin cek bentrok bahan Rp 0 AI.'
+                  : 'Tingkatkan ke Skincluv Brand Suite kapan saja untuk menayangkan Hosted Widget /w/:brandSlug hingga 30 SKU lengkap dengan ekspor QR Code.'}
               </p>
             </div>
           </div>
@@ -139,8 +124,8 @@ export function BillingInfoGuides({ isPro }: BillingInfoGuidesProps) {
                 Apakah saldo atau kartu otomatis terpotong (auto-debit)?
               </strong>
               <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                Tidak. Skincluv tidak menerapkan sistem penagihan berulang (auto-renewal). Anda
-                memegang kendali penuh dan transaksi hanya diproses saat melakukan checkout mandiri.
+                Tidak. Skincluv hanya menerapkan paket prabayar 30 hari sekali bayar tanpa
+                auto-renewal. Transaksi hanya diproses saat Anda checkout mandiri.
               </p>
             </div>
           </div>
@@ -151,12 +136,12 @@ export function BillingInfoGuides({ isPro }: BillingInfoGuidesProps) {
             </div>
             <div>
               <strong className="block text-sm font-bold text-foreground">
-                Apa yang terjadi jika kuota Universal AI bulanan habis?
+                Apa yang terjadi jika kuota Tulis Ulang Aman (AI) bulanan habis?
               </strong>
               <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                Pemeriksaan aturan kepatuhan dasar (Lapis 0) tetap dapat digunakan sesuai batas
-                harian. Anda dapat memperpanjang atau meningkatkan paket kapan saja melalui halaman
-                Paket Akses tanpa tagihan otomatis.
+                Pemeriksaan kepatuhan Lapis 0 (116 aturan regulasi) dan cek bentrok bahan INCI tetap
+                dapat digunakan dengan saran kalimat aman bawaan. Kuota Tulis Ulang AI direset pada
+                awal bulan WIB berikutnya atau dapat ditingkatkan lewat halaman Paket Akses.
               </p>
             </div>
           </div>

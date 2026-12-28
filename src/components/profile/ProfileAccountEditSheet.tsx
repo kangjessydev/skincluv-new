@@ -1,5 +1,5 @@
 // src/components/profile/ProfileAccountEditSheet.tsx
-// BottomSheet edit nama lengkap & username agar misi complete_profile (Migration 093) dapat dipenuhi.
+// BottomSheet edit nama lengkap & username akun Skincluv.
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Save } from 'lucide-react'
@@ -13,7 +13,7 @@ interface ProfileAccountEditSheetProps {
   initialFullName: string | null | undefined
   initialUsername: string | null | undefined
   onClose: () => void
-  onProfileUpdated: (updated: Profile, missionCompleted: boolean) => void
+  onProfileUpdated: (updated: Profile) => void
 }
 
 const USERNAME_REGEX = /^[a-z0-9_.]{3,30}$/
@@ -73,7 +73,7 @@ export function ProfileAccountEditSheet({
         .update({ full_name: cleanName, username: cleanUsername })
         .eq('id', userId)
         .select(
-          'id, username, full_name, avatar_url, chatbot_memory_consent, chatbot_scan_master_consent, chatbot_face_scan_consent, chatbot_product_scan_consent, chatbot_consent_updated_at, created_at, updated_at'
+          'id, username, full_name, avatar_url, age_verified_at, created_at, updated_at'
         )
         .single()
 
@@ -87,18 +87,8 @@ export function ProfileAccountEditSheet({
         return
       }
 
-      let missionCompleted = false
-      try {
-        const { data: rpcData } = await supabase.rpc('track_profile_completion')
-        if (typeof rpcData === 'object' && rpcData !== null && !Array.isArray(rpcData)) {
-          missionCompleted = rpcData.profile_completed === true
-        }
-      } catch {
-        // Pelacakan misi bersifat non-blocking
-      }
-
       if (!isMountedRef.current) return
-      onProfileUpdated(data as Profile, missionCompleted)
+      onProfileUpdated(data as Profile)
       onClose()
     } catch (err) {
       console.error('[ProfileAccountEditSheet] Save failed:', err)
@@ -115,7 +105,7 @@ export function ProfileAccountEditSheet({
       isOpen={isOpen}
       onClose={onClose}
       title="Edit Identitas Akun"
-      subtitle="Lengkapi nama & username untuk profil akun serta misi Profil Lengkap"
+      subtitle="Perbarui nama tampilan dan username akun Skincluv Anda"
       expandable={false}
     >
       <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-4">

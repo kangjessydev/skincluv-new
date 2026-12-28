@@ -1,17 +1,14 @@
 // src/pages/app/PrivacyCenterPage.tsx
-// Pusat Kendali Privasi & Hak Pemilik Data Pribadi (UU PDP No. 27/2022, <= 300 baris, 0 oxlint warning).
+// Pusat Kendali Privasi & Hak Pemilik Data Pribadi (UU PDP No. 27/2022, <= 300 baris).
 
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ShieldCheck } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
 import {
-  deleteFaceScansOnly,
-  deleteIngredientScansOnly,
   exportUserPrivacyArchive,
   getDeleteConfirmationTarget,
   permanentlyDeleteAccount,
-  toggleAiMemoryConsent,
 } from '@/lib/privacyActions'
 import { Badge, PageHeader, Toast, type ToastVariant } from '@/components/ui'
 import { PrivacyActionCards } from '@/components/privacy/PrivacyActionCards'
@@ -20,35 +17,19 @@ import { PrivacySummarySheet } from '@/components/privacy/PrivacySummarySheet'
 
 export default function PrivacyCenterPage() {
   const navigate = useNavigate()
-  const {
-    user,
-    profile,
-    activeSkinProfile,
-    subscription,
-    coinBalance,
-    setProfile,
-    setActiveSkinProfile,
-    reset,
-  } = useAuthStore()
+  const { user, profile, subscription, reset } = useAuthStore()
 
   const [toast, setToast] = useState<{ variant: ToastVariant; title: string; message: string } | null>(
     null
   )
   const [showPrivacyDocSheet, setShowPrivacyDocSheet] = useState(false)
-  const [showDeleteScansModal, setShowDeleteScansModal] = useState(false)
-  const [showDeleteIngredientsModal, setShowDeleteIngredientsModal] = useState(false)
   const [showDeleteModal, setShowDeleteModal] = useState(false)
 
   const [isExporting, setIsExporting] = useState(false)
-  const [isUpdatingMemory, setIsUpdatingMemory] = useState(false)
-  const [isDeletingScans, setIsDeletingScans] = useState(false)
-  const [isDeletingIngredients, setIsDeletingIngredients] = useState(false)
   const [isDeletingAccount, setIsDeletingAccount] = useState(false)
 
   const [confirmationInput, setConfirmationInput] = useState('')
   const [deleteError, setDeleteError] = useState<string | null>(null)
-
-  const memoryEnabled = profile?.chatbot_memory_consent === true
 
   const handleExportData = async () => {
     if (isExporting) return
@@ -56,9 +37,7 @@ export default function PrivacyCenterPage() {
     const res = await exportUserPrivacyArchive({
       user,
       profile,
-      activeSkinProfile,
       subscription,
-      coinBalance,
     })
     setIsExporting(false)
 
@@ -77,82 +56,7 @@ export default function PrivacyCenterPage() {
       message:
         res.partialWarnings.length > 0
           ? `Berkas JSON tersimpan, namun sebagian tabel gagal dimuat (${res.partialWarnings.join(', ')}).`
-          : 'Salinan data lengkap Anda telah diunduh sebagai berkas JSON.',
-    })
-  }
-
-  const handleToggleMemory = async () => {
-    if (!user?.id || isUpdatingMemory) return
-    const nextValue = !memoryEnabled
-    setIsUpdatingMemory(true)
-    const res = await toggleAiMemoryConsent(user.id, nextValue)
-    setIsUpdatingMemory(false)
-
-    if (!res.ok) {
-      setToast({
-        variant: 'error',
-        title: 'Gagal Memperbarui Memori',
-        message: res.error || 'Terjadi gangguan saat memperbarui izin memori AI.',
-      })
-      return
-    }
-
-    if (profile) {
-      setProfile({ ...profile, chatbot_memory_consent: nextValue })
-    }
-    setToast({
-      variant: 'success',
-      title: nextValue ? 'Memori AI Diaktifkan' : 'Memori AI Dibersihkan',
-      message: nextValue
-        ? 'Skinsistant AI kini dapat mengingat preferensi perawatan Anda.'
-        : 'Seluruh memori dan ringkasan percakapan AI telah dihapus secara atomik.',
-    })
-  }
-
-  const handleConfirmDeleteScans = async () => {
-    if (!user?.id || isDeletingScans) return
-    setIsDeletingScans(true)
-    const res = await deleteFaceScansOnly(user.id)
-    setIsDeletingScans(false)
-
-    if (!res.ok) {
-      setToast({
-        variant: 'error',
-        title: 'Gagal Menghapus Data Wajah',
-        message: res.error || 'Terjadi gangguan saat memproses pemusnahan data.',
-      })
-      return
-    }
-
-    setActiveSkinProfile(null)
-    setShowDeleteScansModal(false)
-    setToast({
-      variant: 'success',
-      title: 'Rekam Jejak Wajah Dimusnahkan',
-      message: 'Foto wajah, riwayat pemindaian, dan profil kulit terkait telah dibersihkan permanen.',
-    })
-  }
-
-  const handleConfirmDeleteIngredients = async () => {
-    if (!user?.id || isDeletingIngredients) return
-    setIsDeletingIngredients(true)
-    const res = await deleteIngredientScansOnly(user.id)
-    setIsDeletingIngredients(false)
-
-    if (!res.ok) {
-      setToast({
-        variant: 'error',
-        title: 'Gagal Menghapus Komposisi',
-        message: res.error || 'Terjadi gangguan saat menghapus riwayat analisis komposisi.',
-      })
-      return
-    }
-
-    setShowDeleteIngredientsModal(false)
-    setToast({
-      variant: 'success',
-      title: 'Riwayat Komposisi Dihapus',
-      message: 'Seluruh riwayat pemindaian komposisi produk telah dibersihkan dari akun Anda.',
+          : 'Salinan data akun Anda telah diunduh sebagai berkas JSON.',
     })
   }
 
@@ -184,7 +88,7 @@ export default function PrivacyCenterPage() {
       <PageHeader
         hideTitleOnMobile
         title="Pengelolaan Data & Hak Privasi"
-        subtitle="Anda memegang kendali penuh atas data pribadi, memori AI, citra pemindaian wajah, dan keberadaan akun Anda pada platform Skincluv."
+        subtitle="Anda memegang kendali penuh atas data pribadi, portabilitas arsip akun, dan hak penghapusan akun permanen di Skincluv."
         badge={
           <Badge variant="brand" icon={<ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />}>
             PUSAT KENDALI PRIVASI (UU PDP NO. 27/2022)
@@ -193,15 +97,8 @@ export default function PrivacyCenterPage() {
       />
 
       <PrivacyActionCards
-        memoryEnabled={memoryEnabled}
         isExporting={isExporting}
-        isUpdatingMemory={isUpdatingMemory}
-        isDeletingScans={isDeletingScans}
-        isDeletingIngredients={isDeletingIngredients}
         onExport={() => void handleExportData()}
-        onToggleMemory={() => void handleToggleMemory()}
-        onOpenDeleteScans={() => setShowDeleteScansModal(true)}
-        onOpenDeleteIngredients={() => setShowDeleteIngredientsModal(true)}
         onOpenPrivacySummary={() => setShowPrivacyDocSheet(true)}
         onOpenDeleteAccount={() => {
           setConfirmationInput('')
@@ -217,14 +114,6 @@ export default function PrivacyCenterPage() {
 
       <PrivacyConfirmSheets
         userEmail={user?.email}
-        showDeleteScansModal={showDeleteScansModal}
-        isDeletingScans={isDeletingScans}
-        onCloseDeleteScans={() => setShowDeleteScansModal(false)}
-        onConfirmDeleteScans={() => void handleConfirmDeleteScans()}
-        showDeleteIngredientsModal={showDeleteIngredientsModal}
-        isDeletingIngredients={isDeletingIngredients}
-        onCloseDeleteIngredients={() => setShowDeleteIngredientsModal(false)}
-        onConfirmDeleteIngredients={() => void handleConfirmDeleteIngredients()}
         showDeleteAccountModal={showDeleteModal}
         isDeletingAccount={isDeletingAccount}
         confirmationInput={confirmationInput}

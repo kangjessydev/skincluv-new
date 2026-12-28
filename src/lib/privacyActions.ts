@@ -1,12 +1,10 @@
 // src/lib/privacyActions.ts
-// Operasi UU PDP No. 27/2022: Ekspor JSON lengkap (Blob), Memory Consent (Invarian 4), Hapus Scan & Akun.
+// Operasi UU PDP No. 27/2022: Ekspor JSON lengkap (Data Portability) & Pemusnahan Akun Dual-Track (Invarian 20).
 
 import type { User } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
-import { clearAllChatAttachmentCaches, invalidateFaceScanCache } from '@/lib/chatAttachmentCache'
-import { updateMemoryConsentDb, wipeAllMemoriesAndSummaries } from '@/lib/chatbotPersistence'
 import { clearClientSessionArtifacts } from '@/store/authStore'
-import type { CoinBalance, Profile, SkinProfile, Subscription } from '@/types/database'
+import type { Profile, Subscription } from '@/types/database'
 import { PUBLIC_INVOICE_SELECT } from '@/utils/tripayHelpers'
 
 function isRpcSuccess(data: unknown): boolean {
@@ -18,6 +16,10 @@ function isRpcSuccess(data: unknown): boolean {
   )
 }
 
+/**
+ * Silent UU PDP cleanup for any historical biometric files stored in `face-images` bucket.
+ * Always called during `permanentlyDeleteAccount` so legacy B2C records are completely erased.
+ */
 export async function cleanupUserFaceStorage(
   userId: string
 ): Promise<{ ok: boolean; error?: string }> {
@@ -28,7 +30,7 @@ export async function cleanupUserFaceStorage(
         .from('face-images')
         .list(userId, { limit: 100, offset: 0 })
       if (listError) {
-        return { ok: false, error: 'Gagal membaca daftar foto biometrik di penyimpanan.' }
+        return { ok: false, error: 'Gagal membaca daftar berkas tersimpan di penyimpanan.' }
       }
       if (!data || data.length === 0) return { ok: true }
 
@@ -40,14 +42,14 @@ export async function cleanupUserFaceStorage(
 
       const { error: removeError } = await supabase.storage.from('face-images').remove(paths)
       if (removeError) {
-        return { ok: false, error: 'Gagal menghapus foto biometrik dari penyimpanan.' }
+        return { ok: false, error: 'Gagal menghapus berkas historis dari penyimpanan.' }
       }
       if (data.length < 100) return { ok: true }
       page += 1
     }
-    return { ok: false, error: 'Batas penghapusan foto biometrik terlampaui. Hubungi dukungan.' }
+    return { ok: false, error: 'Batas pembersihan berkas terlampaui. Hubungi dukungan.' }
   } catch {
-    return { ok: false, error: 'Terjadi gangguan saat membersihkan foto biometrik.' }
+    return { ok: false, error: 'Terjadi gangguan saat membersihkan berkas penyimpanan.' }
   }
 }
 
@@ -66,11 +68,9 @@ export function getDeleteConfirmationTarget(email?: string | null): {
 export async function exportUserPrivacyArchive(params: {
   user: User | null
   profile: Profile | null
-  activeSkinProfile: SkinProfile | null
   subscription: Subscription | null
-  coinBalance: CoinBalance | null
 }): Promise<{ ok: boolean; partialWarnings: string[]; error?: string }> {
-  const { user, profile, activeSkinProfile, subscription, coinBalance } = params
+  const { user, profile, subscription } = params
   if (!user?.id) {
     return { ok: false, partialWarnings: [], error: 'Sesi akun tidak ditemukan.' }
   }
@@ -80,50 +80,26 @@ export async function exportUserPrivacyArchive(params: {
 
   const results = await Promise.allSettled([
     supabase
-      .from('face_scans')
-      .select('id, overall_score, skin_status_title, skin_type, skin_concerns, analysis_notes, is_repeat, created_at')
-      .eq('user_id', userId)
-      .order('created_at', { ascending: false })
-      .limit(100),
-    supabase
-      .from('ingredient_scans')
-      .select('id, product_name, brand, safety_score, is_safe, matched_concerns, key_ingredients, created_at')
-      .eq('user_id', userId)
-      .order('created_at', { ascending: false })
-      .limit(100),
-    supabase
-      .from('chat_sessions')
-      .select('id, title, created_at, last_activity')
-      .eq('user_id', userId)
-      .order('last_activity', { ascending: false })
-      .limit(100),
-    supabase
-      .from('user_clinical_memories')
-      .select('id, memory_type, entity, clinical_fact, source_feature, is_active, created_at')
-      .eq('user_id', userId)
-      .limit(100),
-    supabase
-      .from('coin_transactions')
-      .select('id, amount, type, notes, created_at')
-      .eq('user_id', userId)
-      .order('created_at', { ascending: false })
-      .limit(100),
+      .from('brand_widgets')
+      .select('id, brand_slug, brand_name, wa_cs_url, accent_token, is_published, created_at, updated_at')
+      .eq('owner_user_id', userId)
+      .eq('is_system_demo', false)
+      .limit(20),
     supabase
       .from('tripay_invoices')
       .select(PUBLIC_INVOICE_SELECT)
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
       .limit(100),
+    supabase
+      .from('ai_request_logs')
+      .select('id, status, created_at')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(100),
   ])
 
-  const tableNames = [
-    'face_scans',
-    'ingredient_scans',
-    'chat_sessions',
-    'user_clinical_memories',
-    'coin_transactions',
-    'tripay_invoices',
-  ] as const
+  const tableNames = ['brand_widgets', 'tripay_invoices', 'ai_request_logs'] as const
 
   const tableData: Record<string, unknown[]> = {}
   results.forEach((res, idx) => {
@@ -136,20 +112,14 @@ export async function exportUserPrivacyArchive(params: {
     }
   })
 
-  const safeSkinProfile = activeSkinProfile ? { ...activeSkinProfile, raw_ai_response: null } : null
   const payload = {
     user_id: userId,
     email: user.email || null,
     profile,
-    skin_profile: safeSkinProfile,
     subscription,
-    ai_credits_balance: coinBalance?.balance ?? 0,
-    face_scans: tableData.face_scans,
-    ingredient_scans: tableData.ingredient_scans,
-    chat_sessions: tableData.chat_sessions,
-    ai_memories: tableData.user_clinical_memories,
-    coin_transactions: tableData.coin_transactions,
+    brand_widgets: tableData.brand_widgets,
     tripay_invoices: tableData.tripay_invoices,
+    ai_request_logs: tableData.ai_request_logs,
     partial_warnings: partialWarnings.length > 0 ? partialWarnings : undefined,
     exported_at: new Date().toISOString(),
     compliance: 'UU Pelindungan Data Pribadi No. 27/2022',
@@ -173,51 +143,6 @@ export async function exportUserPrivacyArchive(params: {
   }
 }
 
-export async function toggleAiMemoryConsent(
-  userId: string,
-  enable: boolean
-): Promise<{ ok: boolean; error?: string }> {
-  if (!enable) {
-    const [wiped, updated] = await Promise.all([
-      wipeAllMemoriesAndSummaries(userId),
-      updateMemoryConsentDb(userId, false),
-    ])
-    if (!wiped || !updated) {
-      return { ok: false, error: 'Gagal menonaktifkan atau membersihkan memori AI secara penuh.' }
-    }
-    return { ok: true }
-  }
-
-  const updated = await updateMemoryConsentDb(userId, true)
-  return updated
-    ? { ok: true }
-    : { ok: false, error: 'Gagal mengaktifkan izin memori Skinsistant AI.' }
-}
-
-export async function deleteFaceScansOnly(
-  userId: string
-): Promise<{ ok: boolean; error?: string }> {
-  const storageRes = await cleanupUserFaceStorage(userId)
-  if (!storageRes.ok) return storageRes
-  const { data, error } = await supabase.rpc('delete_user_face_scans_only', { p_user_id: userId })
-  if (error || !isRpcSuccess(data)) {
-    return { ok: false, error: 'Terjadi kesalahan saat menghapus data scan wajah.' }
-  }
-  invalidateFaceScanCache()
-  return { ok: true }
-}
-
-export async function deleteIngredientScansOnly(
-  userId: string
-): Promise<{ ok: boolean; error?: string }> {
-  const { error } = await supabase.from('ingredient_scans').delete().eq('user_id', userId)
-  if (error) {
-    return { ok: false, error: 'Gagal menghapus riwayat analisis komposisi.' }
-  }
-  clearAllChatAttachmentCaches()
-  return { ok: true }
-}
-
 export async function permanentlyDeleteAccount(
   userId: string
 ): Promise<{ ok: boolean; error?: string }> {
@@ -231,7 +156,6 @@ export async function permanentlyDeleteAccount(
     return { ok: false, error: 'Gagal memproses penghapusan akun permanen. Silakan coba lagi.' }
   }
 
-  clearAllChatAttachmentCaches()
   await clearClientSessionArtifacts()
   try {
     await supabase.auth.signOut()

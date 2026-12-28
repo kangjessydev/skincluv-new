@@ -1,17 +1,16 @@
 import { useSearchParams } from 'react-router-dom'
-import { Coins, Crown, Receipt } from 'lucide-react'
+import { Crown, Receipt } from 'lucide-react'
 import { useAuthStore } from '@/store/authStore'
 import { useUniversalQuotaUsage } from '@/hooks/useUniversalQuotaUsage'
 import { PageHeader, Tabs, type TabItem } from '@/components/ui'
 import { BillingPlanCard } from '@/components/profile/BillingPlanCard'
 import { BillingInfoGuides } from '@/components/profile/BillingInfoGuides'
 import { TransactionHistoryTab } from '@/components/ledger/TransactionHistoryTab'
-import { CoinHistoryTab } from '@/components/ledger/CoinHistoryTab'
 
-type BillingTabKey = 'paket' | 'tagihan' | 'credits'
+type BillingTabKey = 'paket' | 'tagihan'
 
 function normalizeTab(value: string | null): BillingTabKey {
-  if (value === 'tagihan' || value === 'credits') return value
+  if (value === 'tagihan') return 'tagihan'
   return 'paket'
 }
 
@@ -42,39 +41,31 @@ export default function ProfileBillingPage() {
   const tabs: TabItem<BillingTabKey>[] = [
     {
       value: 'paket',
-      label: 'Paket',
+      label: 'Paket & Kuota',
       icon: <Crown className="h-3.5 w-3.5" aria-hidden="true" />,
       content: (
         <div className="flex flex-col gap-4">
           <BillingPlanCard
-            isPro={quota.isPro}
-            isGlow={quota.isGlow}
-            isFree={quota.isFree}
-            tierLabel={quota.tierLabel}
+            planMeta={quota.planMeta}
             loading={quota.loading}
             error={quota.error}
-            isUnlimited={quota.isUnlimited}
             hasQuotaData={quota.hasQuotaData}
+            usedCount={quota.usedCount}
+            limitCount={quota.limitCount}
+            remainingCount={quota.remainingCount}
             usedPercent={quota.usedPercent}
-            remainingPercent={quota.remainingPercent}
             expiryDateStr={quota.expiryDateStr}
             onRetry={() => void quota.reload()}
           />
-          <BillingInfoGuides isPro={quota.isPro} />
+          <BillingInfoGuides planMeta={quota.planMeta} />
         </div>
       ),
     },
     {
       value: 'tagihan',
-      label: 'Tagihan',
+      label: 'Riwayat Tagihan',
       icon: <Receipt className="h-3.5 w-3.5" aria-hidden="true" />,
       content: <TransactionHistoryTab />,
-    },
-    {
-      value: 'credits',
-      label: 'Credits',
-      icon: <Coins className="h-3.5 w-3.5" aria-hidden="true" />,
-      content: <CoinHistoryTab />,
     },
   ]
 
@@ -82,8 +73,8 @@ export default function ProfileBillingPage() {
     <div className="mx-auto w-full max-w-3xl px-4 py-5 sm:px-6 lg:ml-0 lg:mr-auto lg:px-8 lg:py-7">
       <PageHeader
         hideTitleOnMobile
-        title="Paket Akses & Kuota AI"
-        subtitle="Pantau status paket, kuota Universal AI bulanan, riwayat tagihan, dan mutasi AI Credits akunmu."
+        title="Paket Akses & Tagihan"
+        subtitle="Pantau status paket aktif, kuota Tulis Ulang Aman (AI) bulanan, dan riwayat tagihan pembayaran akunmu."
       />
 
       <Tabs
@@ -92,7 +83,7 @@ export default function ProfileBillingPage() {
         onValueChange={handleTabChange}
         variant="segmented"
         fullWidth
-        ariaLabel="Tab paket akses, tagihan, dan AI Credits"
+        ariaLabel="Tab paket akses dan riwayat tagihan"
       />
     </div>
   )

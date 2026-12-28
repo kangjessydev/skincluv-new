@@ -1,10 +1,13 @@
-// src/components/chat/InChatProductComparisonCard.tsx
+// src/components/widget/InChatProductComparisonCard.tsx
 // Transparent catalog product comparison card with verified HTTP(S) store links.
 
 import { ExternalLink, Sparkles } from 'lucide-react'
 import { Badge, Card } from '@/components/ui'
-import { toSafeExternalHref } from '@/pages/app/chatbotTypes'
-import type { ProductComparisonItem, ProductComparisonPayload } from './artifactTypes'
+import {
+  toSafeExternalHref,
+  type ProductComparisonItem,
+  type ProductComparisonPayload,
+} from './artifactTypes'
 
 interface InChatProductComparisonCardProps {
   payload: ProductComparisonPayload

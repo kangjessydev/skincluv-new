@@ -1,9 +1,8 @@
 // src/lib/paymentVerification.ts
-// Gateway verification, scoped invoice lookup & subscription/coinBalance refresh on PAID.
+// Gateway verification, scoped invoice lookup & subscription refresh on PAID.
 
 import { supabase } from '@/lib/supabase'
-import { fetchLatestCoinBalance } from '@/lib/faceScanPersistence'
-import type { CoinBalance, Subscription } from '@/types/database'
+import type { Subscription } from '@/types/database'
 import {
   PUBLIC_INVOICE_SELECT,
   extractSafeEdgeError,
@@ -26,7 +25,6 @@ export interface PaymentVerificationResult {
   invoice: InvoiceRecord | null
   errorMessage: string | null
   refreshedSubscription?: Subscription | null
-  refreshedCoins?: CoinBalance | null
 }
 
 export async function verifyPaymentAndSyncAccount(
@@ -91,25 +89,21 @@ export async function verifyPaymentAndSyncAccount(
 
   if (normalized === 'PAID') {
     const nowIso = new Date().toISOString()
-    const [subRes, latestCoins] = await Promise.all([
-      supabase
-        .from('subscriptions')
-        .select('*, subscription_tiers(name, slug)')
-        .eq('user_id', session.user.id)
-        .eq('status', 'active')
-        .or(`expires_at.is.null,expires_at.gt.${nowIso}`)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle(),
-      fetchLatestCoinBalance(session.user.id),
-    ])
+    const subRes = await supabase
+      .from('subscriptions')
+      .select('*, subscription_tiers(name, slug)')
+      .eq('user_id', session.user.id)
+      .eq('status', 'active')
+      .or(`expires_at.is.null,expires_at.gt.${nowIso}`)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle()
 
     return {
       viewState: 'paid',
       invoice: resolvedInv,
       errorMessage: null,
       refreshedSubscription: subRes.data ? (subRes.data as unknown as Subscription) : null,
-      refreshedCoins: latestCoins,
     }
   }
 

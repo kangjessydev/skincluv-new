@@ -90,54 +90,6 @@ function extractCallArguments(source: string, marker: string): string[] {
   return calls
 }
 
-function extractJsxOpeningTags(source: string, tagName: string): string[] {
-  const tags: string[] = []
-  const marker = `<${tagName}`
-  let searchFrom = 0
-
-  while (searchFrom < source.length) {
-    const start = source.indexOf(marker, searchFrom)
-    if (start === -1) break
-    const nextChar = source[start + marker.length]
-    if (nextChar && /[A-Za-z0-9_]/.test(nextChar)) {
-      searchFrom = start + marker.length
-      continue
-    }
-
-    let braceDepth = 0
-    let quote: string | null = null
-    let endIdx = -1
-
-    for (let i = start + marker.length; i < source.length; i += 1) {
-      const ch = source[i]
-      if (quote) {
-        if (ch === '\\') {
-          i += 1
-          continue
-        }
-        if (ch === quote) quote = null
-        continue
-      }
-      if (ch === "'" || ch === '"' || ch === '`') {
-        quote = ch
-        continue
-      }
-      if (ch === '{') braceDepth += 1
-      else if (ch === '}') braceDepth -= 1
-      else if (ch === '>' && braceDepth === 0) {
-        endIdx = i
-        break
-      }
-    }
-
-    if (endIdx === -1) break
-    tags.push(source.slice(start, endIdx + 1))
-    searchFrom = endIdx + 1
-  }
-
-  return tags
-}
-
 describe('Batch 2.2 — Dynamic Fonts (src/index.css & compiled CSS bundle)', () => {
   it('mendeklarasikan --font-display dan --font-admin di blok @theme non-inline (BUKAN @theme inline)', () => {
     const css = stripCssComments(readRepo('src/index.css'))
@@ -252,26 +204,6 @@ describe('Batch 2.2 — CS Modal, Responsive Table & UI Polish Regression Guards
     expect(code).not.toMatch(/Simpan Parameter/i)
     expect(code).toContain("'Simpan Perubahan'")
     expect(code).toContain("'Simpan Bahan'")
-  })
-
-  it('DailyCheckinCard menghapus duplikasi badge Check-in Harian WIB dan memakai Mulai Streak Hari Ini', () => {
-    const code = stripJsCommentsKeepStrings(readRepo('src/components/missions/DailyCheckinCard.tsx'))
-
-    expect(code).not.toContain('Check-in Harian WIB')
-    expect(code).toContain("'Mulai Streak Hari Ini'")
-    expect(code).toContain('Check-in Harian (WIB)')
-  })
-
-  it('MissionsWalletCard tidak menggabungkan dot + icon={<Zap ...>} pada Badge readyCount', () => {
-    const code = stripJsCommentsKeepStrings(readRepo('src/components/missions/MissionsWalletCard.tsx'))
-    const badgeTags = extractJsxOpeningTags(code, 'Badge')
-    const zapBadges = badgeTags.filter((tag) => /icon=\{\s*<Zap\b/.test(tag))
-
-    expect(zapBadges.length).toBeGreaterThan(0)
-    for (const tag of zapBadges) {
-      expect(tag).not.toMatch(/\bdot(?:\s|=|>)/)
-      expect(tag).not.toMatch(/\bpulse(?:\s|=|>)/)
-    }
   })
 
   it('IngredientsSection memakai breakpoint 2xl: (bukan xl:) untuk pelebaran kolom dan memformat skor komedogenik /5', () => {

@@ -1,4 +1,4 @@
-// src/components/chat/InChatRoutineCard.tsx
+// src/components/widget/InChatRoutineCard.tsx
 // Interactive AM/PM skincare routine checklist card rendered from validated artifact payload.
 
 import { useState } from 'react'

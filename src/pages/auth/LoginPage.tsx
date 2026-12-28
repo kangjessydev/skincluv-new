@@ -23,7 +23,7 @@ import {
 } from '@/utils/turnstile'
 
 const DISALLOWED_NEXT = [
-  '/', '/dashboard', '/chatbot', '/admin', '/auth/callback', '/login', '/register', '/forgot-password',
+  '/', '/dashboard', '/admin', '/auth/callback', '/login', '/register', '/forgot-password',
 ]
 
 function GoogleMark() {

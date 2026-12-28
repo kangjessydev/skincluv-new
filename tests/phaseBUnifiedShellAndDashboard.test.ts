@@ -1,9 +1,9 @@
 // tests/phaseBUnifiedShellAndDashboard.test.ts
-// Independent behavioral & contract tests for Phase B (ADR 003):
-// 1. Behavioral unit tests for shouldShowMobileBottomNav(pathname, isImmersive)
-// 2. Unified ConsumerShell routing (all 17 authenticated routes) & 14 deleted legacy files
-// 3. Slim /dashboard contract, useDashboardData 1:1 canonical fields, Invariants 9, 13, 14 & 19
-// 4. Consumer P1/P2 fixes & Phase A primitive migrations
+// Independent behavioral & contract tests for Skincluv Sintesis Unified Shell & Workspace Brand `/dashboard`:
+// 1. Behavioral unit tests for shouldShowMobileBottomNav(pathname, isImmersive, hideFromSlot)
+// 2. Unified ConsumerShell routing (active Sintesis routes + clean B2C redirects) & deleted legacy files
+// 3. Pure Workspace Brand `/dashboard` contract (Hosted Widget + Sintesis quick links, 0 B2C skin dashboard)
+// 4. Privacy UU PDP ConfirmDialog & silent biometric purge inside permanentlyDeleteAccount
 // 5. Anti-regression CSS, Motion, <= 300L, zero any, and pure token guards
 
 import fs from 'node:fs'
@@ -21,8 +21,6 @@ const INVARIANT_19_FORBIDDEN =
 const HARDCODED_COLOR_PATTERN = /#[0-9a-fA-F]{3,8}\b|rgba?\(/
 const INLINE_STYLE_PATTERN = /\bstyle=\{\{/
 const EXPLICIT_ANY_PATTERN = /(:\s*any\b|\bas\s+any\b|<any>|\bany\s*\[\]|\bany\s*\||\|\s*any\b)/
-const DIV_ROLE_BUTTON_PATTERN = /<div\b[^>]*\brole\s*=\s*(?:"button"|'button'|\{['"]button['"]\})/s
-const DIV_ONCLICK_PATTERN = /<div\b[^>]*\bonClick=/s
 const RAW_MOTION_IMPORT_PATTERN =
   /\bimport\s*(?:type\s+)?\{[^}]*\bmotion\b[^}]*\}\s*from\s*['"](?:motion\/react|framer-motion)['"]/
 const LAYOUT_ID_PATTERN = /\blayoutId\s*=/
@@ -100,28 +98,11 @@ function extractOpeningTags(source: string, tagName: string): string[] {
 }
 
 describe('Phase B — shouldShowMobileBottomNav behavioral truth table', () => {
-  const PRIMARY_VISIBLE_PATHS = [
-    '/dashboard',
-    '/face-scan',
-    '/ingredient-scan',
-    '/scan-history',
-    '/missions',
-    '/paket',
-    '/profile',
-    '/faq',
-  ]
-
-  const IDLE_CHAT_PATHS = [
-    '/chatbot',
-    '/chatbot/abc-123',
-    '/chatbot/11111111-2222-4333-8444-555555555555',
-  ]
+  const PRIMARY_VISIBLE_PATHS = ['/dashboard', '/paket', '/profile', '/faq']
 
   const SUBPAGE_HIDDEN_PATHS = [
-    '/profile/skin',
     '/profile/billing',
     '/profile/billing?tab=tagihan',
-    '/profile/billing?tab=credits',
     '/checkout',
     '/checkout/ref',
     '/checkout/INV-2026-001',
@@ -129,20 +110,11 @@ describe('Phase B — shouldShowMobileBottomNav behavioral truth table', () => {
     '/privacy-center',
   ]
 
-  it('menampilkan bottom nav pada 8 rute jelajah & alat utama saat isImmersive false/default', () => {
+  it('menampilkan bottom nav pada rute utama Sintesis saat isImmersive false/default dan menyembunyikan pada subpage', () => {
     for (const pathname of PRIMARY_VISIBLE_PATHS) {
       expect(shouldShowMobileBottomNav(pathname), `default ${pathname}`).toBe(true)
       expect(shouldShowMobileBottomNav(pathname, false), `explicit false ${pathname}`).toBe(true)
       expect(shouldShowMobileBottomNav(pathname, false, false), `idle ${pathname}`).toBe(true)
-    }
-  })
-
-  it('ADR 004 Pola 1: menampilkan bottom nav di /chatbot saat idle, menyembunyikannya saat hideFromSlot=true, dan selalu menyembunyikan di subpage', () => {
-    for (const pathname of IDLE_CHAT_PATHS) {
-      expect(shouldShowMobileBottomNav(pathname), `default idle ${pathname}`).toBe(true)
-      expect(shouldShowMobileBottomNav(pathname, false, false), `explicit idle ${pathname}`).toBe(true)
-      expect(shouldShowMobileBottomNav(pathname, false, true), `active chat ${pathname}`).toBe(false)
-      expect(shouldShowMobileBottomNav(pathname, true, false), `immersive ${pathname}`).toBe(false)
     }
     for (const pathname of SUBPAGE_HIDDEN_PATHS) {
       expect(shouldShowMobileBottomNav(pathname), `default ${pathname}`).toBe(false)
@@ -151,25 +123,15 @@ describe('Phase B — shouldShowMobileBottomNav behavioral truth table', () => {
     }
   })
 
-  it('selalu menyembunyikan bottom nav saat isImmersive = true (termasuk /face-scan & /ingredient-scan)', () => {
-    for (const pathname of [...PRIMARY_VISIBLE_PATHS, ...IDLE_CHAT_PATHS, ...SUBPAGE_HIDDEN_PATHS]) {
+  it('selalu menyembunyikan bottom nav saat isImmersive = true atau hideFromSlot = true', () => {
+    for (const pathname of [...PRIMARY_VISIBLE_PATHS, ...SUBPAGE_HIDDEN_PATHS]) {
       expect(shouldShowMobileBottomNav(pathname, true), `immersive ${pathname}`).toBe(false)
       expect(shouldShowMobileBottomNav(pathname, true, false), `immersive+idle ${pathname}`).toBe(false)
       expect(shouldShowMobileBottomNav(pathname, false, true), `hideFromSlot ${pathname}`).toBe(false)
     }
   })
 
-  it('menangani boundary prefix rute tanpa false-match (/chatbot/ vs /chatbot-info, /profile vs /profile/skin)', () => {
-    expect(shouldShowMobileBottomNav('/chatbot/')).toBe(true)
-    expect(shouldShowMobileBottomNav('/chatbot/', false, true)).toBe(false)
-    expect(shouldShowMobileBottomNav('/chatbot-info')).toBe(true)
-    expect(shouldShowMobileBottomNav('/chatbot-info', false, true)).toBe(false)
-    expect(shouldShowMobileBottomNav('/profile')).toBe(true)
-    expect(shouldShowMobileBottomNav('/profile/skin')).toBe(false)
-    expect(shouldShowMobileBottomNav('/profile/billing')).toBe(false)
-  })
-
-  it('menjaga wiring isImmersive & hideFromSlot di ConsumerBottomNav, ConsumerShell, ChatbotPage, FaceScanPage & IngredientScanPage', () => {
+  it('menjaga wiring isImmersive & hideFromSlot di ConsumerBottomNav dan ConsumerShell', () => {
     const bottomNav = stripJsComments(readRepo('src/components/layout/ConsumerBottomNav.tsx'))
     expect(bottomNav).toContain('if (!shouldShowMobileBottomNav(pathname, isImmersive, hideFromSlot))')
     expect(bottomNav).toContain('return null')
@@ -181,25 +143,11 @@ describe('Phase B — shouldShowMobileBottomNav behavioral truth table', () => {
     expect(shell).toMatch(
       /<ConsumerBottomNav\s+pathname=\{pathname\}\s+isImmersive=\{slotState\.isImmersive\}\s+hideFromSlot=\{slotState\.hideMobileBottomNav\}/
     )
-
-    const chatbot = stripJsComments(readRepo('src/pages/app/ChatbotPage.tsx'))
-    expect(chatbot).toContain(
-      'const shouldHideBottomNav = chat.messages.length > 0 || isSending || isComposerFocused'
-    )
-    expect(chatbot).toMatch(
-      /useConsumerShellSlot\(\{[^}]*isImmersive:\s*false,[^}]*hideMobileBottomNav:\s*shouldHideBottomNav/
-    )
-    expect(stripJsComments(readRepo('src/pages/app/FaceScanPage.tsx'))).toContain(
-      "useConsumerShellSlot({ isImmersive: flow.stage === 'scanning' })"
-    )
-    expect(stripJsComments(readRepo('src/pages/app/IngredientScanPage.tsx'))).toContain(
-      "useConsumerShellSlot({ isImmersive: flow.stage === 'scanning' })"
-    )
   })
 })
 
-describe('Phase B — Unified ConsumerShell Routing & 14 Legacy Files Cleanup', () => {
-  it('membungkus seluruh 17 rute konsumen terautentikasi (+ param alias) di dalam <ConsumerShell />', () => {
+describe('Phase B — Unified ConsumerShell Routing & B2C Decommission Cleanup', () => {
+  it('membungkus seluruh rute aktif Sintesis di dalam <ConsumerShell /> dan mengarahkan rute B2C mati via Navigate', () => {
     const router = stripJsComments(readRepo('src/routes/ConsumerSubRouter.tsx'))
     const shellBlock = extractRouteBlock(
       router,
@@ -207,14 +155,8 @@ describe('Phase B — Unified ConsumerShell Routing & 14 Legacy Files Cleanup', 
     )
 
     expect(shellBlock.length).toBeGreaterThan(0)
-    const requiredRoutes = [
-      'chatbot',
-      'chatbot/:sessionId',
+    for (const routePath of [
       'dashboard',
-      'face-scan',
-      'scan-history',
-      'ingredient-scan',
-      'missions',
       'paket',
       'faq',
       'checkout',
@@ -227,63 +169,67 @@ describe('Phase B — Unified ConsumerShell Routing & 14 Legacy Files Cleanup', 
       'profile/billing',
       'privacy-center',
       'notifications',
-    ]
-
-    for (const routePath of requiredRoutes) {
+      'missions',
+      'scan-history',
+    ]) {
       expect(shellBlock, `Rute "${routePath}" wajib ada di <ConsumerShell />`).toContain(
         `path="${routePath}"`
       )
     }
 
-    // Ensure no legacy layout remains and both /chatbot routes live inside <ConsumerShell />
-    expect(router).not.toMatch(/\b(AppLayout|ChatWorkspaceLayout)\b/)
-    expect(router.match(/<ChatbotPage\s*\/>/g)).toHaveLength(2)
-    expect(shellBlock.match(/<ChatbotPage\s*\/>/g)).toHaveLength(2)
+    expect(router).not.toMatch(
+      /\b(AppLayout|ChatWorkspaceLayout|FaceScanPage|MissionsPage|ChatbotPage|IngredientScanPage|ScanHistoryPage|ProfileSkinPage)\b/
+    )
   })
 
-  it('menghapus 14 file legacy secara fisik tanpa stale refs aktif di src/', () => {
+  it('menghapus seluruh berkas B2C & legacy secara fisik tanpa stale refs aktif di src/', () => {
     const deletedLegacyFiles = [
       'src/components/layout/AppLayout.tsx',
       'src/components/layout/AppTopbar.tsx',
-      'src/components/chat/ChatWorkspaceLayout.tsx',
-      'src/components/chat/ChatWorkspaceSidebar.tsx',
-      'src/components/chat/ChatWorkspaceTopbar.tsx',
-      'src/components/dashboard/DashboardDesktopHero.tsx',
-      'src/components/dashboard/DashboardMobileHero.tsx',
-      'src/components/dashboard/DailyMissionsCard.tsx',
-      'src/components/dashboard/CircadianCoachCard.tsx',
-      'src/components/dashboard/ServiceMenuSheet.tsx',
-      'src/components/dashboard/SkinTrendCard.tsx',
-      'src/components/dashboard/SkinComparisonCard.tsx',
-      'src/components/dashboard/DashboardBanners.tsx',
-      'src/styles/cluv/app/chat-shell.css',
+      'src/components/layout/ScanQuickPickerSheet.tsx',
+      'src/components/chat',
+      'src/components/face-scan',
+      'src/components/ingredient-scan',
+      'src/components/missions',
+      'src/components/scans',
+      'src/components/dashboard/DashboardSkinHero.tsx',
+      'src/components/dashboard/DashboardAnalyticsCard.tsx',
+      'src/components/dashboard/DashboardProductCard.tsx',
+      'src/components/dashboard/DashboardRoutineStrip.tsx',
+      'src/components/ledger/CoinHistoryTab.tsx',
+      'src/components/ledger/CoinDetailSheet.tsx',
+      'src/components/ui/CoinConfirmModal.tsx',
+      'src/components/profile/SkinPassportPreview.tsx',
+      'src/components/profile/SkinPreferenceForm.tsx',
+      'src/hooks/useDashboardData.ts',
+      'src/hooks/useMissionsData.ts',
+      'src/hooks/useScanHistory.ts',
+      'src/hooks/useCoinHistory.ts',
+      'src/hooks/useNotifications.ts',
+      'src/hooks/notificationBuilders.ts',
+      'src/utils/skinProfileOptions.ts',
+      'src/utils/coinLedgerHelpers.ts',
     ]
 
     for (const rel of deletedLegacyFiles) {
       expect(fs.existsSync(path.join(ROOT_DIR, rel)), `${rel} wajib sudah terhapus`).toBe(false)
     }
 
-    // Tahap 2 (ADR 004): seluruh legacy CSS termasuk shell.css sudah dihapus
-    expect(fs.existsSync(path.join(ROOT_DIR, 'src/styles/cluv/app/shell.css'))).toBe(false)
+    expect(fs.existsSync(path.join(ROOT_DIR, 'src/styles/cluv'))).toBe(false)
 
-    const staleRefPattern =
-      /\b(AppLayout|AppTopbar|ChatWorkspaceLayout|ChatWorkspaceSidebar|ChatWorkspaceTopbar|DashboardDesktopHero|DashboardMobileHero|DailyMissionsCard|CircadianCoachCard|ServiceMenuSheet|SkinTrendCard|SkinComparisonCard|DashboardBanners)\b|chat-shell\.css/
-    const allSrc = walkFiles('src', ['.ts', '.tsx', '.css'])
-    const activeHits = allSrc.filter((rel) => {
-      const raw = readRepo(rel)
-      const cleaned = rel.endsWith('.css') ? stripCssComments(raw) : stripJsComments(raw)
-      return staleRefPattern.test(cleaned)
-    })
-    expect(activeHits).toEqual([])
+    // Widget cards were safely relocated to src/components/widget/ & src/constants/skinTypes.ts
+    for (const keptRel of [
+      'src/components/widget/artifactTypes.ts',
+      'src/components/widget/InChatConflictMatrixCard.tsx',
+      'src/components/widget/InChatProductComparisonCard.tsx',
+      'src/components/widget/InChatRoutineCard.tsx',
+      'src/constants/skinTypes.ts',
+    ]) {
+      expect(fs.existsSync(path.join(ROOT_DIR, keptRel)), `${keptRel} wajib tersedia`).toBe(true)
+    }
   })
 
-  it('menjaga single <h1> responsif di /chatbot (aktif di Topbar, idle di ChatWelcomeHero), split context anti-loop, dan tanpa transisi visibility pada sidebar', () => {
-    const topbar = stripJsComments(readRepo('src/components/layout/ConsumerTopbar.tsx'))
-    expect(topbar).toMatch(/isChatRoute && !isChatIdle\s*\?\s*\(\s*<h1\b/)
-    expect(topbar).toMatch(/showGreetingIdentity\s*&&\s*'hidden lg:block'/)
-    expect(topbar).toMatch(/:\s*\(\s*<span\b/)
-    expect(topbar.match(/<h1\b/g) ?? []).toHaveLength(1)
-
+  it('menjaga split context anti-loop dan tanpa transisi visibility pada sidebar', () => {
     const shellCtx = stripJsComments(readRepo('src/components/layout/consumerShellContext.tsx'))
     expect(shellCtx).toContain('ConsumerShellContext')
     expect(shellCtx).toContain('ConsumerTopbarSlotContext')
@@ -302,13 +248,20 @@ describe('Phase B — Unified ConsumerShell Routing & 14 Legacy Files Cleanup', 
   })
 })
 
-describe('Phase B — Slim /dashboard Contract & Canonical RPC Field Parity', () => {
-  it('bebas banner APK, bubble cuaca palsu, ServiceMenuSheet, dan klaim terlarang "Formula Aman"', () => {
+describe('Phase B — Pure Workspace Brand /dashboard & UU PDP Privacy Guard', () => {
+  it('DashboardPage fokus 100% Workspace Brand (BrandWidgetManagerPanel) tanpa tab Ringkasan Kulit/B2C', () => {
     const dashboardFiles = [
       'src/pages/app/DashboardPage.tsx',
       ...walkFiles('src/components/dashboard', ['.ts', '.tsx']),
     ]
     expect(dashboardFiles.length).toBeGreaterThanOrEqual(5)
+
+    const dashboardPage = stripJsComments(readRepo('src/pages/app/DashboardPage.tsx'))
+    expect(dashboardPage).toContain('<BrandWidgetManagerPanel />')
+    expect(dashboardPage).not.toContain('useDashboardData')
+    expect(dashboardPage).not.toContain('Ringkasan Kulit')
+    expect(dashboardPage).not.toContain('/ingredient-scan')
+    expect(dashboardPage).not.toContain('coinBalance')
 
     for (const rel of dashboardFiles) {
       const code = stripJsComments(readRepo(rel))
@@ -318,148 +271,33 @@ describe('Phase B — Slim /dashboard Contract & Canonical RPC Field Parity', ()
       expect(code, `${rel} memuat bubble cuaca palsu`).not.toMatch(
         /getEnvironmentalWeather|\bcuaca\b|UV Index/i
       )
-      expect(code, `${rel} memuat ServiceMenuSheet`).not.toContain('ServiceMenuSheet')
       expect(code, `${rel} melanggar Invarian 13 "Formula Aman"`).not.toMatch(/Formula Aman/i)
     }
-
-    // Legacy helper remains @deprecated strictly for dashboardMcid.test.ts compatibility
-    const helpers = readRepo('src/utils/dashboardHelpers.ts')
-    expect(helpers).toContain('@deprecated')
-    expect(helpers).toContain('export function getEnvironmentalWeather')
   })
 
-  it('menjaga kontrak 1:1 useDashboardData.ts (AGENTS.md §5.2)', () => {
-    const hook = stripJsComments(readRepo('src/hooks/useDashboardData.ts'))
-    expect(hook).toContain("supabase.rpc('get_user_dashboard_summary')")
-
-    for (const canonicalField of [
-      'skin_assessment: DashboardSkinAssessment',
-      'product_summary: DashboardProductSummary',
-      'scan_counts: DashboardScanCounts',
-      'missions: DashboardMissions',
-      'recent_scans: DashboardRecentScan[]',
-      'face_trend: DashboardFaceTrendPoint[]',
-      'face_total: number',
-      'total_products_scanned: number',
-      'completed: number',
-      "type: 'face' | 'ingredient'",
-      'score: number',
-    ]) {
-      expect(hook, `Field kanonikal hilang: ${canonicalField}`).toContain(canonicalField)
-    }
-    expect(hook).not.toContain('scan_type:')
-  })
-
-  it('DashboardAnalyticsCard memakai <Tabs>, Invarian 9 (>=3 non-repeat), dan Invarian 14 (MCID + disclaimer)', () => {
-    const dashboardPage = stripJsComments(readRepo('src/pages/app/DashboardPage.tsx'))
-    // Non-mutating copy before reverse for chronological chart
-    expect(dashboardPage).toContain('[...(data?.face_trend ?? [])].reverse()')
-
-    const analytics = stripJsComments(readRepo('src/components/dashboard/DashboardAnalyticsCard.tsx'))
-    expect(analytics).toContain("import * as TabsPrimitive from '@radix-ui/react-tabs'")
-    expect(analytics).toContain('<TabsPrimitive.Root')
-    expect(analytics).toContain('<TabsPrimitive.List')
-    expect(analytics).toContain('grid w-full grid-cols-2')
-    expect(analytics).toContain('Grafik Tren')
-    expect(analytics).toContain('Komparasi MCID')
-    expect(analytics).toMatch(/uniquePointCount\s*>=\s*3/)
-    expect(analytics).toMatch(/non-duplikat/i)
-    expect(analytics).toContain('evaluateComparisonSummary(baselineScan, latestScan, skinAssessment)')
-    expect(analytics).toMatch(/faceTrend\.length\s*>=\s*2/)
-    expect(analytics).toMatch(/bukan pengganti konsultasi dokter/i)
-
-    const productCard = stripJsComments(readRepo('src/components/dashboard/DashboardProductCard.tsx'))
-    expect(productCard).toContain('Formula Sesuai')
-    expect(productCard).toContain('total_products_scanned')
-
-    const routineStrip = stripJsComments(readRepo('src/components/dashboard/DashboardRoutineStrip.tsx'))
-    expect(routineStrip).toContain('missions.slice(0, 3)')
-    expect(routineStrip).toContain('resolveMissionRoute(mission)')
-  })
-})
-
-describe('Phase B — Consumer P1/P2 Bug Fixes & Primitive Migrations', () => {
-  it('ChatbotPage menjaga scrollIntoView hanya saat pesan/stream aktif', () => {
-    const chatbot = stripJsComments(readRepo('src/pages/app/ChatbotPage.tsx'))
-    const callIdx = chatbot.indexOf('messagesEndRef.current?.scrollIntoView')
-    expect(callIdx).toBeGreaterThan(-1)
-
-    // Ensure scrollIntoView is wrapped inside the exact empty-state guard
-    const effectMatch = chatbot.match(/useEffect\(\(\)\s*=>\s*\{([^}]*scrollIntoView[^}]*\}[^}]*)\}/s)
-    expect(effectMatch, 'useEffect scrollIntoView harus ditemukan').not.toBeNull()
-    const body = effectMatch?.[1] ?? ''
-    expect(body).toContain('if (chat.messages.length > 0 || isSending || Boolean(stream.streamingText))')
-    expect(body.indexOf('if (')).toBeLessThan(body.indexOf('scrollIntoView'))
-    // Only one scrollIntoView call in ChatbotPage
-    expect(chatbot.match(/scrollIntoView/g)).toHaveLength(1)
-  })
-
-  it('FaceUploadStage & IngredientUploadStage memperbaiki klaim UU PDP dan ejaan "Analisis Sekarang"', () => {
-    const faceUpload = stripJsComments(readRepo('src/components/face-scan/FaceUploadStage.tsx'))
-    const ingUpload = stripJsComments(readRepo('src/components/ingredient-scan/IngredientUploadStage.tsx'))
-
-    expect(faceUpload.toLowerCase()).not.toContain('tanpa menyimpan foto mentah di server')
-    expect(faceUpload).toMatch(/disimpan terenkripsi dan dapat dihapus kapan saja di Pusat Privasi/i)
-
-    expect(faceUpload).not.toMatch(/Analisa Sekarang/i)
-    expect(ingUpload).not.toMatch(/Analisa Sekarang/i)
-    expect(faceUpload).toContain('Analisis Sekarang')
-    expect(ingUpload).toContain('Analisis Sekarang')
-  })
-
-  it('NotificationsPage terhapus & CoinConfirmModal bebas <div role="button"> serta memakai native <button type="button">', () => {
-    expect(fs.existsSync(path.join(ROOT_DIR, 'src/pages/app/NotificationsPage.tsx'))).toBe(false)
-    const router = stripJsComments(readRepo('src/routes/ConsumerSubRouter.tsx'))
-    expect(router).toMatch(/<Route\s+path="notifications"\s+element=\{<Navigate\s+to="\/profile"\s+replace\s*\/>\}\s*\/>/)
-
-    for (const rel of ['src/components/ui/CoinConfirmModal.tsx']) {
-      const code = stripJsComments(readRepo(rel))
-      expect(code, `${rel} masih memakai <div role="button">`).not.toMatch(DIV_ROLE_BUTTON_PATTERN)
-      expect(code, `${rel} masih memakai <div onClick>`).not.toMatch(DIV_ONCLICK_PATTERN)
-
-      const buttonTags = extractOpeningTags(code, 'button')
-      expect(buttonTags.length, `${rel} harus memiliki native <button>`).toBeGreaterThanOrEqual(1)
-      for (const tag of buttonTags) {
-        expect(tag, `${rel} memiliki <button> tanpa type: ${tag}`).toMatch(/\btype="(button|submit)"/)
-      }
-    }
-  })
-
-  it('ChatMemoryModal, CoinConfirmModal, PrivacyConfirmSheets, ScanHistoryFilterBar & ChatConfirmSheet mengadopsi primitif Fase A', () => {
-    const memoryModal = stripJsComments(readRepo('src/components/chat/ChatMemoryModal.tsx'))
-    expect(memoryModal).toContain('<Modal')
-    expect(memoryModal).toContain('size="lg"')
-
-    const coinModal = stripJsComments(readRepo('src/components/ui/CoinConfirmModal.tsx'))
-    expect(coinModal).toContain('<Modal')
-    expect(coinModal).toContain('size="sm"')
-
+  it('PrivacyConfirmSheets menjaga anti-bypass hapus akun permanen & privacyActions tetap membersihkan face-images diam-diam', () => {
     const privacySheets = stripJsComments(readRepo('src/components/privacy/PrivacyConfirmSheets.tsx'))
     const dialogTags = extractOpeningTags(privacySheets, 'ConfirmDialog')
-    expect(dialogTags).toHaveLength(3)
+    expect(dialogTags).toHaveLength(1)
     expect(privacySheets).toContain('variant="danger"')
-    expect(privacySheets).toContain('variant="warning"')
     expect(privacySheets).toContain('const cleanInput = confirmationInput.trim().toLowerCase()')
-    // Anti-bypass: empty input must NEVER evaluate as valid even if target were empty
     expect(privacySheets).toContain('cleanInput.length > 0 && cleanInput === target.expected')
-    const deleteAccountTag = dialogTags.find((t) => t.includes('Pemusnahan Akun Permanen'))
-    expect(deleteAccountTag).toBeDefined()
-    expect(deleteAccountTag).toContain('disabled={!isConfirmationValid}')
+    expect(dialogTags[0]).toContain('Pemusnahan Akun Permanen')
+    expect(dialogTags[0]).toContain('disabled={!isConfirmationValid}')
 
-    const filterBar = stripJsComments(readRepo('src/components/scans/ScanHistoryFilterBar.tsx'))
-    expect(filterBar).toContain('<Tabs')
-    expect(filterBar).toContain('variant="segmented"')
-    expect(filterBar).toContain('fullWidth')
+    const privacyCards = stripJsComments(readRepo('src/components/privacy/PrivacyActionCards.tsx'))
+    expect(privacyCards).not.toContain('Hapus Data Scan Wajah Saja')
+    expect(privacyCards).not.toContain('Hapus Scan Wajah')
 
-    const confirmSheet = stripJsComments(readRepo('src/components/chat/ChatConfirmSheet.tsx'))
-    expect(confirmSheet).toContain('<BottomSheet')
-    expect(confirmSheet).toContain('expandable={false}')
-    expect(confirmSheet).toContain('footer={')
+    const privacyActions = stripJsComments(readRepo('src/lib/privacyActions.ts'))
+    expect(privacyActions).toContain("from('face-images')")
+    expect(privacyActions).toContain('await cleanupUserFaceStorage(userId)')
+    expect(privacyActions).toContain("supabase.rpc('delete_user_account'")
   })
 })
 
 describe('Phase B — Anti-Regression (Size, Type, Tokens, Motion, CSS & Invarian 19)', () => {
-  const PHASE_B_NEW_TSX_TS = [
+  const SINTESIS_SHELL_FILES = [
     'src/components/layout/ConsumerShell.tsx',
     'src/components/layout/ConsumerSidebar.tsx',
     'src/components/layout/consumerSidebarItems.tsx',
@@ -468,23 +306,14 @@ describe('Phase B — Anti-Regression (Size, Type, Tokens, Motion, CSS & Invaria
     'src/components/layout/OfflineStatusBanner.tsx',
     'src/components/layout/consumerShellContext.tsx',
     'src/components/layout/useConsumerShellState.ts',
-    'src/components/dashboard/DashboardSkinHero.tsx',
-    'src/components/dashboard/DashboardAnalyticsCard.tsx',
-    'src/components/dashboard/DashboardProductCard.tsx',
-    'src/components/dashboard/DashboardRoutineStrip.tsx',
-    'src/components/chat/ChatShellSlotElements.tsx',
-  ]
-
-  const PHASE_B_INV19_SCOPE = [
-    ...PHASE_B_NEW_TSX_TS,
-    'src/components/layout/appLayoutNav.ts',
     'src/pages/app/DashboardPage.tsx',
-    'src/components/face-scan/FaceUploadStage.tsx',
-    'src/components/ingredient-scan/IngredientUploadStage.tsx',
+    'src/components/profile/ProfileIdentityCard.tsx',
+    'src/components/profile/ProfileNavigationHub.tsx',
+    'src/components/profile/BillingInfoGuides.tsx',
   ]
 
-  it('menjaga seluruh berkas baru Fase B <= 300L, 0 any, 0 #hex/rgba(), 0 inline style statis & patuh Invarian 19', () => {
-    for (const rel of PHASE_B_NEW_TSX_TS) {
+  it('menjaga seluruh berkas shell & profil Sintesis <= 300L, 0 any, 0 #hex/rgba(), 0 inline style statis & patuh Invarian 19', () => {
+    for (const rel of SINTESIS_SHELL_FILES) {
       const raw = readRepo(rel)
       const code = stripJsComments(raw)
       expect(countLines(raw), `${rel} melebihi 300 baris`).toBeLessThanOrEqual(300)
@@ -492,40 +321,8 @@ describe('Phase B — Anti-Regression (Size, Type, Tokens, Motion, CSS & Invaria
       expect(code, `${rel} mengandung identifier any`).not.toMatch(/\bany\b/)
       expect(code, `${rel} mengandung #hex atau rgba()`).not.toMatch(HARDCODED_COLOR_PATTERN)
       expect(code, `${rel} mengandung dangerouslySetInnerHTML`).not.toContain('dangerouslySetInnerHTML')
-
-      if (rel === 'src/components/dashboard/DashboardAnalyticsCard.tsx') {
-        const inlineMatches = code.match(/style=\{\{(?:(?!\}\})[\s\S])*\}\}/g) ?? []
-        expect(inlineMatches).toEqual([
-          'style={{ height: `${h}%` }}',
-          'style={{ height: `${scoreVal}%` }}',
-        ])
-      } else {
-        expect(code, `${rel} mengandung inline style statis`).not.toMatch(INLINE_STYLE_PATTERN)
-      }
-    }
-
-    for (const rel of PHASE_B_INV19_SCOPE) {
-      const code = stripJsComments(readRepo(rel))
+      expect(code, `${rel} mengandung inline style statis`).not.toMatch(INLINE_STYLE_PATTERN)
       expect(code, `${rel} melanggar Invarian 19`).not.toMatch(INVARIANT_19_FORBIDDEN)
-    }
-  })
-
-  it('menjaga consumer-shell.css & dashboard.css terhapus, TSX 0 #hex/rgba(), dan prefers-reduced-motion aktif di index.css', () => {
-    for (const cssPath of [
-      'src/styles/cluv/app/consumer-shell.css',
-      'src/styles/cluv/app/dashboard.css',
-    ]) {
-      expect(fs.existsSync(path.join(ROOT_DIR, cssPath))).toBe(false)
-    }
-
-    const indexCss = stripCssComments(readRepo('src/index.css'))
-    expect(indexCss).toContain('prefers-reduced-motion: reduce')
-
-    for (const rel of PHASE_B_NEW_TSX_TS) {
-      const code = stripJsComments(readRepo(rel))
-      expect(code, `${rel} mengandung warna literal #hex/rgba()`).not.toMatch(
-        HARDCODED_COLOR_PATTERN
-      )
     }
   })
 

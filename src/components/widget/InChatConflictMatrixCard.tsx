@@ -1,4 +1,4 @@
-// src/components/chat/InChatConflictMatrixCard.tsx
+// src/components/widget/InChatConflictMatrixCard.tsx
 // Deterministic DB-backed ingredient conflict matrix visual card (Invariant 6 & 19).
 
 import { ShieldAlert } from 'lucide-react'

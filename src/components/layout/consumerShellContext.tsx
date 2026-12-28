@@ -1,16 +1,12 @@
 // src/components/layout/consumerShellContext.tsx
-// Context terpisah untuk sesi chat single-source dan slot topbar/banner tanpa loop re-render.
+// Context terpisah untuk kontrol drawer/toast & slot topbar/banner tanpa loop re-render.
 
 import {
   createContext,
   useContext,
   useEffect,
-  type Dispatch,
-  type MouseEvent,
   type ReactNode,
-  type SetStateAction,
 } from 'react'
-import type { Session } from '@/pages/app/chatbotTypes'
 
 export interface ConsumerShellSlot {
   title?: string
@@ -23,12 +19,6 @@ export interface ConsumerShellSlot {
 export const EMPTY_SHELL_SLOT: ConsumerShellSlot = {}
 
 export interface ConsumerShellContextValue {
-  sessions: Session[]
-  setSessions: Dispatch<SetStateAction<Session[]>>
-  isLoadingSessions: boolean
-  createNewSession: () => Promise<string | null>
-  requestDeleteSession: (sid: string, e: MouseEvent) => void
-  touchSessionLocal: (sid: string, patch: { last_activity: string; title?: string }) => void
   openMobileDrawer: () => void
   closeMobileDrawer: () => void
   notify: (variant: 'success' | 'error' | 'warning' | 'info', message: string) => void
@@ -41,14 +31,6 @@ export interface ConsumerTopbarSlotActions {
 
 export const ConsumerShellContext = createContext<ConsumerShellContextValue | null>(null)
 export const ConsumerTopbarSlotContext = createContext<ConsumerTopbarSlotActions | null>(null)
-
-export function sortSessionsByActivity(list: Session[]): Session[] {
-  return [...list].sort(
-    (a, b) =>
-      new Date(b.last_activity || b.created_at).getTime() -
-      new Date(a.last_activity || a.created_at).getTime()
-  )
-}
 
 export function useConsumerShell(): ConsumerShellContextValue {
   const ctx = useContext(ConsumerShellContext)

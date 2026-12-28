@@ -18,7 +18,7 @@ import {
 const TOPIC_OPTIONS = [
   { value: 'transaksi', label: 'Kendala Pembayaran / Tagihan Tripay' },
   { value: 'refund', label: 'Permohonan Refund Dana' },
-  { value: 'kuota', label: 'Pertanyaan Kuota Paket / AI Credits' },
+  { value: 'kuota', label: 'Pertanyaan Kuota & Paket Akses' },
   { value: 'privasi', label: 'Permohonan Privasi Data (UU PDP)' },
   { value: 'lainnya', label: 'Masukan Fitur / Obrolan Lainnya' },
 ]

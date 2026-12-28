@@ -1,5 +1,5 @@
 // src/components/privacy/PrivacySummarySheet.tsx
-// Ringkasan Kebijakan Privasi Mobile yang sinkron dengan Migration 088 (Gemini) & Invarian 4/20.
+// Ringkasan Kebijakan Privasi Mobile Skincluv Sintesis sesuai UU PDP No. 27/2022 & Invarian 20.
 
 import { Lock } from 'lucide-react'
 import { BottomSheet, Button } from '@/components/ui'
@@ -13,26 +13,21 @@ interface PrivacySummarySheetProps {
 const SUMMARY_POINTS = [
   {
     num: '01',
-    title: 'Data Biometrik & Isolasi Storage',
-    body: 'Foto wajah dienkripsi saat transit & simpan, disimpan terisolasi di private bucket ber-RLS ketat, dan tidak dapat diakses tim operasional.',
+    title: 'Minimisasi Data & Mesin Deterministik (Rp 0 AI)',
+    body: 'Pemeriksaan 116 aturan kepatuhan naskah, cek bentrok bahan INCI, dan Hosted Brand Widget berjalan deterministik tanpa menyimpan foto biometrik pengguna.',
   },
   {
     num: '02',
-    title: 'Pemroses AI (Google Gemini) & Privasi Search',
-    body: 'Analisis dijalankan melalui Google Gemini (tidak melatih model publik umum). Pencarian web Tavily hanya menerima kueri bahan skincare ter-sanitasi tanpa kata ganti pribadi.',
+    title: 'Pemroses AI (Google Gemini) Opsional',
+    body: 'Fitur Tulis Ulang Aman (AI) hanya dipanggil saat Anda mengkliknya secara eksplisit menggunakan Google Gemini, tanpa melatih model publik umum.',
   },
   {
     num: '03',
-    title: 'Memori Percakapan AI (Invarian 4 UU PDP)',
-    body: 'Menonaktifkan izin memori akan langsung membersihkan catatan ingatan dan ringkasan percakapan AI Anda secara atomik tanpa mengunci sesi obrolan manual.',
+    title: 'Pemusnahan Dual-Track (Invarian 20)',
+    body: 'Saat akun dihapus permanen, seluruh data akun, konfigurasi widget, kredensial login, serta berkas historis tersimpan dimusnahkan seketika, sementara catatan pembukuan kas Tripay dianonimkan (user_id NULL).',
   },
   {
     num: '04',
-    title: 'Pemusnahan Dual-Track (Invarian 20)',
-    body: 'Saat akun dihapus permanen, seluruh data biometrik, scan komposisi, profil kulit, memori AI, dan kredensial login dimusnahkan, sementara catatan kas Tripay dianonimkan (user_id NULL).',
-  },
-  {
-    num: '05',
     title: 'Kontak Pelindungan Data (DPO)',
     body: `Hubungi ${PRIVACY_EMAIL} untuk permintaan hak pemilik data (estimasi respons maksimal 3 x 24 jam kerja).`,
   },

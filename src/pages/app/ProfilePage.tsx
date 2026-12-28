@@ -1,40 +1,21 @@
 // src/pages/app/ProfilePage.tsx
-// Hub Pengaturan & Akun terpusat (100% Cluv Micro-Framework)
+// Hub Pengaturan & Akun Skincluv Sintesis (Paket Comply/Brand Suite, Kuota Rewrite AI & Privasi UU PDP).
 
 import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { clearClientSessionArtifacts, useAuthStore } from '@/store/authStore'
 import { supabase } from '@/lib/supabase'
 import { useUniversalQuotaUsage } from '@/hooks/useUniversalQuotaUsage'
-import { getSkinTypeLabel } from '@/utils/skinProfileOptions'
+import { hasStaffRole } from '@/components/layout/appLayoutNav'
 import type { Profile } from '@/types/database'
 import { Alert, PageHeader } from '@/components/ui'
 import { ProfileIdentityCard } from '@/components/profile/ProfileIdentityCard'
 import { ProfileNavigationHub } from '@/components/profile/ProfileNavigationHub'
 import { ProfileAccountEditSheet } from '@/components/profile/ProfileAccountEditSheet'
 
-const ADMIN_ROLES = [
-  'super_admin',
-  'tech_lead',
-  'business_lead',
-  'support_agent',
-  'clinical_reviewer',
-  'admin',
-]
-
 export default function ProfilePage() {
   const navigate = useNavigate()
-  const {
-    user,
-    profile,
-    activeSkinProfile,
-    subscription,
-    coinBalance,
-    isAdmin,
-    userRoles,
-    setProfile,
-    reset,
-  } = useAuthStore()
+  const { user, profile, subscription, isAdmin, userRoles, setProfile, reset } = useAuthStore()
 
   const [isEditAccountOpen, setIsEditAccountOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
@@ -54,9 +35,7 @@ export default function ProfilePage() {
     subscription,
   })
 
-  const canAccessAdmin = isAdmin || userRoles.some((r) => ADMIN_ROLES.includes(r))
-  const skinTypeLabel = getSkinTypeLabel(activeSkinProfile?.skin_type, { short: true })
-  const concernsCount = activeSkinProfile?.skin_concerns?.length || 0
+  const canAccessAdmin = hasStaffRole(isAdmin, userRoles)
 
   const handleSignOut = async () => {
     if (signingOut) return
@@ -72,13 +51,9 @@ export default function ProfilePage() {
     }
   }
 
-  const handleProfileUpdated = (updated: Profile, missionCompleted: boolean) => {
+  const handleProfileUpdated = (updated: Profile) => {
     setProfile(updated)
-    setAccountNotice(
-      missionCompleted
-        ? 'Identitas akun diperbarui! Misi Profil Lengkap telah tercatat.'
-        : 'Identitas akun berhasil diperbarui.'
-    )
+    setAccountNotice('Identitas akun berhasil diperbarui.')
     if (noticeTimerRef.current !== null) {
       window.clearTimeout(noticeTimerRef.current)
     }
@@ -92,7 +67,7 @@ export default function ProfilePage() {
       <PageHeader
         hideTitleOnMobile
         title="Profil & Pengaturan"
-        subtitle="Pusat kendali akun, keanggotaan, preferensi kulit, dan privasi datamu."
+        subtitle="Pusat kendali akun, status paket akses, kuota Tulis Ulang AI, dan privasi datamu."
       />
 
       {accountNotice && (
@@ -107,17 +82,14 @@ export default function ProfilePage() {
             fullName={profile?.full_name}
             username={profile?.username}
             email={user?.email}
-            coinBalanceValue={coinBalance?.balance ?? 0}
-            isPro={quota.isPro}
-            isGlow={quota.isGlow}
-            isFree={quota.isFree}
-            tierLabel={quota.tierLabel}
+            planMeta={quota.planMeta}
             quotaLoading={quota.loading}
             quotaError={quota.error}
-            isUnlimited={quota.isUnlimited}
             hasQuotaData={quota.hasQuotaData}
+            usedCount={quota.usedCount}
+            limitCount={quota.limitCount}
+            remainingCount={quota.remainingCount}
             usedPercent={quota.usedPercent}
-            remainingPercent={quota.remainingPercent}
             expiryDateStr={quota.expiryDateStr}
             onOpenPricing={() => navigate('/paket')}
             onOpenBilling={() => navigate('/profile/billing')}
@@ -127,8 +99,7 @@ export default function ProfilePage() {
 
           <div className="lg:hidden">
             <ProfileNavigationHub
-              skinTypeLabel={skinTypeLabel}
-              concernsCount={concernsCount}
+              planBadgeLabel={quota.tierBadge}
               canAccessAdmin={canAccessAdmin}
               signingOut={signingOut}
               onSignOut={() => void handleSignOut()}
@@ -138,8 +109,7 @@ export default function ProfilePage() {
 
         <div className="hidden lg:block">
           <ProfileNavigationHub
-            skinTypeLabel={skinTypeLabel}
-            concernsCount={concernsCount}
+            planBadgeLabel={quota.tierBadge}
             canAccessAdmin={canAccessAdmin}
             signingOut={signingOut}
             onSignOut={() => void handleSignOut()}

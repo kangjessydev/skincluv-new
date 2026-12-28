@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { ArrowRight, LogIn, Menu, MessageCircle, Sparkles } from 'lucide-react'
+import { ArrowRight, LayoutGrid, LogIn, Menu, Sparkles } from 'lucide-react'
 import { clearClientSessionArtifacts, useAuthStore } from '@/store/authStore'
 import { supabase } from '@/lib/supabase'
 import { AgeGateConsentModal } from '@/components/auth/AgeGateConsentModal'
@@ -93,8 +93,8 @@ export default function PublicLayout() {
 
           <div className="flex items-center gap-2">
             {user ? (
-              <Button variant="primary" size="sm" to="/chatbot" iconLeft={<MessageCircle className="h-4 w-4" aria-hidden="true" />}>
-                Workspace AI
+              <Button variant="primary" size="sm" to="/dashboard" iconLeft={<LayoutGrid className="h-4 w-4" aria-hidden="true" />}>
+                Workspace
               </Button>
             ) : (
               <>
@@ -153,8 +153,8 @@ export default function PublicLayout() {
           </nav>
           <div className="mt-4 flex items-center gap-2 border-t border-border pt-4">
             {user ? (
-              <Button variant="primary" size="md" block to="/chatbot" onClick={closeMenu} iconLeft={<MessageCircle className="h-4 w-4" aria-hidden="true" />}>
-                Buka Workspace AI
+              <Button variant="primary" size="md" block to="/dashboard" onClick={closeMenu} iconLeft={<LayoutGrid className="h-4 w-4" aria-hidden="true" />}>
+                Buka Workspace
               </Button>
             ) : (
               <>

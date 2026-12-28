@@ -139,16 +139,15 @@ describe('Batch B Adversarial UX, PWA/CSP, Claims & Streak Guards', () => {
 
     const viteCfg = readFile('vite.config.ts')
     expect(viteCfg).toContain('navigateFallbackDenylist')
-    expect(viteCfg).toContain("globIgnores: ['**/wasm/**', '**/models/**']")
+    expect(viteCfg).not.toContain('vision-ai')
+    expect(viteCfg).not.toContain('@mediapipe')
     expect(viteCfg).toContain("theme_color: '#1f9d97'")
     expect(viteCfg).not.toContain('kesehatan kulit')
 
-    expect(readFile('src/pages/auth/LoginPage.tsx')).not.toContain("navigate(from === '/' ? '/dashboard'")
-    expect(readFile('src/pages/auth/ResetPasswordPage.tsx')).not.toContain("navigate('/dashboard'")
-    expect(readFile('src/pages/auth/ResetPasswordPage.tsx')).not.toContain('to="/dashboard"')
-    expect(readFile('src/pages/app/FaceScanPage.tsx')).toContain('Skin Assessment')
-    expect(readFile('src/pages/app/IngredientScanPage.tsx')).toContain('Analisis Komposisi')
-    expect(readFile('src/components/chat/InChatProductComparisonCard.tsx')).not.toContain('Katalog BPOM')
+    expect(readFile('package.json')).not.toContain('@mediapipe/tasks-vision')
+    expect(readFile('src/pages/auth/LoginPage.tsx')).toContain('getDefaultAuthenticatedPath()')
+    expect(readFile('src/pages/auth/ResetPasswordPage.tsx')).toContain('getDefaultAuthenticatedPath()')
+    expect(readFile('src/components/widget/InChatProductComparisonCard.tsx')).not.toContain('Katalog BPOM')
 
     const mig102 = readFile(
       'supabase/migrations/20240001000102_batch_b_streak_mission_consistency.sql'

@@ -24,7 +24,6 @@ import {
   ESTIMATED_FORMULA_CACHE_TOKENS_SAVED,
   resolveFormulaSemanticCacheHit,
 } from '../supabase/functions/invoke-ai/formulaCache'
-import { extractBotReplyPayload, sanitizeFeedbackRating, sanitizeUuid } from '@/pages/app/chatbotTypes'
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..')
 const readFile = (rel: string) => fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8')
@@ -334,32 +333,10 @@ describe('Batch D-2 Analytics Producers, Formula Cache & AI Feedback', () => {
     expect(skipShort.cachedResponse).toBeUndefined()
   })
 
-  it('memvalidasi UUID log_id dan kontrak static wiring Skinsistant feedback tanpa hex hardcoded', () => {
-    expect(sanitizeUuid(VALID_UUID)).toBe(VALID_UUID)
-    expect(sanitizeUuid('not-a-uuid')).toBeUndefined()
-    expect(sanitizeUuid(`${VALID_UUID}; DROP TABLE ai_feedback;`)).toBeUndefined()
-    expect(sanitizeFeedbackRating(1)).toBe(1)
-    expect(sanitizeFeedbackRating(-1)).toBe(-1)
-    expect(sanitizeFeedbackRating(0)).toBe(0)
-    expect(sanitizeFeedbackRating(5)).toBeUndefined()
-
-    const validReply = extractBotReplyPayload({ content: 'Halo!', log_id: VALID_UUID })
-    expect(validReply.metadata.log_id).toBe(VALID_UUID)
-
-    const badReply = extractBotReplyPayload({ content: 'Halo!', log_id: 'bad-id-123' })
-    expect(badReply.metadata.log_id).toBeUndefined()
-
+  it('memvalidasi kontrak static wiring log_id pada backend invoke-ai (menunggu dekomisi Batch 4)', () => {
     expect(readFile('supabase/functions/invoke-ai/chatStreamExecution.ts')).toContain('log_id: insertedMainLog?.id ?? null')
     expect(readFile('supabase/functions/invoke-ai/index.ts')).toContain('log_id: aiRun.mainLogId ?? null')
-
-    const feedbackBar = readFile('src/components/chat/ChatFeedbackBar.tsx')
-    expect(feedbackBar).toContain('submitAiFeedbackRpc')
-    expect(feedbackBar).toContain('aria-pressed')
-    expect(feedbackBar).not.toMatch(/#[0-9a-fA-F]{3,8}\b|\brgba?\s*\(/i)
-    expect(feedbackBar).toContain('border-brand-line')
-    expect(feedbackBar).toContain('bg-brand-soft')
-    expect(feedbackBar).toContain('border-destructive/35')
-    expect(feedbackBar).toContain('bg-danger-soft')
+    expect(fs.existsSync(path.join(ROOT_DIR, 'src/components/chat'))).toBe(false)
     expect(fs.existsSync(path.join(ROOT_DIR, 'src/styles/cluv/components/chat.css'))).toBe(false)
   })
 

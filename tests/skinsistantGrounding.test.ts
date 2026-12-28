@@ -71,17 +71,15 @@ describe('Skinsistant 2.0 Grounding, Citations & Packaging Upload Contracts', ()
     ])
   })
 
-  it('membuka detail pencarian web dan akses Google Search Grounding untuk seluruh pengguna chatbot', () => {
-    const timeline = fs.readFileSync(
-      path.join(ROOT_DIR, 'src/components/chat/ChatThinkingTimeline.tsx'),
-      'utf8'
-    )
+  it('menjaga backend promptBuilder grounding guard sementara komponen chat frontend sudah didekomisi (Batch 3)', () => {
+    expect(
+      fs.existsSync(path.join(ROOT_DIR, 'src/components/chat/ChatThinkingTimeline.tsx'))
+    ).toBe(false)
     const promptBuilder = fs.readFileSync(
       path.join(ROOT_DIR, 'supabase/functions/invoke-ai/promptBuilder.ts'),
       'utf8'
     )
 
-    expect(timeline).not.toContain("stage.step !== 'web_search'")
     expect(promptBuilder).not.toContain("featureSlug === 'chatbot' && isPro")
     expect(promptBuilder).toContain('fetchGoogleSearchGrounding')
     expect(promptBuilder).toContain('useNativeGoogleSearch = false')

@@ -1,5 +1,5 @@
-// src/components/chat/artifactTypes.ts
-// Strict frontend contracts and narrow type guards for Skinsistant 2.0 interactive skincare artifacts.
+// src/components/widget/artifactTypes.ts
+// Strict frontend contracts and URL safety guard for Hosted Brand Widget cards (`/w/:brandSlug`).
 
 export interface ConflictMatrixPair {
   ingredient_a: string
@@ -49,17 +49,18 @@ export interface ProductComparisonPayload {
   products: ProductComparisonItem[]
 }
 
-export interface ChatAttachmentDescriptor {
-  type:
-    | 'face_scan_summary'
-    | 'ingredient_scan_summary'
-    | 'conflict_matrix'
-    | 'routine_plan'
-    | 'product_comparison'
-    | string
-  resource_id: string
-  resource_version?: number
-  payload?: ConflictMatrixPayload | RoutinePlanPayload | ProductComparisonPayload
+/** Validate external store URLs against HTTP(S) only to prevent javascript:/data: injection. */
+export function toSafeExternalHref(rawUrl: unknown): string | null {
+  if (typeof rawUrl !== 'string' || !rawUrl.trim()) return null
+  try {
+    const parsed = new URL(rawUrl.trim())
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.href
+    }
+    return null
+  } catch {
+    return null
+  }
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {

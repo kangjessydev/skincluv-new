@@ -20,7 +20,7 @@ export default function PaymentSuccessPage() {
     searchParams.get('reference') || searchParams.get('tripay_merchant_ref') || ''
   const validRef = isValidTripayRef(rawReference) ? rawReference.trim() : null
 
-  const { subscription, setSubscription, setCoinBalance } = useAuthStore()
+  const { subscription, setSubscription } = useAuthStore()
   const [viewState, setViewState] = useState<PaymentVerifyState>(validRef ? 'verifying' : 'not_found')
   const [invoice, setInvoice] = useState<InvoiceRecord | null>(null)
   const [statusError, setStatusError] = useState<string | null>(null)
@@ -46,7 +46,6 @@ export default function PaymentSuccessPage() {
       setInvoice(outcome.invoice)
       setStatusError(outcome.errorMessage)
       if (outcome.refreshedSubscription) setSubscription(outcome.refreshedSubscription)
-      if (outcome.refreshedCoins) setCoinBalance(outcome.refreshedCoins)
       setViewState(outcome.viewState)
     } catch (err) {
       console.error('[PaymentSuccessPage] Verify error:', err)
@@ -55,7 +54,7 @@ export default function PaymentSuccessPage() {
         setViewState('error')
       }
     }
-  }, [setCoinBalance, setSubscription, validRef])
+  }, [setSubscription, validRef])
 
   useEffect(() => {
     void verifyPayment()

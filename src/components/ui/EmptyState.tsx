@@ -1,5 +1,5 @@
 import { type ElementType } from 'react'
-import { PackageSearch, ScanFace } from 'lucide-react'
+import { PackageSearch } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from './Button'
 
@@ -74,16 +74,5 @@ export function EmptyState({
         </div>
       )}
     </div>
-  )
-}
-
-export function EmptyFaceScan({ onScan }: { onScan: () => void }) {
-  return (
-    <EmptyState
-      icon={ScanFace}
-      title="Belum ada analisis kulit"
-      description="Lakukan Analisis Kulit AI pertamamu untuk melihat kondisi kulit secara mendalam."
-      action={{ label: 'Mulai Analisis Kulit', onClick: onScan }}
-    />
   )
 }

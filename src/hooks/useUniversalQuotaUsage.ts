@@ -1,14 +1,14 @@
 // src/hooks/useUniversalQuotaUsage.ts
-// Hook kanonikal pembacaan paket aktif (view active_subscriptions) & kuota universal_ai per subscription_id.
+// Hook kanonikal pembacaan status paket aktif (Comply / Brand Suite / Free) & kuota Tulis Ulang Aman (AI) bulanan.
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { supabase } from '@/lib/supabase'
 import type { Subscription } from '@/types/database'
+import { getWibMonthStartIso } from '@/utils/wibTime'
 import {
-  isActiveBrandSuite,
-  isActiveComply,
-  isActiveGlow,
-  isActivePremium,
+  getSubscriptionBadgeMeta,
+  hasPaidAiQuota,
+  type SubscriptionBadgeMeta,
 } from '@/utils/subscriptionHelpers'
 
 interface ActiveSubRow {
@@ -16,6 +16,7 @@ interface ActiveSubRow {
   tier_id: string
   tier_slug: string
   tier_name: string
+  tier_features: unknown
   expires_at: string | null
 }
 
@@ -29,6 +30,16 @@ interface UseUniversalQuotaUsageOptions {
   userId?: string | null
   subscription: Subscription | null
   includeYearInExpiry?: boolean
+}
+
+function parsePositiveLimit(features: unknown, fallback: number): number {
+  if (typeof features === 'object' && features !== null && !Array.isArray(features)) {
+    const raw = (features as Record<string, unknown>).safe_rewrite_monthly_limit
+    if (typeof raw === 'number' && Number.isFinite(raw) && raw > 0) {
+      return Math.min(Math.round(raw), 500)
+    }
+  }
+  return fallback
 }
 
 export function useUniversalQuotaUsage({
@@ -53,15 +64,12 @@ export function useUniversalQuotaUsage({
     }
   }, [])
 
-  const clientBrandSuite = isActiveBrandSuite(subscription)
-  const clientComply = isActiveComply(subscription)
-  const clientPro = isActivePremium(subscription)
-  const clientGlow = isActiveGlow(subscription)
-  const clientPaid = clientBrandSuite || clientComply || clientPro || clientGlow
+  const clientMeta = useMemo(() => getSubscriptionBadgeMeta(subscription), [subscription])
+  const clientPaid = hasPaidAiQuota(subscription)
 
   const loadQuota = useCallback(async () => {
     const reqId = ++reqSeqRef.current
-    if (!userId || !clientPaid) {
+    if (!userId) {
       if (isMountedRef.current) {
         setActiveSub(null)
         setUsageInfo(null)
@@ -76,72 +84,64 @@ export function useUniversalQuotaUsage({
     setError(null)
 
     try {
-      const { data: subData, error: subErr } = await supabase
-        .from('active_subscriptions')
-        .select('id, tier_id, tier_slug, tier_name, expires_at')
-        .eq('user_id', userId)
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle()
-
-      if (subErr) throw subErr
-      if (!isMountedRef.current || reqSeqRef.current !== reqId) return
-
-      if (!subData) {
-        setActiveSub(null)
-        setUsageInfo(null)
-        setHasFetched(true)
-        return
-      }
-
-      setActiveSub(subData)
-
-      const { data: featureData, error: featErr } = await supabase
-        .from('ai_features')
-        .select('id, name')
-        .eq('slug', 'universal_ai')
-        .maybeSingle()
-
-      if (featErr) throw featErr
-      if (!isMountedRef.current || reqSeqRef.current !== reqId) return
-
-      if (!featureData?.id) {
-        setUsageInfo(null)
-        setHasFetched(true)
-        return
-      }
-
-      const [cfgRes, usageRes] = await Promise.all([
+      const monthStartIso = getWibMonthStartIso()
+      const [subRes, freeTierRes, logsRes] = await Promise.all([
+        clientPaid
+          ? supabase
+              .from('active_subscriptions')
+              .select('id, tier_id, tier_slug, tier_name, tier_features, expires_at')
+              .eq('user_id', userId)
+              .order('created_at', { ascending: false })
+              .limit(1)
+              .maybeSingle()
+          : Promise.resolve({ data: null, error: null }),
+        !clientPaid
+          ? supabase
+              .from('subscription_tiers')
+              .select('features')
+              .eq('slug', 'free')
+              .maybeSingle()
+          : Promise.resolve({ data: null, error: null }),
         supabase
-          .from('quota_configs')
-          .select('monthly_limit')
-          .eq('tier_id', subData.tier_id)
-          .eq('feature_id', featureData.id)
-          .maybeSingle(),
-        supabase
-          .from('quota_usage')
-          .select('used_count')
+          .from('ai_request_logs')
+          .select('id', { count: 'exact', head: true })
           .eq('user_id', userId)
-          .eq('feature_id', featureData.id)
-          .eq('subscription_id', subData.id)
-          .maybeSingle(),
+          .eq('status', 'success')
+          .gte('created_at', monthStartIso)
+          .contains('raw_output', { mode: 'safe_rewrite' }),
       ])
 
-      if (cfgRes.error) throw cfgRes.error
-      if (usageRes.error) throw usageRes.error
+      if (subRes.error) throw subRes.error
+      if (logsRes.error) throw logsRes.error
       if (!isMountedRef.current || reqSeqRef.current !== reqId) return
 
-      setUsageInfo(
-        cfgRes.data
-          ? { used: usageRes.data?.used_count ?? 0, limit: cfgRes.data.monthly_limit ?? 0, name: featureData.name || 'Universal AI' }
-          : null
-      )
+      const resolvedSub = (subRes.data as ActiveSubRow | null) ?? null
+      setActiveSub(resolvedSub)
+
+      const effectiveMeta = resolvedSub
+        ? getSubscriptionBadgeMeta({
+            status: 'active',
+            expires_at: resolvedSub.expires_at,
+            tier_slug: resolvedSub.tier_slug,
+            tier_name: resolvedSub.tier_name,
+          })
+        : getSubscriptionBadgeMeta(null)
+
+      const rawFeatures = resolvedSub ? resolvedSub.tier_features : freeTierRes.data?.features
+      const monthlyLimit = parsePositiveLimit(rawFeatures, effectiveMeta.defaultRewriteLimit)
+      const usedCount = typeof logsRes.count === 'number' && logsRes.count >= 0 ? logsRes.count : 0
+
+      setUsageInfo({
+        used: usedCount,
+        limit: monthlyLimit,
+        name: 'Tulis Ulang Aman (AI)',
+      })
       setHasFetched(true)
     } catch (err) {
       console.error('[useUniversalQuotaUsage] Failed to load quota:', err)
       if (!isMountedRef.current || reqSeqRef.current !== reqId) return
       setUsageInfo(null)
-      setError('Gagal memuat data kuota AI. Coba muat ulang.')
+      setError('Gagal memuat data kuota Tulis Ulang AI. Coba muat ulang.')
       setHasFetched(true)
     } finally {
       if (isMountedRef.current && reqSeqRef.current === reqId) setLoading(false)
@@ -152,32 +152,35 @@ export function useUniversalQuotaUsage({
     void loadQuota()
   }, [loadQuota])
 
-  const isFree = !clientPaid || (hasFetched && !error && activeSub === null)
-  const slug = (activeSub?.tier_slug || '').toLowerCase()
-  const isBrandSuite = !isFree && (activeSub ? slug === 'brand_suite_monthly' : clientBrandSuite)
-  const isComply = !isFree && !isBrandSuite && (activeSub ? slug === 'comply_monthly' : clientComply)
-  const isPro =
-    !isFree &&
-    !isBrandSuite &&
-    !isComply &&
-    (activeSub ? slug === 'premium' || slug === 'pro' : clientPro)
-  const isGlow = !isFree && !isBrandSuite && !isComply && !isPro && (activeSub ? slug === 'glow' : clientGlow)
+  const resolvedMeta: SubscriptionBadgeMeta = useMemo(() => {
+    if (activeSub) {
+      return getSubscriptionBadgeMeta({
+        status: 'active',
+        expires_at: activeSub.expires_at,
+        tier_slug: activeSub.tier_slug,
+        tier_name: activeSub.tier_name,
+      })
+    }
+    if (!clientPaid || (hasFetched && !error && activeSub === null)) {
+      return getSubscriptionBadgeMeta(null)
+    }
+    return clientMeta
+  }, [activeSub, clientMeta, clientPaid, error, hasFetched])
 
-  const tierLabel = isBrandSuite
-    ? 'BRAND SUITE'
-    : isComply
-      ? 'SKINCLUV COMPLY'
-      : isPro
-        ? 'VIP PRO MEMBER'
-        : isGlow
-          ? 'GLOW MEMBER'
-          : 'FREE ACCOUNT'
-  const isUnlimited = usageInfo !== null && usageInfo.limit < 0
+  const isBrandSuite = resolvedMeta.tier === 'brand_suite'
+  const isComply = resolvedMeta.tier === 'comply'
+  const isPro = resolvedMeta.tier === 'pro'
+  const isGlow = resolvedMeta.tier === 'glow'
+  const isPaid = resolvedMeta.isPaid
+  const isFree = !isPaid
+
   const hasQuotaData = usageInfo !== null
   const usedCount = usageInfo?.used ?? 0
-  const limitCount = usageInfo && usageInfo.limit > 0 ? usageInfo.limit : 0
-  const usedPercent = isUnlimited || limitCount <= 0 ? 0 : Math.min(Math.max(Math.round((usedCount / limitCount) * 100), 0), 100)
-  const remainingPercent = isUnlimited ? 100 : limitCount > 0 ? Math.max(0, 100 - usedPercent) : 0
+  const limitCount = usageInfo?.limit ?? resolvedMeta.defaultRewriteLimit
+  const remainingCount = Math.max(0, limitCount - usedCount)
+  const usedPercent =
+    limitCount <= 0 ? 0 : Math.min(Math.max(Math.round((usedCount / limitCount) * 100), 0), 100)
+  const remainingPercent = limitCount > 0 ? Math.max(0, 100 - usedPercent) : 0
 
   const expiryDateStr = useMemo(() => {
     if (isFree) return includeYearInExpiry ? 'Permanen (Gratis)' : 'Selamanya'
@@ -187,13 +190,34 @@ export function useUniversalQuotaUsage({
     if (!Number.isFinite(date.getTime())) return 'Aktif'
     return date.toLocaleDateString(
       'id-ID',
-      includeYearInExpiry ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' }
+      includeYearInExpiry
+        ? { day: 'numeric', month: 'short', year: 'numeric' }
+        : { day: 'numeric', month: 'short' }
     )
   }, [isFree, activeSub?.expires_at, subscription?.expires_at, includeYearInExpiry])
 
   return {
-    isBrandSuite, isComply, isPro, isGlow, isFree, tierLabel, expiryDateStr,
-    usageInfo, isUnlimited, hasQuotaData, usedCount, limitCount, usedPercent, remainingPercent,
-    loading, error, reload: loadQuota,
+    isBrandSuite,
+    isComply,
+    isPro,
+    isGlow,
+    isPaid,
+    isFree,
+    planMeta: resolvedMeta,
+    tierBadge: resolvedMeta.shortLabel,
+    tierLabel: resolvedMeta.fullLabel,
+    statusLabel: resolvedMeta.statusLabel,
+    expiryDateStr,
+    usageInfo,
+    isUnlimited: false,
+    hasQuotaData,
+    usedCount,
+    limitCount,
+    remainingCount,
+    usedPercent,
+    remainingPercent,
+    loading,
+    error,
+    reload: loadQuota,
   }
 }

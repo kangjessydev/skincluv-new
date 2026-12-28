@@ -48,7 +48,6 @@ export default defineConfig(() => {
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        globIgnores: ['**/wasm/**', '**/models/**'],
         navigateFallbackDenylist: [/^\/admin(?:\/|$)/, /^\/auth\/callback(?:\/|$)/],
         cleanupOutdatedCaches: true,
       },
@@ -74,9 +73,6 @@ export default defineConfig(() => {
           }
           if (id.includes('node_modules/lucide-react')) {
             return 'icons'
-          }
-          if (id.includes('node_modules/@mediapipe')) {
-            return 'vision-ai'
           }
         },
       },
