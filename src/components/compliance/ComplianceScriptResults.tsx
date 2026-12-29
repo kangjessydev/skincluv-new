@@ -134,7 +134,7 @@ export function ComplianceScriptResults({
         </div>
         <p className="text-xs leading-relaxed text-muted-foreground">
           Hanya dipanggil jika kamu klik tombol di bawah. Memakai model hemat{' '}
-          <strong>gemini-2.5-flash-lite</strong> dan diperiksa ulang dengan 116 aturan.
+          <strong>gemini-3.5-flash-lite</strong> dan diperiksa ulang dengan 116 aturan.
         </p>
         {isLoggedIn ? (
           <Button

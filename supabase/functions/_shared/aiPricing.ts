@@ -15,7 +15,7 @@ export function interpolatePrompt(template: string, context: Record<string, stri
 
 // Centralized AI Router Policy (ADR 005 — Invariant 2)
 export const AI_ROUTER = {
-  DEFAULT_MODEL: 'gemini-2.5-flash-lite',
+  DEFAULT_MODEL: 'gemini-3.5-flash-lite',
   MULTIMODAL_FALLBACK: 'gpt-6-luna',
   BLOCKED_MODELS: [
     'gemini-3.6-flash',
@@ -42,11 +42,11 @@ export function resolveSafeModelName(modelName?: string | null): string {
 
 // Active fallback pools locked to approved low-cost models (ADR 005)
 export const GEMINI_ACTIVE_FALLBACKS = [
-  'gemini-2.5-flash-lite',
+  'gemini-3.5-flash-lite',
 ] as const
 
 export const GEMINI_LIGHTWEIGHT_FALLBACKS = [
-  'gemini-2.5-flash-lite',
+  'gemini-3.5-flash-lite',
 ] as const
 
 /**

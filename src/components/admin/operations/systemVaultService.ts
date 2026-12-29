@@ -20,6 +20,13 @@ export interface VaultConnectionTestResult {
   output: string
 }
 
+export interface VaultSecretMetadata {
+  name: string
+  description: string
+  createdAt: string | null
+  updatedAt: string | null
+}
+
 async function parseEdgeError(error: unknown, fallback: string): Promise<string> {
   if (typeof error === 'object' && error !== null && 'context' in error) {
     const ctx = (error as { context?: unknown }).context
@@ -99,4 +106,35 @@ export async function testGeminiVaultConnection(
         : SINTESIS_RUNTIME_MODEL,
     output: typeof record.output === 'string' ? record.output : 'Aktif',
   }
+}
+
+export async function listVaultSecretsMetadata(): Promise<VaultSecretMetadata[]> {
+  const { data, error } = await supabase.functions.invoke('admin-set-api-key', {
+    body: { action: 'list_secrets' },
+  })
+
+  if (error) {
+    throw new Error(
+      await parseEdgeError(error, 'Gagal memuat daftar metadata kunci di Supabase Vault.')
+    )
+  }
+
+  if (!data || typeof data !== 'object' || (data as { success?: unknown }).success !== true) {
+    throw new Error('Respons daftar metadata Vault tidak valid.')
+  }
+
+  const rawSecrets = (data as { secrets?: unknown }).secrets
+  if (!Array.isArray(rawSecrets)) return []
+
+  return rawSecrets
+    .filter(
+      (item): item is Record<string, unknown> =>
+        Boolean(item && typeof item === 'object' && typeof (item as Record<string, unknown>).name === 'string')
+    )
+    .map((item) => ({
+      name: String(item.name),
+      description: typeof item.description === 'string' ? item.description : '',
+      createdAt: typeof item.created_at === 'string' ? item.created_at : null,
+      updatedAt: typeof item.updated_at === 'string' ? item.updated_at : null,
+    }))
 }

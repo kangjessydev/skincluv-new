@@ -1,7 +1,7 @@
 // check-script-compliance/safeRewrite.ts
 // Optional Layer-1 Safe Script Rewriter (T1.2 & T2.4): strict JWT, Age Gate 18+, daily circuit
 // breaker, per-minute burst guard, tier-aware monthly quota (Free 3 / Comply 100 / Brand Suite 300),
-// gemini-2.5-flash-lite, zero Search Grounding.
+// gemini-3.5-flash-lite, zero Search Grounding.
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { AI_ROUTER, estimateCostUsd } from '../_shared/aiPricing.ts'
@@ -198,7 +198,7 @@ export async function handleSafeRewrite(params: {
           content: `NASKAH ASLI:\n"""\n${text}\n"""\n\nTEMUAN ATURAN:\n${findingsSummary}\n\nTulis ulang naskah asli di atas agar lebih aman dan tetap natural.`,
         },
       ],
-      parameters: { temperature: 0.3, max_tokens: 1200, thinking_budget: 0 },
+      parameters: { max_tokens: 1200, thinking_budget: 0 },
     })
     aiContent = aiRes.content.trim()
     modelUsed = aiRes.modelUsed

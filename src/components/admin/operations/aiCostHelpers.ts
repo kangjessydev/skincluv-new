@@ -2,7 +2,7 @@
 // Pure, Supabase-free helpers & constants for Sintesis AI Cost & System Vault.
 
 export const GEMINI_VAULT_SECRET_NAME = 'gemini_api_key'
-export const SINTESIS_RUNTIME_MODEL = 'gemini-2.5-flash-lite'
+export const SINTESIS_RUNTIME_MODEL = 'gemini-3.5-flash-lite'
 export const SINTESIS_DAILY_CAPS_LABEL = '$0.15 USD / 500 permintaan per hari (WIB)'
 
 export type AiCostPeriodPreset = '7D' | 'MTD' | '30D'
@@ -103,7 +103,7 @@ export function mapSintesisFeatureLabel(
   if (normalized === 'chatbot' || normalized === 'safe_rewrite') {
     return {
       label: 'Tulis Ulang Aman (AI)',
-      note: 'Model gemini-2.5-flash-lite pada fitur Pre-Check Naskah',
+      note: 'Model gemini-3.5-flash-lite pada fitur Pre-Check Naskah',
     }
   }
   if (normalized === 'ingredient_scan') {

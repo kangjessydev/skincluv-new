@@ -61,6 +61,26 @@ Deno.serve(async (req: Request) => {
 
     const supabaseService = createClient(supabaseUrl, supabaseServiceKey)
 
+    // Action: LIST SECRETS METADATA (names & timestamps only, NEVER decrypted values)
+    if (body?.action === 'list_secrets') {
+      const { data: rows, error: listErr } = await supabaseService.rpc('list_vault_secrets_metadata')
+      if (listErr) {
+        console.error('[admin-set-api-key] list_vault_secrets_metadata error:', listErr)
+        return jsonError(req, 'Gagal membaca daftar metadata kunci Vault.', 500)
+      }
+      const secrets = (Array.isArray(rows) ? rows : [])
+        .filter((row): row is { name: string; description?: string; created_at?: string; updated_at?: string } =>
+          Boolean(row && typeof row === 'object' && typeof row.name === 'string' && ALLOWED_SECRET_NAMES.has(row.name))
+        )
+        .map((row) => ({
+          name: row.name,
+          description: typeof row.description === 'string' ? row.description : '',
+          created_at: typeof row.created_at === 'string' ? row.created_at : null,
+          updated_at: typeof row.updated_at === 'string' ? row.updated_at : null,
+        }))
+      return jsonResponse(req, { success: true, secrets }, 200)
+    }
+
     // Action: TEST CONNECTION (End-to-End AI model ping)
     if (body?.action === 'test_connection') {
       const provider = typeof body.provider === 'string' ? body.provider.trim().toLowerCase() : ''
@@ -100,7 +120,7 @@ Deno.serve(async (req: Request) => {
           apiKey: resolvedApiKey,
           systemPrompt: 'Kamu adalah model AI sistem. Jawab hanya dengan 1 kalimat singkat bahwa kamu aktif dan siap.',
           messages: [{ role: 'user', content: 'Tes koneksi sistem Skincluv. Konfirmasi status kamu.' }],
-          parameters: { thinking_budget: 0, max_tokens: 60, temperature: 0.2 },
+          parameters: { thinking_budget: 0, max_tokens: 60 },
         })
         const latencyMs = Math.round(performance.now() - startTime)
 

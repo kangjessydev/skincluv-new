@@ -21,15 +21,16 @@ const readRepo = (rel: string) => fs.readFileSync(path.join(ROOT_DIR, rel), 'utf
 
 describe('Stage 0 & Batch 3 Sintesis Pivot Guards (ADR 005)', () => {
   it('enforces AI_ROUTER blocked models and accurate low-cost token rates', () => {
-    expect(AI_ROUTER.DEFAULT_MODEL).toBe('gemini-2.5-flash-lite')
+    expect(AI_ROUTER.DEFAULT_MODEL).toBe('gemini-3.5-flash-lite')
     expect(AI_ROUTER.MULTIMODAL_FALLBACK).toBe('gpt-6-luna')
 
     for (const blocked of ['gemini-3.6-flash', 'gemini-3.8-flash', 'gpt-5.4-nano', 'gemini-3.1-flash-lite']) {
       expect(isBlockedModel(blocked)).toBe(true)
-      expect(resolveSafeModelName(blocked)).toBe('gemini-2.5-flash-lite')
-      expect(getGeminiFallbackChain(blocked)).toEqual(['gemini-2.5-flash-lite'])
+      expect(resolveSafeModelName(blocked)).toBe('gemini-3.5-flash-lite')
+      expect(getGeminiFallbackChain(blocked)).toEqual(['gemini-3.5-flash-lite'])
     }
 
+    expect(estimateCostUsd('gemini-3.5-flash-lite', 1_000_000, 1_000_000)).toBeCloseTo(2.8, 6)
     expect(estimateCostUsd('gemini-2.5-flash-lite', 1_000_000, 1_000_000)).toBeCloseTo(0.5, 6)
     expect(estimateCostUsd('gpt-6-luna', 1_000_000, 1_000_000)).toBeCloseTo(0.6, 6)
   })

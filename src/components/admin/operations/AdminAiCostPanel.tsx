@@ -261,7 +261,7 @@ export function AdminAiCostPanel() {
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-3.5">
           <h3 className="text-sm font-bold text-foreground">Rincian Pemakaian per Fitur</h3>
           <Badge size="sm" variant="teal">
-            gemini-2.5-flash-lite
+            gemini-3.5-flash-lite
           </Badge>
         </div>
         <div className="p-4">
