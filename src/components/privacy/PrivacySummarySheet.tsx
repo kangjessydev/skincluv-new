@@ -1,5 +1,5 @@
 // src/components/privacy/PrivacySummarySheet.tsx
-// Ringkasan Kebijakan Privasi Mobile Skincluv Sintesis sesuai UU PDP No. 27/2022 & Invarian 20.
+// Ringkasan Kebijakan Privasi Mobile sesuai UU PDP No. 27/2022.
 
 import { Lock } from 'lucide-react'
 import { BottomSheet, Button } from '@/components/ui'
@@ -13,23 +13,23 @@ interface PrivacySummarySheetProps {
 const SUMMARY_POINTS = [
   {
     num: '01',
-    title: 'Minimisasi Data & Mesin Deterministik (Rp 0 AI)',
-    body: 'Pemeriksaan 116 aturan kepatuhan naskah, cek bentrok bahan INCI, dan Hosted Brand Widget berjalan deterministik tanpa menyimpan foto biometrik pengguna.',
+    title: 'Data Minimal & Tanpa Foto Wajah',
+    body: 'Fitur cek skrip, cek bahan skincare, dan Link Konsultasi Toko bekerja dari teks yang kamu masukkan tanpa menyimpan foto wajahmu.',
   },
   {
     num: '02',
-    title: 'Pemroses AI (Google Gemini) Opsional',
-    body: 'Fitur Tulis Ulang Aman (AI) hanya dipanggil saat Anda mengkliknya secara eksplisit menggunakan Google Gemini, tanpa melatih model publik umum.',
+    title: 'Tulis Ulang AI Hanya Saat Diminta',
+    body: 'Fitur Tulis Ulang Aman (AI) hanya berjalan saat kamu menekan tombolnya, dan naskahmu tidak dipakai melatih AI publik.',
   },
   {
     num: '03',
-    title: 'Pemusnahan Dual-Track (Invarian 20)',
-    body: 'Saat akun dihapus permanen, seluruh data akun, konfigurasi widget, kredensial login, serta berkas historis tersimpan dimusnahkan seketika, sementara catatan pembukuan kas Tripay dianonimkan (user_id NULL).',
+    title: 'Hapus Akun Permanen Kapan Saja',
+    body: 'Saat akun dihapus permanen, seluruh data akun, Link Konsultasi Toko, dan berkas tersimpan ikut dihapus. Catatan transaksi tetap disimpan secara anonim sesuai aturan perpajakan.',
   },
   {
     num: '04',
-    title: 'Kontak Pelindungan Data (DPO)',
-    body: `Hubungi ${PRIVACY_EMAIL} untuk permintaan hak pemilik data (estimasi respons maksimal 3 x 24 jam kerja).`,
+    title: 'Kontak Privasi Data',
+    body: `Hubungi ${PRIVACY_EMAIL} untuk pertanyaan seputar data pribadimu (balasan maksimal 3 x 24 jam kerja).`,
   },
 ] as const
 
@@ -46,11 +46,11 @@ export function PrivacySummarySheet({ isOpen, onClose }: PrivacySummarySheetProp
           <span>Kebijakan Privasi Skincluv</span>
         </span>
       }
-      subtitle="Ringkasan kepatuhan UU Pelindungan Data Pribadi (UU PDP No. 27/2022)"
+      subtitle="Ringkasan cara kami melindungi data akunmu"
       footer={
         <div className="flex w-full flex-col gap-2">
           <Button variant="primary" size="sm" to="/privacy" block>
-            Baca Dokumen Lengkap (/privacy)
+            Baca Dokumen Lengkap
           </Button>
           <Button variant="outline" size="sm" onClick={onClose} block>
             Tutup

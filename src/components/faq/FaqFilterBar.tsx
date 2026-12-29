@@ -47,7 +47,7 @@ export function FaqFilterBar({
         <Input
           type="text"
           aria-label="Cari pertanyaan FAQ"
-          placeholder="Cari kendala atau pertanyaan... (contoh: refund, auto debit, scan ditolak, kuota)"
+          placeholder="Cari pertanyaan... (contoh: paket, kuota, link toko, pembayaran)"
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           leadingIcon={<Search className="h-4 w-4" />}

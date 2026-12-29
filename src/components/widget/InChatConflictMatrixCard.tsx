@@ -24,7 +24,7 @@ export default function InChatConflictMatrixCard({
   isDbVerified = true,
 }: InChatConflictMatrixCardProps) {
   return (
-    <Card size="sm" role="region" aria-label="Matriks Interaksi Bahan" className="space-y-3 shadow-xs">
+    <Card size="sm" role="region" aria-label="Cek Kecocokan & Bentrok Bahan" className="space-y-3 shadow-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span
@@ -33,12 +33,17 @@ export default function InChatConflictMatrixCard({
           >
             <ShieldAlert className="h-4 w-4" />
           </span>
-          <h4 className="text-sm font-bold text-foreground">Matriks Interaksi Bahan</h4>
+          <h4 className="text-sm font-bold text-foreground">Cek Kecocokan &amp; Bentrok Bahan</h4>
         </div>
         <Badge variant={isDbVerified ? 'brand' : 'gold'} size="sm">
-          {isDbVerified ? 'Terverifikasi DB' : 'Mode Fallback Lokal'}
+          Panduan Keamanan Bahan
         </Badge>
       </div>
+      {!isDbVerified && (
+        <p className="text-[11px] text-muted-foreground">
+          Menampilkan panduan dasar — beberapa detail sedang dimuat.
+        </p>
+      )}
 
       <div className="flex flex-col gap-2">
         {payload.pairs.map((pair, idx) => {

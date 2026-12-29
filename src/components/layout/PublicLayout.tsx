@@ -27,7 +27,7 @@ const FOOTER_EXPLORE = [
 
 const FOOTER_LEGAL = [
   { to: '/contact', label: 'Hubungi CS Skincluv' },
-  { to: '/medical-disclaimer', label: 'Penyangkalan Regulasi & Non-Medis' },
+  { to: '/medical-disclaimer', label: 'Info & Ketentuan Layanan' },
   { to: '/refund-policy', label: 'Kebijakan Pengembalian Dana' },
   { to: '/terms', label: 'Syarat & Ketentuan' },
   { to: '/privacy', label: 'Kebijakan Privasi & Data' },
@@ -94,7 +94,7 @@ export default function PublicLayout() {
           <div className="flex items-center gap-2">
             {user ? (
               <Button variant="primary" size="sm" to="/dashboard" iconLeft={<LayoutGrid className="h-4 w-4" aria-hidden="true" />}>
-                Workspace
+                Beranda
               </Button>
             ) : (
               <>
@@ -137,7 +137,7 @@ export default function PublicLayout() {
             </SheetDescription>
           </SheetHeader>
           <nav className="mt-4 flex flex-1 flex-col gap-1" aria-label="Navigasi Mobile">
-            {[...PRIMARY_NAV, { to: '/medical-disclaimer', label: 'Penyangkalan Regulasi' }].map((item) => (
+            {[...PRIMARY_NAV, { to: '/medical-disclaimer', label: 'Info & Ketentuan' }].map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
@@ -154,7 +154,7 @@ export default function PublicLayout() {
           <div className="mt-4 flex items-center gap-2 border-t border-border pt-4">
             {user ? (
               <Button variant="primary" size="md" block to="/dashboard" onClick={closeMenu} iconLeft={<LayoutGrid className="h-4 w-4" aria-hidden="true" />}>
-                Buka Workspace
+                Buka Beranda
               </Button>
             ) : (
               <>

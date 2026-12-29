@@ -100,6 +100,11 @@ export async function exportUserPrivacyArchive(params: {
   ])
 
   const tableNames = ['brand_widgets', 'tripay_invoices', 'ai_request_logs'] as const
+  const tableLabels: Record<(typeof tableNames)[number], string> = {
+    brand_widgets: 'Link Toko',
+    tripay_invoices: 'Riwayat Tagihan',
+    ai_request_logs: 'Riwayat Tulis Ulang',
+  }
 
   const tableData: Record<string, unknown[]> = {}
   results.forEach((res, idx) => {
@@ -108,7 +113,7 @@ export async function exportUserPrivacyArchive(params: {
       tableData[key] = res.value.data || []
     } else {
       tableData[key] = []
-      partialWarnings.push(key)
+      partialWarnings.push(tableLabels[key])
     }
   })
 
@@ -139,7 +144,7 @@ export async function exportUserPrivacyArchive(params: {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000)
     return { ok: true, partialWarnings }
   } catch {
-    return { ok: false, partialWarnings, error: 'Gagal membuat berkas unduhan JSON.' }
+    return { ok: false, partialWarnings, error: 'Belum berhasil membuat berkas unduhan. Coba lagi ya.' }
   }
 }
 

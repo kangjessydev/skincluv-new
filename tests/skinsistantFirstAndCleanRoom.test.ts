@@ -106,12 +106,19 @@ function extractRouteBlock(source: string, elementExpr: string): string {
 
 describe('Skincluv Sintesis Navigation, Accessibility & Clean-Room Contracts', () => {
   it('menyelaraskan consumerNavItems & 4 tab mobile Sintesis tanpa rute B2C mati', () => {
-    expect(consumerNavItems.map((i) => i.to)).toEqual(['/dashboard', '/', '/paket', '/faq'])
-    expect(consumerNavItems[0].label).toBe('Workspace Brand')
+    expect(consumerNavItems.map((i) => i.to)).toEqual([
+      '/dashboard',
+      '/',
+      '/dashboard/toko',
+      '/paket',
+      '/faq',
+    ])
+    expect(consumerNavItems[0].label).toBe('Beranda')
+    expect(consumerNavItems[2].label).toBe('Link Konsultasi Toko')
 
     expect(mobileBottomNavItems).toHaveLength(4)
     expect(mobileBottomNavItems.map((i) => i.label)).toEqual([
-      'Workspace',
+      'Beranda',
       'Cek Skrip',
       'Paket',
       'Akun',
@@ -123,13 +130,15 @@ describe('Skincluv Sintesis Navigation, Accessibility & Clean-Room Contracts', (
       '/profile',
     ])
 
-    expect(getPageContextTitle('/dashboard')).toBe('Workspace Brand')
+    expect(getPageContextTitle('/dashboard')).toBe('Beranda')
+    expect(getPageContextTitle('/dashboard/toko')).toBe('Link Konsultasi Toko')
     expect(getPageContextTitle('/paket')).toBe('Paket Akses')
     expect(getPageContextTitle('/profile')).toBe('Profil Saya')
     expect(getPageContextTitle('/profile/billing')).toBe('Paket & Tagihan')
-    expect(getPageContextTitle('/rute-tidak-dikenal')).toBe('Skincluv Sintesis')
+    expect(getPageContextTitle('/rute-tidak-dikenal')).toBe('Skincluv')
 
     expect(isSubpagePath('/dashboard')).toBe(false)
+    expect(isSubpagePath('/dashboard/toko')).toBe(true)
     expect(isSubpagePath('/profile')).toBe(false)
     expect(isSubpagePath('/profile/billing')).toBe(true)
     expect(isSubpagePath('/privacy-center')).toBe(true)

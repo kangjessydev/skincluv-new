@@ -3,6 +3,7 @@
 
 import { ExternalLink, Sparkles } from 'lucide-react'
 import { Badge, Card } from '@/components/ui'
+import { getSkinTypeLabel } from '@/constants/skinTypes'
 import {
   toSafeExternalHref,
   type ProductComparisonItem,
@@ -84,7 +85,10 @@ export default function InChatProductComparisonCard({
 
               {item.skin_type_fit.length > 0 && (
                 <p className="text-[11px] leading-relaxed text-muted-foreground">
-                  Tipe kulit: {item.skin_type_fit.join(', ')}
+                  Tipe kulit:{' '}
+                  {item.skin_type_fit
+                    .map((st) => getSkinTypeLabel(st, { short: true, fallback: st }))
+                    .join(', ')}
                 </p>
               )}
 
@@ -104,7 +108,7 @@ export default function InChatProductComparisonCard({
                       onClick={() => onDemoLinkClick(item.name)}
                       className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-brand-line bg-brand-soft px-2.5 py-1 text-[11px] font-semibold text-brand-foreground transition-colors hover:bg-brand-soft/80"
                     >
-                      <span>Official Store (Demo)</span>
+                      <span>Beli di Toko Resmi (Contoh)</span>
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
                     </button>
                   ) : (
@@ -114,7 +118,7 @@ export default function InChatProductComparisonCard({
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 rounded-lg border border-brand-line bg-brand-soft px-2.5 py-1 text-[11px] font-semibold text-brand-foreground transition-colors hover:bg-brand-soft/80"
                     >
-                      <span>Official Store</span>
+                      <span>Beli di Toko Resmi</span>
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
                     </a>
                   ))}

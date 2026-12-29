@@ -74,7 +74,7 @@ export default function CheckoutPage() {
       console.error('[CheckoutPage] Load tier price error:', err)
       if (isMountedRef.current) {
         setTierPrice(null)
-        setTierError('Tidak dapat mengambil tarif terbaru dari server.')
+        setTierError('Belum bisa memuat harga terbaru. Coba muat ulang ya.')
       }
     } finally {
       if (isMountedRef.current) setTierLoading(false)
@@ -107,7 +107,7 @@ export default function CheckoutPage() {
         if (error) {
           const msg = await extractSafeEdgeError(
             error,
-            'Gagal menghubungi server status pembayaran. Silakan coba lagi.'
+            'Belum bisa mengecek status pembayaran. Coba lagi sebentar ya.'
           )
           if (isMountedRef.current) setCheckError(msg)
           return
@@ -183,7 +183,7 @@ export default function CheckoutPage() {
       setErrorMessage(
         await extractSafeEdgeError(
           data?.error ? new Error(data.error) : null,
-          'URL pembayaran gateway tidak valid atau belum tersedia.'
+          'Halaman pembayaran belum siap. Coba sekali lagi ya.'
         )
       )
     } catch (err) {

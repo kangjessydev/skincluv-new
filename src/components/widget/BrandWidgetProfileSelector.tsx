@@ -1,6 +1,7 @@
 // src/components/widget/BrandWidgetProfileSelector.tsx
 // Lightweight 1-tap chip selector for skin type, conditions (bumil/busui/sensitif) & home actives.
 
+import { ArrowDown } from 'lucide-react'
 import { Card } from '@/components/ui'
 import { cn } from '@/lib/utils'
 import {
@@ -15,11 +16,15 @@ import {
 interface BrandWidgetProfileSelectorProps {
   value: WidgetVisitorSelection
   onChange: (next: WidgetVisitorSelection) => void
+  hasInteracted?: boolean
+  onJumpToResults?: () => void
 }
 
 export function BrandWidgetProfileSelector({
   value,
   onChange,
+  hasInteracted = false,
+  onJumpToResults,
 }: BrandWidgetProfileSelectorProps) {
   const setSkinType = (skinType: WidgetSkinType) => onChange({ ...value, skinType })
 
@@ -125,6 +130,17 @@ export function BrandWidgetProfileSelector({
           })}
         </div>
       </div>
+
+      {hasInteracted && onJumpToResults && (
+        <button
+          type="button"
+          onClick={onJumpToResults}
+          className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-brand-line bg-brand-soft px-3 py-2 text-xs font-bold text-brand-foreground transition-colors hover:bg-brand-line/60 sm:hidden"
+        >
+          <span>Rekomendasi diperbarui — Lihat hasil di bawah</span>
+          <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      )}
     </Card>
   )
 }

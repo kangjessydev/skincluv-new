@@ -62,7 +62,7 @@ export function CheckoutInvoiceDetail({
   const method =
     tripayDetail?.payment_method ||
     tripayDetail?.payment_name ||
-    (safeQrUrl ? 'QRIS' : 'Gateway Pembayaran Tripay')
+    (safeQrUrl ? 'QRIS' : 'Tripay')
   const upperMethod = method.toUpperCase()
   const isQris = upperMethod.includes('QRIS') || Boolean(safeQrUrl)
   const isRetail = upperMethod.includes('MART') || upperMethod.includes('INDOMARET')
@@ -91,7 +91,7 @@ export function CheckoutInvoiceDetail({
             )}
             {status === 'SETTLEMENT_PENDING' && (
               <Badge variant="gold" size="sm">
-                MENUNGGU SINKRONISASI
+                SEDANG DIVERIFIKASI
               </Badge>
             )}
             {(status === 'EXPIRED' || status === 'FAILED') && (
@@ -148,15 +148,15 @@ export function CheckoutInvoiceDetail({
         </div>
 
         {checkError && (
-          <Alert variant="danger" title="Gagal mengecek status ke server">
+          <Alert variant="danger" title="Belum bisa mengecek status pembayaran">
             {checkError}
           </Alert>
         )}
 
         {status === 'SETTLEMENT_PENDING' && (
-          <Alert variant="warning" title="Pembayaran terdeteksi, sedang menyelesaikan aktivasi">
-            Pembayaranmu sudah tercatat di payment gateway Tripay. Jangan melakukan transfer ulang —
-            klik tombol <strong>Cek Status Pembayaran</strong> di bawah untuk menyinkronkan akses.
+          <Alert variant="warning" title="Pembayaran diterima, sedang mengaktifkan paket">
+            Pembayaranmu sudah masuk di Tripay. Jangan transfer ulang ya — klik tombol{' '}
+            <strong>Cek Status Pembayaran</strong> di bawah untuk memperbarui status paketmu.
           </Alert>
         )}
 
@@ -198,7 +198,7 @@ export function CheckoutInvoiceDetail({
               }
               onClick={onCheckStatus}
             >
-              {isCheckingStatus ? 'Mengecek ke Server…' : 'Cek Status Pembayaran'}
+              {isCheckingStatus ? 'Mengecek status pembayaran…' : 'Cek Status Pembayaran'}
             </Button>
           )}
 

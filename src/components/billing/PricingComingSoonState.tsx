@@ -29,15 +29,15 @@ export function PricingComingSoonState() {
           <ul className="space-y-2 text-sm text-foreground">
             <li className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-              <span>Pemeriksaan naskah anti-AHR &amp; overclaim kosmetik (Lapis 0)</span>
+              <span>Cek cepat aturan BPOM, TikTok Shop, Shopee &amp; klaim halal</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-              <span>Opsi tulis ulang naskah aman berbasis AI (kuota terkendali)</span>
+              <span>Tulis ulang skrip aman otomatis dengan AI</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-              <span>Cek bentrok bahan INCI &amp; batas konsentrasi regulasi</span>
+              <span>Cek bentrok bahan aktif &amp; batas aman BPOM</span>
             </li>
           </ul>
         </div>
@@ -74,11 +74,11 @@ export function PricingComingSoonState() {
           <ul className="space-y-2 text-sm text-foreground">
             <li className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
-              <span>1 Hosted Link-in-Bio Widget katalog SKU hingga 30 produk</span>
+              <span>1 Link Konsultasi Toko dengan katalog hingga 30 produk</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
-              <span>QR Code kartu paket &amp; panduan penempatan link aman</span>
+              <span>QR Code siap cetak &amp; panduan pasang link aman</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />

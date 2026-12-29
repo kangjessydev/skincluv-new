@@ -130,7 +130,7 @@ export function resolveCheckoutPlanParam(rawPlan?: string | null): ResolvedCheck
       tierSlug: 'comply_monthly',
       isGlow: false,
       title: 'Skincluv Comply (Akses 30 Hari)',
-      quotaLabel: '100x / bulan Tulis Ulang Aman (AI) + Cek Lapis 0',
+      quotaLabel: '100x / bulan Tulis Ulang Aman (AI) + Cek Skrip & Bahan',
     }
   }
   if (
@@ -144,7 +144,7 @@ export function resolveCheckoutPlanParam(rawPlan?: string | null): ResolvedCheck
       tierSlug: 'brand_suite_monthly',
       isGlow: false,
       title: 'Skincluv Brand Suite (Akses 30 Hari)',
-      quotaLabel: '1 Hosted Widget (/w/:brandSlug) + 30 SKU + 300x Rewrite AI',
+      quotaLabel: 'Link Konsultasi Toko + 30 produk + 300x Tulis Ulang Aman (AI)',
     }
   }
   if (normalized === 'glow') {
@@ -183,14 +183,14 @@ export function resolveInvoicePlan(
     return {
       isGlow: false, isBrandSuite: false, shortLabel: 'COMPLY',
       fullTitle: 'Skincluv Comply (Akses 30 Hari)',
-      quotaLabel: '100x / bulan Tulis Ulang Aman (AI) & Cek Aturan Lapis 0',
+      quotaLabel: '100x / bulan Tulis Ulang Aman (AI) & Cek Skrip & Bahan',
     }
   }
   if (['BRAND_SUITE_MONTHLY', 'BRAND_SUITE', 'BRANDSUITE', 'BRAND-SUITE'].includes(rawPlan)) {
     return {
       isGlow: false, isBrandSuite: true, shortLabel: 'BRAND SUITE',
       fullTitle: 'Skincluv Brand Suite (Akses 30 Hari)',
-      quotaLabel: '1 Hosted Widget /w/:brandSlug + 30 SKU + 300x Rewrite AI',
+      quotaLabel: '1 Link Konsultasi Toko + 30 produk + 300x Tulis Ulang Aman (AI)',
     }
   }
   const isGlow = rawPlan === 'GLOW' ? true : rawPlan === 'PREMIUM' || rawPlan === 'PRO' ? false : fallbackIsGlow

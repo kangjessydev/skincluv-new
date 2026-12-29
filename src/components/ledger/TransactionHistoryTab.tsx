@@ -86,7 +86,7 @@ export function TransactionHistoryTab() {
     const ok = await copyTextSafely(refText)
     setToast({
       variant: ok ? 'success' : 'error',
-      message: ok ? 'Nomor referensi berhasil disalin ke clipboard.' : 'Gagal menyalin referensi.',
+      message: ok ? 'Nomor tagihan berhasil disalin.' : 'Belum berhasil menyalin nomor tagihan.',
     })
   }
 

@@ -35,13 +35,13 @@ export function PrivacyConfirmSheets({
       onClose={() => !isDeletingAccount && onCloseDeleteAccount()}
       onConfirm={onConfirmDeleteAccount}
       variant="danger"
-      title="Pemusnahan Akun Permanen"
+      title="Hapus Akun Permanen"
       description={
         <>
-          Anda hendak menghapus akun{' '}
+          Kamu akan menghapus akun{' '}
           <strong>{target.isEmailMode ? target.displayLabel : 'Skincluv'}</strong>. Seluruh data
-          akun, konfigurasi Hosted Brand Widget, sisa kuota paket aktif, serta berkas historis
-          tersimpan akan <strong>dihapus permanen dan tidak dapat dipulihkan</strong>.
+          akun, Link Konsultasi Toko, dan sisa kuota paket aktif akan{' '}
+          <strong>dihapus permanen dan tidak bisa dikembalikan</strong>.
         </>
       }
       confirmLabel="Hapus Akun Permanen"

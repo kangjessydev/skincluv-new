@@ -182,14 +182,16 @@ export function formatWidgetDbError(err: unknown, fallback: string): string {
   const pgErr = err as { code?: string; message?: string } | null
   const msg = String(pgErr?.message ?? '')
   if (pgErr?.code === '23505') {
-    if (msg.includes('brand_slug')) return 'Slug URL ini sudah dipakai brand lain. Pilih slug unik.'
-    return 'Data sudah terdaftar di sistem.'
+    if (msg.includes('brand_slug')) {
+      return 'Nama link toko ini sudah dipakai brand lain. Coba pilih nama unik ya.'
+    }
+    return 'Data ini sudah tersimpan sebelumnya.'
   }
   if (pgErr?.code === '42501') {
-    return msg || 'Paket aktif Skincluv Brand Suite atau role admin diperlukan untuk mempublikasikan widget.'
+    return 'Aktifkan paket Skincluv Brand Suite untuk menayangkan Link Konsultasi Tokomu.'
   }
   if (pgErr?.code === '23514') {
-    return msg || 'Data tidak memenuhi batas validasi (maks 30 SKU, 80 bahan INCI, atau format URL https://).'
+    return 'Pastikan jumlah produk maksimal 30, bahan maksimal 80, dan tautan toko valid ya.'
   }
-  return msg || fallback
+  return fallback
 }

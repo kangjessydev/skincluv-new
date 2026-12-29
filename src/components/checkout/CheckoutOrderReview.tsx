@@ -1,8 +1,9 @@
 // src/components/checkout/CheckoutOrderReview.tsx
 // Mode 1 Checkout UI: live DB tier price review, auto-disable VA/Retail < Rp 50k & BI QRIS rule.
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import {
+  ChevronDown,
   ChevronRight,
   CreditCard,
   QrCode,
@@ -63,9 +64,14 @@ export function CheckoutOrderReview({
   errorMessage,
   onSubmit,
 }: CheckoutOrderReviewProps) {
+  const [showDisabledMethods, setShowDisabledMethods] = useState(false)
   const isBelowVaRetailMin =
     typeof tierPrice === 'number' && tierPrice > 0 && tierPrice < MIN_VA_RETAIL_AMOUNT_IDR
   const priceText = tierPrice !== null ? `Rp ${tierPrice.toLocaleString('id-ID')}` : null
+  const visibleGroups =
+    isBelowVaRetailMin && !showDisabledMethods
+      ? CHANNEL_GROUPS.filter((g) => g.category === 'qris')
+      : CHANNEL_GROUPS
 
   useEffect(() => {
     if (isBelowVaRetailMin && !isChannelAllowedForAmount(selectedMethod, tierPrice)) {
@@ -153,15 +159,14 @@ export function CheckoutOrderReview({
 
           {isBelowVaRetailMin && (
             <Alert variant="info" compact>
-              Transaksi di bawah <strong>Rp 50.000</strong> otomatis menggunakan{' '}
-              <strong>QRIS &amp; e-wallet</strong> saja (Virtual Account dan Minimarket
-              dinonaktifkan).
+              Untuk transaksi di bawah <strong>Rp 50.000</strong>, pembayaran langsung memakai{' '}
+              <strong>QRIS &amp; e-wallet</strong> supaya praktis dan tanpa biaya tambahan.
             </Alert>
           )}
 
           <fieldset className="space-y-4 border-0 p-0">
             <legend className="sr-only">Pilih Metode Pembayaran</legend>
-            {CHANNEL_GROUPS.map((group) => {
+            {visibleGroups.map((group) => {
               const groupDisabled = isBelowVaRetailMin && group.category !== 'qris'
               return (
                 <div key={group.category} className={cn('space-y-2', groupDisabled && 'opacity-50')}>
@@ -215,6 +220,25 @@ export function CheckoutOrderReview({
               )
             })}
           </fieldset>
+
+          {isBelowVaRetailMin && (
+            <button
+              type="button"
+              onClick={() => setShowDisabledMethods((prev) => !prev)}
+              aria-expanded={showDisabledMethods}
+              className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <span>
+                {showDisabledMethods
+                  ? 'Sembunyikan metode lain'
+                  : 'Lihat metode lain (khusus transaksi ≥ Rp 50.000)'}
+              </span>
+              <ChevronDown
+                className={cn('h-3.5 w-3.5 transition-transform', showDisabledMethods && 'rotate-180')}
+                aria-hidden="true"
+              />
+            </button>
+          )}
         </Card>
 
         <Card className="space-y-4">
@@ -226,7 +250,7 @@ export function CheckoutOrderReview({
               </strong>
             </div>
             <p className="text-[11px] text-muted-foreground">
-              *Sesuai aturan Bank Indonesia, biaya MDR QRIS tidak dibebankan kepada pembeli.
+              *Tanpa biaya tambahan untuk pembayaran QRIS.
             </p>
           </div>
 

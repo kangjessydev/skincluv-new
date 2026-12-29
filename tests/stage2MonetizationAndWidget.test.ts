@@ -310,6 +310,16 @@ describe('Stage 2 (T2.1–T2.5) — Static Security, Demo Seed, Invariant 28 & B
     expect(panel).toContain('Chat Shopee')
     expect(panel).toContain('LIVE TikTok')
 
+    const mig114SqlOnly = readRepo(
+      'supabase/migrations/20240001000114_humanize_subscription_tier_copy.sql'
+    )
+      .split('\n')
+      .filter((line) => !line.trim().startsWith('--'))
+      .join('\n')
+    expect(mig114SqlOnly).toContain('UPDATE public.subscription_tiers')
+    expect(mig114SqlOnly).not.toMatch(/price_idr\s*=|original_price_idr\s*=|promo_ends_at\s*=/i)
+    expect(mig114SqlOnly).not.toMatch(/Invarian 28|Universal AI|Lapis 0|deterministik|Rp 0 AI/i)
+
     // Stage 3 strict hold: frame-ancestors 'none' stays untouched
     const headers = readRepo('public/_headers')
     expect(headers).toContain("frame-ancestors 'none'")
@@ -350,6 +360,13 @@ describe('Stage 2 (T2.1–T2.5) — Static Security, Demo Seed, Invariant 28 & B
     expect(widgetApi).not.toContain("from('clinical_condition_rules')")
     expect(widgetApi).not.toContain("from('skincare_ingredients')")
     expect(widgetApi).toContain('rulesVerifiedFromDb')
+
+    const skuCard = readRepo('src/components/widget/InChatProductComparisonCard.tsx')
+    expect(skuCard).toContain('getSkinTypeLabel(')
+    expect(skuCard).not.toContain('Official Store (Demo)')
+
+    const conflictCard = readRepo('src/components/widget/InChatConflictMatrixCard.tsx')
+    expect(conflictCard).not.toMatch(/Terverifikasi DB|Mode Fallback Lokal/)
 
     const faqHook = readRepo('src/hooks/useFaqPricingContext.ts')
     expect(faqHook).not.toContain("from('ai_features')")

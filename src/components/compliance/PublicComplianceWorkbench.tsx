@@ -1,14 +1,37 @@
 // src/components/compliance/PublicComplianceWorkbench.tsx
 // Two-tab PLG entry workbench mounted at `/` without mandatory login (T1.3 / T1.5).
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { FlaskConical, ShieldCheck } from 'lucide-react'
 import { Badge, Card, Tabs, TabsPanel } from '@/components/ui'
 import { ComplianceInciTab } from './ComplianceInciTab'
 import { ComplianceScriptTab } from './ComplianceScriptTab'
 
+function resolveInitialTab(search: string): 'script' | 'inci' {
+  const param = new URLSearchParams(search).get('tab')?.toLowerCase()
+  return param === 'inci' || param === 'bahan' ? 'inci' : 'script'
+}
+
 export function PublicComplianceWorkbench() {
-  const [activeTab, setActiveTab] = useState<'script' | 'inci'>('script')
+  const location = useLocation()
+  const [activeTab, setActiveTab] = useState<'script' | 'inci'>(() =>
+    resolveInitialTab(location.search)
+  )
+
+  useEffect(() => {
+    const param = new URLSearchParams(location.search).get('tab')?.toLowerCase()
+    if (param === 'inci' || param === 'bahan') {
+      setActiveTab('inci')
+    } else if (param === 'script' || param === 'skrip') {
+      setActiveTab('script')
+    }
+    if (location.hash === '#alat-gratis') {
+      window.requestAnimationFrame(() => {
+        document.getElementById('alat-gratis')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      })
+    }
+  }, [location.hash, location.search])
 
   return (
     <section id="alat-gratis" className="py-5 sm:py-9 lg:py-11">

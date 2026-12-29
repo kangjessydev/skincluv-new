@@ -1,5 +1,5 @@
 // src/components/privacy/PrivacyActionCards.tsx
-// Daftar kontrol hak pemilik data Skincluv Sintesis (Mobile Inset Menu + Desktop Cards) sesuai UU PDP No. 27/2022.
+// Daftar kontrol privasi akun (Mobile Inset Menu + Desktop Cards) sesuai UU PDP No. 27/2022.
 
 import type { ReactNode } from 'react'
 import { AlertTriangle, Download, Eye, Loader2, Lock, Trash2 } from 'lucide-react'
@@ -105,8 +105,8 @@ export function PrivacyActionCards({
     {
       icon: <Download className="h-4 w-4" aria-hidden="true" />,
       tone: 'bg-info-soft text-info',
-      title: 'Unduh Salinan Data (JSON)',
-      desc: 'Ekspor profil, paket aktif, widget & riwayat tagihan',
+      title: 'Unduh Salinan Data Akun',
+      desc: 'Simpan profil, paket aktif, Link Toko & riwayat tagihan',
       onClick: onExport,
       disabled: isExporting,
       trailing: isExporting ? spin : undefined,
@@ -114,8 +114,8 @@ export function PrivacyActionCards({
     {
       icon: <Lock className="h-4 w-4" aria-hidden="true" />,
       tone: 'bg-brand-soft text-primary',
-      title: 'Kebijakan Privasi Lengkap',
-      desc: 'Kepatuhan UU PDP No. 27/2022 & proteksi data',
+      title: 'Ringkasan Kebijakan Privasi',
+      desc: 'Cara kami menjaga & melindungi data akunmu',
       onClick: onOpenPrivacySummary,
     },
   ]
@@ -125,7 +125,7 @@ export function PrivacyActionCards({
       <div className="flex flex-col gap-5 lg:hidden">
         <div className="space-y-2">
           <div className="px-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Hak Data Pribadi (UU PDP)
+            Kelola Data Akun
           </div>
           <div className="divide-y divide-border/70 overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
             {mobileRows.map((row) => (
@@ -145,14 +145,14 @@ export function PrivacyActionCards({
 
         <div className="space-y-2">
           <div className="px-1 text-xs font-bold uppercase tracking-wider text-destructive">
-            Zona Kritis
+            Hapus Akun
           </div>
           <div className="overflow-hidden rounded-2xl border border-destructive/30 bg-card shadow-xs">
             <MobilePrivacyRow
               icon={<AlertTriangle className="h-4 w-4" aria-hidden="true" />}
               iconToneClass="bg-danger-soft text-destructive"
-              title="Hapus Akun Saya Permanen"
-              description="Musnahkan akun, widget, kuota & seluruh data"
+              title="Hapus Akun Permanen"
+              description="Hapus akun, Link Toko, kuota & seluruh data pribadimu"
               onClick={onOpenDeleteAccount}
               danger
             />
@@ -164,12 +164,8 @@ export function PrivacyActionCards({
         <DesktopPrivacyCard
           icon={<Download className="h-5 w-5" aria-hidden="true" />}
           iconToneClass="border-info/25 bg-info-soft text-info"
-          title={
-            <>
-              Unduh Salinan Data Pribadi (<em>Data Portability</em>)
-            </>
-          }
-          description="Ekspor profil akun, status paket akses, konfigurasi Hosted Brand Widget, log permintaan Tulis Ulang AI, dan riwayat tagihan Anda dalam format JSON."
+          title="Unduh Salinan Data Akun"
+          description="Simpan salinan profil akun, status paket aktif, Link Konsultasi Toko, dan riwayat tagihanmu dalam satu berkas cadangan."
           actions={
             <Button
               variant="outline"
@@ -178,7 +174,7 @@ export function PrivacyActionCards({
               iconLeft={<Download className="h-3.5 w-3.5" aria-hidden="true" />}
               onClick={onExport}
             >
-              {isExporting ? 'Menyiapkan Arsip...' : 'Unduh Data Lengkap (JSON)'}
+              {isExporting ? 'Menyiapkan Data...' : 'Unduh Salinan Data Akun'}
             </Button>
           }
         />
@@ -186,8 +182,8 @@ export function PrivacyActionCards({
         <DesktopPrivacyCard
           icon={<Lock className="h-5 w-5" aria-hidden="true" />}
           iconToneClass="border-border bg-secondary text-muted-foreground"
-          title="Kebijakan &amp; Yurisdiksi Perlindungan Data"
-          description="Pelajari bagaimana Skincluv memproses data akun secara minimal, mengamankan pemrosesan Tulis Ulang AI, dan memisahkan rekam pembukuan kas non-PII."
+          title="Kebijakan Privasi"
+          description="Pelajari bagaimana Skincluv menjaga kerahasiaan data akun, melindungi naskah yang kamu cek, dan mematuhi UU PDP."
           actions={
             <Button
               variant="outline"
@@ -203,14 +199,10 @@ export function PrivacyActionCards({
         <DesktopPrivacyCard
           icon={<AlertTriangle className="h-5 w-5" aria-hidden="true" />}
           iconToneClass="border-destructive/30 bg-danger-soft text-destructive"
-          title={
-            <>
-              Pemusnahan Akun Permanen (<em>Right to be Forgotten</em>)
-            </>
-          }
+          title="Hapus Akun Permanen"
           titleClass="text-destructive"
           dangerCard
-          description="Menghapus akun Skincluv Anda secara permanen beserta konfigurasi widget, sisa masa aktif paket, dan seluruh berkas/rekam jejak historis yang masih tersimpan. Catatan pembukuan kas Tripay dianonimkan (user_id NULL) sesuai kewajiban audit."
+          description="Menghapus akun Skincluv kamu secara permanen beserta Link Konsultasi Toko, sisa masa aktif paket, dan seluruh data pribadimu. Catatan transaksi tetap disimpan secara anonim sesuai aturan perpajakan."
           actions={
             <Button
               variant="danger"
@@ -218,7 +210,7 @@ export function PrivacyActionCards({
               iconLeft={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
               onClick={onOpenDeleteAccount}
             >
-              Hapus Akun Saya Secara Permanen
+              Hapus Akun Permanen
             </Button>
           }
         />

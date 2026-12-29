@@ -55,10 +55,10 @@ export function AppPricingView({
     : isComply
       ? 'Skincluv Comply Aktif'
       : isPro
-        ? 'Skincluv PRO Aktif (Legacy)'
+        ? 'Skincluv PRO Aktif'
         : isGlow
-          ? 'Skincluv GLOW Aktif (Legacy)'
-          : 'Paket Dasar Gratis'
+          ? 'Skincluv GLOW Aktif'
+          : 'Paket Gratis'
 
   const statusMeta = hasPaid ? (
     formattedExpiry ? (
@@ -70,7 +70,7 @@ export function AppPricingView({
       <span className="font-bold text-primary">Akses Aktif</span>
     )
   ) : (
-    <>Cek Lapis 0 (3x/hari) • Tulis Ulang AI 3x/bulan</>
+    <>Cek gratis 3x/hari • Tulis Ulang AI 3x/bulan</>
   )
 
   return (
@@ -78,10 +78,10 @@ export function AppPricingView({
       <PageHeader
         hideTitleOnMobile
         title="Kelola Paket & Akses"
-        subtitle="Pilih paket prabayar 30 hari untuk kreator/seller atau brand UMKM. Sekali bayar tanpa auto-debit."
+        subtitle="Pilih paket 30 hari sekali bayar untuk kebutuhan konten atau Link Konsultasi Toko brandmu."
         badge={
           <Badge variant="brand" size="sm" icon={<Crown className="h-3.5 w-3.5" aria-hidden="true" />}>
-            AKSES PRABAYAR
+            PAKET 30 HARI
           </Badge>
         }
       />
@@ -126,9 +126,11 @@ export function AppPricingView({
             >
               Riwayat Tagihan
             </Button>
-            <Button variant="ghost" size="sm" to="/dashboard" className="flex-1 sm:flex-none">
-              Kelola Widget →
-            </Button>
+            {isBrandSuite && (
+              <Button variant="ghost" size="sm" to="/dashboard/toko" className="flex-1 sm:flex-none">
+                Kelola Link Toko →
+              </Button>
+            )}
           </div>
         </div>
       </Card>
@@ -211,7 +213,7 @@ export function AppPricingView({
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           <span>
-            100% Prabayar 30 Hari • Tanpa auto-debit • Transaksi &lt; Rp 50.000 khusus QRIS &amp; e-wallet via Tripay
+            Sekali bayar 30 hari • Tanpa potong otomatis • Transaksi &lt; Rp 50.000 khusus QRIS &amp; e-wallet via Tripay
           </span>
         </div>
         <Link to="/faq" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">

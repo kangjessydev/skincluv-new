@@ -1,11 +1,12 @@
 // src/components/layout/appLayoutNav.ts
-// Konfigurasi navigasi, judul konteks & helper sub-halaman Skincluv Sintesis.
+// Konfigurasi navigasi, judul konteks & helper sub-halaman Skincluv.
 
 import {
   CircleHelp,
   Crown,
   FileSearch,
-  LayoutGrid,
+  Home,
+  Store,
   User,
   type LucideIcon,
 } from 'lucide-react'
@@ -31,20 +32,22 @@ export function hasStaffRole(isAdmin: boolean, userRoles: string[]): boolean {
 }
 
 export const consumerNavItems: AppNavItem[] = [
-  { to: '/dashboard', icon: LayoutGrid, label: 'Workspace Brand' },
-  { to: '/', icon: FileSearch, label: 'Cek Skrip & INCI' },
+  { to: '/dashboard', icon: Home, label: 'Beranda' },
+  { to: '/', icon: FileSearch, label: 'Cek Skrip & Bahan' },
+  { to: '/dashboard/toko', icon: Store, label: 'Link Konsultasi Toko' },
   { to: '/paket', icon: Crown, label: 'Paket Akses' },
   { to: '/faq', icon: CircleHelp, label: 'Bantuan & FAQ' },
 ]
 
 export const mobileBottomNavItems: AppNavItem[] = [
-  { to: '/dashboard', icon: LayoutGrid, label: 'Workspace' },
+  { to: '/dashboard', icon: Home, label: 'Beranda' },
   { to: '/', icon: FileSearch, label: 'Cek Skrip' },
   { to: '/paket', icon: Crown, label: 'Paket' },
   { to: '/profile', icon: User, label: 'Akun' },
 ]
 
 const SUBPAGE_PREFIXES = [
+  '/dashboard/toko',
   '/profile/billing',
   '/privacy-center',
   '/checkout',
@@ -66,13 +69,14 @@ export function shouldShowMobileBottomNav(
 }
 
 export function getPageContextTitle(pathname: string): string {
-  if (pathname === '/dashboard') return 'Workspace Brand'
+  if (pathname === '/dashboard') return 'Beranda'
+  if (pathname.startsWith('/dashboard/toko')) return 'Link Konsultasi Toko'
   if (pathname.startsWith('/paket') || pathname.startsWith('/pricing')) return 'Paket Akses'
-  if (pathname.startsWith('/checkout')) return 'Checkout Pembayaran'
+  if (pathname.startsWith('/checkout')) return 'Pembayaran'
   if (pathname.startsWith('/payment-success')) return 'Status Pembayaran'
   if (pathname.startsWith('/profile/billing')) return 'Paket & Tagihan'
   if (pathname.startsWith('/profile')) return 'Profil Saya'
-  if (pathname.startsWith('/privacy-center')) return 'Pusat Privasi & Data'
-  if (pathname.startsWith('/faq')) return 'Pusat Bantuan'
-  return 'Skincluv Sintesis'
+  if (pathname.startsWith('/privacy-center')) return 'Privasi Akun'
+  if (pathname.startsWith('/faq')) return 'Bantuan & FAQ'
+  return 'Skincluv'
 }

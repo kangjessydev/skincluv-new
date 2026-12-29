@@ -248,20 +248,25 @@ describe('Phase B — Unified ConsumerShell Routing & B2C Decommission Cleanup',
   })
 })
 
-describe('Phase B — Pure Workspace Brand /dashboard & UU PDP Privacy Guard', () => {
-  it('DashboardPage fokus 100% Workspace Brand (BrandWidgetManagerPanel) tanpa tab Ringkasan Kulit/B2C', () => {
+describe('Phase B — Beranda 3-Lapis /dashboard, /dashboard/toko & UU PDP Privacy Guard', () => {
+  it('DashboardPage menjadi Beranda 3-lapis & BrandWidgetManagerPanel pindah ke /dashboard/toko tanpa B2C', () => {
     const dashboardFiles = [
       'src/pages/app/DashboardPage.tsx',
+      'src/pages/app/BrandStorePage.tsx',
       ...walkFiles('src/components/dashboard', ['.ts', '.tsx']),
     ]
-    expect(dashboardFiles.length).toBeGreaterThanOrEqual(5)
+    expect(dashboardFiles.length).toBeGreaterThanOrEqual(7)
 
     const dashboardPage = stripJsComments(readRepo('src/pages/app/DashboardPage.tsx'))
-    expect(dashboardPage).toContain('<BrandWidgetManagerPanel />')
+    expect(dashboardPage).toContain('DashboardContextualCard')
+    expect(dashboardPage).toContain('/dashboard/toko')
     expect(dashboardPage).not.toContain('useDashboardData')
     expect(dashboardPage).not.toContain('Ringkasan Kulit')
     expect(dashboardPage).not.toContain('/ingredient-scan')
     expect(dashboardPage).not.toContain('coinBalance')
+
+    const brandStorePage = stripJsComments(readRepo('src/pages/app/BrandStorePage.tsx'))
+    expect(brandStorePage).toContain('<BrandWidgetManagerPanel />')
 
     for (const rel of dashboardFiles) {
       const code = stripJsComments(readRepo(rel))
@@ -282,7 +287,7 @@ describe('Phase B — Pure Workspace Brand /dashboard & UU PDP Privacy Guard', (
     expect(privacySheets).toContain('variant="danger"')
     expect(privacySheets).toContain('const cleanInput = confirmationInput.trim().toLowerCase()')
     expect(privacySheets).toContain('cleanInput.length > 0 && cleanInput === target.expected')
-    expect(dialogTags[0]).toContain('Pemusnahan Akun Permanen')
+    expect(dialogTags[0]).toContain('Hapus Akun Permanen')
     expect(dialogTags[0]).toContain('disabled={!isConfirmationValid}')
 
     const privacyCards = stripJsComments(readRepo('src/components/privacy/PrivacyActionCards.tsx'))
