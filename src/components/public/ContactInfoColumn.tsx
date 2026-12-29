@@ -114,10 +114,9 @@ export function ContactInfoColumn() {
           variant="info"
           compact
           icon={<ShieldCheck className="h-[18px] w-[18px]" aria-hidden="true" />}
-          title="Jaminan Transaksi Berizin Resmi"
+          title="Pembayaran Aman & Resmi"
         >
-          Seluruh transaksi digitalmu diproses secara resmi melalui mitra payment gateway berizin
-          Bank Indonesia: <strong>PT Trikarya Pratama Sukses (Tripay)</strong>.
+          Semua pembayaran diproses aman melalui <strong>Tripay (PT Trikarya Pratama Sukses)</strong>.
         </Alert>
       </Card>
     </div>

@@ -58,11 +58,11 @@ export function ProfileNavigationHub({
                 <ShieldCheck className="h-4.5 w-4.5" aria-hidden="true" />
               </div>
               <span className="truncate text-sm font-semibold text-foreground">
-                Pusat Privasi &amp; Data
+                Privasi Akun
               </span>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
-              <span className="text-xs font-medium text-muted-foreground">UU PDP</span>
+              <span className="text-xs font-medium text-muted-foreground">Data Saya</span>
               <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
             </div>
           </Link>
@@ -123,10 +123,10 @@ export function ProfileNavigationHub({
               <Crown className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1 space-y-1">
-              <h3 className="text-base font-bold text-foreground">Paket Akses &amp; Kuota Bulanan</h3>
+              <h3 className="text-base font-bold text-foreground">Paket &amp; Kuota Bulanan</h3>
               <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
                 Pantau masa aktif paket Skincluv Comply atau Brand Suite, kuota Tulis Ulang Aman
-                (AI), serta status tagihan pembayaran prabayar 30 hari.
+                (AI), dan riwayat pembayaranmu.
               </p>
             </div>
           </div>
@@ -135,7 +135,7 @@ export function ProfileNavigationHub({
             <Badge variant="brand">
               Paket Aktif: <strong className="ml-1">{planBadgeLabel}</strong>
             </Badge>
-            <Badge variant="secondary">Prabayar 30 Hari • Tanpa Auto-Debit</Badge>
+            <Badge variant="secondary">30 Hari • Tanpa Potong Otomatis</Badge>
           </div>
 
           <Button
@@ -157,11 +157,11 @@ export function ProfileNavigationHub({
             </div>
             <div className="min-w-0 flex-1 space-y-1">
               <h3 className="text-base font-bold text-foreground">
-                Pusat Privasi &amp; Hak Hapus Data
+                Privasi Akun &amp; Hapus Data
               </h3>
               <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                Unduh salinan data akun dalam format JSON atau ajukan penghapusan akun permanen
-                sesuai UU Pelindungan Data Pribadi (UU PDP No. 27/2022).
+                Unduh salinan data akunmu atau hapus akun secara permanen kapan saja sesuai hak
+                privasi datamu.
               </p>
             </div>
           </div>
@@ -170,7 +170,7 @@ export function ProfileNavigationHub({
             <Badge variant="brand">
               Perlindungan: <strong className="ml-1">UU PDP No. 27/2022</strong>
             </Badge>
-            <Badge variant="secondary">Portabilitas Data &amp; Hak Hapus</Badge>
+            <Badge variant="secondary">Unduh Data &amp; Hapus Akun</Badge>
           </div>
 
           <Button
@@ -181,7 +181,7 @@ export function ProfileNavigationHub({
             to="/privacy-center"
             className="justify-between"
           >
-            Buka Pusat Privasi &amp; Data
+            Buka Privasi Akun
           </Button>
         </Card>
 
@@ -216,7 +216,7 @@ export function ProfileNavigationHub({
                   </div>
                   <div className="min-w-0">
                     <h4 className="text-sm font-bold text-foreground">Admin Control Center</h4>
-                    <p className="text-xs text-muted-foreground">Panel operasional Skincluv Sintesis</p>
+                    <p className="text-xs text-muted-foreground">Panel operasional internal Skincluv</p>
                   </div>
                 </div>
                 <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />

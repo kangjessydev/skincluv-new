@@ -1,7 +1,7 @@
 // src/pages/public/BrandWidgetPage.tsx
 // Ultra-lightweight multi-tenant Hosted Link-in-Bio Widget `/w/:brandSlug` (100% Rp 0 AI).
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AlertTriangle, ExternalLink, Info, MessageCircle, RefreshCw, ShieldCheck, Store } from 'lucide-react'
 import InChatConflictMatrixCard from '@/components/widget/InChatConflictMatrixCard'
@@ -28,11 +28,22 @@ export default function BrandWidgetPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [demoNotice, setDemoNotice] = useState<string | null>(null)
+  const [hasInteracted, setHasInteracted] = useState(false)
+  const resultsAnchorRef = useRef<HTMLDivElement>(null)
   const [selection, setSelection] = useState<WidgetVisitorSelection>({
     skinType: 'combination',
     conditions: [],
     homeActives: [],
   })
+
+  const handleSelectionChange = (next: WidgetVisitorSelection) => {
+    setSelection(next)
+    setHasInteracted(true)
+  }
+
+  const handleJumpToResults = () => {
+    resultsAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   const loadWidget = useCallback(async () => {
     setLoading(true)
@@ -102,16 +113,16 @@ export default function BrandWidgetPage() {
           </div>
           <div className="space-y-1">
             <h1 className="font-display text-xl font-extrabold text-foreground">
-              Widget Brand Tidak Ditemukan
+              Halaman Toko Tidak Ditemukan
             </h1>
             <p className="text-sm text-muted-foreground">
-              Tautan <strong>/w/{brandSlug}</strong> belum dipublikasikan atau masa aktif paket
-              brand sedang tidak aktif.
+              Link konsultasi <strong>{brandSlug}</strong> belum ditayangkan atau sedang tidak
+              aktif.
             </p>
           </div>
           <div className="flex flex-wrap justify-center gap-2">
             <Button variant="primary" size="sm" to="/w/demo-glowlab">
-              Lihat Demo GlowLab
+              Lihat Contoh Toko
             </Button>
             <Button variant="outline" size="sm" to="/">
               Cek Skrip &amp; Bahan Gratis
@@ -130,7 +141,7 @@ export default function BrandWidgetPage() {
 
   const handleDemoAction = (targetLabel: string) => {
     setDemoNotice(
-      `Mode Demo (${targetLabel}): Pada widget brand asli, tombol ini langsung mengarah ke Shopee, TikTok Shop, atau WhatsApp resmi milik brand.`
+      `Contoh Toko (${targetLabel}): Di Link Konsultasi Toko aslimu, tombol ini langsung mengarah ke Shopee, TikTok Shop, atau WhatsApp resmi milik brand.`
     )
   }
 
@@ -155,17 +166,17 @@ export default function BrandWidgetPage() {
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Badge variant={isDemo ? 'gold' : accent.badgeVariant} size="sm">
-                    {isDemo ? 'Mode Demo' : 'Katalog Cek Bahan'}
+                    {isDemo ? 'Contoh Toko' : 'Link Konsultasi Toko'}
                   </Badge>
                   <Badge variant="secondary" size="sm" className="tabular-nums">
-                    {products.length} SKU
+                    {products.length} Produk
                   </Badge>
                 </div>
                 <h1 className="line-clamp-2 break-words font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
                   {widget.brand_name}
                 </h1>
                 <p className="text-xs text-muted-foreground">
-                  Cek kecocokan produk &amp; interaksi bahan secara instan tanpa login (Rp 0 AI).
+                  Cek kecocokan produk &amp; bentrok bahan langsung tanpa perlu daftar akun.
                 </p>
               </div>
             </div>
@@ -204,7 +215,7 @@ export default function BrandWidgetPage() {
         {isDemo && (
           <Alert variant="info" compact icon={<Info className="h-4 w-4" aria-hidden="true" />}>
             {demoNotice ??
-              'Anda sedang melihat Mode Demo Hosted Widget Skincluv. Seluruh interaksi bahan berjalan deterministik (Rp 0 AI); tautan beli & CS WA pada demo ini disimulasikan.'}
+              'Ini contoh Link Konsultasi Toko Skincluv. Semua cek kecocokan bahan berjalan instan — tombol beli & CS WA pada contoh ini hanya simulasi.'}
           </Alert>
         )}
 
@@ -214,48 +225,54 @@ export default function BrandWidgetPage() {
             compact
             icon={<AlertTriangle className="h-4 w-4" aria-hidden="true" />}
           >
-            Basis data aturan interaksi bahan tidak termuat lengkap; sistem berjalan pada mode
-            fallback lokal terbatas.
+            Menampilkan panduan dasar — beberapa detail sedang dimuat.
           </Alert>
         )}
 
-        <BrandWidgetProfileSelector value={selection} onChange={setSelection} />
+        <BrandWidgetProfileSelector
+          value={selection}
+          onChange={handleSelectionChange}
+          hasInteracted={hasInteracted}
+          onJumpToResults={handleJumpToResults}
+        />
 
-        {matchResult?.conflictPayload ? (
-          <InChatConflictMatrixCard
-            payload={matchResult.conflictPayload}
-            isDbVerified={rulesVerifiedFromDb}
-          />
-        ) : (
-          <Alert variant="success" compact icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}>
-            Tidak ditemukan bentrok bahan atau catatan kondisi khusus berdasarkan pilihanmu saat
-            ini. Tetap lakukan patch test pada kulit baru.
-          </Alert>
-        )}
+        <div ref={resultsAnchorRef} className="scroll-mt-4 space-y-4">
+          {matchResult?.conflictPayload ? (
+            <InChatConflictMatrixCard
+              payload={matchResult.conflictPayload}
+              isDbVerified={rulesVerifiedFromDb}
+            />
+          ) : (
+            <Alert variant="success" compact icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}>
+              Aman! Tidak ada bentrok bahan atau catatan khusus dari pilihanmu. Tetap coba sedikit
+              di area kecil dulu sebelum dipakai rutin ya.
+            </Alert>
+          )}
 
-        {matchResult?.routinePayload && <InChatRoutineCard payload={matchResult.routinePayload} />}
+          {matchResult?.routinePayload && <InChatRoutineCard payload={matchResult.routinePayload} />}
 
-        {matchResult?.comparisonPayload ? (
-          <InChatProductComparisonCard
-            payload={matchResult.comparisonPayload}
-            onDemoLinkClick={isDemo ? (name) => handleDemoAction(name) : undefined}
-          />
-        ) : (
-          <Card size="sm" className="py-6 text-center text-sm text-muted-foreground">
-            Brand ini belum menambahkan SKU aktif ke katalog widget.
-          </Card>
-        )}
+          {matchResult?.comparisonPayload ? (
+            <InChatProductComparisonCard
+              payload={matchResult.comparisonPayload}
+              onDemoLinkClick={isDemo ? (name) => handleDemoAction(name) : undefined}
+            />
+          ) : (
+            <Card size="sm" className="py-6 text-center text-sm text-muted-foreground">
+              Brand ini belum menambahkan produk aktif ke katalog tokonya.
+            </Card>
+          )}
+        </div>
 
         <footer className="space-y-2 border-t border-border pt-4 pb-6 text-center text-[11px] leading-relaxed text-muted-foreground">
           <p>{COMPLIANCE_DISCLAIMER_TEXT}</p>
           <p>
             Ditenagai oleh{' '}
             <Link to="/" className="font-semibold text-primary hover:underline">
-              Skincluv Sintesis
+              Skincluv
             </Link>{' '}
             ·{' '}
             <Link to="/paket" className="font-semibold text-primary hover:underline">
-              Buat Widget untuk Brand Anda
+              Buat Link Toko untuk Brand Anda
             </Link>
           </p>
         </footer>

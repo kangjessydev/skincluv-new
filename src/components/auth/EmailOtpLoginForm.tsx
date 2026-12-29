@@ -9,6 +9,7 @@ import { Alert, Button, Field, Input } from '@/components/ui'
 import {
   isValidAuthEmail,
   isValidOtpCode,
+  mapAuthErrorMessage,
   mapOtpSendErrorMessage,
   normalizeAuthEmail,
   OTP_INBOX_HINT,
@@ -77,7 +78,7 @@ export function EmailOtpLoginForm({
     }
     if (isResend && turnstileEnabled && !captchaToken) {
       setShowResendCaptcha(true)
-      setError('Selesaikan verifikasi keamanan di bawah terlebih dahulu untuk mengirim ulang kode.')
+      setError(CAPTCHA_REQUIRED_MSG)
       return
     }
 
@@ -101,9 +102,10 @@ export function EmailOtpLoginForm({
       setStep('code')
       setShowResendCaptcha(false)
       setCooldown(RESEND_COOLDOWN_SECONDS)
-      setNotice(`Kode OTP telah dikirim ke ${cleanEmail}. ${OTP_INBOX_HINT}`)
+      setNotice(`Kode verifikasi sudah dikirim ke ${cleanEmail}. ${OTP_INBOX_HINT}`)
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Gagal mengirim kode OTP.')
+      const msg = err instanceof Error ? err.message : null
+      setError(mapAuthErrorMessage(msg, 'Gagal mengirim kode verifikasi ke email. Coba lagi sebentar ya.'))
     } finally {
       if (turnstileEnabled) {
         turnstileRef.current?.reset()
@@ -135,7 +137,7 @@ export function EmailOtpLoginForm({
     if (submittingRef.current) return
     const cleanCode = sanitizeOtpInput(otpCode)
     if (!isValidOtpCode(cleanCode)) {
-      setError(`Masukkan ${OTP_MIN_LENGTH}–${OTP_MAX_LENGTH} digit angka kode OTP dari email Anda.`)
+      setError(`Masukkan ${OTP_MIN_LENGTH}–${OTP_MAX_LENGTH} digit angka kode verifikasi dari emailmu ya.`)
       return
     }
 
@@ -149,17 +151,14 @@ export function EmailOtpLoginForm({
         type: 'email',
       })
       if (verifyErr) {
-        const lower = verifyErr.message?.toLowerCase() ?? ''
-        setError(
-          lower.includes('expired') || lower.includes('invalid')
-            ? 'Kode OTP salah atau sudah kedaluwarsa. Periksa kembali atau kirim ulang kode.'
-            : verifyErr.message
-        )
+        const fallback = 'Kode verifikasi belum cocok atau sudah kedaluwarsa. Coba periksa lagi atau kirim ulang ya.'
+        setError(mapAuthErrorMessage(verifyErr.message, fallback))
         return
       }
       onVerified()
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Gagal memverifikasi kode OTP.')
+      const msg = err instanceof Error ? err.message : null
+      setError(mapAuthErrorMessage(msg, 'Gagal memeriksa kode verifikasi. Coba lagi sebentar ya.'))
     } finally {
       submittingRef.current = false
       setIsLoading(false)
@@ -178,8 +177,8 @@ export function EmailOtpLoginForm({
             label="Email"
             hint={
               allowCreateUser
-                ? 'Kami mengirim kode OTP 6–8 digit tanpa tautan yang terputus di WebView TikTok/IG.'
-                : 'Masukkan email staf terdaftar. Kode OTP 6–8 digit hanya dikirim ke akun internal.'
+                ? 'Bisa untuk masuk maupun daftar akun baru — kami kirim kode angka langsung ke emailmu.'
+                : 'Masukkan email staf terdaftar. Kode verifikasi hanya dikirim ke akun internal.'
             }
           >
             <Input
@@ -197,22 +196,27 @@ export function EmailOtpLoginForm({
           <TurnstileWidget
             ref={turnstileRef}
             action={TURNSTILE_ACTIONS.LOGIN}
+            appearance="interaction-only"
             onTokenChange={handleTokenChange}
             onWidgetError={handleWidgetError}
           />
 
-          <Button type="submit" variant="primary" size="md" block loading={isLoading} disabled={disabled || (turnstileEnabled && !captchaToken)}>
-            Kirim Kode OTP
+          <Button type="submit" variant="primary" size="md" block loading={isLoading} disabled={disabled}>
+            Kirim Kode ke Email
           </Button>
           <p className="text-[11px] leading-relaxed text-muted-foreground">
             {allowCreateUser
-              ? 'Pengguna baru akan otomatis dibuatkan akun dan diminta konfirmasi usia minimal 18 tahun setelah verifikasi (PP 33/2026).'
+              ? 'Belum pernah daftar? Akunmu otomatis dibuat dan kami hanya minta konfirmasi usia minimal 18 tahun.'
               : 'Akses khusus tim internal Skincluv dengan akun terdaftar dan otorisasi RBAC aktif.'}
           </p>
         </form>
       ) : (
         <form onSubmit={(e) => void handleVerifySubmit(e)} className="flex flex-col gap-4">
-          <Field id="otp-login-code" label="Kode OTP (6–8 Digit)" hint={`Dikirim ke ${email}. ${OTP_INBOX_HINT}`}>
+          <Field
+            id="otp-login-code"
+            label="Kode Verifikasi Email (6–8 Digit)"
+            hint={`Dikirim ke ${email}. ${OTP_INBOX_HINT}`}
+          >
             <Input
               id="otp-login-code"
               type="text"
@@ -222,7 +226,7 @@ export function EmailOtpLoginForm({
               maxLength={OTP_MAX_LENGTH}
               value={otpCode}
               onChange={(e) => setOtpCode(sanitizeOtpInput(e.target.value))}
-              placeholder="Masukkan 6–8 digit"
+              placeholder="Masukkan 6–8 digit kode"
               leadingIcon={<KeyRound className="h-4 w-4" />}
               className="tracking-[0.24em] font-bold tabular-nums"
               required
@@ -236,11 +240,12 @@ export function EmailOtpLoginForm({
           {showResendCaptcha && turnstileEnabled && (
             <div className="space-y-2 rounded-xl border border-border bg-muted/40 p-3">
               <p className="text-xs text-muted-foreground">
-                Selesaikan verifikasi keamanan berikut lalu klik <strong>Kirim ulang sekarang</strong>.
+                Menyiapkan pengiriman ulang — klik <strong>Kirim ulang sekarang</strong> setelah siap.
               </p>
               <TurnstileWidget
                 ref={turnstileRef}
                 action={TURNSTILE_ACTIONS.LOGIN}
+                appearance="interaction-only"
                 onTokenChange={handleTokenChange}
                 onWidgetError={handleWidgetError}
               />

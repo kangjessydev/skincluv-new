@@ -1,5 +1,5 @@
 // src/components/dashboard/BrandWidgetSkuListCard.tsx
-// Compact SKU list card for Hosted Widget Manager (max 30 SKU counter & CRUD actions).
+// Compact product list card for Link Konsultasi Toko (max 30 products counter & CRUD actions).
 
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { Badge, Button, Card } from '@/components/ui'
@@ -21,35 +21,35 @@ export function BrandWidgetSkuListCard({
   onEdit,
   onDelete,
 }: BrandWidgetSkuListCardProps) {
-  const isSkuCapReached = products.length >= MAX_WIDGET_SKUS
+  const isCapReached = products.length >= MAX_WIDGET_SKUS
 
   return (
     <Card className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <h3 className="text-base font-bold text-foreground">Katalog SKU Widget</h3>
-          <Badge variant={isSkuCapReached ? 'gold' : 'secondary'} size="sm" className="tabular-nums">
-            {products.length} / {MAX_WIDGET_SKUS} SKU
+          <h3 className="text-base font-bold text-foreground">Daftar Produk</h3>
+          <Badge variant={isCapReached ? 'gold' : 'secondary'} size="sm" className="tabular-nums">
+            {products.length} / {MAX_WIDGET_SKUS} Produk
           </Badge>
         </div>
         <Button
           variant="primary"
           size="sm"
-          disabled={!hasWidget || isSkuCapReached}
+          disabled={!hasWidget || isCapReached}
           iconLeft={<Plus className="h-4 w-4" aria-hidden="true" />}
           onClick={onAdd}
         >
-          Tambah SKU
+          Tambah Produk (maks. {MAX_WIDGET_SKUS})
         </Button>
       </div>
 
       {!hasWidget ? (
         <p className="text-sm text-muted-foreground">
-          Simpan pengaturan widget di atas terlebih dahulu sebelum menambahkan SKU produk.
+          Simpan pengaturan toko di atas dulu ya sebelum menambahkan produk.
         </p>
       ) : products.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Belum ada SKU. Tambahkan produk beserta daftar INCI dan URL beli https://.
+          Belum ada produk. Tambahkan produk beserta daftar bahan dan link toko online-mu.
         </p>
       ) : (
         <div className="divide-y divide-border rounded-xl border border-border">
@@ -70,7 +70,7 @@ export function BrandWidgetSkuListCard({
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground tabular-nums">
-                  Rp {sku.price_idr.toLocaleString('id-ID')} · {sku.inci_list.length} bahan INCI
+                  Rp {sku.price_idr.toLocaleString('id-ID')} · {sku.inci_list.length} bahan
                 </p>
               </div>
               <div className="flex items-center gap-1.5">

@@ -5,6 +5,7 @@ import { DailyCircuitBreakerCard } from '@/components/admin/dashboard/DailyCircu
 import { formatIdrCurrency } from '@/utils/ledgerFormatters'
 import {
   buildAiCostPeriodRange,
+  FALLBACK_USD_TO_IDR,
   fetchLeanAiCostSummary,
   formatUsd,
   type AiCostPeriodPreset,
@@ -181,11 +182,7 @@ export function AdminAiCostPanel() {
 
       <DailyCircuitBreakerCard refreshToken={refreshToken} />
 
-      {errorMsg && (
-        <Alert variant="danger" compact>
-          {errorMsg}
-        </Alert>
-      )}
+      {errorMsg && <Alert variant="danger" compact>{errorMsg}</Alert>}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card size="sm" className="space-y-1.5">
@@ -219,8 +216,10 @@ export function AdminAiCostPanel() {
             </div>
           )}
           <div className="text-xs text-muted-foreground tabular-nums">
-            {formatUsd(summary?.costUsd ?? 0, 4)} · kurs Rp{' '}
-            {(summary?.wacRateIdr ?? 16_000).toLocaleString('id-ID')}/USD
+            {formatUsd(summary?.costUsd ?? 0, 4)} ·{' '}
+            {summary && !summary.isFallbackRate
+              ? `kurs Rp ${summary.wacRateIdr.toLocaleString('id-ID')}/USD`
+              : `Estimasi kurs Rp ${FALLBACK_USD_TO_IDR.toLocaleString('id-ID')}/USD`}
           </div>
         </Card>
 

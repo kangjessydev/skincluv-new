@@ -37,7 +37,7 @@ export async function verifyPaymentAndSyncAccount(
     return {
       viewState: 'error',
       invoice: null,
-      errorMessage: 'Sesi pengguna tidak ditemukan. Silakan masuk kembali.',
+      errorMessage: 'Sesi masukmu sudah berakhir. Silakan masuk kembali ya.',
     }
   }
 
@@ -57,7 +57,7 @@ export async function verifyPaymentAndSyncAccount(
     if (checkErr) {
       gatewayErrMessage = await extractSafeEdgeError(
         checkErr,
-        'Gagal memeriksa status ke payment gateway.'
+        'Belum bisa mengecek status pembayaran. Coba sekali lagi ya.'
       )
     }
     const { data: dbInv, error: dbErr } = await supabase
@@ -71,7 +71,7 @@ export async function verifyPaymentAndSyncAccount(
       return {
         viewState: 'error',
         invoice: null,
-        errorMessage: 'Gagal membaca rincian tagihan dari sistem.',
+        errorMessage: 'Belum bisa membaca rincian tagihan saat ini. Coba lagi sebentar ya.',
       }
     }
     if (dbInv) resolvedInv = dbInv as InvoiceRecord

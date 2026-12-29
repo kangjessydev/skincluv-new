@@ -250,7 +250,7 @@ export function evaluateBrandWidgetCatalog(
       conflictPairs.length > 0
         ? {
             pairs: conflictPairs.slice(0, 10),
-            source_label: 'Evaluasi deterministik aturan bahan Skincluv (biaya AI Rp 0)',
+            source_label: 'Panduan keamanan kombinasi bahan Skincluv',
           }
         : null,
     routinePayload:
@@ -262,8 +262,8 @@ export function evaluateBrandWidgetCatalog(
             pm,
             note:
               cautionProductIds.size > 0
-                ? 'Produk bertanda perlu kehati-hatian disembunyikan otomatis dari rutinitas ini.'
-                : 'Urutan disusun deterministik berdasarkan kategori produk dan bahan aktif utama.',
+                ? 'Produk yang perlu kehati-hatian disembunyikan otomatis dari urutan pakai ini.'
+                : 'Urutan pakai disusun sesuai jenis produk dan bahan aktif utamanya.',
           }
         : null,
     cautionProductIds,

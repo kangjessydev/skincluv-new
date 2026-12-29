@@ -1,5 +1,5 @@
 // src/components/dashboard/BrandWidgetManagerPanel.tsx
-// Workspace manager for Hosted Widget `/w/:brandSlug`, max 30 SKU CRUD, QR export & Invariant 28 banner.
+// Management panel for Link Konsultasi Toko (`/w/:brandSlug`), max 30 products CRUD, QR export & marketplace safety guide.
 
 import { useCallback, useEffect, useId, useState } from 'react'
 import { Check, Copy, ExternalLink, QrCode, ShieldAlert, Store } from 'lucide-react'
@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/store/authStore'
 import type { BrandWidget, BrandWidgetAccentToken, BrandWidgetProduct } from '@/types/database'
 import {
-  buildPublicWidgetUrl, toStrictHttpsUrl, validateBrandSlug,
+  buildPublicWidgetUrl, normalizeUserStoreUrl, validateBrandSlug,
   WIDGET_ACCENT_TOKENS, type ValidatedSkuInput,
 } from '@/utils/brandWidgetValidation'
 import { canManageBrandWidget } from '@/utils/subscriptionHelpers'
@@ -67,7 +67,7 @@ export function BrandWidgetManagerPanel() {
         setIsPublished(res.widget.is_published)
       }
     } catch (err) {
-      setFeedback({ type: 'danger', text: formatWidgetDbError(err, 'Gagal memuat konfigurasi widget.') })
+      setFeedback({ type: 'danger', text: formatWidgetDbError(err, 'Gagal memuat pengaturan Link Toko.') })
     } finally {
       setLoading(false)
     }
@@ -90,13 +90,13 @@ export function BrandWidgetManagerPanel() {
     if (cleanName.length < 2 || cleanName.length > 80) {
       return setFeedback({ type: 'danger', text: 'Nama brand wajib 2–80 karakter.' })
     }
-    const cleanWa = waCsUrl.trim() ? toStrictHttpsUrl(waCsUrl) : null
+    const cleanWa = waCsUrl.trim() ? normalizeUserStoreUrl(waCsUrl) : null
     if (waCsUrl.trim() && !cleanWa) {
-      return setFeedback({ type: 'danger', text: 'URL WhatsApp CS wajib diawali https:// (mis. https://wa.me/628...).' })
+      return setFeedback({ type: 'danger', text: 'Masukkan tautan WhatsApp CS yang valid ya (contoh: wa.me/628...).' })
     }
-    const cleanLogo = logoUrl.trim() ? toStrictHttpsUrl(logoUrl) : null
+    const cleanLogo = logoUrl.trim() ? normalizeUserStoreUrl(logoUrl) : null
     if (logoUrl.trim() && !cleanLogo) {
-      return setFeedback({ type: 'danger', text: 'URL logo wajib diawali https:// yang valid.' })
+      return setFeedback({ type: 'danger', text: 'Masukkan tautan gambar logo yang valid ya.' })
     }
 
     setSavingWidget(true)
@@ -108,27 +108,29 @@ export function BrandWidgetManagerPanel() {
       })
       setWidget(saved)
       setBrandSlug(saved.brand_slug)
+      setWaCsUrl(saved.wa_cs_url ?? '')
+      setLogoUrl(saved.logo_url ?? '')
       setIsPublished(saved.is_published)
-      setFeedback({ type: 'success', text: 'Pengaturan Hosted Widget berhasil disimpan.' })
+      setFeedback({ type: 'success', text: 'Pengaturan Link Konsultasi Toko berhasil disimpan.' })
     } catch (err) {
-      setFeedback({ type: 'danger', text: formatWidgetDbError(err, 'Gagal menyimpan widget brand.') })
+      setFeedback({ type: 'danger', text: formatWidgetDbError(err, 'Gagal menyimpan pengaturan Link Toko.') })
     } finally {
       setSavingWidget(false)
     }
   }
 
   const handleSaveSku = async (sku: ValidatedSkuInput, productId?: string) => {
-    if (!widget?.id) return { ok: false, error: 'Simpan profil widget brand terlebih dahulu.' }
+    if (!widget?.id) return { ok: false, error: 'Simpan profil toko terlebih dahulu.' }
     setSavingSku(true)
     try {
       const saved = await saveBrandWidgetProduct(widget.id, sku, productId)
       setProducts((prev) => (productId ? prev.map((p) => (p.id === saved.id ? saved : p)) : [...prev, saved]))
       setSkuModalOpen(false)
       setEditingSku(null)
-      setFeedback({ type: 'success', text: productId ? 'SKU berhasil diperbarui.' : 'SKU baru ditambahkan.' })
+      setFeedback({ type: 'success', text: productId ? 'Produk berhasil diperbarui.' : 'Produk baru ditambahkan.' })
       return { ok: true }
     } catch (err) {
-      return { ok: false, error: formatWidgetDbError(err, 'Gagal menyimpan SKU.') }
+      return { ok: false, error: formatWidgetDbError(err, 'Gagal menyimpan produk.') }
     } finally {
       setSavingSku(false)
     }
@@ -141,9 +143,9 @@ export function BrandWidgetManagerPanel() {
       await deleteBrandWidgetProduct(deleteTarget.id)
       setProducts((prev) => prev.filter((item) => item.id !== deleteTarget.id))
       setDeleteTarget(null)
-      setFeedback({ type: 'success', text: 'SKU dihapus dari widget.' })
+      setFeedback({ type: 'success', text: 'Produk dihapus dari Link Toko.' })
     } catch (err) {
-      setFeedback({ type: 'danger', text: formatWidgetDbError(err, 'Gagal menghapus SKU.') })
+      setFeedback({ type: 'danger', text: formatWidgetDbError(err, 'Gagal menghapus produk.') } )
     } finally {
       setDeletingSku(false)
     }
@@ -167,14 +169,11 @@ export function BrandWidgetManagerPanel() {
 
   return (
     <div className="space-y-4">
-      {/* Permanent Invariant 28 Marketplace Safety Warning (Non-Dismissible) */}
-      <Alert variant="warning" icon={<ShieldAlert className="h-5 w-5" aria-hidden="true" />} title="Peringatan Penempatan Tautan Marketplace (Invarian 28)">
+      <Alert variant="warning" icon={<ShieldAlert className="h-5 w-5" aria-hidden="true" />} title="Tips Aman Pasang Link & QR Code">
         <p className="text-xs leading-relaxed">
-          <strong>DILARANG</strong> menempelkan tautan keluar <code>/w/:brandSlug</code> di dalam{' '}
-          <strong>Chat Shopee</strong> maupun <strong>layar/overlay LIVE TikTok</strong> karena
-          berisiko penalti pengalihan transaksi platform. Gunakan tautan &amp; QR Code hanya di:{' '}
-          <strong>Bio Instagram/TikTok, Lynk.id, Desty Page, auto-reply WhatsApp CS,</strong> dan{' '}
-          <strong>kartu sisipan fisik kemasan</strong>.
+          Pasang link toko &amp; QR Code di <strong>bio Instagram/TikTok, Lynk.id, Desty Page, balasan WA CS,</strong> dan{' '}
+          <strong>kartu ucapan dalam paket</strong>. Hindari menaruh tautan luar di <strong>Chat Shopee</strong> maupun{' '}
+          <strong>layar LIVE TikTok</strong> supaya akun tokomu tetap aman dari pelanggaran.
         </p>
       </Alert>
 
@@ -191,14 +190,14 @@ export function BrandWidgetManagerPanel() {
               <Store className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <h2 className="text-base font-bold text-foreground">Konfigurasi Hosted Widget</h2>
+              <h2 className="text-base font-bold text-foreground">Pengaturan Link Konsultasi Toko</h2>
               <p className="text-xs text-muted-foreground">
-                1 tautan ringan untuk Bio IG/TikTok, WA CS &amp; QR kemasan (Rp 0 biaya AI).
+                Bantu pembeli cek kecocokan bahan produkmu langsung dari 1 link praktis.
               </p>
             </div>
           </div>
           <Button variant="outline" size="sm" to="/w/demo-glowlab" iconRight={<ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />}>
-            Lihat Demo GlowLab
+            Lihat Contoh Toko
           </Button>
         </div>
 
@@ -207,21 +206,21 @@ export function BrandWidgetManagerPanel() {
             <Field id={nameId} label="Nama Brand" required>
               <Input id={nameId} value={brandName} onChange={(e) => setBrandName(e.target.value)} placeholder="Contoh: GlowLab Nusantara" maxLength={80} required />
             </Field>
-            <Field id={slugId} label="Slug URL (/w/...)" hint="3–40 huruf kecil, angka, atau (-)" required>
+            <Field id={slugId} label="Nama Link Toko" hint="Akan jadi skincluv.com/w/nama-link (huruf kecil, angka, atau -)" required>
               <Input id={slugId} value={brandSlug} onChange={(e) => setBrandSlug(e.target.value.toLowerCase())} placeholder="glowlab-id" maxLength={40} required />
             </Field>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Field id={waId} label="URL WhatsApp CS (Opsional, https://)">
-              <Input id={waId} type="url" value={waCsUrl} onChange={(e) => setWaCsUrl(e.target.value)} placeholder="https://wa.me/6281234567890" maxLength={500} />
+            <Field id={waId} label="Link WhatsApp CS (Opsional)">
+              <Input id={waId} type="text" inputMode="url" value={waCsUrl} onChange={(e) => setWaCsUrl(e.target.value)} placeholder="wa.me/6281234567890" maxLength={500} />
             </Field>
-            <Field id={logoId} label="URL Logo Brand (Opsional, https://)">
-              <Input id={logoId} type="url" value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} placeholder="https://..." maxLength={500} />
+            <Field id={logoId} label="Link Gambar Logo (Opsional)" hint="Jika kosong, otomatis pakai inisial brand.">
+              <Input id={logoId} type="text" inputMode="url" value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} placeholder="contoh: cdn.brandmu.com/logo.png" maxLength={500} />
             </Field>
           </div>
 
           <div className="space-y-1.5">
-            <span className="block text-xs font-semibold text-foreground sm:text-sm">Warna Aksen</span>
+            <span className="block text-xs font-semibold text-foreground sm:text-sm">Warna Tema</span>
             <div className="flex flex-wrap gap-2">
               {WIDGET_ACCENT_TOKENS.map((t) => (
                 <button key={t.value} type="button" aria-pressed={accentToken === t.value} onClick={() => setAccentToken(t.value)} className={cn('inline-flex min-h-8 items-center gap-2 rounded-full border px-3 text-xs font-semibold cursor-pointer', accentToken === t.value ? 'border-foreground bg-muted text-foreground' : 'border-border bg-card text-muted-foreground hover:text-foreground')}>
@@ -235,28 +234,28 @@ export function BrandWidgetManagerPanel() {
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/35 p-3">
             <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-foreground">
               <input type="checkbox" checked={isPublished} disabled={!canPublish && !isPublished} onChange={(e) => setIsPublished(e.target.checked)} className="h-4 w-4 accent-primary disabled:cursor-not-allowed" />
-              <span>Publikasikan widget ke publik</span>
+              <span>Tayangkan link toko ke publik</span>
             </label>
             {canPublish ? (
-              <Badge variant={isPublished ? 'brand' : 'secondary'} size="sm">{isPublished ? 'Aktif Publik' : 'Draf'}</Badge>
+              <Badge variant={isPublished ? 'brand' : 'secondary'} size="sm">{isPublished ? 'Sudah Tayang' : 'Draf'}</Badge>
             ) : (
-              <Button variant="outline" size="sm" to="/paket">Aktifkan Brand Suite (Rp 399k/bln)</Button>
+              <Button variant="outline" size="sm" to="/paket">Aktifkan Brand Suite</Button>
             )}
           </div>
           {!canPublish && (
             <p className="text-xs text-muted-foreground">
-              Draf &amp; katalog dapat disiapkan kapan saja; publikasi dijaga di database khusus paket aktif <strong>Skincluv Brand Suite</strong> atau role admin.
+              Kamu bisa menyiapkan katalog sekarang. Untuk menayangkan link ke pembeli, aktifkan paket <strong>Skincluv Brand Suite</strong>.
             </p>
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
             <Button type="submit" variant="primary" size="sm" loading={savingWidget}>
-              {widget ? 'Simpan Pengaturan Widget' : 'Buat Draf Widget'}
+              {widget ? 'Simpan Pengaturan Toko' : 'Buat Draf Link Toko'}
             </Button>
             {widget && (
               <div className="flex flex-wrap items-center gap-2">
                 <Button type="button" variant="outline" size="sm" iconLeft={copied ? <Check className="h-3.5 w-3.5 text-primary" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />} onClick={() => void handleCopyUrl()}>
-                  {copied ? 'Disalin' : 'Salin URL'}
+                  {copied ? 'Tersalin' : 'Salin Link'}
                 </Button>
                 <Button type="button" variant="outline" size="sm" iconLeft={<QrCode className="h-3.5 w-3.5" aria-hidden="true" />} onClick={() => setQrOpen(true)}>
                   QR Code
@@ -278,9 +277,9 @@ export function BrandWidgetManagerPanel() {
         onDelete={setDeleteTarget}
       />
 
-      <BrandWidgetQrModal open={qrOpen} brandName={widget?.brand_name || brandName || 'Brand'} brandSlug={widget?.brand_slug || brandSlug || 'widget'} publicUrl={publicUrl} onClose={() => setQrOpen(false)} />
+      <BrandWidgetQrModal open={qrOpen} brandName={widget?.brand_name || brandName || 'Brand'} brandSlug={widget?.brand_slug || brandSlug || 'toko'} publicUrl={publicUrl} onClose={() => setQrOpen(false)} />
       <BrandWidgetSkuModal open={skuModalOpen} editingProduct={editingSku} nextSortOrder={products.length + 1} isSaving={savingSku} onClose={() => { if (!savingSku) setSkuModalOpen(false) }} onSave={handleSaveSku} />
-      <ConfirmDialog open={Boolean(deleteTarget)} onClose={() => { if (!deletingSku) setDeleteTarget(null) }} onConfirm={() => void handleConfirmDelete()} title="Hapus SKU dari Widget?" description={`SKU "${deleteTarget?.product_name ?? ''}" akan dihapus permanen dari katalog /w/${widget?.brand_slug ?? ''}.`} confirmLabel="Hapus SKU" variant="danger" loading={deletingSku} />
+      <ConfirmDialog open={Boolean(deleteTarget)} onClose={() => { if (!deletingSku) setDeleteTarget(null) }} onConfirm={() => void handleConfirmDelete()} title="Hapus Produk?" description={`Produk "${deleteTarget?.product_name ?? ''}" akan dihapus dari Link Konsultasi Tokomu.`} confirmLabel="Hapus Produk" variant="danger" loading={deletingSku} />
     </div>
   )
 }

@@ -44,7 +44,7 @@ export function BrandWidgetQrModal({
       })
       .catch((err) => {
         console.error('[BrandWidgetQrModal] Failed to generate QR:', err)
-        if (active) setError('Gagal membuat QR Code. Muat ulang halaman lalu coba lagi.')
+        if (active) setError('Gagal membuat QR Code. Muat ulang halaman lalu coba lagi ya.')
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -79,10 +79,10 @@ export function BrandWidgetQrModal({
       title={
         <span className="inline-flex items-center gap-2">
           <QrCode className="h-[18px] w-[18px] text-primary" aria-hidden="true" />
-          <span>QR Code Widget {brandName}</span>
+          <span>QR Code {brandName}</span>
         </span>
       }
-      description="Unduh untuk dicetak pada kartu terima kasih / sisipan paket. 100% dibuat lokal di browser Anda."
+      description="Siap unduh dan cetak untuk kartu ucapan paket, brosur, atau stiker kemasan."
       footer={
         <div className="flex w-full flex-wrap items-center justify-end gap-2">
           <Button variant="secondary" size="sm" onClick={onClose}>
@@ -97,7 +97,7 @@ export function BrandWidgetQrModal({
               if (matrix) downloadQrSvg(matrix, brandSlug)
             }}
           >
-            Unduh SVG
+            Unduh untuk Cetak (SVG)
           </Button>
           <Button
             variant="primary"
@@ -107,7 +107,7 @@ export function BrandWidgetQrModal({
             iconLeft={!exportingPng ? <Download className="h-3.5 w-3.5" aria-hidden="true" /> : undefined}
             onClick={() => void handleDownloadPng()}
           >
-            Unduh PNG (1024px)
+            Unduh Gambar (PNG)
           </Button>
         </div>
       }
@@ -160,9 +160,9 @@ export function BrandWidgetQrModal({
           </Button>
         </div>
 
-        <Alert variant="warning" compact title="Pengingat Invarian 28">
-          Pasang QR/tautan hanya pada sisipan paket fisik, Bio IG/TikTok, Lynk.id, Desty Page, atau
-          auto-reply WhatsApp CS — <strong>jangan</strong> di Chat Shopee maupun layar LIVE TikTok.
+        <Alert variant="warning" compact title="Tips Aman Pasang QR">
+          Tips: Pasang QR ini di kartu ucapan paket, brosur, bio IG, atau balasan WA CS. Hindari
+          menaruh tautan luar di chat/deskripsi Shopee &amp; TikTok Shop agar toko tetap aman.
         </Alert>
       </div>
     </Modal>

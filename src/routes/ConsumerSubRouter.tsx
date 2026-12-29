@@ -6,6 +6,7 @@ import PublicLayout from '@/components/layout/PublicLayout'
 import LandingPage from '@/pages/LandingPage'
 import DashboardPage from '@/pages/app/DashboardPage'
 
+const BrandStorePage = lazy(() => import('@/pages/app/BrandStorePage'))
 const PricingPage = lazy(() => import('@/pages/app/PricingPage'))
 const CheckoutPage = lazy(() => import('@/pages/app/CheckoutPage'))
 const PaymentSuccessPage = lazy(() => import('@/pages/app/PaymentSuccessPage'))
@@ -56,9 +57,10 @@ export default function ConsumerSubRouter() {
         <Route path="unduh" element={<Navigate to="/" replace />} />
       </Route>
 
-      {/* Authenticated Skincluv Sintesis App Shell */}
+      {/* Authenticated Skincluv App Shell */}
       <Route element={user ? <ConsumerShell /> : <Navigate to="/login" replace />}>
         <Route path="dashboard" element={<DashboardPage />} />
+        <Route path="dashboard/toko" element={<BrandStorePage />} />
         <Route path="beranda-2" element={<Navigate to="/dashboard" replace />} />
         <Route path="app" element={<Navigate to="/dashboard" replace />} />
         <Route path="missions" element={<Navigate to="/dashboard" replace />} />

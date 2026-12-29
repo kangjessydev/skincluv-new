@@ -88,19 +88,19 @@ export function validateBrandSlug(
   if (!BRAND_SLUG_REGEX.test(slug)) {
     return {
       ok: false,
-      error: 'Slug wajib 3–40 karakter huruf kecil, angka, atau tanda hubung (-).',
+      error: 'Nama link toko harus 3–40 huruf kecil, angka, atau tanda hubung (-).',
     }
   }
   if (BRAND_SLUG_EDGE_OR_DOUBLE_HYPHEN_RE.test(slug)) {
     return {
       ok: false,
-      error: 'Slug tidak boleh diawali/diakhiri tanda hubung atau mengandung "--".',
+      error: 'Nama link toko tidak boleh diawali/diakhiri tanda hubung atau memakai "--".',
     }
   }
   if (RESERVED_BRAND_SLUGS.has(slug)) {
     return {
       ok: false,
-      error: `Slug "${slug}" dicadangkan oleh sistem. Silakan pilih nama lain.`,
+      error: `Nama link "${slug}" sudah dipakai. Coba pilih nama lain ya.`,
     }
   }
   return { ok: true, slug }
@@ -122,6 +122,16 @@ export function toStrictHttpsUrl(raw?: string | null): string | null {
   } catch {
     return null
   }
+}
+
+export function normalizeUserStoreUrl(raw?: string | null): string | null {
+  if (typeof raw !== 'string') return null
+  const trimmed = raw.trim()
+  if (!trimmed || /\s/.test(trimmed)) return null
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) {
+    return toStrictHttpsUrl(trimmed)
+  }
+  return toStrictHttpsUrl(`https://${trimmed}`)
 }
 
 export function parseInciCsvList(raw: string): string[] {
@@ -180,7 +190,7 @@ export function validateBrandWidgetSkuInput(input: {
   if (inciList.length > MAX_SKU_INCI_ITEMS) {
     return {
       ok: false,
-      error: `Maksimal ${MAX_SKU_INCI_ITEMS} bahan INCI per SKU (saat ini ${inciList.length}).`,
+      error: `Maksimal ${MAX_SKU_INCI_ITEMS} bahan per produk (saat ini ${inciList.length}).`,
     }
   }
 
@@ -188,16 +198,16 @@ export function validateBrandWidgetSkuInput(input: {
     new Set(input.skin_types.map((s) => s.trim().toLowerCase()).filter(Boolean))
   ).slice(0, MAX_SKU_SKIN_TYPES)
 
-  const safeBuyUrl = toStrictHttpsUrl(input.buy_url)
+  const safeBuyUrl = normalizeUserStoreUrl(input.buy_url)
   if (!safeBuyUrl) {
     return {
       ok: false,
-      error: 'URL beli wajib diawali https:// yang valid (http://, javascript:, dan data: ditolak).',
+      error: 'Masukkan tautan toko yang valid ya.',
     }
   }
 
   if (!Number.isInteger(input.price_idr) || input.price_idr < 0) {
-    return { ok: false, error: 'Harga harus bilangan bulat Rupiah >= 0.' }
+    return { ok: false, error: 'Masukkan harga dalam angka Rupiah yang valid ya.' }
   }
 
   return {

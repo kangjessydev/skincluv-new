@@ -8,11 +8,13 @@ import {
   isValidTurnstileAction,
   TURNSTILE_SCRIPT_URL,
   type TurnstileAction,
+  type TurnstileAppearance,
 } from '@/utils/turnstile'
 
 interface TurnstileRenderOptions {
   sitekey: string
   action?: string
+  appearance?: TurnstileAppearance
   theme?: 'light' | 'dark' | 'auto'
   language?: string
   callback?: (token: string) => void
@@ -37,9 +39,12 @@ export interface TurnstileWidgetHandle {
 
 interface TurnstileWidgetProps {
   action: TurnstileAction
+  appearance?: TurnstileAppearance
   onTokenChange: (token: string | null) => void
   onWidgetError?: (message: string | null) => void
 }
+
+const FRIENDLY_CONNECTION_ERROR = 'Koneksi sempat terputus. Coba klik sekali lagi ya.'
 
 let scriptPromise: Promise<TurnstileApi> | null = null
 
@@ -59,7 +64,7 @@ function loadTurnstileScript(): Promise<TurnstileApi> {
     }
 
     const timer = window.setTimeout(() => {
-      cleanupFailure('Waktu muat verifikasi keamanan habis.')
+      cleanupFailure(FRIENDLY_CONNECTION_ERROR)
     }, 12000)
 
     const onLoad = () => {
@@ -67,13 +72,13 @@ function loadTurnstileScript(): Promise<TurnstileApi> {
       if (win.turnstile) {
         resolve(win.turnstile)
       } else {
-        cleanupFailure('API verifikasi keamanan tidak tersedia.')
+        cleanupFailure(FRIENDLY_CONNECTION_ERROR)
       }
     }
 
     const onError = () => {
       window.clearTimeout(timer)
-      cleanupFailure('Gagal memuat skrip verifikasi keamanan Cloudflare.')
+      cleanupFailure(FRIENDLY_CONNECTION_ERROR)
     }
 
     script.addEventListener('load', onLoad, { once: true })
@@ -92,7 +97,7 @@ function loadTurnstileScript(): Promise<TurnstileApi> {
 }
 
 export const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidgetProps>(
-  function TurnstileWidget({ action, onTokenChange, onWidgetError }, ref) {
+  function TurnstileWidget({ action, appearance, onTokenChange, onWidgetError }, ref) {
     const enabled = isTurnstileEnabled()
     const siteKey = getTurnstileSiteKey()
     const containerRef = useRef<HTMLDivElement>(null)
@@ -134,6 +139,7 @@ export const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidget
           mountedWidgetId = api.render(containerRef.current, {
             sitekey: siteKey,
             action: safeAction,
+            ...(appearance ? { appearance } : {}),
             theme: 'light',
             language: 'id',
             callback: (token) => {
@@ -145,7 +151,7 @@ export const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidget
             'expired-callback': () => {
               if (cancelled) return
               callbacksRef.current.onTokenChange(null)
-              setLoadError('Verifikasi kedaluwarsa. Memuat ulang tantangan keamanan...')
+              setLoadError('Halaman sempat kedaluwarsa, sedang menyegarkan otomatis...')
               if (mountedWidgetId) {
                 try {
                   api.reset(mountedWidgetId)
@@ -157,7 +163,7 @@ export const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidget
             'timeout-callback': () => {
               if (cancelled) return
               callbacksRef.current.onTokenChange(null)
-              setLoadError('Waktu verifikasi habis. Memuat ulang tantangan keamanan...')
+              setLoadError(FRIENDLY_CONNECTION_ERROR)
               if (mountedWidgetId) {
                 try {
                   api.reset(mountedWidgetId)
@@ -169,29 +175,18 @@ export const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidget
             'error-callback': (errorCode) => {
               if (cancelled) return
               callbacksRef.current.onTokenChange(null)
-              const safeCode =
-                typeof errorCode === 'string' && /^\d{3,10}$/.test(errorCode.trim())
-                  ? errorCode.trim()
-                  : null
-              console.warn('[Turnstile] error-callback:', safeCode ?? errorCode ?? 'unknown')
-              const msg = safeCode
-                ? `Gagal memverifikasi keamanan perangkat (kode: ${safeCode}). Coba muat ulang verifikasi.`
-                : 'Gagal memverifikasi keamanan perangkat. Coba muat ulang verifikasi.'
-              setLoadError(msg)
-              callbacksRef.current.onWidgetError?.(msg)
+              console.warn('[Turnstile] error-callback:', errorCode ?? 'unknown')
+              setLoadError(FRIENDLY_CONNECTION_ERROR)
+              callbacksRef.current.onWidgetError?.(FRIENDLY_CONNECTION_ERROR)
             },
           })
           widgetIdRef.current = mountedWidgetId
         })
-        .catch((err: unknown) => {
+        .catch(() => {
           if (cancelled) return
           callbacksRef.current.onTokenChange(null)
-          const msg =
-            err instanceof Error
-              ? err.message
-              : 'Verifikasi keamanan gagal dimuat. Periksa koneksi atau pemblokir skrip.'
-          setLoadError(msg)
-          callbacksRef.current.onWidgetError?.(msg)
+          setLoadError(FRIENDLY_CONNECTION_ERROR)
+          callbacksRef.current.onWidgetError?.(FRIENDLY_CONNECTION_ERROR)
         })
 
       return () => {
@@ -206,13 +201,18 @@ export const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidget
         }
         widgetIdRef.current = null
       }
-    }, [enabled, siteKey, action, retryKey])
+    }, [enabled, siteKey, action, appearance, retryKey])
 
     if (!enabled) return null
 
+    const containerClass =
+      appearance === 'interaction-only'
+        ? 'flex items-center justify-start'
+        : 'flex min-h-[66px] items-center justify-start'
+
     return (
       <div className="flex w-full flex-col gap-1.5">
-        <div ref={containerRef} className="flex min-h-[66px] items-center justify-start" />
+        <div ref={containerRef} className={containerClass} />
         {loadError && (
           <p
             className="flex flex-wrap items-center gap-2 text-xs text-destructive"
@@ -224,7 +224,7 @@ export const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidget
               className="cursor-pointer rounded-md border border-brand-line bg-brand-soft px-2.5 py-1 text-[11px] font-bold text-brand-foreground transition-colors duration-150 hover:bg-brand-line/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               onClick={() => setRetryKey((prev) => prev + 1)}
             >
-              Muat Ulang Verifikasi
+              Coba Lagi
             </button>
           </p>
         )}

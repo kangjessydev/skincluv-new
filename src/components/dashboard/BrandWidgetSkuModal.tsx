@@ -1,5 +1,5 @@
 // src/components/dashboard/BrandWidgetSkuModal.tsx
-// Radix Modal for creating/editing Brand Widget SKUs (enforces https://, 80 INCI cap & validation).
+// Radix Modal for creating/editing Link Konsultasi Toko products (auto https:// completion & safe validation).
 
 import { useEffect, useId, useState } from 'react'
 import { PackagePlus } from 'lucide-react'
@@ -69,7 +69,7 @@ export function BrandWidgetSkuModal({
       setCategory('Serum')
       setInciRaw('')
       setSkinTypes(['normal', 'oily', 'dry', 'combination'])
-      setBuyUrl('https://')
+      setBuyUrl('')
       setPriceIdr('0')
       setIsActive(true)
     }
@@ -103,7 +103,7 @@ export function BrandWidgetSkuModal({
       return
     }
     const res = await onSave(validated.data, editingProduct?.id)
-    if (!res.ok) setFormError(res.error ?? 'Gagal menyimpan SKU produk.')
+    if (!res.ok) setFormError(res.error ?? 'Gagal menyimpan produk. Coba lagi ya.')
   }
 
   return (
@@ -116,17 +116,17 @@ export function BrandWidgetSkuModal({
       title={
         <span className="inline-flex items-center gap-2">
           <PackagePlus className="h-[18px] w-[18px] text-primary" aria-hidden="true" />
-          <span>{editingProduct ? 'Edit SKU Produk' : 'Tambah SKU Produk'}</span>
+          <span>{editingProduct ? 'Edit Produk' : 'Tambah Produk'}</span>
         </span>
       }
-      description="Lengkapi nama, nomor NIE BPOM (opsional), daftar INCI (maks 80 bahan), dan tautan beli https://."
+      description="Isi nama produk, nomor BPOM (opsional), daftar bahan dari kemasan, dan link toko belimu."
       footer={
         <>
           <Button variant="secondary" size="sm" onClick={onClose} disabled={isSaving}>
             Batal
           </Button>
           <Button type="submit" form={formId} variant="primary" size="sm" loading={isSaving}>
-            {editingProduct ? 'Simpan Perubahan' : 'Tambahkan SKU'}
+            {editingProduct ? 'Simpan Perubahan' : 'Tambahkan Produk'}
           </Button>
         </>
       }
@@ -160,7 +160,7 @@ export function BrandWidgetSkuModal({
             </Select>
           </Field>
 
-          <Field id={nieId} label="No. NIE BPOM (Opsional)">
+          <Field id={nieId} label="No. Notifikasi BPOM (Opsional)">
             <Input
               id={nieId}
               value={bpomNie}
@@ -173,8 +173,8 @@ export function BrandWidgetSkuModal({
 
         <Field
           id={inciId}
-          label="Daftar Bahan INCI (pisahkan dengan koma)"
-          hint={`${inciCount} / ${MAX_SKU_INCI_ITEMS} bahan terdeteksi`}
+          label="Daftar Bahan (pisahkan dengan koma)"
+          hint={`${inciCount} / ${MAX_SKU_INCI_ITEMS} bahan terbaca`}
         >
           <Textarea
             id={inciId}
@@ -213,19 +213,20 @@ export function BrandWidgetSkuModal({
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field id={urlId} label="URL Pembelian (Wajib https://)" required>
+          <Field id={urlId} label="Link Beli (Shopee / TikTok / Web)" required>
             <Input
               id={urlId}
-              type="url"
+              type="text"
+              inputMode="url"
               value={buyUrl}
               onChange={(e) => setBuyUrl(e.target.value)}
-              placeholder="https://shopee.co.id/nama-toko"
+              placeholder="shopee.co.id/nama-toko"
               maxLength={500}
               required
             />
           </Field>
 
-          <Field id={priceId} label="Harga Estimasi (Rp)">
+          <Field id={priceId} label="Harga (Rp)">
             <Input
               id={priceId}
               type="number"
@@ -245,7 +246,7 @@ export function BrandWidgetSkuModal({
             onChange={(e) => setIsActive(e.target.checked)}
             className="h-4 w-4 accent-primary"
           />
-          <span>Tampilkan SKU ini di halaman publik /w/</span>
+          <span>Tampilkan produk ini di halaman toko</span>
         </label>
       </form>
     </Modal>

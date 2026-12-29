@@ -215,11 +215,17 @@ describe('Tahap 1 — Navigasi Skincluv Sintesis & Badge Paket Berbayar (ADR 005
     }
   })
 
-  it('memverifikasi 4 item consumerNavItems & mobileBottomNavItems Sintesis tanpa rute B2C mati', () => {
-    expect(consumerNavItems.map((i) => i.to)).toEqual(['/dashboard', '/', '/paket', '/faq'])
+  it('memverifikasi item consumerNavItems & mobileBottomNavItems Sintesis tanpa rute B2C mati', () => {
+    expect(consumerNavItems.map((i) => i.to)).toEqual([
+      '/dashboard',
+      '/',
+      '/dashboard/toko',
+      '/paket',
+      '/faq',
+    ])
     expect(mobileBottomNavItems).toHaveLength(4)
     expect(mobileBottomNavItems.map((i) => i.label)).toEqual([
-      'Workspace',
+      'Beranda',
       'Cek Skrip',
       'Paket',
       'Akun',

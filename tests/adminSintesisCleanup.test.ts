@@ -10,6 +10,7 @@ import {
 import { getSettlementLabelMeta } from '@/components/admin/transactions/types'
 import { resolveOwnerBrandSuiteStatus } from '@/components/admin/brand-widgets/brandWidgetHelpers'
 import {
+  FALLBACK_USD_TO_IDR,
   mapSintesisFeatureLabel,
   parseLeanAiCostSummary,
 } from '@/components/admin/operations/aiCostHelpers'
@@ -73,6 +74,7 @@ describe('Admin Sintesis Operations & Cleanup Guards (ADR 005)', () => {
       expect(text).not.toMatch(/tavily_search|supabase_storage|face-images|app-releases/)
     }
 
+    expect(FALLBACK_USD_TO_IDR).toBe(18_500)
     expect(mapSintesisFeatureLabel('chatbot', 'Skinsistant Chatbot').label).toBe(
       'Tulis Ulang Aman (AI)'
     )
@@ -81,15 +83,35 @@ describe('Admin Sintesis Operations & Cleanup Guards (ADR 005)', () => {
       current: { revenue_idr: 448_000, paid_invoices_count: 2, cost_usd: 0.25, total_calls: 12, total_tokens: 9000 },
       feature_breakdown: [
         { slug: 'chatbot', name: 'Chatbot', calls: 12, total_tokens: 9000, cost_usd: 0.25 },
-        { slug: 'face_analysis', name: 'Face Analysis', calls: 0, total_tokens: 0, cost_usd: 0 },
+        { slug: 'face_validation', name: 'Face Validation', calls: 5, total_tokens: 1500, cost_usd: 0.01 },
+        { slug: 'face_analysis', name: 'Face Analysis', calls: 3, total_tokens: 800, cost_usd: 0.01 },
+        { slug: 'ingredient_scan', name: 'Ingredient Scan', calls: 2, total_tokens: 600, cost_usd: 0.01 },
         { slug: 'universal_ai', name: 'Universal AI', calls: 0, total_tokens: 0, cost_usd: 0 },
       ],
       daily_series: [],
     })
+    expect(parsedCost.isFallbackRate).toBe(false)
     expect(parsedCost.costIdr).toBe(4_000)
     expect(parsedCost.netAfterAiIdr).toBe(444_000)
+    expect(parsedCost.totalCalls).toBe(12)
     expect(parsedCost.featureRows).toHaveLength(1)
     expect(parsedCost.featureRows[0]?.label).toBe('Tulis Ulang Aman (AI)')
+
+    // Fallback USD/IDR rate (Rp 18.500) when wac_rate_idr is absent/0
+    const parsedFallback = parseLeanAiCostSummary({
+      wac_rate_idr: 0,
+      current: { revenue_idr: 100_000, paid_invoices_count: 1, cost_usd: 1, total_calls: 4, total_tokens: 1000 },
+      feature_breakdown: [],
+      daily_series: [],
+    })
+    expect(parsedFallback.isFallbackRate).toBe(true)
+    expect(parsedFallback.wacRateIdr).toBe(18_500)
+    expect(parsedFallback.costIdr).toBe(18_500)
+
+    // Admin Vault test_connection must not query random model_configs or insert ai_request_logs
+    const setApiKeyFn = readRepo('supabase/functions/admin-set-api-key/index.ts')
+    expect(setApiKeyFn).not.toContain("from('model_configs')")
+    expect(setApiKeyFn).not.toContain("from('ai_request_logs')")
   })
 
   it('menjamin status paket pemilik widget brand, simulator kepatuhan tanpa mutasi rules, & Migrasi 107/112 valid', () => {

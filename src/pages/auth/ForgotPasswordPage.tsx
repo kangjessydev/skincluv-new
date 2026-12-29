@@ -99,8 +99,7 @@ export default function ForgotPasswordPage() {
           Lupa Kata Sandi?
         </h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Masukkan alamat email akun Skincluv Anda. Kami akan mengirimkan tautan pemulihan kata
-          sandi yang aman.
+          Masukkan email akun Skincluv kamu. Kami kirimkan tautan buat atur kata sandi baru.
         </p>
       </header>
 
@@ -115,16 +114,15 @@ export default function ForgotPasswordPage() {
           <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-primary">
             <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
           </div>
-          <h2 className="mb-2 text-base font-bold text-foreground">Instruksi Telah Dikirim</h2>
+          <h2 className="mb-2 text-base font-bold text-foreground">Cek Kotak Masuk Emailmu</h2>
           <p className="mb-3 text-sm leading-relaxed text-muted-foreground">
-            Jika alamat email <strong className="text-foreground">{email}</strong> terdaftar di
-            sistem kami, Anda akan menerima tautan pemulihan kata sandi dalam beberapa menit.
+            Kalau email <strong className="text-foreground">{email}</strong> terdaftar di Skincluv,
+            tautan buat ganti kata sandi akan masuk dalam beberapa menit.
           </p>
 
           <div className="mb-4 w-full rounded-xl border border-border bg-muted/50 p-3 text-left">
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Tidak menemukan email? Periksa folder <em>Spam</em> atau tab <em>Promosi</em> di kotak
-              masuk Anda.
+              Belum ketemu? Coba cek folder <em>Spam</em> atau tab <em>Promosi</em> ya.
             </p>
           </div>
 
@@ -168,6 +166,7 @@ export default function ForgotPasswordPage() {
           <TurnstileWidget
             ref={turnstileRef}
             action={TURNSTILE_ACTIONS.FORGOT_PASSWORD}
+            appearance="interaction-only"
             onTokenChange={(tok) => {
               setCaptchaToken(tok)
               if (tok) setError((prev) => (isTurnstileUiError(prev) ? null : prev))
@@ -183,17 +182,16 @@ export default function ForgotPasswordPage() {
             size="md"
             block
             loading={isLoading}
-            disabled={turnstileEnabled && !captchaToken}
             className="mt-1"
           >
-            Kirim Tautan Pemulihan
+            Kirim Tautan Ganti Sandi
           </Button>
         </form>
       )}
 
       <div className="mt-5 flex items-center gap-1.5 text-[11px] leading-relaxed text-muted-foreground">
         <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-        <span>Tautan pemulihan dilindungi enkripsi kriptografis (kedaluwarsa 1 jam)</span>
+        <span>Tautan berlaku 1 jam demi keamanan akunmu</span>
       </div>
     </div>
   )

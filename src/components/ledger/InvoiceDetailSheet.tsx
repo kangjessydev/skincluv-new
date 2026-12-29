@@ -85,8 +85,8 @@ export function InvoiceDetailSheet({
 
           {effectiveStatus === 'SETTLEMENT_PENDING' && (
             <Alert variant="warning" compact>
-              Dana sudah terdeteksi oleh gateway, namun aktivasi paket sedang diproses. Jangan
-              melakukan pembayaran ulang dan gunakan tombol Cek Status Aktivasi di bawah.
+              Pembayaranmu sudah diterima, paket sedang kami aktifkan. Jangan bayar ulang ya — klik
+              tombol <strong>Cek Status Pembayaran</strong> di bawah.
             </Alert>
           )}
 
@@ -107,7 +107,7 @@ export function InvoiceDetailSheet({
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-3 py-3 text-xs sm:text-sm">
-                  <span className="text-muted-foreground">Biaya Layanan Gateway</span>
+                  <span className="text-muted-foreground">Biaya Admin Pembayaran</span>
                   <span className="text-right font-semibold text-foreground tabular-nums">
                     {formatIdrCurrency(amounts.feeAmount)}
                   </span>
@@ -136,7 +136,7 @@ export function InvoiceDetailSheet({
 
             {invoice.reference && invoice.reference !== invoice.merchant_ref && (
               <div className="flex items-center justify-between gap-3 py-3 text-xs sm:text-sm">
-                <span className="text-muted-foreground">Referensi Gateway</span>
+                <span className="text-muted-foreground">Kode Transaksi Tripay</span>
                 <span className="text-right font-mono text-xs font-semibold text-foreground tabular-nums">
                   {invoice.reference}
                 </span>

@@ -134,9 +134,11 @@ export default function ContactPage() {
         </header>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
-          <ContactInfoColumn />
+          <div className="order-2 lg:order-1">
+            <ContactInfoColumn />
+          </div>
 
-          <Card id="contact-form">
+          <Card id="contact-form" className="order-1 lg:order-2">
             <h2 className="mb-1.5 text-base font-bold text-foreground">
               Tinggalkan Pesan untuk Kami
             </h2>
@@ -219,6 +221,7 @@ export default function ContactPage() {
                 <TurnstileWidget
                   ref={turnstileRef}
                   action={TURNSTILE_ACTIONS.CONTACT}
+                  appearance="interaction-only"
                   onTokenChange={(tok) => {
                     setCaptchaToken(tok)
                     if (tok) setSubmitError((prev) => (isTurnstileUiError(prev) ? null : prev))
@@ -242,7 +245,6 @@ export default function ContactPage() {
                   size="md"
                   block
                   loading={submitting}
-                  disabled={turnstileEnabled && !captchaToken}
                   iconLeft={<Send className="h-4 w-4" aria-hidden="true" />}
                   className="mt-1"
                 >

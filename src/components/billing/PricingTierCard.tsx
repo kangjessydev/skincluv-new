@@ -41,12 +41,12 @@ export function PricingTierCard({
       : 0
 
   const subtitle = isTierBrandSuite
-    ? 'Untuk brand UMKM & maklon kosmetik lengkap dengan Hosted Widget /w/:brandSlug dan 30 SKU.'
+    ? 'Untuk brand skincare lokal lengkap dengan Link Konsultasi Toko dan katalog hingga 30 produk.'
     : isTierComply
-      ? 'Untuk kreator & seller beauty: cek skrip anti-AHR, PerBPOM 18/2024 & kuota tulis ulang aman.'
+      ? 'Untuk kreator & seller beauty: cek skrip aman tayang, bahan skincare & kuota tulis ulang otomatis.'
       : s === 'glow'
-        ? 'Evaluasi berkala dan cek komposisi skincare secara rutin.'
-        : 'Alat bantu gratis tanpa login untuk cek naskah live & bentrok bahan INCI dasar.'
+        ? 'Cek rutin konten & komposisi produk skincare.'
+        : 'Gratis tanpa login untuk cek skrip jualan & daftar bahan skincare harian.'
 
   const rawBadge = stripLeadingEmoji(tier.promo_badge)
   // Invariant 26: Hide Early Bird/promo badge once promo_ends_at has passed
@@ -137,10 +137,10 @@ export function PricingTierCard({
               : showDailyPrice && tier.price_idr > 0
                 ? `Hanya ${getTierDailyPriceText(tier.price_idr)} per hari • Sekali bayar tanpa auto-debit`
                 : isTierFree
-                  ? 'Tanpa kartu kredit • Cek aturan Lapis 0 (Rp 0 AI)'
+                  ? 'Tanpa kartu kredit • Langsung pakai tanpa daftar'
                   : tier.price_idr > 0 && tier.price_idr < 50_000
-                    ? 'Pembayaran < Rp 50.000 via QRIS & e-wallet • Tanpa auto-debit'
-                    : 'Sekali bayar via QRIS / e-wallet / VA • Tanpa auto-debit'}
+                    ? 'Bayar pakai QRIS & e-wallet • Tanpa potong otomatis'
+                    : 'Sekali bayar via QRIS / e-wallet / VA • Tanpa potong otomatis'}
           </p>
         </div>
 

@@ -5,6 +5,7 @@ import {
   isAlreadyRegisteredError,
   isGoogleOAuthEnabled,
   isValidOtpCode,
+  mapAuthErrorMessage,
   mapOtpSendErrorMessage,
   mapSignupErrorMessage,
   normalizeAuthEmail,
@@ -44,15 +45,22 @@ describe('Auth Hardening & Flow Fix (Adaptive 6-8 OTP, Admin Guard, OAuth Gate)'
     expect(isGoogleOAuthEnabled('true')).toBe(true)
   })
 
-  it('memetakan error signup & OTP 429 / 500 / admin signups-not-allowed secara jujur', () => {
+  it('memetakan error signup, login & OTP 429 / 500 / admin signups-not-allowed ke bahasa ramah tanpa jargon server', () => {
     expect(isAlreadyRegisteredError('User already registered')).toBe(true)
     expect(mapSignupErrorMessage('For security purposes, you can only request this after 23 seconds', 429))
       .toContain('60 detik')
-    expect(mapSignupErrorMessage('Error sending confirmation email', 500)).toContain('500')
-    expect(mapSignupErrorMessage('captcha verification process failed', 400)).toContain('Verifikasi keamanan')
+    const err500 = mapSignupErrorMessage('Error sending confirmation email', 500)
+    expect(err500).toContain('sibuk sebentar')
+    expect(err500).not.toContain('500')
+    expect(mapSignupErrorMessage('captcha verification process failed', 400)).toContain('Koneksi sempat terputus')
 
     expect(mapOtpSendErrorMessage('Signups not allowed for otp', 422, false)).toContain('belum terdaftar')
     expect(mapOtpSendErrorMessage('over_email_send_rate_limit', 429, true)).toContain('60 detik')
+    expect(mapOtpSendErrorMessage('SMTP timeout', 500, true)).not.toContain('500')
+
+    expect(mapAuthErrorMessage('Invalid login credentials')).toContain('Email atau kata sandi belum cocok')
+    expect(mapAuthErrorMessage('Token has expired or is invalid')).toContain('kedaluwarsa')
+    expect(mapAuthErrorMessage('Failed to fetch')).toContain('Koneksi internet')
   })
 
   it('menjaga kontrak EmailOtpLoginForm: adaptif 6-8 digit, no double Turnstile di step 2, dan allowCreateUser=false di admin', () => {
@@ -81,6 +89,8 @@ describe('Auth Hardening & Flow Fix (Adaptive 6-8 OTP, Admin Guard, OAuth Gate)'
     expect(regPage).toContain('<RegisterOtpVerifyStep')
     expect(regPage).toContain('const showGoogleOAuth = isGoogleOAuthEnabled()')
     expect(regPage).toContain('{showGoogleOAuth && (')
+    expect(regPage.indexOf('<AgeGateCheckbox')).toBeGreaterThan(regPage.indexOf('id="register-confirm-password"'))
+    expect(regPage.indexOf('<AgeGateCheckbox')).toBeLessThan(regPage.indexOf('Buat Akun Baru'))
 
     const verifyStep = readRepo('src/components/auth/RegisterOtpVerifyStep.tsx')
     expect(verifyStep).toContain("type: 'signup'")

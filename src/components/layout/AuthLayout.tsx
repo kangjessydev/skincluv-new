@@ -10,16 +10,16 @@ import { isAdminOnlySurface } from '@/utils/appSurface'
 export default function AuthLayout() {
   const isAdminSurface = isAdminOnlySurface()
   const brandHref = isAdminSurface ? '/admin' : '/'
-  const badgeLabel = isAdminSurface ? 'Skincluv Admin Console' : 'Skincluv Sintesis'
+  const badgeLabel = isAdminSurface ? 'Skincluv Admin Console' : 'Skincluv'
   const headlineCopy = isAdminSurface
     ? 'Panel operasional internal untuk tata kelola aturan kepatuhan, pemantauan kuota AI, Hosted Widget, dan audit tagihan Tripay.'
-    : '“Pre-check naskah promosi dan komposisi INCI lebih cepat sebelum tayang di LIVE atau etalase marketplace.”'
+    : '“Cek skrip jualan dan bahan skincare lebih cepat sebelum tayang di LIVE atau etalase toko.”'
   const subBadgeCopy = isAdminSurface
     ? 'Akses Terbatas • RBAC & Audit Log'
-    : 'Login OTP Email 6 Digit • Ramah WebView'
+    : 'Masuk Cepat Pakai Kode Email'
   const footerNote = isAdminSurface
     ? 'Portal Internal Operasional Skincluv • Isolasi RBAC & Audit Trail Aktif'
-    : 'Referensi regulasi PerBPOM & TikTok Shop AHR • Dilindungi UU PDP No. 27/2022'
+    : 'Panduan aman aturan BPOM, TikTok & Shopee • Data terlindungi UU PDP'
 
   return (
     <div className="flex min-h-dvh w-full flex-col bg-background text-foreground">
@@ -29,7 +29,7 @@ export default function AuthLayout() {
         <aside className="relative hidden overflow-hidden bg-foreground lg:flex lg:flex-col lg:justify-between lg:p-10 xl:p-12">
           <img
             src="/images/skincare-routine-warmth.webp"
-            alt={isAdminSurface ? 'Skincluv Admin Console' : 'Workspace Skincluv Sintesis'}
+            alt={isAdminSurface ? 'Skincluv Admin Console' : 'Skincluv Asisten Konten Beauty'}
             width={800}
             height={1000}
             className="absolute inset-0 h-full w-full object-cover opacity-55"
@@ -84,7 +84,7 @@ export default function AuthLayout() {
           <div className="relative overflow-hidden bg-foreground px-5 pb-10 pt-7 lg:hidden">
             <img
               src="/images/skincare-routine-warmth.webp"
-              alt={isAdminSurface ? 'Skincluv Admin Console' : 'Workspace Skincluv Sintesis'}
+              alt={isAdminSurface ? 'Skincluv Admin Console' : 'Skincluv Asisten Konten Beauty'}
               width={800}
               height={360}
               className="absolute inset-0 h-full w-full object-cover opacity-50"

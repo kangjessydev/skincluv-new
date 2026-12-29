@@ -79,7 +79,7 @@ export async function handleSafeRewrite(params: {
   if (!authHeader.startsWith('Bearer ') || authHeader === `Bearer ${supabaseAnonKey}`) {
     return jsonError(
       req,
-      'Silakan masuk dengan akun (OTP Email 6 digit) untuk memakai fitur Tulis Ulang Aman (AI).',
+      'Masuk dulu pakai kode email ya untuk memakai fitur Tulis Ulang Aman (AI).',
       401,
       'AUTH_REQUIRED'
     )
@@ -91,7 +91,7 @@ export async function handleSafeRewrite(params: {
   const { data: userData, error: authErr } = await supabaseUser.auth.getUser()
   const user = userData?.user
   if (authErr || !user) {
-    return jsonError(req, 'Sesi tidak valid atau telah berakhir. Silakan masuk kembali.', 401, 'AUTH_INVALID')
+    return jsonError(req, 'Sesi masukmu sudah berakhir. Silakan masuk lagi ya.', 401, 'AUTH_INVALID')
   }
 
   const { data: profile } = await supabaseService
@@ -102,7 +102,7 @@ export async function handleSafeRewrite(params: {
   if (!profile?.age_verified_at) {
     return jsonError(
       req,
-      'Konfirmasi usia minimal 18 tahun diperlukan sebelum menggunakan fitur AI.',
+      'Konfirmasi usia minimal 18 tahun dulu ya sebelum memakai fitur Tulis Ulang Aman.',
       403,
       'AGE_GATE_REQUIRED'
     )
@@ -113,12 +113,12 @@ export async function handleSafeRewrite(params: {
     p_window_seconds: 60, p_max_requests: SAFE_REWRITE_BURST_PER_MIN,
   })
   if (burstAllowed === false) {
-    return jsonError(req, 'Terlalu banyak permintaan Tulis Ulang Aman dalam 1 menit. Tunggu sebentar lalu coba lagi.', 429, 'RATE_LIMITED')
+    return jsonError(req, 'Sebentar ya, permintaan terlalu cepat. Tunggu beberapa detik lalu coba lagi.', 429, 'RATE_LIMITED')
   }
 
   const breaker = await checkDailyCircuitBreaker(supabaseService)
   if (!breaker.allowed) {
-    return jsonError(req, 'Batas kuota harian AI global sedang tercapai. Gunakan saran kalimat aman gratis di bawah.', 503, 'AI_DAILY_CAP_REACHED')
+    return jsonError(req, 'Fitur tulis ulang sedang sangat ramai hari ini. Pakai saran kalimat aman gratis di bawah dulu ya, atau coba lagi besok.', 503, 'AI_DAILY_CAP_REACHED')
   }
 
   const { monthlyLimit, planName } = await resolveUserRewriteEntitlement(supabaseService, user.id)
@@ -128,7 +128,7 @@ export async function handleSafeRewrite(params: {
   })
   if (quotaErr || !Array.isArray(quotaRows) || quotaRows.length === 0) {
     console.error('[check-script-compliance] safe_rewrite quota RPC failed:', quotaErr)
-    return jsonError(req, 'Gagal memeriksa kuota bulanan Tulis Ulang Aman.', 500)
+    return jsonError(req, 'Gagal memeriksa kuota bulananmu. Coba lagi sebentar ya.', 500)
   }
 
   const row = quotaRows[0] as { allowed: boolean; current_count: number; remaining: number; limit_value: number }
@@ -142,7 +142,7 @@ export async function handleSafeRewrite(params: {
       {
         success: false,
         code: 'SAFE_REWRITE_QUOTA_EXCEEDED',
-        error: `Kuota Tulis Ulang Aman paket ${planName} bulan ini (${monthlyLimit}x/bulan) sudah habis. Gunakan saran alternatif gratis atau tingkatkan paket di /paket.`,
+        error: `Kuota Tulis Ulang Aman paket ${planName} bulan ini (${monthlyLimit}x) sudah habis. Pakai saran kalimat gratis di bawah atau cek pilihan paket untuk kuota lebih besar.`,
         quota,
         disclaimer: COMPLIANCE_DISCLAIMER_ID,
       },
@@ -165,7 +165,12 @@ export async function handleSafeRewrite(params: {
   const apiKey = await resolveGeminiKey(supabaseService)
   if (!apiKey) {
     await rollbackQuota()
-    return jsonError(req, 'Layanan AI sementara belum dikonfigurasi.', 503, 'AI_NOT_CONFIGURED')
+    return jsonError(
+      req,
+      'Fitur tulis ulang otomatis sedang dalam pemeliharaan sebentar. Pakai saran kalimat aman gratis di bawah dulu ya.',
+      503,
+      'AI_NOT_CONFIGURED'
+    )
   }
 
   const findingsSummary =
@@ -210,7 +215,7 @@ export async function handleSafeRewrite(params: {
     await rollbackQuota()
     return jsonError(
       req,
-      'Layanan Tulis Ulang Aman sedang sibuk. Kuota bulanan Anda telah dikembalikan.',
+      'Fitur tulis ulang sedang sibuk sebentar. Tenang, kuota bulanmu sudah kami kembalikan otomatis.',
       503,
       'AI_PROVIDER_ERROR'
     )

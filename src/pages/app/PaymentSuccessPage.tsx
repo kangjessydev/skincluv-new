@@ -69,23 +69,23 @@ export default function PaymentSuccessPage() {
 
   const nonPaidHeading =
     viewState === 'settlement_pending'
-      ? 'Pembayaran Terdeteksi — Sedang Disinkronkan'
+      ? 'Pembayaran Diterima — Sedang Diproses'
       : viewState === 'unpaid'
         ? 'Tagihan Belum Dilunasi'
         : viewState === 'terminal'
           ? 'Tagihan Kedaluwarsa atau Dibatalkan'
           : viewState === 'not_found'
             ? 'Referensi Tagihan Tidak Ditemukan'
-            : 'Gagal Memverifikasi Pembayaran'
+            : 'Belum Bisa Mengecek Pembayaran'
 
   const nonPaidBody =
     viewState === 'settlement_pending'
-      ? 'Gateway melaporkan transaksi telah dibayar, namun aktivasi paket masih menunggu sinkronisasi akhir. Jangan membayar ulang.'
+      ? 'Pembayaranmu sudah masuk di Tripay dan paket sedang diaktifkan. Jangan membayar ulang ya.'
       : viewState === 'unpaid'
-        ? 'Tagihan ini masih menunggu pembayaranmu sebelum dapat mengaktifkan Paket Akses.'
+        ? 'Tagihan ini masih menunggu pembayaranmu sebelum paket bisa aktif.'
         : viewState === 'terminal'
-          ? 'Tagihan telah kedaluwarsa, dibatalkan, atau di-refund sehingga akses belum diaktifkan.'
-          : statusError || 'Pastikan tautan berasal dari transaksi pembayaran akunmu yang valid.'
+          ? 'Tagihan telah kedaluwarsa, dibatalkan, atau dana dikembalikan sehingga paket belum aktif.'
+          : statusError || 'Pastikan link berasal dari transaksi pembayaran akunmu.'
 
   return (
     <div className="mx-auto w-full max-w-2xl space-y-4 px-4 pt-4 pb-8 animate-in fade-in-0 duration-200 lg:px-8 lg:py-8">
@@ -104,9 +104,9 @@ export default function PaymentSuccessPage() {
               className="h-7 w-7 animate-spin rounded-full border-2 border-brand-line border-t-primary"
               aria-hidden="true"
             />
-            <h1 className="text-lg font-bold text-foreground">Memverifikasi Status Pembayaran…</h1>
+            <h1 className="text-lg font-bold text-foreground">Mengecek Status Pembayaran…</h1>
             <p className="text-xs text-muted-foreground sm:text-sm">
-              Sedang menyinkronkan konfirmasi tagihanmu dengan server pembayaran.
+              Sebentar ya, kami sedang memastikan pembayaranmu sudah terverifikasi.
             </p>
           </div>
         </Card>
@@ -132,8 +132,8 @@ export default function PaymentSuccessPage() {
             Selamat! Kamu Resmi Memiliki Akses {planMeta.shortLabel}
           </h1>
           <p className="mt-1.5 mb-5 max-w-md text-xs leading-relaxed text-muted-foreground sm:text-sm">
-            Nikmati akses Skincluv Sintesis untuk cek kepatuhan naskah, komposisi INCI, Tulis Ulang
-            Aman (AI), dan fitur paket aktif selama 30 hari ke depan.
+            Nikmati akses penuh Skincluv untuk cek skrip aman tayang, cek bahan skincare, Tulis
+            Ulang Aman (AI), dan fitur paket aktif selama 30 hari ke depan.
           </p>
 
           <div className="mb-5 w-full divide-y divide-border/70 rounded-xl border border-border bg-muted/30 px-4 text-left">
@@ -170,18 +170,18 @@ export default function PaymentSuccessPage() {
               </li>
               <li className="flex items-start gap-2.5">
                 <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                <span>Cek Skrip Anti-AHR TikTok Shop &amp; PerBPOM 18/2024</span>
+                <span>Cek Skrip Aman Tayang (BPOM, TikTok &amp; Shopee)</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                <span>Cek Bentrok Bahan INCI &amp; Batas PerBPOM 25/2025</span>
+                <span>Cek Bentrok Bahan Skincare &amp; Batas BPOM</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                 <span>
                   {planMeta.isBrandSuite
-                    ? 'Akses publikasi Hosted Widget /w/:brandSlug & ekspor QR Code'
-                    : 'Kuota bulanan Tulis Ulang Aman (AI) dengan pagar anti-abuse'}
+                    ? 'Akses Link Konsultasi Toko (hingga 30 produk) & unduh QR Code'
+                    : 'Kuota bulanan Tulis Ulang Aman (AI) untuk rapikan skrip jualan'}
                 </span>
               </li>
             </ul>
@@ -190,39 +190,26 @@ export default function PaymentSuccessPage() {
           <div className="mb-6 flex w-full items-start gap-2.5 rounded-xl border border-brand-line/70 bg-brand-soft/45 p-3.5 text-left">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
             <p className="text-xs leading-relaxed text-foreground/85">
-              <strong>Pemberitahuan Kepatuhan:</strong> Alat bantu pre-check edukatif berbasis
-              referensi regulasi, bukan nasihat hukum resmi maupun jaminan mutlak bebas penalti
-              platform.
+              <strong>Catatan:</strong> Alat bantu pengecekan edukatif berbasis referensi regulasi,
+              bukan nasihat hukum resmi maupun jaminan mutlak bebas penalti platform.
             </p>
           </div>
 
           <div className="flex w-full flex-col gap-2.5">
-            <Button
-              variant="primary"
-              size="lg"
-              block
-              iconLeft={<LayoutGrid className="h-4.5 w-4.5" aria-hidden="true" />}
-              to="/dashboard"
-            >
-              Buka Workspace &amp; Widget
-            </Button>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <Button
-                variant="outline"
-                size="md"
-                block
-                iconLeft={<FileSearch className="h-4 w-4" aria-hidden="true" />}
-                to="/"
-              >
-                Cek Skrip &amp; Bahan
+            {planMeta.isBrandSuite ? (
+              <Button variant="primary" size="lg" block iconLeft={<LayoutGrid className="h-4.5 w-4.5" aria-hidden="true" />} to="/dashboard/toko">
+                Atur Link Konsultasi Toko
               </Button>
-              <Button
-                variant="ghost"
-                size="md"
-                block
-                iconRight={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
-                to="/transactions"
-              >
+            ) : (
+              <Button variant="primary" size="lg" block iconLeft={<FileSearch className="h-4.5 w-4.5" aria-hidden="true" />} to="/">
+                Mulai Cek Skrip Sekarang
+              </Button>
+            )}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <Button variant="outline" size="md" block iconLeft={<LayoutGrid className="h-4 w-4" aria-hidden="true" />} to="/dashboard">
+                Buka Beranda
+              </Button>
+              <Button variant="ghost" size="md" block iconRight={<ArrowRight className="h-4 w-4" aria-hidden="true" />} to="/transactions">
                 Riwayat Tagihan
               </Button>
             </div>

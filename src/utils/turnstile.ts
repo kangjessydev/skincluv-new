@@ -12,10 +12,11 @@ export const TURNSTILE_ACTIONS = {
 } as const
 
 export type TurnstileAction = (typeof TURNSTILE_ACTIONS)[keyof typeof TURNSTILE_ACTIONS]
+export type TurnstileAppearance = 'always' | 'execute' | 'interaction-only'
 
-export const CAPTCHA_REQUIRED_MSG = 'Selesaikan verifikasi keamanan terlebih dahulu.'
-export const CAPTCHA_FAILED_MSG =
-  'Verifikasi keamanan gagal atau kedaluwarsa. Silakan ulangi verifikasi lalu coba lagi.'
+export const CAPTCHA_REQUIRED_MSG =
+  'Tunggu sebentar ya, halaman sedang menyiapkan pengecekan. Coba klik sekali lagi.'
+export const CAPTCHA_FAILED_MSG = 'Koneksi sempat terputus. Coba klik sekali lagi ya.'
 
 export function getTurnstileSiteKey(overrideKey?: string): string {
   if (overrideKey !== undefined) return overrideKey.trim()
@@ -49,6 +50,8 @@ export function isTurnstileUiError(message: string | null | undefined): boolean 
   return (
     message === CAPTCHA_REQUIRED_MSG ||
     message === CAPTCHA_FAILED_MSG ||
-    /verifikasi keamanan|verifikasi kedaluwarsa|waktu verifikasi habis/i.test(message)
+    /koneksi sempat terputus|menyiapkan pengecekan|halaman sempat kedaluwarsa|verifikasi keamanan|verifikasi kedaluwarsa|waktu verifikasi habis/i.test(
+      message
+    )
   )
 }

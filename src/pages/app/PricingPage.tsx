@@ -43,14 +43,14 @@ export default function PricingPage() {
       <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <header className="mx-auto mb-10 max-w-2xl space-y-3 text-center">
           <Badge variant="brand" icon={<Sparkles className="h-3.5 w-3.5" aria-hidden="true" />}>
-            Paket Skincluv Sintesis
+            Paket Skincluv
           </Badge>
           <h1 className="font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-            Kepatuhan Konten &amp; Hosted Widget Tanpa Jebakan
+            Cek Skrip Aman &amp; Link Konsultasi Toko Tanpa Ribet
           </h1>
           <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Sekali bayar prabayar 30 hari. Tanpa auto-debit, tanpa harga coret permanen, dan promo
-            Early Bird selalu mencantumkan tanggal berakhir tertulis.
+            Sekali bayar untuk 30 hari. Tanpa potong otomatis, dan setiap promo selalu mencantumkan
+            tanggal berakhir yang jelas.
           </p>
         </header>
 
@@ -120,10 +120,10 @@ export default function PricingPage() {
             </div>
             <div>
               <h2 className="text-base font-bold text-foreground">
-                Transaksi Transparan, Sesuai Aturan BI &amp; UUPK
+                Pembayaran Aman &amp; Tanpa Biaya Tersembunyi
               </h2>
               <p className="text-xs text-muted-foreground">
-                Komitmen privasi dan etika pembayaran resmi Skincluv
+                Transparan, praktis, dan tidak pernah memotong saldo otomatis
               </p>
             </div>
           </div>
@@ -134,10 +134,10 @@ export default function PricingPage() {
                 Q: Metode pembayaran apa saja yang tersedia?
               </h3>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Pembayaran melalui gateway resmi Tripay. Untuk transaksi di bawah{' '}
-                <strong className="text-foreground">Rp 50.000</strong>, sistem otomatis mengaktifkan{' '}
-                <strong className="text-foreground">QRIS &amp; e-wallet</strong> saja (tanpa beban
-                MDR QRIS ke pembeli). Virtual Account &amp; minimarket tersedia untuk transaksi ≥ Rp
+                Pembayaran diproses aman lewat <strong>Tripay</strong>. Untuk paket di bawah{' '}
+                <strong className="text-foreground">Rp 50.000</strong>, kamu bisa langsung bayar
+                pakai <strong className="text-foreground">QRIS &amp; e-wallet</strong> tanpa biaya
+                tambahan. Transfer Virtual Account &amp; minimarket tersedia untuk transaksi ≥ Rp
                 50.000.
               </p>
             </div>
@@ -147,19 +147,19 @@ export default function PricingPage() {
                 Q: Apakah saldo terpotong otomatis tiap bulan?
               </h3>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                <strong className="text-foreground">Tidak pernah.</strong> Seluruh paket bersifat{' '}
-                <strong className="text-foreground">prabayar 30 hari sekali bayar</strong>. Setelah
-                masa aktif berakhir, akun kembali ke kuota gratis dan widget publik otomatis berhenti
-                tayang sampai diperpanjang.
+                <strong className="text-foreground">Tidak pernah.</strong> Semua paket berlaku{' '}
+                <strong className="text-foreground">sekali bayar untuk 30 hari</strong>. Saat masa
+                aktif habis, akun kembali ke kuota gratis dan Link Konsultasi Toko berhenti tayang
+                sampai kamu perpanjang sendiri.
               </p>
             </div>
           </div>
 
           <Alert variant="success" compact>
-            <strong>Pemberitahuan Layanan:</strong> Alat bantu pre-check edukatif berbasis referensi
-            regulasi (UU Kesehatan No. 17/2023, Kepmenkes No. HK.01.07/MENKES/951/2026, PerBPOM No.
-            3/2022, PerBPOM No. 18/2024, dan PerBPOM No. 25/2025), bukan nasihat hukum resmi maupun
-            jaminan mutlak bebas penalti platform.
+            <strong>Catatan:</strong> Alat bantu pengecekan edukatif berbasis referensi regulasi
+            (UU Kesehatan No. 17/2023, Kepmenkes No. HK.01.07/MENKES/951/2026, PerBPOM No. 3/2022,
+            PerBPOM No. 18/2024, dan PerBPOM No. 25/2025), bukan nasihat hukum resmi maupun jaminan
+            mutlak bebas penalti platform.
           </Alert>
         </Card>
       </section>

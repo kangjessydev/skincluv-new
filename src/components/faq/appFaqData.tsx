@@ -1,5 +1,5 @@
 // src/components/faq/appFaqData.tsx
-// Data FAQ statis TSX (Invarian 22 zero-runtime-parser) terhubung konteks harga subscription_tiers.
+// Data FAQ statis TSX untuk halaman bantuan dalam aplikasi (ramah beauty seller, bebas jargon IT).
 
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
@@ -32,18 +32,18 @@ export interface FaqItem {
 
 export const CATEGORY_TABS: { key: FaqCategoryKey; label: string; icon: ReactNode }[] = [
   { key: 'all', label: 'Semua Pertanyaan', icon: <CircleHelp className="h-3.5 w-3.5" aria-hidden="true" /> },
-  { key: 'paket', label: 'Paket & Tagihan', icon: <CreditCard className="h-3.5 w-3.5" aria-hidden="true" /> },
-  { key: 'ai', label: 'Kepatuhan & INCI', icon: <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> },
-  { key: 'privasi', label: 'Privasi & UU PDP', icon: <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> },
-  { key: 'credits', label: 'Widget & Kuota', icon: <Store className="h-3.5 w-3.5" aria-hidden="true" /> },
+  { key: 'paket', label: 'Paket & Pembayaran', icon: <CreditCard className="h-3.5 w-3.5" aria-hidden="true" /> },
+  { key: 'ai', label: 'Cek Skrip & Bahan', icon: <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> },
+  { key: 'privasi', label: 'Privasi Akun', icon: <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> },
+  { key: 'credits', label: 'Link Toko & Kuota', icon: <Store className="h-3.5 w-3.5" aria-hidden="true" /> },
 ]
 
 export const QUICK_SEARCH_CHIPS = [
-  { label: 'Bebas Auto-Debit', query: 'auto debit', icon: <Zap className="h-3.5 w-3.5" aria-hidden="true" /> },
+  { label: 'Bebas Potong Otomatis', query: 'otomatis', icon: <Zap className="h-3.5 w-3.5" aria-hidden="true" /> },
   { label: 'Paket Comply & Brand', query: 'comply', icon: <Crown className="h-3.5 w-3.5" aria-hidden="true" /> },
-  { label: 'Cek Regulasi BPOM', query: 'bpom', icon: <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" /> },
-  { label: 'Privasi (UU PDP)', query: 'privasi', icon: <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> },
-  { label: 'Hosted Widget', query: 'widget', icon: <Store className="h-3.5 w-3.5" aria-hidden="true" /> },
+  { label: 'Aturan BPOM', query: 'bpom', icon: <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" /> },
+  { label: 'Privasi Akun', query: 'privasi', icon: <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> },
+  { label: 'Link Toko', query: 'link toko', icon: <Store className="h-3.5 w-3.5" aria-hidden="true" /> },
 ]
 
 export function matchesFaqSearch(item: FaqItem, rawQuery: string): boolean {
@@ -87,10 +87,10 @@ function renderFaqListBlock(
 }
 
 const CATEGORY_LABELS: Record<Exclude<FaqCategoryKey, 'all'>, string> = {
-  paket: 'Paket & Tagihan',
-  ai: 'Kepatuhan & INCI',
-  privasi: 'Privasi & UU PDP',
-  credits: 'Widget & Kuota',
+  paket: 'Paket & Pembayaran',
+  ai: 'Cek Skrip & Bahan',
+  privasi: 'Privasi Akun',
+  credits: 'Link Toko & Kuota',
 }
 
 function faqItem(
@@ -112,12 +112,13 @@ export function buildAppFaqItems(ctx: FaqPricingContext): FaqItem[] {
   return [
     faqItem(
       'pay-1', 'paket', <Zap className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Apakah saldo rekening atau e-wallet saya akan terpotong otomatis tiap bulan?',
-      ['auto debit', 'autodebit', 'langganan', 'tagihan', 'tripay', 'potong'],
+      'Apakah saldo rekening atau e-wallet akan terpotong otomatis tiap bulan?',
+      ['auto debit', 'autodebit', 'otomatis', 'langganan', 'tagihan', 'tripay', 'potong'],
       renderFaqP(<>
-        <strong className="text-foreground">Tidak. Skincluv 100% bebas auto-debit.</strong> Sistem kami memakai{' '}
-        <strong className="text-foreground">Prepaid 30-Day Pass</strong>: pembayaran hanya diproses satu kali saat checkout mandiri.
-        Saat masa aktif berakhir, akun otomatis kembali ke akses dasar gratis dan widget publik berhenti tayang sampai diperpanjang.
+        <strong className="text-foreground">Tidak pernah.</strong> Semua paket Skincluv berlaku{' '}
+        <strong className="text-foreground">sekali bayar untuk 30 hari</strong>. Saat masa aktif
+        habis, akun otomatis kembali ke paket gratis dan Link Konsultasi Toko berhenti tayang sampai
+        kamu perpanjang sendiri.
       </>),
       true
     ),
@@ -128,7 +129,7 @@ export function buildAppFaqItems(ctx: FaqPricingContext): FaqItem[] {
       (
         <div className="flex flex-col gap-3">
           {renderFaqP(<>
-            Pilih paket prabayar 30 hari sesuai kebutuhan operasionalmu di{' '}
+            Pilih paket 30 hari sesuai kebutuhanmu di{' '}
             <Link to="/paket" className={LINK_CLS}>Paket Akses</Link>:
           </>)}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -136,14 +137,14 @@ export function buildAppFaqItems(ctx: FaqPricingContext): FaqItem[] {
               <Badge variant="teal" size="sm">Skincluv Comply</Badge>
               <span className="mt-1 text-xs font-bold text-foreground tabular-nums">{complyPrice}</span>
               <span className="text-[11px] leading-relaxed text-muted-foreground">
-                100x/bln Tulis Ulang Aman (AI), cek skrip anti-AHR &amp; PerBPOM 18/2024, dan cek bentrok INCI.
+                100x/bln Tulis Ulang Aman (AI), cek skrip aman tayang, dan cek bentrok bahan skincare.
               </span>
             </div>
             <div className="flex flex-col items-start gap-1 rounded-xl border border-gold-line bg-gold-soft/70 p-3">
               <Badge variant="gold" size="sm">Skincluv Brand Suite</Badge>
               <span className="mt-1 text-xs font-bold text-foreground tabular-nums">{brandPrice}</span>
               <span className="text-[11px] leading-relaxed text-muted-foreground">
-                1 Hosted Widget (/w/:brandSlug) hingga 30 SKU + QR PNG/SVG &amp; 300x/bln Tulis Ulang Aman (AI).
+                Link Konsultasi Toko hingga 30 produk + QR Code siap cetak &amp; 300x/bln Tulis Ulang Aman (AI).
               </span>
             </div>
           </div>
@@ -153,107 +154,110 @@ export function buildAppFaqItems(ctx: FaqPricingContext): FaqItem[] {
     ),
     faqItem(
       'pay-3', 'paket', <CreditCard className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Bagaimana jika pembayaran saya melalui QRIS atau Virtual Account belum terverifikasi?',
-      ['qris', 'va', 'bca', 'mandiri', 'bri', 'pending', 'menunggu', 'tripay', 'verifikasi'],
+      'Bagaimana jika pembayaran QRIS atau Virtual Account belum berubah jadi Lunas?',
+      ['qris', 'va', 'bca', 'mandiri', 'bri', 'pending', 'menunggu', 'tripay', 'pembayaran', 'verifikasi'],
       renderFaqListBlock(
-        'Verifikasi gateway Tripay umumnya berlangsung beberapa detik setelah transfer. Jika tagihan masih tertahan:',
+        'Biasanya status langsung berubah dalam beberapa detik setelah bayar. Kalau masih tertahan:',
         [
-          <>Buka <Link to="/transactions" className={LINK_CLS}>Riwayat Tagihan</Link>, pilih tagihan terkait, lalu klik <strong className="text-foreground">&quot;Cek Status&quot;</strong> untuk sinkronisasi langsung ke Tripay.</>,
-          'Pastikan nominal transfer beserta biaya layanan sesuai persis dengan instruksi.',
-          <>Jika masih tertahan, hubungi support dengan nomor referensi tagihan (contoh: <code className="rounded bg-muted px-1 py-0.5 text-xs">INV-...</code>).</>,
+          <>Buka <Link to="/transactions" className={LINK_CLS}>Riwayat Tagihan</Link>, pilih transaksimu, lalu klik <strong className="text-foreground">&quot;Cek Status Pembayaran&quot;</strong>.</>,
+          'Pastikan nominal yang dibayar sudah sesuai persis dengan instruksi.',
+          <>Jika masih belum berubah, hubungi tim bantuan dengan menyertakan nomor tagihan (contoh: <code className="rounded bg-muted px-1 py-0.5 text-xs">INV-...</code>).</>,
         ]
       )
     ),
     faqItem(
       'pay-4', 'paket', <CreditCard className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Apakah pembayaran saya bisa dikembalikan (Kebijakan Refund)?',
+      'Apakah pembayaran bisa dikembalikan (Refund)?',
       ['refund', 'kembali', 'dana', 'batal', 'uang'],
       renderFaqP(<>
-        Sesuai UU Perlindungan Konsumen No. 8/1999, pengajuan pengembalian dana diproses untuk kondisi pemotongan ganda,
-        kegagalan aktivasi layanan, maupun gangguan sistem kritis. Rincian lengkap terdapat pada{' '}
-        <Link to="/refund-policy" className={LINK_CLS}>Kebijakan Pengembalian Dana</Link> atau kirim email ke{' '}
-        <code className="rounded bg-muted px-1 py-0.5 text-xs">{SUPPORT_EMAIL}</code>.
+        Bisa. Sesuai UU Perlindungan Konsumen No. 8/1999, pengembalian dana diproses untuk kondisi
+        pembayaran ganda atau paket gagal aktif karena kendala di sisi kami. Cek detailnya di{' '}
+        <Link to="/refund-policy" className={LINK_CLS}>Kebijakan Pengembalian Dana</Link> atau email
+        ke <code className="rounded bg-muted px-1 py-0.5 text-xs">{SUPPORT_EMAIL}</code>.
       </>)
     ),
     faqItem(
       'ai-1', 'ai', <FlaskConical className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Apa saja yang diperiksa oleh Cek Skrip Anti-AHR & BPOM?',
-      ['ahr', 'bpom', 'halal', 'tiktok', 'skrip', 'caption', 'live', 'overclaim'],
+      'Apa saja yang diperiksa saat saya cek skrip jualan?',
+      ['ahr', 'bpom', 'halal', 'tiktok', 'shopee', 'skrip', 'caption', 'live', 'overclaim'],
       renderFaqListBlock(
-        <>Mesin Lapis 0 Skincluv memeriksa naskah secara deterministik (Rp 0 AI) terhadap 116 aturan regulasi aktif:</>,
+        <>Skincluv membantu mengecek naskah LIVE, caption, dan deskripsi produk dari hal-hal yang sering bikin kena teguran:</>,
         [
-          'Overclaim kosmetik yang dilarang PerBPOM No. 3/2022 & PerBPOM No. 18/2024.',
-          'Batas kadar bahan aktif dan bahan dilarang berdasarkan PerBPOM No. 25/2025.',
-          'Pemicu penalti TikTok Shop AHR/CHR (klaim absolut, ajakan transaksi eksternal/nomor WA).',
-          'Klaim halal tanpa rujukan sertifikat BPJPH aktif.',
+          'Klaim berlebihan yang dilarang PerBPOM No. 3/2022 & PerBPOM No. 18/2024.',
+          'Batas kadar bahan aktif dan bahan dilarang sesuai PerBPOM No. 25/2025.',
+          'Pemicu pelanggaran TikTok Shop & Shopee (janji hasil instan, ajakan transaksi ke luar/nomor WA).',
+          'Klaim halal tanpa nomor sertifikat BPJPH aktif.',
         ]
       ),
       true
     ),
     faqItem(
       'ai-2', 'ai', <Sparkles className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Bagaimana cara kerja Cek Bentrok Bahan INCI & Tulis Ulang Aman (AI)?',
+      'Bagaimana cara kerja Cek Bahan Skincare & Tulis Ulang Aman (AI)?',
       ['inci', 'bahan aktif', 'retinol', 'aha bha', 'rewrite', 'tulis ulang'],
       renderFaqP(<>
-        Daftar komposisi INCI dicocokkan secara deterministik dengan basis data interaksi bahan dan batas PerBPOM
-        25/2025. Untuk naskah promosi yang memiliki sorotan merah/kuning, tombol <strong className="text-foreground">Tulis Ulang Aman (AI)</strong>{' '}
-        bersifat opsional dan hasil drafnya otomatis diperiksa ulang oleh 116 aturan sebelum ditampilkan.
+        Daftar bahan yang kamu tempel dicocokkan langsung dengan panduan interaksi bahan aktif dan
+        batas aman BPOM. Kalau naskah jualanmu punya bagian berisiko, klik tombol{' '}
+        <strong className="text-foreground">Tulis Ulang Aman (AI)</strong> agar dirapikan otomatis
+        dan langsung dicek ulang sebelum kamu pakai.
       </>)
     ),
     faqItem(
       'ai-3', 'ai', <Sparkles className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Apakah hasil analisis Skincluv setara dengan nasihat hukum resmi atau pemeriksaan dokter?',
+      'Apakah hasil cek Skincluv menggantikan nasihat hukum atau dokter kulit?',
       ['dokter', 'kesehatan', 'hukum', 'edukasi', 'kecantikan', 'bpom'],
       renderFaqP(<>
-        <strong className="text-foreground">Bukan.</strong> Alat bantu pre-check edukatif berbasis referensi regulasi (
-        <strong>UU Kesehatan No. 17/2023</strong>, <strong>Kepmenkes No. HK.01.07/MENKES/951/2026</strong>,{' '}
+        <strong className="text-foreground">Tidak.</strong> Hasil cek di Skincluv bersifat panduan
+        edukatif berbasis referensi regulasi (<strong>UU Kesehatan No. 17/2023</strong>,{' '}
+        <strong>Kepmenkes No. HK.01.07/MENKES/951/2026</strong>,{' '}
         <strong>PerBPOM No. 3/2022</strong>, <strong>PerBPOM No. 18/2024</strong>, dan{' '}
-        <strong>PerBPOM No. 25/2025</strong>), bukan nasihat hukum resmi maupun jaminan mutlak bebas penalti platform,
-        dan bukan pengganti konsultasi dokter spesialis kulit.
+        <strong>PerBPOM No. 25/2025</strong>), bukan nasihat hukum resmi, bukan jaminan mutlak bebas
+        penalti platform, dan bukan pengganti dokter spesialis kulit.
       </>)
     ),
     faqItem(
       'priv-1', 'privasi', <ShieldCheck className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Bagaimana Skincluv melindungi privasi akun dan data pengguna?',
-      ['privasi', 'uu pdp', 'keamanan', 'enkripsi', 'bocor', '18+'],
+      'Bagaimana Skincluv menjaga keamanan data akun saya?',
+      ['privasi', 'uu pdp', 'keamanan', 'bocor', '18+'],
       renderFaqListBlock(
-        <>Skincluv patuh penuh pada <strong className="text-foreground">UU Pelindungan Data Pribadi No. 27/2022</strong> &amp; <strong className="text-foreground">PP No. 33/2026</strong> (batas usia 18+):</>,
+        <>Skincluv mematuhi <strong className="text-foreground">UU Pelindungan Data Pribadi No. 27/2022</strong> &amp; <strong className="text-foreground">PP No. 33/2026</strong> (batas usia 18+):</>,
         [
-          'Seluruh data akun, katalog brand, dan riwayat pemeriksaan diisolasi dengan Row Level Security (RLS) ketat.',
-          'Akses operasional tim dibatasi melalui RBAC dan audit log tanpa akses ke data pribadi sensitif.',
-          'Data pengguna tidak pernah dijual atau dipakai melatih model AI publik pihak ketiga.',
+          'Data akun, katalog toko, dan riwayatmu tersimpan terpisah khusus untuk akunmu sendiri.',
+          'Akses tim internal dibatasi ketat sesuai tugas masing-masing.',
+          'Data kamu tidak pernah dijual atau dipakai untuk melatih AI publik.',
         ]
       ),
       true
     ),
     faqItem(
       'priv-2', 'privasi', <ShieldCheck className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Bagaimana cara menggunakan Hak untuk Dihapus (Right to be Forgotten)?',
-      ['hapus akun', 'hapus data', 'right to be forgotten', 'lupa', 'musnahkan'],
+      'Bagaimana cara menghapus akun secara permanen?',
+      ['hapus akun', 'hapus data', 'lupa', 'musnahkan'],
       renderFaqP(<>
-        Kamu dapat mengunduh salinan data, menghapus riwayat pemeriksaan, atau memusnahkan akun permanen langsung
-        melalui <Link to="/privacy-center" className={LINK_CLS}>Pusat Privasi &amp; Data</Link>.
+        Kamu bisa mengunduh salinan data atau menghapus akun secara permanen langsung dari halaman{' '}
+        <Link to="/privacy-center" className={LINK_CLS}>Privasi Akun</Link>.
       </>)
     ),
     faqItem(
       'cred-1', 'credits', <Store className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Bagaimana cara kerja Hosted Widget (/w/:brandSlug) dan batas 30 SKU?',
-      ['widget', 'sku', 'qr', 'brand', 'link in bio', 'shopee', 'tiktok'],
+      'Bagaimana cara kerja Link Konsultasi Toko dan batas 30 produk?',
+      ['widget', 'link toko', 'produk', 'sku', 'qr', 'brand', 'bio', 'shopee', 'tiktok'],
       renderFaqP(<>
-        Pemegang paket <strong className="text-foreground">Skincluv Brand Suite</strong> dapat mengelola hingga{' '}
-        <strong className="text-foreground">30 SKU aktif</strong>, menghasilkan halaman publik{' '}
-        <code>/w/nama-brand</code>, dan mengunduh QR Code PNG/SVG untuk kartu paket atau bio media sosial.
-        Seluruh pencocokan tipe kulit, ibu hamil/menyusui, dan interaksi bahan berjalan Rp 0 AI.
+        Dengan paket <strong className="text-foreground">Skincluv Brand Suite</strong>, kamu bisa
+        menambahkan hingga <strong className="text-foreground">30 produk</strong> ke Link Konsultasi
+        Toko dan mengunduh QR Code siap cetak untuk kartu ucapan paket, brosur, atau bio IG/TikTok.
+        Hindari menaruh link luar di chat/deskripsi Shopee &amp; TikTok Shop agar tokomu tetap aman.
       </>)
     ),
     faqItem(
       'cred-2', 'credits', <Zap className="h-[18px] w-[18px]" aria-hidden="true" />,
-      'Berapa kuota gratis harian dan bulanan yang tersedia?',
-      ['gratis', 'akses gratis', 'kuota gratis', 'credits'],
+      'Berapa kuota gratis harian dan bulanan yang saya dapat?',
+      ['gratis', 'akses gratis', 'kuota', 'kuota gratis'],
       renderFaqP(<>
-        Pengunjung tanpa login memperoleh <strong className="text-foreground">3x/hari</strong> pemeriksaan Lapis 0
-        (Cek Skrip &amp; Cek Bentrok INCI). Setelah masuk OTP Email 6 digit, akun gratis juga mendapat{' '}
-        <strong className="text-foreground">3x/bulan</strong> kuota Tulis Ulang Aman (AI).
+        Tanpa login, kamu bisa cek skrip dan cek bahan gratis{' '}
+        <strong className="text-foreground">3x/hari</strong>. Setelah masuk cepat pakai kode email,
+        akun gratis juga dapat <strong className="text-foreground">3x/bulan</strong> kuota Tulis
+        Ulang Aman (AI).
       </>)
     ),
   ]

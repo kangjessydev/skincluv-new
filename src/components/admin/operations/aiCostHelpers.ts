@@ -34,6 +34,7 @@ export interface LeanDailyCostRow {
 
 export interface LeanAiCostSummary {
   wacRateIdr: number
+  isFallbackRate: boolean
   revenueIdr: number
   paidInvoicesCount: number
   costUsd: number
@@ -45,8 +46,9 @@ export interface LeanAiCostSummary {
   dailySeries: LeanDailyCostRow[]
 }
 
-const FALLBACK_USD_TO_IDR = 16_000
-const HIDDEN_ZERO_CALL_SLUGS = new Set(['universal_ai', 'face_analysis', 'face_validation'])
+export const FALLBACK_USD_TO_IDR = 18_500
+const DECOMMISSIONED_B2C_SLUGS = new Set(['face_validation', 'face_analysis', 'ingredient_scan'])
+const HIDDEN_ZERO_CALL_SLUGS = new Set(['universal_ai'])
 
 function formatWibYmd(date: Date): string {
   return new Intl.DateTimeFormat('en-CA', {
@@ -132,8 +134,9 @@ function toNum(v: unknown, fallback = 0): number {
 export function parseLeanAiCostSummary(raw: unknown): LeanAiCostSummary {
   const obj = asObj(raw)
   const curr = asObj(obj?.current)
-  const rawRate = toNum(obj?.wac_rate_idr, FALLBACK_USD_TO_IDR)
-  const wacRateIdr = rawRate > 0 ? rawRate : FALLBACK_USD_TO_IDR
+  const rawRate = toNum(obj?.wac_rate_idr, 0)
+  const isFallbackRate = !(rawRate > 0)
+  const wacRateIdr = isFallbackRate ? FALLBACK_USD_TO_IDR : rawRate
 
   const revenueIdr = Math.round(toNum(curr?.revenue_idr))
   const paidInvoicesCount = Math.trunc(toNum(curr?.paid_invoices_count))
@@ -146,7 +149,7 @@ export function parseLeanAiCostSummary(raw: unknown): LeanAiCostSummary {
   const featureRows: LeanFeatureCostRow[] = rawFeatures
     .map((entry) => {
       const f = asObj(entry)
-      const slug = typeof f?.slug === 'string' ? f.slug : ''
+      const slug = typeof f?.slug === 'string' ? f.slug.trim().toLowerCase() : ''
       const rawName = typeof f?.name === 'string' ? f.name : ''
       const calls = Math.trunc(toNum(f?.calls))
       const fCostUsd = toNum(f?.cost_usd)
@@ -162,7 +165,10 @@ export function parseLeanAiCostSummary(raw: unknown): LeanAiCostSummary {
       }
     })
     .filter(
-      (row) => row.slug.length > 0 && (row.calls > 0 || !HIDDEN_ZERO_CALL_SLUGS.has(row.slug))
+      (row) =>
+        row.slug.length > 0 &&
+        !DECOMMISSIONED_B2C_SLUGS.has(row.slug) &&
+        (row.calls > 0 || !HIDDEN_ZERO_CALL_SLUGS.has(row.slug))
     )
     .sort((a, b) => b.calls - a.calls || b.costUsd - a.costUsd)
 
@@ -184,6 +190,7 @@ export function parseLeanAiCostSummary(raw: unknown): LeanAiCostSummary {
 
   return {
     wacRateIdr,
+    isFallbackRate,
     revenueIdr,
     paidInvoicesCount,
     costUsd,

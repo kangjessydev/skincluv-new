@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
+  buildDailyUserQuotaKey,
   buildMonthlyUserQuotaKey,
   buildPublicClientHashSource,
   COMPLIANCE_DISCLAIMER_ID,
@@ -11,9 +12,12 @@ import {
   MAX_INCI_CHARS,
   MAX_REWRITE_CHARS,
   MAX_SCRIPT_CHARS,
+  PAID_DAILY_CHECK_LIMIT,
   PUBLIC_DAILY_LIMIT,
+  resolveDailyCheckLimit,
   SAFE_REWRITE_MONTHLY_LIMIT,
   sanitizeProductSearchQuery,
+  shouldRequireTurnstile,
   summarizeFindings,
   validateComplianceRequest,
 } from '../supabase/functions/check-script-compliance/validation'
@@ -67,6 +71,22 @@ describe('Stage 1 — Compliance Engine, PLG Workbench, WebView & OTP Guards (T1
     // rewrite_safe boundaries (no captcha required; protected by JWT + monthly quota)
     expect(validateComplianceRequest({ mode: 'rewrite_safe', text: 'a'.repeat(3000) }).ok).toBe(true)
     expect(validateComplianceRequest({ mode: 'rewrite_safe', text: 'a'.repeat(3001) }).ok).toBe(false)
+
+    // Authenticated Turnstile bypass & per-tier daily check limit
+    expect(
+      shouldRequireTurnstile({ isAuthenticated: true, hasTurnstileSecret: true, allowUnprotectedDev: false })
+    ).toBe(false)
+    expect(
+      shouldRequireTurnstile({ isAuthenticated: false, hasTurnstileSecret: true, allowUnprotectedDev: false })
+    ).toBe(true)
+    expect(
+      shouldRequireTurnstile({ isAuthenticated: false, hasTurnstileSecret: false, allowUnprotectedDev: true })
+    ).toBe(false)
+    expect(buildDailyUserQuotaKey('USER-ABC', '2027-01-01')).toBe('user:user-abc:2027-01-01')
+    expect(resolveDailyCheckLimit('comply_monthly')).toBe(PAID_DAILY_CHECK_LIMIT)
+    expect(resolveDailyCheckLimit('brand_suite_monthly')).toBe(PAID_DAILY_CHECK_LIMIT)
+    expect(resolveDailyCheckLimit('free')).toBe(PUBLIC_DAILY_LIMIT)
+    expect(resolveDailyCheckLimit(null)).toBe(PUBLIC_DAILY_LIMIT)
   })
 
   it('computes WIB daily/monthly quota keys and finding summaries accurately', () => {
@@ -214,11 +234,32 @@ describe('Stage 1 — Compliance Engine, PLG Workbench, WebView & OTP Guards (T1
     expect(rows).toHaveLength(116)
   })
 
-  it('enforces Invariant 19 disclaimer parity, clean Rp 0 INCI tab (tanpa OCR kemasan), and AgeGateConsentModal on PublicLayout', () => {
+  it('enforces Invariant 19 disclaimer parity, zero-friction UX (auth Turnstile bypass, draft save, no fake OCR), and AgeGateConsentModal', () => {
     expect(COMPLIANCE_DISCLAIMER_TEXT).toBe(COMPLIANCE_DISCLAIMER_ID)
     const inciTab = readRepo('src/components/compliance/ComplianceInciTab.tsx')
     expect(inciTab).not.toContain('/ingredient-scan')
     expect(inciTab).not.toContain('OCR Kemasan')
+    expect(inciTab).toContain('appearance="interaction-only"')
+    expect(inciTab).toContain('turnstileEnabled && !user')
+
+    const inciResults = readRepo('src/components/compliance/ComplianceInciResults.tsx')
+    expect(inciResults).not.toMatch(/OCR foto kemasan|Cache Hit|Belum Tersedia di Cache/i)
+
+    const scriptTab = readRepo('src/components/compliance/ComplianceScriptTab.tsx')
+    expect(scriptTab).toContain('appearance="interaction-only"')
+    expect(scriptTab).toContain('turnstileEnabled && !user')
+    expect(scriptTab).toContain('sessionStorage')
+    expect(scriptTab).toContain('scrollIntoView')
+
+    const scriptResults = readRepo('src/components/compliance/ComplianceScriptResults.tsx')
+    expect(scriptResults).not.toContain('gemini-3.5-flash-lite')
+    expect(scriptResults).toContain('Pakai di Kotak Skrip')
+
+    const complianceEdge = readRepo('supabase/functions/check-script-compliance/index.ts')
+    expect(complianceEdge).toContain('supabaseUser.auth.getUser()')
+    expect(complianceEdge).toContain("rpc('consume_rate_limit'")
+    expect(complianceEdge).not.toContain('Payload JSON tidak valid')
+
     expect(readRepo('src/components/layout/PublicLayout.tsx')).toContain('<AgeGateConsentModal')
     expect(readRepo('src/components/layout/PublicLayout.tsx')).toContain('<InAppBrowserBanner />')
     expect(readRepo('src/components/layout/AuthLayout.tsx')).toContain('<InAppBrowserBanner />')

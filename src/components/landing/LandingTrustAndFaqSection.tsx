@@ -105,8 +105,8 @@ export function LandingTrustAndFaqSection({
               Lindungi Toko &amp; Akun Kreator dari Klaim Berisiko
             </h2>
             <p className="mx-auto max-w-xl text-sm leading-relaxed text-muted-foreground">
-              Gunakan alat gratis 3x/hari tanpa login sekarang. Untuk kebutuhan lebih rutin,
-              pantau paket Skincluv Comply dan Brand Suite di halaman Paket.
+              Coba cek gratis 3x/hari tanpa login sekarang. Kalau timmu sering posting atau butuh
+              Link Konsultasi Toko, lihat paket Skincluv Comply dan Brand Suite.
             </p>
             <div className="flex flex-col justify-center gap-3 pt-1 sm:flex-row">
               <Button
@@ -119,7 +119,7 @@ export function LandingTrustAndFaqSection({
                 Kembali ke Alat Gratis
               </Button>
               <Button variant="secondary" size="lg" stackMobile to={isLoggedIn ? '/dashboard' : '/paket'}>
-                {isLoggedIn ? 'Buka Workspace' : 'Lihat Rencana Paket'}
+                {isLoggedIn ? 'Buka Ruang Kerja' : 'Lihat Pilihan Paket'}
               </Button>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 pt-2 text-xs font-semibold text-muted-foreground">
@@ -130,12 +130,12 @@ export function LandingTrustAndFaqSection({
               <span className="text-border" aria-hidden="true">•</span>
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                <span>OTP Email 6 Digit</span>
+                <span>Masuk Cepat Pakai Kode Email</span>
               </span>
               <span className="text-border" aria-hidden="true">•</span>
               <span className="inline-flex items-center gap-1.5">
                 <ShieldCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                <span>Zero Biometric Lock</span>
+                <span>Privasi Data Terjaga</span>
               </span>
             </div>
             <p className="mx-auto max-w-2xl text-[11px] leading-relaxed text-muted-foreground">

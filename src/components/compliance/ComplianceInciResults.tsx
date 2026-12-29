@@ -1,29 +1,40 @@
 // src/components/compliance/ComplianceInciResults.tsx
-// Results display for deterministic INCI conflicts, banned substances, and PerBPOM 25/2025 hits.
+// Results display for skincare ingredient conflicts, banned substances, and PerBPOM 25/2025 limits.
 
-import { AlertTriangle, CheckCircle2, Database } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Info } from 'lucide-react'
 import type { InciComplianceResponse } from '@/lib/complianceApi'
 import { Alert, Badge, Card } from '@/components/ui'
 import { CATEGORY_LABELS, SEVERITY_LABELS } from '@/utils/complianceDisclaimer'
 
 interface ComplianceInciResultsProps {
   result: InciComplianceResponse
+  isStale?: boolean
 }
 
-export function ComplianceInciResults({ result }: ComplianceInciResultsProps) {
+export function ComplianceInciResults({ result, isStale = false }: ComplianceInciResultsProps) {
   const hasIssues =
     result.conflicts.length > 0 ||
     result.restricted_substances.length > 0 ||
     result.regulatory_findings.length > 0
 
   return (
-    <div className="space-y-3 border-t border-border pt-4">
+    <div className="space-y-3 border-t border-border pt-4 lg:border-t-0 lg:pt-0">
+      {isStale && (
+        <Alert
+          variant="info"
+          compact
+          icon={<Info className="h-4 w-4" aria-hidden="true" />}
+        >
+          Daftar bahan diubah — klik <strong>Cek Ulang Bahan</strong> untuk hasil terbaru.
+        </Alert>
+      )}
+
       {result.cache_hit && result.cached_product && (
         <Alert
           variant="success"
           compact
-          icon={<Database className="h-4 w-4" aria-hidden="true" />}
-          title="Ditemukan di Katalog Terverifikasi (Cache Hit Rp 0)"
+          icon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
+          title="Data Produk Ditemukan"
         >
           <strong>{result.cached_product.product_name}</strong>
           {result.cached_product.brand ? ` • ${result.cached_product.brand}` : ''} (
@@ -32,15 +43,16 @@ export function ComplianceInciResults({ result }: ComplianceInciResultsProps) {
       )}
 
       {result.requires_ocr_fallback && (
-        <Alert variant="warning" compact title="Produk Belum Tersedia di Cache">
-          Tempel teks INCI dari kemasan di kolom atas untuk pemeriksaan gratis Rp 0, atau masuk
-          melalui OTP Email 6 digit untuk memakai OCR foto kemasan.
+        <Alert variant="warning" compact title="Produk Belum Ada di Daftar">
+          Produk belum ada di daftar — tempel daftar bahan dari kemasan di kolom sebelah ya untuk
+          langsung cek bentrok dan batas aman BPOM.
         </Alert>
       )}
 
       {!hasIssues && result.parsed_ingredients.length > 0 && (
         <Badge variant="success" icon={<CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}>
-          0 bentrok &amp; 0 temuan PerBPOM dari {result.parsed_ingredients.length} bahan terurai
+          Aman! Tidak ada bentrok bahan atau larangan BPOM ({result.parsed_ingredients.length}{' '}
+          bahan dicek)
         </Badge>
       )}
 

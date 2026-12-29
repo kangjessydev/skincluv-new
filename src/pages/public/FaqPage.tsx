@@ -75,7 +75,7 @@ export default function FaqPage() {
         <PageHeader
           hideTitleOnMobile
           title="Bantuan & Tanya Jawab"
-          subtitle="Temukan jawaban langsung seputar paket prabayar, kuota analisis AI, verifikasi Tripay, dan keamanan datamu."
+          subtitle="Jawaban cepat seputar paket 30 hari, kuota tulis ulang, Link Konsultasi Toko, dan pembayaran."
           badge={
             <Badge variant="brand" size="sm" icon={<CircleHelp className="h-3.5 w-3.5" aria-hidden="true" />}>
               PUSAT BANTUAN SKINCLUV
@@ -117,7 +117,7 @@ export default function FaqPage() {
             <h3 className="text-base font-bold text-foreground">Pertanyaan Tidak Ditemukan</h3>
             <p className="max-w-md text-xs leading-relaxed text-muted-foreground sm:text-sm">
               Tidak ada jawaban yang cocok dengan kata kunci &quot;<strong>{searchQuery}</strong>&quot;.
-              Kamu bisa mereset pencarian atau menanyakannya langsung ke asisten AI kami.
+              Coba reset pencarian atau hubungi tim bantuan kami langsung.
             </p>
             <div className="mt-1 flex flex-wrap items-center justify-center gap-2.5">
               <Button variant="outline" size="sm" onClick={handleResetSearch}>
@@ -146,8 +146,8 @@ export default function FaqPage() {
                   Masih punya pertanyaan yang belum terjawab?
                 </h3>
                 <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                  Kirim pesan melalui halaman Kontak atau email dukungan resmi untuk kendala tagihan
-                  Tripay, kuota paket, maupun Hosted Widget.
+                  Kirim pesan lewat halaman Kontak atau email dukungan untuk bantuan pembayaran
+                  Tripay, kuota paket, maupun Link Konsultasi Toko.
                 </p>
               </div>
             </div>
@@ -183,14 +183,14 @@ export default function FaqPage() {
       <section className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <header className="mx-auto mb-10 max-w-2xl space-y-3 text-center">
           <Badge variant="brand" icon={<Sparkles className="h-3.5 w-3.5" aria-hidden="true" />}>
-            Tanya Jawab Skincluv Sintesis
+            Tanya Jawab Skincluv
           </Badge>
           <h1 className="font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
             Pertanyaan yang Sering Diajukan
           </h1>
           <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Jawaban ringkas seputar cek skrip anti-AHR/BPOM, cek bentrok bahan INCI, Hosted Widget
-            brand, privasi UU PDP, dan paket prabayar tanpa auto-debit.
+            Jawaban ringkas seputar cek skrip aman tayang, cek bahan skincare, Link Konsultasi
+            Toko, privasi akun, dan paket 30 hari tanpa potong otomatis.
           </p>
         </header>
 

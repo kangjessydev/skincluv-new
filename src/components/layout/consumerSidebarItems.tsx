@@ -30,7 +30,7 @@ export function buildConsumerAccountItems({
     },
     {
       id: 'privacy',
-      label: 'Pusat Privasi UU PDP',
+      label: 'Privasi Akun',
       icon: <Lock className="h-4 w-4" aria-hidden="true" />,
       onSelect: () => onNavigatePath('/privacy-center'),
     },

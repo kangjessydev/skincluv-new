@@ -1,39 +1,46 @@
 // src/components/compliance/ComplianceScriptResults.tsx
 // Findings, highlighted script preview (Merah/Kuning), and optional AI Safe Rewrite panel.
 
-import { Check, CheckCircle2, Copy, Sparkles, Wand2 } from 'lucide-react'
+import { ArrowUpLeft, Check, CheckCircle2, Copy, Info, Sparkles, Wand2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type {
   ComplianceQuotaDto,
   SafeRewriteResponse,
   ScriptComplianceResponse,
 } from '@/lib/complianceApi'
-import { Badge, Button, Card } from '@/components/ui'
+import { Alert, Badge, Button, Card } from '@/components/ui'
 import { CATEGORY_LABELS, SEVERITY_LABELS } from '@/utils/complianceDisclaimer'
 import { buildHighlightSegments } from '@/utils/complianceHighlight'
 
 interface ComplianceScriptResultsProps {
   scriptText: string
   result: ScriptComplianceResponse
+  isStale: boolean
   isLoggedIn: boolean
   canRewriteLength: boolean
   isRewriting: boolean
   rewriteRes: SafeRewriteResponse | null
   rewriteQuota: ComplianceQuotaDto | null
   onSafeRewrite: () => void
+  onBeforeLogin: () => void
+  onApplyRewrite: (rewrittenText: string) => void
 }
 
 export function ComplianceScriptResults({
   scriptText,
   result,
+  isStale,
   isLoggedIn,
   canRewriteLength,
   isRewriting,
   rewriteRes,
   rewriteQuota,
   onSafeRewrite,
+  onBeforeLogin,
+  onApplyRewrite,
 }: ComplianceScriptResultsProps) {
   const [copied, setCopied] = useState(false)
+  const [applied, setApplied] = useState(false)
 
   const highlightedSegments = useMemo(
     () => buildHighlightSegments(scriptText, result.findings),
@@ -51,12 +58,32 @@ export function ComplianceScriptResults({
     }
   }
 
+  const handleApplyRewrite = () => {
+    if (!rewriteRes?.rewritten_text) return
+    onApplyRewrite(rewriteRes.rewritten_text)
+    setApplied(true)
+    window.setTimeout(() => setApplied(false), 2000)
+  }
+
   return (
-    <div className="space-y-4 border-t border-border pt-4">
+    <div className="space-y-4 border-t border-border pt-4 lg:border-t-0 lg:pt-0">
+      {isStale && (
+        <Alert
+          variant="info"
+          compact
+          icon={<Info className="h-4 w-4" aria-hidden="true" />}
+        >
+          Naskah diubah — klik <strong>Cek Ulang Skrip</strong> untuk hasil terbaru.
+        </Alert>
+      )}
+
       <div className="flex flex-wrap items-center gap-2">
         {result.summary.total_findings === 0 ? (
-          <Badge variant="success" icon={<CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}>
-            0 temuan pada 116 aturan aktif
+          <Badge
+            variant="success"
+            icon={<CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}
+          >
+            Aman, siap tayang!
           </Badge>
         ) : (
           <>
@@ -109,7 +136,7 @@ export function ComplianceScriptResults({
               </div>
               <p className="text-xs leading-relaxed text-muted-foreground">{item.reason_id}</p>
               <div className="rounded-lg border border-brand-line bg-brand-soft/60 px-3 py-2 text-xs text-foreground">
-                <strong className="font-bold text-brand-foreground">Saran aman:</strong>{' '}
+                <strong className="font-bold text-brand-foreground">Saran kalimat aman:</strong>{' '}
                 {item.safe_alternative_id}
               </div>
               <p className="text-[11px] text-muted-foreground">Rujukan: {item.regulation_ref}</p>
@@ -122,19 +149,17 @@ export function ComplianceScriptResults({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Wand2 className="h-4 w-4 text-primary" aria-hidden="true" />
-            <span className="text-xs font-bold text-foreground">
-              Tulis Ulang Aman (AI — Opsional)
-            </span>
+            <span className="text-xs font-bold text-foreground">Tulis Ulang Aman (AI)</span>
           </div>
           <Badge variant="brand" size="sm" className="tabular-nums">
             {rewriteQuota
               ? `Sisa ${rewriteQuota.remaining}/${rewriteQuota.limit_value} bulan ini`
-              : 'Gratis 3x/bulan (Login)'}
+              : 'Gratis 3x/bulan'}
           </Badge>
         </div>
         <p className="text-xs leading-relaxed text-muted-foreground">
-          Hanya dipanggil jika kamu klik tombol di bawah. Memakai model hemat{' '}
-          <strong>gemini-3.5-flash-lite</strong> dan diperiksa ulang dengan 116 aturan.
+          Ingin naskahmu langsung dirapikan biar tetap menarik tapi lebih aman tayang? Hasilnya
+          otomatis dicek ulang setelah ditulis.
         </p>
         {isLoggedIn ? (
           <Button
@@ -148,29 +173,51 @@ export function ComplianceScriptResults({
             Tulis Ulang Aman (AI)
           </Button>
         ) : (
-          <Button variant="outline" size="sm" to="/login" state={{ from: '/' }}>
-            Masuk OTP 6 Digit untuk Tulis Ulang AI
+          <Button
+            variant="outline"
+            size="sm"
+            to="/login"
+            state={{ from: '/#alat-gratis' }}
+            onClick={onBeforeLogin}
+          >
+            Masuk Gratis untuk Tulis Ulang AI
           </Button>
         )}
 
         {rewriteRes && (
-          <div className="space-y-2 rounded-xl border border-border bg-card p-3.5">
-            <div className="flex items-center justify-between gap-2">
+          <div className="space-y-2.5 rounded-xl border border-border bg-card p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold text-foreground">Draf Naskah Lebih Aman</span>
-              <button
-                type="button"
-                onClick={() => void handleCopyRewrite()}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] font-semibold text-foreground hover:bg-muted"
-              >
-                {copied ? <Check className="h-3 w-3 text-primary" /> : <Copy className="h-3 w-3" />}
-                <span>{copied ? 'Tersalin' : 'Salin'}</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => void handleCopyRewrite()}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border px-2.5 py-1 text-[11px] font-semibold text-foreground transition-colors hover:bg-muted"
+                >
+                  {copied ? <Check className="h-3 w-3 text-primary" /> : <Copy className="h-3 w-3" />}
+                  <span>{copied ? 'Tersalin' : 'Salin Hasil'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleApplyRewrite}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-brand-line bg-brand-soft px-2.5 py-1 text-[11px] font-semibold text-brand-foreground transition-colors hover:bg-brand-line/60"
+                >
+                  {applied ? (
+                    <Check className="h-3 w-3 text-primary" />
+                  ) : (
+                    <ArrowUpLeft className="h-3 w-3" />
+                  )}
+                  <span>{applied ? 'Sudah Dipakai' : 'Pakai di Kotak Skrip'}</span>
+                </button>
+              </div>
             </div>
             <p className="text-xs leading-relaxed whitespace-pre-wrap text-foreground">
               {rewriteRes.rewritten_text}
             </p>
             <p className="text-[11px] text-muted-foreground tabular-nums">
-              Cek ulang otomatis: {rewriteRes.remaining_summary.total_findings} temuan tersisa.
+              {rewriteRes.remaining_summary.total_findings === 0
+                ? 'Cek ulang otomatis: Aman, siap tayang!'
+                : `Cek ulang otomatis: ${rewriteRes.remaining_summary.total_findings} hal masih perlu diperhatikan.`}
             </p>
           </div>
         )}
