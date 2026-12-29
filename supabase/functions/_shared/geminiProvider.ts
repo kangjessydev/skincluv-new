@@ -24,6 +24,47 @@ export function toGeminiPart(part: unknown): Record<string, unknown> {
   return { text: String(part ?? '') }
 }
 
+/**
+ * Builds Gemini REST `generationConfig` while omitting deprecated sampling
+ * parameters (`temperature`, `topP`, `topK`) on Gemini 3.5+ and Gemini 4 models.
+ */
+export function buildGeminiGenerationConfig(
+  modelName: string,
+  parameters?: Record<string, unknown>
+): Record<string, unknown> {
+  const generationConfig: Record<string, unknown> = {
+    maxOutputTokens: parameters?.max_tokens ?? 2500,
+  }
+
+  const normalizedModel = modelName.trim().toLowerCase()
+  const supportsSamplingParams =
+    normalizedModel.startsWith('gemini-2.') || normalizedModel.startsWith('gemini-1.')
+  if (supportsSamplingParams) {
+    generationConfig.temperature = parameters?.temperature ?? 0.2
+  }
+
+  const responseMimeType = parameters?.response_mime_type || parameters?.responseMimeType
+  if (responseMimeType) {
+    generationConfig.responseMimeType = String(responseMimeType)
+  }
+
+  const responseSchema = parameters?.response_schema || parameters?.responseSchema
+  if (responseSchema) {
+    generationConfig.responseSchema = responseSchema
+  }
+
+  const thinkingConfig = buildGeminiThinkingConfig(
+    modelName,
+    parameters?.thinking_budget,
+    parameters?.thinking_level
+  )
+  if (thinkingConfig) {
+    generationConfig.thinkingConfig = thinkingConfig
+  }
+
+  return generationConfig
+}
+
 export async function callGemini(opts: AiRequestOptions): Promise<AiResponse> {
   const { apiKey, systemPrompt, messages, parameters } = opts
 
@@ -57,29 +98,7 @@ export async function callGemini(opts: AiRequestOptions): Promise<AiResponse> {
   for (const currentModel of candidateModels) {
     lastModelTried = currentModel
 
-    const generationConfig: Record<string, unknown> = {
-      temperature: parameters?.temperature ?? 0.2,
-      maxOutputTokens: parameters?.max_tokens ?? 2500,
-    }
-
-    const responseMimeType = parameters?.response_mime_type || parameters?.responseMimeType
-    if (responseMimeType) {
-      generationConfig.responseMimeType = String(responseMimeType)
-    }
-
-    const responseSchema = parameters?.response_schema || parameters?.responseSchema
-    if (responseSchema) {
-      generationConfig.responseSchema = responseSchema
-    }
-
-    const thinkingConfig = buildGeminiThinkingConfig(
-      currentModel,
-      parameters?.thinking_budget,
-      parameters?.thinking_level
-    )
-    if (thinkingConfig) {
-      generationConfig.thinkingConfig = thinkingConfig
-    }
+    const generationConfig = buildGeminiGenerationConfig(currentModel, parameters)
 
     const body = {
       systemInstruction: { parts: [{ text: systemPrompt }] },

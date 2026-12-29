@@ -6,7 +6,7 @@ Dokumen ini adalah panduan resmi arsitektur dan standar rekayasa untuk **Skinclu
 
 ## 1. Empat Pilar Bisnis (Skincluv Sintesis)
 
-1. **PLG Pre-Check Kepatuhan & Bahan (`/`)**: Cek skrip promosi kosmetik (Anti-AHR TikTok Shop, PerBPOM 3/2022, 18/2024, 25/2025, Halal BPJPH — 116 aturan deterministik, Rp 0 AI), cek bentrok bahan INCI (*cache-first*), dan opsi **Tulis Ulang Aman (AI)** (`gemini-2.5-flash-lite`).
+1. **PLG Pre-Check Kepatuhan & Bahan (`/`)**: Cek skrip promosi kosmetik (Anti-AHR TikTok Shop, PerBPOM 3/2022, 18/2024, 25/2025, Halal BPJPH — 116 aturan deterministik, Rp 0 AI), cek bentrok bahan INCI (*cache-first*), dan opsi **Tulis Ulang Aman (AI)** (`gemini-3.5-flash-lite`).
 2. **Hosted Brand Widget B2B (`/w/:brandSlug` & Workspace `/dashboard`)**: Widget deterministik Rp 0 AI untuk Bio IG/TikTok, WhatsApp CS, & sisipan kemasan fisik + kelola maks **30 SKU** + ekspor QR Code lokal (`uqr`).
 3. **Monetisasi Self-Serve (`/paket`, `/checkout`, `/profile/billing`)**: Paket prabayar 30 hari sekali bayar tanpa auto-debit (`comply_monthly` & `brand_suite_monthly`) via Tripay (`< Rp 50.000` khusus QRIS & e-wallet).
 4. **Admin Console Ramping (`/admin`)**: 5 menu datar operasional Sintesis — **Beranda** (`/admin`), **Pelanggan & Tagihan** (`/admin/billing`), **Widget Brand** (`/admin/widgets`), **Kepatuhan & Bahan** (`/admin/compliance`), dan **Pesan CS & Sistem** (`/admin/operations`).
@@ -33,7 +33,7 @@ Dokumen ini adalah panduan resmi arsitektur dan standar rekayasa untuk **Skinclu
 2. **Ground Truth Deterministik (Rp 0 AI)**:
    - Evaluasi kepatuhan skrip (116 aturan `compliance_rules`), interaksi bahan (`ingredient_interactions`), dan kontraindikasi kondisi kulit (`clinical_condition_rules`) wajib berasal dari database deterministik, bukan penalaran bebas LLM.
 3. **AI Runtime *Code-First* & Daily Circuit Breaker**:
-   - Fitur AI aktif saat ini hanya **Tulis Ulang Aman (AI)** (`supabase/functions/check-script-compliance/safeRewrite.ts`) dengan model terkunci **`gemini-2.5-flash-lite`** (`thinking_budget: 0`), tanpa Search Grounding, dan tanpa editor prompt/model di UI Admin.
+   - Fitur AI aktif saat ini hanya **Tulis Ulang Aman (AI)** (`supabase/functions/check-script-compliance/safeRewrite.ts`) dengan model terkunci **`gemini-3.5-flash-lite`** (`thinking_level: minimal`, tanpa parameter sampling `temperature`/`top_p`/`top_k` sesuai API Gemini 3.5+), tanpa Search Grounding, dan tanpa editor prompt/model di UI Admin.
    - Dilindungi **Daily Circuit Breaker** global: **`$0.15` / `500 req` per hari WIB** (`supabase/functions/_shared/circuitBreaker.ts`), rate-limit burst per menit, dan rollback kuota otomatis saat upstream gagal.
 4. **Isolasi Data & RBAC Staff (Invarian 16)**:
    - Peran non-bisnis (khususnya `support_agent`, meski memiliki flag legacy `isAdmin = true`) **DILARANG** mengakses data omzet, invoice `UNPAID`, biaya AI, konfigurasi Vault, maupun `/admin/widgets`.
@@ -90,6 +90,7 @@ Sebelum menulis migrasi SQL yang menyentuh fungsi RPC atau mengubah consumer Typ
 | `admin_get_sintesis_funnel_summary()` | `111` | `has_any_staff_role()` (finansial khusus `has_business_role()`, CS khusus `has_users_crm_role()`) | `src/hooks/useAdminDashboardSummary.ts` (`/admin`) |
 | `cs_list_customers(...)` | `097`, `107` | `has_users_crm_role()` (tanpa data biometrik) | `src/hooks/useAdminUsers.ts` (`/admin/billing?tab=pelanggan`) |
 | `admin_manual_create_and_settle_pass(p_user_id, p_tier_slug, p_note, p_duration_days, p_is_comped)` | `107` | `has_business_role()` (`ADMIN_COMPED` dikecualikan dari omzet) | `CreateManualPassModal.tsx` (`/admin/billing`) |
+| `list_vault_secrets_metadata()` | `113` | `service_role` only (tanpa nilai rahasia) | `admin-set-api-key` (`action: list_secrets`) → `VaultSecretsListCard.tsx` |
 
 ---
 

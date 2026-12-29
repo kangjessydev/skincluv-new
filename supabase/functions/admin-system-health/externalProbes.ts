@@ -23,9 +23,9 @@ export async function probeGoogleGemini(
     name: 'Google Gemini API',
     provider: 'Google AI Studio',
     category: 'ai' as const,
-    endpoint: 'generativelanguage.googleapis.com/v1beta/models',
+    endpoint: `generativelanguage.googleapis.com/v1beta/models/${activeModel}`,
     checked_at: checkedAt,
-    probe_mode: 'live_api_models',
+    probe_mode: 'live_api_model_metadata',
   }
 
   if (!apiKey) {
@@ -40,11 +40,14 @@ export async function probeGoogleGemini(
 
   const start = performance.now()
   try {
-    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', {
-      method: 'GET',
-      headers: { 'x-goog-api-key': apiKey },
-      signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
-    })
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(activeModel)}`,
+      {
+        method: 'GET',
+        headers: { 'x-goog-api-key': apiKey },
+        signal: AbortSignal.timeout(PROBE_TIMEOUT_MS),
+      }
+    )
     const latency = Math.round(performance.now() - start)
     await res.body?.cancel()
 
@@ -54,7 +57,10 @@ export async function probeGoogleGemini(
         ...base,
         status: mapped.status,
         latency_ms: latency,
-        message: mapped.message,
+        message:
+          res.status === 404
+            ? `Model "${activeModel}" tidak dapat diakses oleh API key ini (HTTP 404).`
+            : mapped.message,
         details: { http_status: res.status, active_model: activeModel },
       }
     }

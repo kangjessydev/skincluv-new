@@ -10,9 +10,12 @@ import {
   GEMINI_VAULT_SECRET_NAME,
   SINTESIS_DAILY_CAPS_LABEL,
   SINTESIS_RUNTIME_MODEL,
+  listVaultSecretsMetadata,
   saveGeminiVaultKey,
   testGeminiVaultConnection,
+  type VaultSecretMetadata,
 } from './systemVaultService'
+import { VaultSecretsListCard } from './VaultSecretsListCard'
 
 export function AdminSystemVaultPanel() {
   const { userRoles, isAdmin } = useAuthStore()
@@ -29,6 +32,21 @@ export function AdminSystemVaultPanel() {
   const [healthSummary, setHealthSummary] = useState<DashboardHealthSummary | null>(null)
   const [isLoadingHealth, setIsLoadingHealth] = useState(permissions.isSuper)
   const [healthError, setHealthError] = useState<string | undefined>(undefined)
+  const [savedSecrets, setSavedSecrets] = useState<VaultSecretMetadata[]>([])
+  const [isLoadingSecrets, setIsLoadingSecrets] = useState(true)
+  const [secretsError, setSecretsError] = useState<string | null>(null)
+
+  const loadVaultSecrets = useCallback(async () => {
+    setIsLoadingSecrets(true)
+    setSecretsError(null)
+    try {
+      setSavedSecrets(await listVaultSecretsMetadata())
+    } catch (err) {
+      setSecretsError(err instanceof Error ? err.message : 'Gagal memuat daftar kunci Vault.')
+    } finally {
+      setIsLoadingSecrets(false)
+    }
+  }, [])
 
   const runHealthProbe = useCallback(async (): Promise<DashboardHealthSummary | null> => {
     if (!permissions.isSuper) return null
@@ -59,10 +77,11 @@ export function AdminSystemVaultPanel() {
   }, [permissions.isSuper])
 
   useEffect(() => {
+    void loadVaultSecrets()
     if (permissions.isSuper) {
       void runHealthProbe()
     }
-  }, [permissions.isSuper, runHealthProbe])
+  }, [permissions.isSuper, runHealthProbe, loadVaultSecrets])
 
   const handleSaveKey = async (e: FormEvent) => {
     e.preventDefault()
@@ -73,15 +92,11 @@ export function AdminSystemVaultPanel() {
       await saveGeminiVaultKey(apiKeyInput)
       setApiKeyInput('')
       setShowKey(false)
-      setFeedback({
-        type: 'success',
-        message: `Kunci API "${GEMINI_VAULT_SECRET_NAME}" berhasil dienkripsi dan disimpan ke Supabase Vault.`,
-      })
+      void loadVaultSecrets()
+      if (permissions.isSuper) void runHealthProbe()
+      setFeedback({ type: 'success', message: `Kunci API "${GEMINI_VAULT_SECRET_NAME}" berhasil dienkripsi dan disimpan ke Supabase Vault.` })
     } catch (err) {
-      setFeedback({
-        type: 'error',
-        message: err instanceof Error ? err.message : 'Gagal menyimpan Kunci API ke Vault.',
-      })
+      setFeedback({ type: 'error', message: err instanceof Error ? err.message : 'Gagal menyimpan Kunci API ke Vault.' })
     } finally {
       setIsSavingKey(false)
     }
@@ -94,9 +109,7 @@ export function AdminSystemVaultPanel() {
     try {
       if (permissions.isSuper && !apiKeyInput.trim()) {
         const probeSummary = await runHealthProbe()
-        if (!probeSummary) {
-          throw new Error('Probe admin-system-health gagal merespons.')
-        }
+        if (!probeSummary) throw new Error('Probe admin-system-health gagal merespons.')
         const gemini = probeSummary.services.find((s) => s.id === 'google_gemini')
         const geminiStatus = gemini?.status === 'operational' ? 'Aktif' : 'Perlu Cek'
         setFeedback({
@@ -106,16 +119,10 @@ export function AdminSystemVaultPanel() {
       } else {
         const res = await testGeminiVaultConnection(apiKeyInput)
         if (permissions.isSuper) void runHealthProbe()
-        setFeedback({
-          type: 'success',
-          message: `Koneksi ${res.modelName} berhasil dalam ${res.latencyMs.toLocaleString('id-ID')} ms.`,
-        })
+        setFeedback({ type: 'success', message: `Koneksi ${res.modelName} berhasil dalam ${res.latencyMs.toLocaleString('id-ID')} ms.` })
       }
     } catch (err) {
-      setFeedback({
-        type: 'error',
-        message: err instanceof Error ? err.message : 'Tes koneksi layanan gagal.',
-      })
+      setFeedback({ type: 'error', message: err instanceof Error ? err.message : 'Tes koneksi layanan gagal.' })
     } finally {
       setIsTestingConn(false)
     }
@@ -181,11 +188,7 @@ export function AdminSystemVaultPanel() {
                     aria-label={showKey ? 'Sembunyikan kunci API' : 'Tampilkan kunci API'}
                     className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-muted-foreground hover:text-foreground"
                   >
-                    {showKey ? (
-                      <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
-                    ) : (
-                      <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                    )}
+                    {showKey ? <EyeOff className="h-3.5 w-3.5" aria-hidden="true" /> : <Eye className="h-3.5 w-3.5" aria-hidden="true" />}
                   </button>
                 }
               />
@@ -250,7 +253,7 @@ export function AdminSystemVaultPanel() {
             </div>
             <div className="flex items-center justify-between gap-3 py-2">
               <dt className="text-muted-foreground">Mode Penalaran &amp; Search</dt>
-              <dd className="font-medium text-foreground">thinking_budget: 0 · Search OFF</dd>
+              <dd className="font-medium text-foreground">thinking_level: minimal · Search OFF</dd>
             </div>
             <div className="flex items-center justify-between gap-3 py-2">
               <dt className="text-muted-foreground">Batas Harian Global</dt>
@@ -265,6 +268,13 @@ export function AdminSystemVaultPanel() {
           </dl>
         </Card>
       </div>
+
+      <VaultSecretsListCard
+        secrets={savedSecrets}
+        isLoading={isLoadingSecrets}
+        errorMessage={secretsError}
+        onRefresh={() => void loadVaultSecrets()}
+      />
 
       <CoreServicesStatusCard
         permissions={permissions}

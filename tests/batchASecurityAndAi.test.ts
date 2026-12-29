@@ -44,7 +44,10 @@ vi.mock('@/store/authStore', () => ({
   clearClientSessionArtifacts: vi.fn(async () => {}),
 }))
 
-import { toGeminiPart } from '../supabase/functions/_shared/geminiProvider'
+import {
+  buildGeminiGenerationConfig,
+  toGeminiPart,
+} from '../supabase/functions/_shared/geminiProvider'
 import {
   buildGeminiThinkingConfig,
   estimateCostUsd,
@@ -92,7 +95,29 @@ describe('Batch A Adversarial Security, AI Provider & Privacy Guards', () => {
       thinking_budget: 0,
       max_tokens: 250,
     })
-    expect(lightweightChain).toEqual(['gemini-2.5-flash-lite'])
+    expect(lightweightChain).toEqual(['gemini-3.5-flash-lite'])
+
+    const gen35 = buildGeminiGenerationConfig('gemini-3.5-flash-lite', {
+      thinking_budget: 0,
+      max_tokens: 1200,
+      temperature: 0.3,
+    })
+    expect(gen35).toEqual({
+      maxOutputTokens: 1200,
+      thinkingConfig: { thinkingLevel: 'minimal' },
+    })
+    expect(gen35).not.toHaveProperty('temperature')
+
+    const gen25 = buildGeminiGenerationConfig('gemini-2.5-flash-lite', {
+      thinking_budget: 0,
+      max_tokens: 250,
+      temperature: 0.3,
+    })
+    expect(gen25).toEqual({
+      maxOutputTokens: 250,
+      temperature: 0.3,
+      thinkingConfig: { thinkingBudget: 0 },
+    })
 
     const blendedFallbackCost = estimateCostUsd('gemini-3.5-flash-lite', 0, 0, 1000)
     expect(blendedFallbackCost).toBeCloseTo(0.0014, 6)

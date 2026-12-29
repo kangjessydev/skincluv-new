@@ -40,8 +40,8 @@ describe('AI Runtime, Pricing & ThinkingConfig Guards (Sintesis ADR 005)', () =>
   })
 
   it('menjaga paritas model code-first Admin System Vault dan kuota paket Sintesis', () => {
-    expect([...GEMINI_ACTIVE_FALLBACKS]).toEqual(['gemini-2.5-flash-lite'])
-    expect(SINTESIS_RUNTIME_MODEL).toBe('gemini-2.5-flash-lite')
+    expect([...GEMINI_ACTIVE_FALLBACKS]).toEqual(['gemini-3.5-flash-lite'])
+    expect(SINTESIS_RUNTIME_MODEL).toBe('gemini-3.5-flash-lite')
     expect(GEMINI_VAULT_SECRET_NAME).toBe('gemini_api_key')
 
     expect([...SINTESIS_TIER_SLUGS]).toEqual(['free', 'comply_monthly', 'brand_suite_monthly'])
