@@ -1,7 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { handleCors } from '../_shared/cors.ts'
 import { jsonError, jsonResponse } from '../_shared/http.ts'
-import { AiProviderError, callAiProvider, estimateCostUsd } from '../_shared/aiProviders.ts'
+import { AiProviderError, callAiProvider } from '../_shared/aiProviders.ts'
 
 const ALLOWED_SECRET_NAMES = new Set([
   'gemini_api_key',
@@ -124,58 +124,8 @@ Deno.serve(async (req: Request) => {
         })
         const latencyMs = Math.round(performance.now() - startTime)
 
-        // Log test connection token consumption for AI cost tracking
-        try {
-          const { data: cfg } = await supabaseService
-            .from('model_configs')
-            .select('id, feature_id')
-            .eq('provider', provider)
-            .eq('is_active', true)
-            .limit(1)
-            .maybeSingle()
-
-          if (cfg?.id && cfg?.feature_id) {
-            const { data: pv } = await supabaseService
-              .from('prompt_versions')
-              .select('id')
-              .eq('feature_id', cfg.feature_id)
-              .eq('is_active', true)
-              .limit(1)
-              .maybeSingle()
-
-            if (pv?.id) {
-              const actualModel = aiResponse.modelUsed || modelName
-              const costUsd = estimateCostUsd(
-                actualModel,
-                aiResponse.inputTokens,
-                aiResponse.outputTokens,
-                aiResponse.tokensUsed
-              )
-              const { error: logErr } = await supabaseService.from('ai_request_logs').insert({
-                user_id: userData.user.id,
-                feature_id: cfg.feature_id,
-                prompt_version_id: pv.id,
-                model_config_id: cfg.id,
-                provider_id: provider,
-                input_summary: '[ADMIN:test_connection] Ping model status',
-                output_summary: aiResponse.content.trim().slice(0, 300),
-                raw_output: aiResponse.rawResponse ?? {},
-                tokens_used: aiResponse.tokensUsed,
-                input_tokens: aiResponse.inputTokens,
-                output_tokens: aiResponse.outputTokens,
-                latency_ms: latencyMs,
-                cost_usd: costUsd,
-                status: 'success',
-              })
-              if (logErr) {
-                console.warn('[admin-set-api-key] Failed writing telemetry log:', logErr)
-              }
-            }
-          }
-        } catch (logErr) {
-          console.warn('[admin-set-api-key] Warning logging test_connection:', logErr)
-        }
-
+        // Diagnostic ping intentionally excluded from `ai_request_logs` so it never
+        // pollutes feature usage breakdown or grabs a random legacy `model_configs` row.
         return jsonResponse(req, {
           success: true,
           latency_ms: latencyMs,

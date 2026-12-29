@@ -12,11 +12,15 @@ import {
 import { runInciComplianceEngine } from './inciEngine.ts'
 import { handleSafeRewrite } from './safeRewrite.ts'
 import {
+  AUTH_CHECK_BURST_PER_MIN,
+  buildDailyUserQuotaKey,
   buildPublicClientHashSource,
   COMPLIANCE_DISCLAIMER_ID,
   COMPLIANCE_TURNSTILE_ACTION,
   getWibDateKey,
   PUBLIC_DAILY_LIMIT,
+  resolveDailyCheckLimit,
+  shouldRequireTurnstile,
   summarizeFindings,
   validateComplianceRequest,
   type ComplianceFinding,
@@ -41,7 +45,29 @@ Deno.serve(async (req: Request) => {
     try {
       rawBody = await req.json()
     } catch {
-      return jsonError(req, 'Payload JSON tidak valid.', 400)
+      return jsonError(
+        req,
+        'Format permintaan tidak dapat dibaca. Muat ulang halaman lalu coba lagi ya.',
+        400
+      )
+    }
+
+    const supabaseUrl = Deno.env.get('SUPABASE_URL')!
+    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+    const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!
+    const supabaseService = createClient(supabaseUrl, supabaseServiceKey)
+
+    // Resolve optional authenticated user via Supabase JWT (valid users bypass Turnstile)
+    const authHeader = req.headers.get('Authorization')?.trim() ?? ''
+    let authenticatedUserId: string | null = null
+    if (authHeader.startsWith('Bearer ') && authHeader !== `Bearer ${supabaseAnonKey}`) {
+      const supabaseUser = createClient(supabaseUrl, supabaseAnonKey, {
+        global: { headers: { Authorization: authHeader } },
+      })
+      const { data: userData, error: authErr } = await supabaseUser.auth.getUser()
+      if (!authErr && userData?.user?.id) {
+        authenticatedUserId = userData.user.id
+      }
     }
 
     const turnstileSecret = (
@@ -50,18 +76,18 @@ Deno.serve(async (req: Request) => {
       ''
     ).trim()
     const allowUnprotectedDev = Deno.env.get('ALLOW_UNPROTECTED_COMPLIANCE_DEV') === 'true'
+    const requireTurnstile = shouldRequireTurnstile({
+      isAuthenticated: Boolean(authenticatedUserId),
+      hasTurnstileSecret: Boolean(turnstileSecret),
+      allowUnprotectedDev,
+    })
 
     const validated = validateComplianceRequest(rawBody, {
-      requireCaptchaForPublic: Boolean(turnstileSecret) || !allowUnprotectedDev,
+      requireCaptchaForPublic: requireTurnstile,
     })
     if (!validated.ok) return jsonError(req, validated.error, 400)
 
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-    const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!
-    const supabaseService = createClient(supabaseUrl, supabaseServiceKey)
-
-    // Optional Layer-1 AI rewrite enforces strict JWT + Age Gate + circuit breaker + 3x/month quota
+    // Optional Layer-1 AI rewrite enforces strict JWT + Age Gate + circuit breaker + monthly quota
     if (validated.data.mode === 'rewrite_safe') {
       return await handleSafeRewrite({
         req,
@@ -72,19 +98,24 @@ Deno.serve(async (req: Request) => {
       })
     }
 
-    if (!turnstileSecret && !allowUnprotectedDev) {
+    if (requireTurnstile && !turnstileSecret && !allowUnprotectedDev) {
       return jsonError(
         req,
-        'Layanan verifikasi keamanan belum dikonfigurasi.',
+        'Layanan sedang dalam perbaikan sebentar. Coba lagi beberapa menit lagi ya.',
         503,
         'CAPTCHA_NOT_CONFIGURED'
       )
     }
 
     const clientIp = extractClientIp(req)
-    if (turnstileSecret) {
+    if (requireTurnstile && turnstileSecret) {
       if (!validated.data.captchaToken) {
-        return jsonError(req, 'Verifikasi keamanan (CAPTCHA) diperlukan.', 403, 'CAPTCHA_REQUIRED')
+        return jsonError(
+          req,
+          'Koneksi sempat terputus. Coba klik sekali lagi ya.',
+          403,
+          'CAPTCHA_REQUIRED'
+        )
       }
       const allowedHostnames = parseAllowedTurnstileHostnames(Deno.env.get('TURNSTILE_HOSTNAMES'))
       const verified = await verifyTurnstileToken({
@@ -98,34 +129,66 @@ Deno.serve(async (req: Request) => {
       if (!verified) {
         return jsonError(
           req,
-          'Verifikasi keamanan gagal atau kedaluwarsa. Silakan ulangi verifikasi lalu coba kembali.',
+          'Koneksi sempat terputus atau halaman kedaluwarsa. Coba klik sekali lagi ya.',
           403,
           'CAPTCHA_INVALID'
         )
       }
     }
 
-    // Atomic daily public quota (3x/day WIB per SHA-256 of IP + UA + WIB date)
+    // Atomic daily quota (authenticated: per user_id + burst guard; anon: per SHA-256 IP+UA+WIB date)
     const toolType = validated.data.mode === 'check_script' ? 'script_check' : 'inci_check'
-    const hashSource = buildPublicClientHashSource(
-      clientIp,
-      req.headers.get('user-agent'),
-      getWibDateKey()
-    )
-    const clientHash = await sha256Hex(hashSource)
+    const wibDateKey = getWibDateKey()
+    let clientHash: string
+    let dailyLimit = PUBLIC_DAILY_LIMIT
+
+    if (authenticatedUserId) {
+      const { data: burstAllowed } = await supabaseService.rpc('consume_rate_limit', {
+        p_user_id: authenticatedUserId,
+        p_feature_slug: toolType,
+        p_window_seconds: 60,
+        p_max_requests: AUTH_CHECK_BURST_PER_MIN,
+      })
+      if (burstAllowed === false) {
+        return jsonError(
+          req,
+          'Sebentar ya, permintaan terlalu cepat. Tunggu beberapa detik lalu coba lagi.',
+          429,
+          'RATE_LIMITED'
+        )
+      }
+      const { data: activeSub } = await supabaseService
+        .from('active_subscriptions')
+        .select('tier_slug')
+        .eq('user_id', authenticatedUserId)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle()
+      dailyLimit = resolveDailyCheckLimit(
+        typeof activeSub?.tier_slug === 'string' ? activeSub.tier_slug : null
+      )
+      clientHash = buildDailyUserQuotaKey(authenticatedUserId, wibDateKey)
+    } else {
+      const hashSource = buildPublicClientHashSource(
+        clientIp,
+        req.headers.get('user-agent'),
+        wibDateKey
+      )
+      clientHash = await sha256Hex(hashSource)
+    }
 
     const { data: quotaRows, error: quotaErr } = await supabaseService.rpc(
       'check_and_increment_public_quota',
       {
         p_client_hash: clientHash,
         p_tool_type: toolType,
-        p_daily_limit: PUBLIC_DAILY_LIMIT,
+        p_daily_limit: dailyLimit,
       }
     )
 
     if (quotaErr || !Array.isArray(quotaRows) || quotaRows.length === 0) {
       console.error('[check-script-compliance] Public quota RPC failed:', quotaErr)
-      return jsonError(req, 'Gagal memeriksa batas pemakaian harian.', 500)
+      return jsonError(req, 'Gagal memeriksa batas pemakaian harian. Coba lagi sebentar ya.', 500)
     }
 
     const row = quotaRows[0] as {
@@ -148,7 +211,7 @@ Deno.serve(async (req: Request) => {
         {
           success: false,
           code: 'PUBLIC_QUOTA_EXCEEDED',
-          error: `Batas gratis hari ini (${PUBLIC_DAILY_LIMIT}x/hari) telah tercapai. Kembali besok atau daftar akun gratis untuk mengelola kebutuhan kepatuhanmu.`,
+          error: `Batas cek hari ini (${dailyLimit}x) sudah terpakai. Kembali lagi besok atau cek pilihan paket untuk kuota lebih lega.`,
           quota,
           disclaimer: COMPLIANCE_DISCLAIMER_ID,
         },
@@ -163,7 +226,7 @@ Deno.serve(async (req: Request) => {
       )
       if (evalErr) {
         console.error('[check-script-compliance] evaluate_compliance_text error:', evalErr)
-        return jsonError(req, 'Gagal mengevaluasi kepatuhan naskah saat ini.', 500)
+        return jsonError(req, 'Gagal mengecek naskah saat ini. Coba lagi sebentar ya.', 500)
       }
 
       const findings = Array.isArray(evalData) ? (evalData as ComplianceFinding[]) : []
@@ -201,6 +264,6 @@ Deno.serve(async (req: Request) => {
     )
   } catch (err) {
     console.error('[check-script-compliance] Unhandled error:', err)
-    return jsonError(req, 'Terjadi kesalahan internal saat memeriksa kepatuhan.', 500)
+    return jsonError(req, 'Sedang ada gangguan sementara. Coba lagi sebentar ya.', 500)
   }
 })

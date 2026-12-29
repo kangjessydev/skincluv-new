@@ -8,6 +8,7 @@ import { AlertCircle, ArrowRight, CheckCircle2, Loader2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { hasPendingAgeGateConsent, recordServerAgeVerification } from '@/utils/ageGate'
 import { getDefaultAuthenticatedPath } from '@/utils/appSurface'
+import { mapAuthErrorMessage } from '@/utils/authOtp'
 import { Button } from '@/components/ui'
 
 const DISALLOWED_NEXT_PATHS = new Set([
@@ -130,7 +131,7 @@ async function resolveAuthSession(params: CapturedCallbackParams): Promise<{ typ
   }
 
   if (!activeSession) {
-    throw new Error('Sesi autentikasi tidak ditemukan atau tautan telah kedaluwarsa. Silakan ulangi proses masuk.')
+    throw new Error('Tautan masuk sudah kedaluwarsa atau pernah dipakai. Coba masuk ulang ya.')
   }
 
   if (hasPendingAgeGateConsent()) {
@@ -175,11 +176,13 @@ export default function AuthCallbackPage() {
         if (!isActive) return
         console.error('Auth callback failure:', err)
         setStatus('error')
-        const message =
-          err instanceof Error && err.message
-            ? err.message
-            : 'Tautan konfirmasi tidak valid atau telah kedaluwarsa.'
-        setErrorMessage(message)
+        const rawMsg = err instanceof Error ? err.message : null
+        setErrorMessage(
+          mapAuthErrorMessage(
+            rawMsg,
+            'Tautan verifikasi ini sudah kedaluwarsa atau pernah dipakai. Coba masuk ulang ya.'
+          )
+        )
       })
 
     return () => {
@@ -195,9 +198,9 @@ export default function AuthCallbackPage() {
       {status === 'processing' && (
         <>
           <Loader2 className="mb-2 h-10 w-10 animate-spin text-primary" aria-hidden="true" />
-          <h2 className="text-base font-bold text-foreground">Memverifikasi Kredensial...</h2>
+          <h2 className="text-base font-bold text-foreground">Sedang Menyiapkan Akunmu...</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Mohon tunggu sebentar, kami sedang mengamankan sesi akun Skincluv Anda.
+            Tunggu sebentar ya, kami sedang menyambungkan akun Skincluv-mu.
           </p>
         </>
       )}
@@ -207,9 +210,9 @@ export default function AuthCallbackPage() {
           <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-primary">
             <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
           </div>
-          <h2 className="text-base font-bold text-foreground">Verifikasi Berhasil!</h2>
+          <h2 className="text-base font-bold text-foreground">Berhasil Masuk!</h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Sesi Anda telah terotentikasi secara aman. Mengalihkan ke ruang akun...
+            Akunmu sudah siap. Sebentar ya, kami arahkan ke halamanmu...
           </p>
         </>
       )}
@@ -219,7 +222,7 @@ export default function AuthCallbackPage() {
           <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-danger-soft text-destructive">
             <AlertCircle className="h-7 w-7" aria-hidden="true" />
           </div>
-          <h2 className="text-base font-bold text-foreground">Tautan Tidak Valid</h2>
+          <h2 className="text-base font-bold text-foreground">Tautan Sudah Tidak Berlaku</h2>
           <p className="mb-3 text-sm leading-relaxed text-muted-foreground">{errorMessage}</p>
           <Button
             variant="primary"

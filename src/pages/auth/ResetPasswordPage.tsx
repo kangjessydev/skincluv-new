@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom'
 import { ArrowRight, CheckCircle2, Eye, EyeOff, Loader2, Lock } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { getDefaultAuthenticatedPath, isAdminOnlySurface } from '@/utils/appSurface'
+import { mapAuthErrorMessage } from '@/utils/authOtp'
 import { Alert, Button, Field, Input } from '@/components/ui'
 
 export default function ResetPasswordPage() {
@@ -37,13 +38,13 @@ export default function ResetPasswordPage() {
         } else {
           setHasRecoverySession(false)
           setError(
-            'Sesi pemulihan tidak ditemukan atau telah kedaluwarsa. Silakan ajukan permohonan reset sandi kembali.'
+            'Tautan ganti kata sandi ini sudah kedaluwarsa atau tidak berlaku. Minta tautan baru di bawah ya.'
           )
         }
       } catch {
         if (isMounted) {
           setHasRecoverySession(false)
-          setError('Gagal memverifikasi sesi pemulihan.')
+          setError('Tautan belum bisa dibuka. Coba minta tautan ganti kata sandi baru ya.')
         }
       } finally {
         if (isMounted) setSessionChecking(false)
@@ -85,7 +86,12 @@ export default function ResetPasswordPage() {
         navigate(defaultAuthedPath, { replace: true })
       }, 2000)
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Gagal memperbarui kata sandi. Coba lagi.')
+      setError(
+        mapAuthErrorMessage(
+          err instanceof Error ? err.message : null,
+          'Belum berhasil menyimpan kata sandi baru. Coba lagi ya.'
+        )
+      )
     } finally {
       setIsLoading(false)
     }
@@ -95,7 +101,7 @@ export default function ResetPasswordPage() {
     return (
       <div className="flex flex-col items-center gap-3 py-8 text-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
-        <p className="text-xs text-muted-foreground">Memeriksa izin sesi pemulihan...</p>
+        <p className="text-xs text-muted-foreground">Menyiapkan halaman ganti kata sandi...</p>
       </div>
     )
   }
@@ -107,7 +113,7 @@ export default function ResetPasswordPage() {
           Atur Kata Sandi Baru
         </h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Buat kata sandi baru yang kuat untuk melindungi akun dan workspace Skincluv Anda.
+          Buat kata sandi baru yang mudah kamu ingat tapi tetap aman buat akun Skincluv-mu.
         </p>
       </header>
 
@@ -126,8 +132,8 @@ export default function ResetPasswordPage() {
             Kata Sandi Berhasil Diperbarui!
           </h2>
           <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
-            Kata sandi akun Anda telah diperbarui dengan aman. Mengalihkan Anda ke{' '}
-            {isAdminSurface ? 'Admin Console' : 'workspace Skincluv'}...
+            Kata sandi barumu sudah aktif. Sebentar ya, kami arahkan ke{' '}
+            {isAdminSurface ? 'Admin Console' : 'ruang kerjamu'}...
           </p>
           <Button
             variant="primary"
@@ -136,13 +142,13 @@ export default function ResetPasswordPage() {
             to={defaultAuthedPath}
             iconRight={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
           >
-            {isAdminSurface ? 'Masuk ke Admin Console' : 'Buka Workspace'}
+            {isAdminSurface ? 'Masuk ke Admin Console' : 'Buka Ruang Kerja'}
           </Button>
         </div>
       ) : !hasRecoverySession ? (
         <div className="flex flex-col gap-3 py-2">
           <Button variant="primary" size="md" block to="/forgot-password">
-            Minta Tautan Pemulihan Baru
+            Minta Tautan Baru
           </Button>
           <Button variant="outline" size="md" block to="/login">
             Kembali ke Halaman Masuk

@@ -11,6 +11,7 @@ import {
 
 export {
   buildAiCostPeriodRange,
+  FALLBACK_USD_TO_IDR,
   formatUsd,
   mapSintesisFeatureLabel,
   parseLeanAiCostSummary,

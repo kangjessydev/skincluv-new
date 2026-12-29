@@ -27,7 +27,7 @@ export function AgeGateConsentModal({ open, onSignOut }: AgeGateConsentModalProp
     setError(null)
     const { verifiedAt, error: rpcErr } = await recordServerAgeVerification(supabase)
     if (rpcErr || !verifiedAt) {
-      setError('Gagal menyimpan konfirmasi usia ke server. Silakan coba kembali.')
+      setError('Gagal menyimpan konfirmasi usia. Coba klik sekali lagi ya.')
       setSubmitting(false)
       return
     }
@@ -54,8 +54,8 @@ export function AgeGateConsentModal({ open, onSignOut }: AgeGateConsentModalProp
               Konfirmasi Usia Minimal 18 Tahun
             </Dialog.Title>
             <Dialog.Description className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-              Sesuai kepatuhan pelindungan data (UU PDP No. 27/2022 &amp; PP No. 33/2026), kami
-              perlu mencatat konfirmasi usia Anda sebelum melanjutkan penggunaan layanan.
+              Sebelum lanjut, pastikan usiamu minimal 18 tahun sesuai aturan pelindungan data di
+              Indonesia (UU PDP No. 27/2022 &amp; PP No. 33/2026).
             </Dialog.Description>
 
             <div className="mt-4 space-y-4">

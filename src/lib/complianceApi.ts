@@ -106,26 +106,26 @@ function getComplianceEndpoint(): string {
 
 async function postCompliance<T>(
   body: Record<string, unknown>,
-  options?: { useUserJwt?: boolean }
+  options?: { useUserJwt?: boolean; optionalUserJwt?: boolean }
 ): Promise<ApiResult<T>> {
   const anonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ?? ''
   let bearer = anonKey
 
-  if (options?.useUserJwt) {
+  if (options?.useUserJwt || options?.optionalUserJwt) {
     const { data } = await supabase.auth.getSession()
     const token = data.session?.access_token
-    if (!token) {
+    if (options.useUserJwt && !token) {
       return {
         ok: false,
         error: {
           success: false,
           status: 401,
           code: 'AUTH_REQUIRED',
-          error: 'Silakan masuk dengan OTP Email 6 digit terlebih dahulu untuk memakai fitur Tulis Ulang Aman (AI).',
+          error: 'Masuk dulu pakai kode email ya untuk memakai fitur Tulis Ulang Aman (AI).',
         },
       }
     }
-    bearer = token
+    if (token) bearer = token
   }
 
   try {
@@ -150,7 +150,7 @@ async function postCompliance<T>(
           error:
             typeof json?.error === 'string'
               ? json.error
-              : 'Layanan pemeriksaan sedang tidak tersedia. Silakan coba lagi sebentar.',
+              : 'Layanan pengecekan sedang sibuk sebentar. Coba klik sekali lagi ya.',
           quota: json?.quota as ComplianceQuotaDto | undefined,
         },
       }
@@ -163,7 +163,7 @@ async function postCompliance<T>(
       error: {
         success: false,
         status: 0,
-        error: 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda lalu coba lagi.',
+        error: 'Koneksi sedang terganggu. Periksa jaringan internetmu lalu coba lagi ya.',
       },
     }
   }
@@ -173,11 +173,14 @@ export function checkScriptCompliance(params: {
   text: string
   captchaToken: string | null
 }): Promise<ApiResult<ScriptComplianceResponse>> {
-  return postCompliance<ScriptComplianceResponse>({
-    mode: 'check_script',
-    text: params.text,
-    ...(params.captchaToken ? { captcha_token: params.captchaToken } : {}),
-  })
+  return postCompliance<ScriptComplianceResponse>(
+    {
+      mode: 'check_script',
+      text: params.text,
+      ...(params.captchaToken ? { captcha_token: params.captchaToken } : {}),
+    },
+    { optionalUserJwt: true }
+  )
 }
 
 export function checkInciCompliance(params: {
@@ -185,12 +188,15 @@ export function checkInciCompliance(params: {
   productQuery: string
   captchaToken: string | null
 }): Promise<ApiResult<InciComplianceResponse>> {
-  return postCompliance<InciComplianceResponse>({
-    mode: 'check_inci',
-    inci_text: params.inciText,
-    product_query: params.productQuery,
-    ...(params.captchaToken ? { captcha_token: params.captchaToken } : {}),
-  })
+  return postCompliance<InciComplianceResponse>(
+    {
+      mode: 'check_inci',
+      inci_text: params.inciText,
+      product_query: params.productQuery,
+      ...(params.captchaToken ? { captcha_token: params.captchaToken } : {}),
+    },
+    { optionalUserJwt: true }
+  )
 }
 
 export function requestSafeScriptRewrite(params: {

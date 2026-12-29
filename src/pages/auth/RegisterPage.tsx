@@ -9,6 +9,7 @@ import {
   isAlreadyRegisteredError,
   isGoogleOAuthEnabled,
   isValidAuthEmail,
+  mapAuthErrorMessage,
   mapSignupErrorMessage,
   normalizeAuthEmail,
 } from '@/utils/authOtp'
@@ -64,19 +65,19 @@ export default function RegisterPage() {
     setError(null)
     const cleanEmail = normalizeAuthEmail(email)
     if (!ageVerified) {
-      setError('Anda wajib mengonfirmasi bahwa usia Anda minimal 18 tahun.')
+      setError('Centang dulu konfirmasi usia minimal 18 tahun di bawah ya.')
       return
     }
     if (!isValidAuthEmail(cleanEmail)) {
-      setError('Masukkan alamat email yang valid terlebih dahulu.')
+      setError('Format email belum tepat. Periksa kembali penulisan emailmu ya.')
       return
     }
     if (password.length < 8) {
-      setError('Password minimal 8 karakter.')
+      setError('Kata sandi minimal 8 karakter ya.')
       return
     }
     if (password !== confirmPassword) {
-      setError('Konfirmasi password tidak cocok dengan password.')
+      setError('Konfirmasi kata sandi belum sama dengan kata sandi di atas.')
       return
     }
     if (turnstileEnabled && !captchaToken) {
@@ -98,7 +99,7 @@ export default function RegisterPage() {
       })
       if (signupErr) {
         if (isAlreadyRegisteredError(signupErr.message)) {
-          setError('Email ini sudah terdaftar. Silakan masuk di halaman Login atau gunakan Lupa kata sandi.')
+          setError('Email ini sudah terdaftar. Langsung masuk di halaman Login atau pakai Lupa kata sandi ya.')
         } else {
           setError(mapSignupErrorMessage(signupErr.message, signupErr.status))
         }
@@ -111,7 +112,12 @@ export default function RegisterPage() {
       setEmail(cleanEmail)
       setPendingVerifyEmail(cleanEmail)
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Gagal mendaftar akun.')
+      setError(
+        mapAuthErrorMessage(
+          err instanceof Error ? err.message : null,
+          'Belum berhasil membuat akun. Coba lagi sebentar ya.'
+        )
+      )
     } finally {
       if (turnstileEnabled) {
         turnstileRef.current?.reset()
@@ -137,11 +143,16 @@ export default function RegisterPage() {
         : `${origin}/auth/callback`
       const { error: oauthErr } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } })
       if (oauthErr) {
-        setError(`Gagal daftar via Google: ${oauthErr.message}`)
+        setError(mapAuthErrorMessage(oauthErr.message, 'Belum berhasil daftar lewat Google. Coba lagi ya.'))
         setGoogleLoading(false)
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Gagal terhubung ke Google Auth.')
+      setError(
+        mapAuthErrorMessage(
+          err instanceof Error ? err.message : null,
+          'Belum bisa terhubung ke Google. Coba daftar pakai email di bawah ya.'
+        )
+      )
       setGoogleLoading(false)
     }
   }
@@ -166,21 +177,10 @@ export default function RegisterPage() {
       <header className="mb-5 space-y-1">
         <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground">Buat Akun Skincluv</h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Daftar gratis untuk mengecek aturan kepatuhan naskah dan daftar komposisi INCI dengan tenang.
+          Daftar gratis untuk simpan kuota cek skrip aman tayang dan pakai fitur tulis ulang otomatis.
         </p>
       </header>
       {error && <Alert variant="danger" compact className="mb-4">{error}</Alert>}
-      <div className="mb-3">
-        <AgeGateCheckbox
-          id="register-age-gate-18"
-          checked={ageVerified}
-          onChange={(checked) => {
-            setAgeVerified(checked)
-            if (checked) setError((prev) => (prev?.includes('18 tahun') ? null : prev))
-          }}
-          disabled={isLoading || googleLoading}
-        />
-      </div>
       {showGoogleOAuth && (
         <>
           <Button variant="outline" size="md" block loading={googleLoading} disabled={isLoading || !ageVerified} iconLeft={<GoogleMark />} onClick={handleGoogleRegister}>
@@ -241,13 +241,30 @@ export default function RegisterPage() {
         <TurnstileWidget
           ref={turnstileRef}
           action={TURNSTILE_ACTIONS.SIGNUP}
+          appearance="interaction-only"
           onTokenChange={(tok) => {
             setCaptchaToken(tok)
             if (tok) setError((prev) => (isTurnstileUiError(prev) ? null : prev))
           }}
           onWidgetError={(msg) => setError((prev) => (msg === null ? (isTurnstileUiError(prev) ? null : prev) : msg))}
         />
-        <Button type="submit" variant="primary" size="md" block loading={isLoading} disabled={googleLoading || !ageVerified || (turnstileEnabled && !captchaToken)} className="mt-1">
+        <div className="space-y-1.5">
+          <AgeGateCheckbox
+            id="register-age-gate-18"
+            checked={ageVerified}
+            onChange={(checked) => {
+              setAgeVerified(checked)
+              if (checked) setError((prev) => (prev?.includes('18 tahun') ? null : prev))
+            }}
+            disabled={isLoading || googleLoading}
+          />
+          {!ageVerified && (
+            <p className="text-[11px] text-muted-foreground">
+              Centang konfirmasi usia minimal 18 tahun di atas untuk mengaktifkan tombol daftar.
+            </p>
+          )}
+        </div>
+        <Button type="submit" variant="primary" size="md" block loading={isLoading} disabled={googleLoading} className="mt-1">
           Buat Akun Baru
         </Button>
       </form>

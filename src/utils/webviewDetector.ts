@@ -42,8 +42,8 @@ export function detectInAppBrowser(userAgent?: string): WebViewDetectionResult {
     if (entry.regex.test(ua)) {
       const openInstruction =
         platform === 'ios'
-          ? 'Ketuk ikon titik tiga (•••) lalu pilih "Buka di Safari" agar login dan unggah foto berjalan lancar.'
-          : 'Ketuk ikon titik tiga (⋮) di pojok kanan atas lalu pilih "Buka di Browser / Chrome" agar login dan unggah foto berjalan lancar.'
+          ? 'Ketuk ikon titik tiga (•••) lalu pilih "Buka di Safari" biar lebih lancar.'
+          : 'Ketuk ikon titik tiga (⋮) di pojok kanan atas lalu pilih "Buka di Browser / Chrome" biar lebih lancar.'
 
       return {
         isInAppBrowser: true,

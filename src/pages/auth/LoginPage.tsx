@@ -7,7 +7,7 @@ import { Eye, EyeOff, KeyRound, Lock, Mail, ShieldCheck } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuthStore } from '@/store/authStore'
 import { getDefaultAuthenticatedPath, isAdminOnlySurface } from '@/utils/appSurface'
-import { isGoogleOAuthEnabled, normalizeAuthEmail } from '@/utils/authOtp'
+import { isGoogleOAuthEnabled, mapAuthErrorMessage, normalizeAuthEmail } from '@/utils/authOtp'
 import { detectInAppBrowser } from '@/utils/webviewDetector'
 import { EmailOtpLoginForm } from '@/components/auth/EmailOtpLoginForm'
 import { TurnstileWidget, type TurnstileWidgetHandle } from '@/components/auth/TurnstileWidget'
@@ -83,11 +83,16 @@ export default function LoginPage() {
         options: { redirectTo: redirectTarget },
       })
       if (oauthErr) {
-        setError(`Gagal login via Google: ${oauthErr.message}`)
+        setError(mapAuthErrorMessage(oauthErr.message, 'Belum berhasil masuk lewat Google. Coba lagi ya.'))
         setGoogleLoading(false)
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Gagal terhubung ke Google Auth.')
+      setError(
+        mapAuthErrorMessage(
+          err instanceof Error ? err.message : null,
+          'Belum bisa terhubung ke Google. Coba masuk pakai Kode Email ya.'
+        )
+      )
       setGoogleLoading(false)
     }
   }
@@ -117,15 +122,18 @@ export default function LoginPage() {
         setError(
           isCaptchaAuthError(loginErr.message)
             ? CAPTCHA_FAILED_MSG
-            : loginErr.message === 'Invalid login credentials'
-              ? 'Email atau password salah. Coba lagi.'
-              : loginErr.message
+            : mapAuthErrorMessage(loginErr.message, 'Email atau kata sandi belum cocok. Coba lagi ya.')
         )
       } else {
         navigate(targetPath, { replace: true })
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Gagal masuk ke akun.')
+      setError(
+        mapAuthErrorMessage(
+          err instanceof Error ? err.message : null,
+          'Gagal masuk ke akun. Coba lagi sebentar ya.'
+        )
+      )
     } finally {
       if (turnstileEnabled) {
         turnstileRef.current?.reset()
@@ -139,10 +147,10 @@ export default function LoginPage() {
   const tabItems = isAdminSurface
     ? [
         { value: 'password', label: 'Password', icon: <Lock className="h-3.5 w-3.5" aria-hidden="true" /> },
-        { value: 'otp', label: 'OTP Email', icon: <KeyRound className="h-3.5 w-3.5" aria-hidden="true" /> },
+        { value: 'otp', label: 'Kode Email', icon: <KeyRound className="h-3.5 w-3.5" aria-hidden="true" /> },
       ]
     : [
-        { value: 'otp', label: 'OTP Email', icon: <KeyRound className="h-3.5 w-3.5" aria-hidden="true" /> },
+        { value: 'otp', label: 'Kode Email', icon: <KeyRound className="h-3.5 w-3.5" aria-hidden="true" /> },
         { value: 'password', label: 'Password', icon: <Lock className="h-3.5 w-3.5" aria-hidden="true" /> },
       ]
 
@@ -155,7 +163,7 @@ export default function LoginPage() {
         <p className="text-sm leading-relaxed text-muted-foreground">
           {isAdminSurface
             ? 'Gunakan akun tim resmi Skincluv yang memiliki otorisasi RBAC untuk mengakses panel kontrol.'
-            : 'Gunakan kode OTP Email (6–8 digit) agar lancar di browser dalam aplikasi maupun desktop.'}
+            : 'Masuk cepat pakai kode email — bisa langsung untuk masuk maupun daftar akun baru tanpa bikin password.'}
         </p>
       </header>
 
@@ -204,11 +212,13 @@ export default function LoginPage() {
               />
             </Field>
             <TurnstileWidget
-              ref={turnstileRef} action={TURNSTILE_ACTIONS.LOGIN}
+              ref={turnstileRef}
+              action={TURNSTILE_ACTIONS.LOGIN}
+              appearance="interaction-only"
               onTokenChange={(tok) => { setCaptchaToken(tok); if (tok) setError((prev) => (isTurnstileUiError(prev) ? null : prev)) }}
               onWidgetError={(msg) => setError((prev) => (msg === null ? (isTurnstileUiError(prev) ? null : prev) : msg))}
             />
-            <Button type="submit" variant="primary" size="md" block loading={isLoading} disabled={googleLoading || (turnstileEnabled && !captchaToken)}>
+            <Button type="submit" variant="primary" size="md" block loading={isLoading} disabled={googleLoading}>
               Masuk Ke Akun
             </Button>
           </form>
@@ -225,8 +235,8 @@ export default function LoginPage() {
 
           {webView.isInAppBrowser && (
             <Alert variant="warning" compact className="mb-3">
-              Login Google diblokir oleh browser dalam aplikasi {webView.appLabel}. Gunakan{' '}
-              <strong>OTP Email</strong> di atas atau buka di {webView.recommendedBrowser}.
+              Masuk lewat Google tidak didukung dari aplikasi {webView.appLabel}. Pakai{' '}
+              <strong>Kode Email</strong> di atas atau buka di {webView.recommendedBrowser} ya.
             </Alert>
           )}
 
@@ -244,10 +254,12 @@ export default function LoginPage() {
       {!isAdminSurface && (
         <div className="mt-5 space-y-2 text-center">
           <p className="text-xs text-muted-foreground">
-            Belum punya akun?{' '}
+            Baru di Skincluv? Langsung pakai <strong>Kode Email</strong> di atas untuk masuk
+            sekaligus daftar, atau{' '}
             <Link to="/register" className="rounded font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              Daftar dengan password
+              daftar pakai password
             </Link>
+            .
           </p>
           <p className="text-[11px] leading-relaxed text-muted-foreground">
             Dengan mendaftar atau masuk, Anda menyetujui{' '}

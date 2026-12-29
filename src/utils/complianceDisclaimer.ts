@@ -2,7 +2,7 @@
 // Single source of truth for Invariant 19 disclaimer and Bahasa Indonesia compliance labels.
 
 export const COMPLIANCE_DISCLAIMER_TEXT =
-  'Alat bantu pre-check edukatif berbasis referensi regulasi, bukan nasihat hukum resmi maupun jaminan mutlak bebas penalti platform.'
+  'Alat bantu pengecekan edukatif berbasis referensi regulasi, bukan nasihat hukum resmi maupun jaminan mutlak bebas penalti platform.'
 
 export const COMPLIANCE_MAX_SCRIPT_CHARS = 5000
 export const COMPLIANCE_MAX_INCI_CHARS = 3000
@@ -19,10 +19,10 @@ export type ComplianceCategory =
 export type ComplianceSeverity = 'high' | 'medium'
 
 export const CATEGORY_LABELS: Record<ComplianceCategory, string> = {
-  bpom_overclaim: 'Overclaim BPOM',
-  bpom_ingredient_limit: 'Batas Bahan PerBPOM 25/2025',
-  tiktok_ahr: 'TikTok Shop AHR/CHR',
-  halal_claim: 'Klaim Halal BPJPH',
+  bpom_overclaim: 'Klaim Berlebihan (BPOM)',
+  bpom_ingredient_limit: 'Batas Bahan (PerBPOM 25/2025)',
+  tiktok_ahr: 'Pelanggaran TikTok & Shopee',
+  halal_claim: 'Klaim Halal (BPJPH)',
 }
 
 export const SEVERITY_LABELS: Record<ComplianceSeverity, string> = {

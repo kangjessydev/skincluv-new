@@ -8,6 +8,8 @@ export const MAX_PRODUCT_QUERY_CHARS = 160
 export const MAX_CAPTCHA_TOKEN_CHARS = 2048
 
 export const PUBLIC_DAILY_LIMIT = 3
+export const PAID_DAILY_CHECK_LIMIT = 100
+export const AUTH_CHECK_BURST_PER_MIN = 20
 export const SAFE_REWRITE_MONTHLY_LIMIT = 3
 export const COMPLY_REWRITE_MONTHLY_LIMIT = 100
 export const BRAND_SUITE_REWRITE_MONTHLY_LIMIT = 300
@@ -15,7 +17,7 @@ export const MAX_SAFE_REWRITE_MONTHLY_LIMIT = 500
 export const SAFE_REWRITE_BURST_PER_MIN = 10
 
 export const COMPLIANCE_DISCLAIMER_ID =
-  'Alat bantu pre-check edukatif berbasis referensi regulasi, bukan nasihat hukum resmi maupun jaminan mutlak bebas penalti platform.'
+  'Alat bantu pengecekan edukatif berbasis referensi regulasi, bukan nasihat hukum resmi maupun jaminan mutlak bebas penalti platform.'
 
 export const COMPLIANCE_TURNSTILE_ACTION = 'compliance-check'
 
@@ -79,12 +81,29 @@ export function resolveSafeRewriteMonthlyLimit(
   return SAFE_REWRITE_MONTHLY_LIMIT
 }
 
+export function resolveDailyCheckLimit(tierSlug?: string | null): number {
+  const normalized = String(tierSlug ?? '').trim().toLowerCase()
+  if (normalized === 'brand_suite_monthly' || normalized === 'comply_monthly') {
+    return PAID_DAILY_CHECK_LIMIT
+  }
+  return PUBLIC_DAILY_LIMIT
+}
+
+export function shouldRequireTurnstile(params: {
+  isAuthenticated: boolean
+  hasTurnstileSecret: boolean
+  allowUnprotectedDev: boolean
+}): boolean {
+  if (params.isAuthenticated) return false
+  return params.hasTurnstileSecret || !params.allowUnprotectedDev
+}
+
 export function validateComplianceRequest(
   raw: unknown,
   options?: { requireCaptchaForPublic?: boolean }
 ): { ok: true; data: ValidatedComplianceRequest } | { ok: false; error: string } {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-    return { ok: false, error: 'Payload JSON tidak valid.' }
+    return { ok: false, error: 'Format permintaan tidak dapat dibaca. Muat ulang halaman lalu coba lagi ya.' }
   }
 
   const requireCaptcha = options?.requireCaptchaForPublic !== false
@@ -94,32 +113,32 @@ export function validateComplianceRequest(
   if (mode === 'rewrite_safe') {
     const rawText = typeof obj.text === 'string' ? normalizeComplianceText(obj.text) : ''
     if (!rawText) {
-      return { ok: false, error: 'Teks naskah untuk ditulis ulang tidak boleh kosong.' }
+      return { ok: false, error: 'Tempel naskah dulu ya sebelum ditulis ulang.' }
     }
     if (rawText.length > MAX_REWRITE_CHARS) {
       return {
         ok: false,
-        error: `Panjang teks untuk Tulis Ulang Aman maksimal ${MAX_REWRITE_CHARS.toLocaleString('id-ID')} karakter.`,
+        error: `Panjang naskah untuk Tulis Ulang Aman maksimal ${MAX_REWRITE_CHARS.toLocaleString('id-ID')} karakter.`,
       }
     }
     return { ok: true, data: { mode: 'rewrite_safe', text: rawText } }
   }
 
   if (mode !== 'check_script' && mode !== 'check_inci') {
-    return { ok: false, error: 'Mode pemeriksaan tidak dikenal.' }
+    return { ok: false, error: 'Pilihan pemeriksaan tidak dikenali. Muat ulang halaman lalu coba lagi ya.' }
   }
 
   const hasCaptchaField = obj.captcha_token !== undefined
   const rawToken = typeof obj.captcha_token === 'string' ? obj.captcha_token.trim() : ''
   if (requireCaptcha) {
     if (typeof obj.captcha_token !== 'string' || rawToken.length === 0) {
-      return { ok: false, error: 'Verifikasi keamanan (CAPTCHA) diperlukan.' }
+      return { ok: false, error: 'Koneksi sempat terputus. Coba klik sekali lagi ya.' }
     }
   } else if (hasCaptchaField && (typeof obj.captcha_token !== 'string' || rawToken.length === 0)) {
-    return { ok: false, error: 'Verifikasi keamanan (CAPTCHA) diperlukan.' }
+    return { ok: false, error: 'Koneksi sempat terputus. Coba klik sekali lagi ya.' }
   }
   if (rawToken.length > MAX_CAPTCHA_TOKEN_CHARS) {
-    return { ok: false, error: 'Token verifikasi keamanan tidak valid.' }
+    return { ok: false, error: 'Verifikasi halaman belum terbaca. Coba klik sekali lagi ya.' }
   }
 
   const captchaToken = rawToken.length > 0 ? rawToken : null
@@ -127,7 +146,7 @@ export function validateComplianceRequest(
   if (mode === 'check_script') {
     const text = typeof obj.text === 'string' ? normalizeComplianceText(obj.text) : ''
     if (!text) {
-      return { ok: false, error: 'Masukkan naskah LIVE atau deskripsi produk terlebih dahulu.' }
+      return { ok: false, error: 'Tempel skrip LIVE, caption, atau deskripsi produk dulu ya.' }
     }
     if (text.length > MAX_SCRIPT_CHARS) {
       return {
@@ -142,7 +161,7 @@ export function validateComplianceRequest(
   if (inciRaw.length > MAX_INCI_CHARS) {
     return {
       ok: false,
-      error: `Panjang daftar bahan INCI maksimal ${MAX_INCI_CHARS.toLocaleString('id-ID')} karakter.`,
+      error: `Daftar bahan terlalu panjang (maksimal ${MAX_INCI_CHARS.toLocaleString('id-ID')} karakter).`,
     }
   }
 
@@ -150,7 +169,7 @@ export function validateComplianceRequest(
     typeof obj.product_query === 'string' ? sanitizeProductSearchQuery(obj.product_query) : ''
 
   if (!inciRaw && productQuery.length < 2) {
-    return { ok: false, error: 'Masukkan daftar bahan INCI atau nama produk minimal 2 karakter.' }
+    return { ok: false, error: 'Ketik nama produk (min. 2 huruf) atau tempel daftar bahan skincare dulu ya.' }
   }
 
   return { ok: true, data: { mode: 'check_inci', inciText: inciRaw, productQuery, captchaToken } }
@@ -184,6 +203,10 @@ export function buildPublicClientHashSource(
   const safeIp = (clientIp ?? 'unknown').trim().toLowerCase()
   const safeUa = (userAgent ?? 'unknown').trim().slice(0, 200)
   return `${safeIp}|${safeUa}|${wibDateKey}`
+}
+
+export function buildDailyUserQuotaKey(userId: string, wibDateKey: string): string {
+  return `user:${userId.trim().toLowerCase()}:${wibDateKey}`
 }
 
 export function buildMonthlyUserQuotaKey(userId: string, wibMonthKey: string): string {

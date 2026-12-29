@@ -9,6 +9,7 @@ import { TurnstileWidget, type TurnstileWidgetHandle } from '@/components/auth/T
 import { Alert, Button, Field, Input } from '@/components/ui'
 import {
   isValidOtpCode,
+  mapAuthErrorMessage,
   mapSignupErrorMessage,
   normalizeAuthEmail,
   OTP_INBOX_HINT,
@@ -19,6 +20,7 @@ import {
 } from '@/utils/authOtp'
 import {
   buildAuthCaptchaOption,
+  CAPTCHA_REQUIRED_MSG,
   isTurnstileEnabled,
   isTurnstileUiError,
   TURNSTILE_ACTIONS,
@@ -65,7 +67,9 @@ export function RegisterOtpVerifyStep({
     if (submittingRef.current) return
     const cleanCode = sanitizeOtpInput(otpCode)
     if (!isValidOtpCode(cleanCode)) {
-      setError(`Masukkan ${OTP_MIN_LENGTH}–${OTP_MAX_LENGTH} digit angka kode OTP dari email Anda.`)
+      setError(
+        `Masukkan ${OTP_MIN_LENGTH}–${OTP_MAX_LENGTH} digit angka kode verifikasi dari emailmu ya.`
+      )
       return
     }
 
@@ -96,14 +100,19 @@ export function RegisterOtpVerifyStep({
       }
 
       const finalErr = fallbackRes.error ?? primaryRes.error
-      const lower = finalErr.message?.toLowerCase() ?? ''
-      if (lower.includes('expired') || lower.includes('invalid')) {
-        setError('Kode OTP salah atau sudah kedaluwarsa. Periksa kembali atau kirim ulang kode.')
-      } else {
-        setError(finalErr.message)
-      }
+      setError(
+        mapAuthErrorMessage(
+          finalErr.message,
+          'Kode verifikasi belum cocok atau sudah kedaluwarsa. Periksa kembali atau kirim ulang ya.'
+        )
+      )
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Gagal memverifikasi kode OTP.')
+      setError(
+        mapAuthErrorMessage(
+          err instanceof Error ? err.message : null,
+          'Gagal memeriksa kode verifikasi. Coba lagi sebentar ya.'
+        )
+      )
     } finally {
       submittingRef.current = false
       setIsVerifying(false)
@@ -119,7 +128,7 @@ export function RegisterOtpVerifyStep({
       return
     }
     if (turnstileEnabled && !captchaToken) {
-      setError('Selesaikan verifikasi keamanan di bawah terlebih dahulu untuk mengirim ulang kode.')
+      setError(CAPTCHA_REQUIRED_MSG)
       return
     }
 
@@ -144,7 +153,12 @@ export function RegisterOtpVerifyStep({
       setCooldown(RESEND_COOLDOWN_SECONDS)
       setNotice(`Kode verifikasi baru telah dikirim ke ${cleanEmail}. ${OTP_INBOX_HINT}`)
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Gagal mengirim ulang kode verifikasi.')
+      setError(
+        mapAuthErrorMessage(
+          err instanceof Error ? err.message : null,
+          'Gagal mengirim ulang kode verifikasi. Coba lagi sebentar ya.'
+        )
+      )
     } finally {
       if (turnstileEnabled) {
         turnstileRef.current?.reset()
@@ -161,9 +175,9 @@ export function RegisterOtpVerifyStep({
         <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-primary">
           <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
         </div>
-        <h1 className="font-display text-xl font-extrabold text-foreground">Verifikasi Email Anda</h1>
+        <h1 className="font-display text-xl font-extrabold text-foreground">Verifikasi Emailmu</h1>
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-          Masukkan kode OTP (6–8 digit) yang dikirim ke{' '}
+          Masukkan kode verifikasi email (6–8 digit) yang dikirim ke{' '}
           <strong className="text-foreground">{cleanEmail}</strong> untuk mengaktifkan akun.
         </p>
       </div>
@@ -174,7 +188,7 @@ export function RegisterOtpVerifyStep({
       <form onSubmit={(e) => void handleVerify(e)} className="flex flex-col gap-4">
         <Field
           id="register-otp-code"
-          label="Kode OTP (6–8 Digit)"
+          label="Kode Verifikasi Email (6–8 Digit)"
           hint={OTP_INBOX_HINT}
         >
           <Input
@@ -186,7 +200,7 @@ export function RegisterOtpVerifyStep({
             maxLength={OTP_MAX_LENGTH}
             value={otpCode}
             onChange={(e) => setOtpCode(sanitizeOtpInput(e.target.value))}
-            placeholder="Masukkan 6–8 digit"
+            placeholder="Masukkan 6–8 digit kode"
             leadingIcon={<KeyRound className="h-4 w-4" />}
             className="tracking-[0.24em] font-bold tabular-nums"
             required
@@ -208,11 +222,12 @@ export function RegisterOtpVerifyStep({
       {showResendCaptcha && turnstileEnabled && (
         <div className="space-y-2 rounded-xl border border-border bg-muted/40 p-3">
           <p className="text-xs text-muted-foreground">
-            Selesaikan verifikasi keamanan berikut lalu klik <strong>Kirim ulang sekarang</strong>.
+            Menyiapkan pengiriman ulang — klik <strong>Kirim ulang sekarang</strong> setelah siap.
           </p>
           <TurnstileWidget
             ref={turnstileRef}
             action={TURNSTILE_ACTIONS.SIGNUP}
+            appearance="interaction-only"
             onTokenChange={(tok) => {
               setCaptchaToken(tok)
               if (tok) setError((prev) => (isTurnstileUiError(prev) ? null : prev))

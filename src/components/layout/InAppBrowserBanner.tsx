@@ -51,9 +51,10 @@ export function InAppBrowserBanner() {
           <ExternalLink className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
           <p className="text-xs leading-relaxed text-foreground">
             <strong className="font-bold">
-              Kamu membuka Skincluv di browser dalam aplikasi {detection.appLabel}.
+              Kamu membuka Skincluv dari aplikasi {detection.appLabel}.
             </strong>{' '}
-            {detection.openInstruction} Gunakan <strong>OTP Email 6 digit</strong> jika login di sini.
+            {detection.openInstruction} Atau langsung <strong>masuk cepat pakai kode email</strong>{' '}
+            di sini.
           </p>
         </div>
 

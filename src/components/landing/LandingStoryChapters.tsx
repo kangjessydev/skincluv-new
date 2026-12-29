@@ -50,10 +50,10 @@ export function LandingStoryChapters() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto mb-8 max-w-2xl space-y-2.5 text-center">
             <Badge variant="brand" icon={<Sparkles className="h-3.5 w-3.5" aria-hidden="true" />}>
-              Dua Lapis Pemeriksaan
+              Cek Cepat, Jualan Lebih Tenang
             </Badge>
             <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-              Deterministik Dulu, AI Opsional Hanya Saat Diminta
+              Cek Otomatis Dulu, Rapikan Kalimat dalam Sekali Klik
             </h2>
           </div>
 
@@ -62,30 +62,30 @@ export function LandingStoryChapters() {
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-primary">
                 <ShieldCheck className="h-5 w-5" aria-hidden="true" />
               </div>
-              <h3 className="text-base font-bold text-foreground">Cek Skrip Anti-AHR &amp; BPOM</h3>
+              <h3 className="text-base font-bold text-foreground">Cek Skrip Aman Tayang</h3>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Sorotan Merah (Risiko Tinggi) &amp; Kuning (Perlu Perhatian) mencakup 52 aturan
-                overclaim BPOM, 26 TikTok Shop AHR/CHR, dan 10 aturan klaim halal BPJPH.
+                Sorotan Merah (Risiko Tinggi) &amp; Kuning (Perlu Perhatian) untuk mendeteksi klaim
+                berlebihan BPOM, pelanggaran LIVE TikTok &amp; Shopee, dan klaim halal BPJPH.
               </p>
             </Card>
             <Card className="space-y-2.5">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-primary">
                 <FlaskConical className="h-5 w-5" aria-hidden="true" />
               </div>
-              <h3 className="text-base font-bold text-foreground">Cek Bentrok Bahan &amp; PerBPOM 25/2025</h3>
+              <h3 className="text-base font-bold text-foreground">Cek Bentrok Bahan &amp; Batas BPOM</h3>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Pencarian cache-first formula produk, matriks interaksi bahan aktif, serta 28
-                aturan batas konsentrasi dan zat terlarang PerBPOM 25/2025.
+                Cari nama produk skincare atau tempel daftar bahan kemasan untuk cek kombinasi bahan
+                aktif yang rawan iritasi serta batas kadar aman sesuai aturan BPOM terbaru.
               </p>
             </Card>
             <Card className="space-y-2.5">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gold-soft text-gold">
                 <Wand2 className="h-5 w-5" aria-hidden="true" />
               </div>
-              <h3 className="text-base font-bold text-foreground">Tulis Ulang Aman (AI Opsional)</h3>
+              <h3 className="text-base font-bold text-foreground">Tulis Ulang Aman (AI)</h3>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Tersedia setelah login OTP Email 6 digit (maks. 3x/bulan akun gratis) untuk membantu
-                menyusun draf kalimat yang lebih objektif dan diperiksa ulang otomatis.
+                Malas revisi manual? Masuk gratis pakai kode email (kuota 3x/bulan) untuk bantu
+                merapikan naskah jualanmu biar tetap menarik tapi lebih aman saat tayang.
               </p>
             </Card>
           </div>
@@ -99,7 +99,7 @@ export function LandingStoryChapters() {
               3 Langkah Ringkas
             </Badge>
             <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-              Alur Pre-Check Cepat Tanpa Instalasi
+              Cek Sat-Set Langsung dari HP Tanpa Instal Aplikasi
             </h2>
           </div>
 
@@ -117,8 +117,8 @@ export function LandingStoryChapters() {
 
           <Alert variant="info" className="mx-auto mt-8 max-w-3xl text-center">
             <p className="m-0 text-xs font-semibold sm:text-sm">
-              Skincluv tidak mengunggah foto wajah ataupun meminta akses kamera biometrik selama
-              mode kepatuhan aktif (kepatuhan UU PDP &amp; PP No. 33/2026).
+              Cukup tempel teks skrip atau daftar bahan — Skincluv tidak meminta foto wajah maupun
+              akses kameramu.
             </p>
           </Alert>
         </div>
